@@ -1,0 +1,406 @@
+// AnalysisView — post-attempt mock analysis: score, strategy, topics and per-question comparison.
+// Renders a derived AttemptAnalysis; the Ideal-Net what-if recomputes marks and percentile live
+// with the same pure functions used server-side. Responsive (phone card-stack, desktop tables).
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import type { AttemptAnalysis, Quadrant, SelectionLabel } from "../../../models/analysis";
+import { estimatePercentile } from "@/constants/catPercentiles";
+
+type Props = {
+  analysis: AttemptAnalysis;
+  paperLabel: string;
+  backHref?: string;
+  reviewHref?: string;
+  isSample?: boolean;
+};
+
+const TABS = [
+  ["overview", "Overview"],
+  ["strategy", "Strategy"],
+  ["topics", "Topics"],
+  ["compare", "Compare"],
+] as const;
+type Tab = (typeof TABS)[number][0];
+
+const QUAD: Record<Quadrant, { label: string; cls: string; note: string }> = {
+  quick_correct: { label: "Quick & correct", cls: "qc", note: "ideal" },
+  slow_correct: { label: "Slow & correct", cls: "sc", note: "grind" },
+  quick_wrong: { label: "Quick & wrong", cls: "qw", note: "hasty" },
+  slow_wrong: { label: "Slow & wrong", cls: "sw", note: "worst" },
+};
+
+const SELECTION_TAG: Record<SelectionLabel, { text: string; cls: string }> = {
+  good: { text: "Good", cls: "g" },
+  unforced_error: { text: "Unforced error", cls: "r" },
+  double_fault: { text: "Double fault", cls: "r" },
+  missed_easy: { text: "Missed easy", cls: "r" },
+  fair_skip: { text: "Left", cls: "n" },
+  well_left: { text: "Well left", cls: "y" },
+};
+
+const fmtMin = (sec: number) => `${Math.round(sec / 60)} min`;
+const fmtClock = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, "0")}`;
+const pctStr = (p: number | null) => (p === null ? "—" : `${p}`);
+
+export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-prep", reviewHref, isSample = false }: Props) {
+  const [tab, setTab] = useState<Tab>("overview");
+  const [skipDF, setSkipDF] = useState(false);
+  const [addME, setAddME] = useState(false);
+
+  const { idealNet, timeLeak, quadrants } = analysis;
+  const wasteSec = timeLeak.wrongSec + timeLeak.blankSec + timeLeak.overtimeSec;
+  const wastePct = timeLeak.totalSec > 0 ? Math.round((wasteSec / timeLeak.totalSec) * 100) : 0;
+
+  const wiNet = idealNet.base + (skipDF ? idealNet.doubleFaults.marksGain : 0) + (addME ? idealNet.missedEasy.marksGain : 0);
+  const wiPct = estimatePercentile(analysis.paperSlug, wiNet, analysis.totalMarks).value;
+  const wiDelta = wiNet - idealNet.base;
+
+  const quad = (q: Quadrant) => quadrants.find((x) => x.quadrant === q)!;
+  const maxTopic = Math.max(1, ...analysis.topics.map((t) => t.total));
+  const fixes = analysis.questions.filter((q) => q.selection === "missed_easy" || q.selection === "double_fault" || q.selection === "unforced_error");
+  const sample = analysis.statsCoverage.sampleSize;
+
+  return (
+    <div className="an-root">
+      <style>{CSS}</style>
+
+      <div className="an-bar">
+        <div className="an-bar-in">
+          <span className="an-brand">{paperLabel}</span>
+          <span className="an-sub">Mock Analysis</span>
+          <span className="an-gap" />
+          {isSample && <span className="an-chip">Sample · illustrative</span>}
+          <Link href={backHref} className="an-back">Back</Link>
+        </div>
+      </div>
+
+      <div className="an-shell">
+        <div className="an-tabs" role="tablist">
+          {TABS.map(([id, label]) => (
+            <button key={id} type="button" role="tab" aria-selected={tab === id} className="an-tab" onClick={() => setTab(id)}>
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {tab === "overview" && (
+          <>
+            <div className="an-kpis">
+              <div className="an-kpi">
+                <div className="an-lab">Net score</div>
+                <div className="an-big">{analysis.net}<small> / {analysis.totalMarks}</small></div>
+                <div className="an-sub2">{analysis.correct} correct · {analysis.wrong} wrong · {analysis.blank} left</div>
+              </div>
+              <div className="an-kpi">
+                <div className="an-lab">Percentile</div>
+                <div className="an-big">≈ {pctStr(analysis.percentile)}<small> %ile</small></div>
+                <div className="an-sub2">{analysis.percentileBand ? `${analysis.percentileBand[0]}–${analysis.percentileBand[1]} band · ` : ""}{analysis.percentileSource}</div>
+              </div>
+              <div className="an-kpi">
+                <div className="an-lab">Accuracy</div>
+                <div className="an-big">{analysis.accuracy}<small> %</small></div>
+                <div className="an-sub2">of {analysis.attempted} attempted</div>
+              </div>
+              <div className="an-kpi">
+                <div className="an-lab">Time wasted</div>
+                <div className="an-big">{wastePct}<small> %</small></div>
+                <div className="an-sub2">{fmtMin(wasteSec)} of {fmtMin(timeLeak.totalSec)}</div>
+              </div>
+            </div>
+
+            <div className="an-cols2">
+              <div className="an-card">
+                <h3>Section scorecard</h3>
+                <table className="an-tbl">
+                  <thead><tr><th>Section</th><th>Score</th><th>%ile</th><th>C / W / –</th></tr></thead>
+                  <tbody>
+                    {analysis.sections.map((s) => (
+                      <tr key={s.name}>
+                        <td>{s.name}</td>
+                        <td className="num">{s.score}</td>
+                        <td className="num">{pctStr(s.percentile)}</td>
+                        <td className="num">{s.correct} / {s.wrong} / {s.blank}</td>
+                      </tr>
+                    ))}
+                    <tr className="tot">
+                      <td>Total</td><td className="num">{analysis.net}</td>
+                      <td className="num">{pctStr(analysis.percentile)}</td>
+                      <td className="num">{analysis.correct} / {analysis.wrong} / {analysis.blank}</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <p className="an-foot">Percentile is {analysis.percentileSource === "published" ? "the official published curve for this paper" : "a modelled estimate shown as a band"}.</p>
+              </div>
+
+              <div className="an-card an-opp">
+                <h3>Biggest opportunity</h3>
+                <p className="an-sentence">
+                  Fix selection on <b>{idealNet.doubleFaults.count + idealNet.missedEasy.count} questions</b> — skip your {idealNet.doubleFaults.count} double-faults, attempt your {idealNet.missedEasy.count} missed-easy ones — and your net goes <b>{idealNet.base} → {idealNet.ideal}</b> (<b>+{idealNet.ideal - idealNet.base}</b>){idealNet.idealPercentile !== null && idealNet.basePercentile !== null ? `, about +${Math.round((idealNet.idealPercentile - idealNet.basePercentile) * 10) / 10} percentile` : ""}, with no new studying.
+                </p>
+                <button type="button" className="an-link" onClick={() => setTab("strategy")}>Open the Strategy what-if →</button>
+              </div>
+            </div>
+          </>
+        )}
+
+        {tab === "strategy" && (
+          <>
+            <div className="an-cols2">
+              <div className="an-card">
+                <h3>Ideal net score <span className="an-hint">what-if, recomputed live</span></h3>
+                <div className="an-wi">
+                  <div className="an-wi-net">{wiNet}<small>/{analysis.totalMarks}</small></div>
+                  <div className={`an-wi-delta${wiDelta === 0 ? " zero" : ""}`}>{wiDelta > 0 ? "+" : ""}{wiDelta}</div>
+                  <div className="an-wi-pct"><div className="v">≈ {pctStr(wiPct)}</div><div className="l">est. percentile</div></div>
+                </div>
+                <label className="an-tgl">
+                  <input type="checkbox" checked={skipDF} onChange={(e) => setSkipDF(e.target.checked)} />
+                  <span className="an-tgl-meta"><span className="t">Skip my {idealNet.doubleFaults.count} double-faults</span><span className="d">Wrong on hard questions — cost marks and time</span></span>
+                  <span className="an-gain">+{idealNet.doubleFaults.marksGain}</span>
+                </label>
+                <label className="an-tgl">
+                  <input type="checkbox" checked={addME} onChange={(e) => setAddME(e.target.checked)} />
+                  <span className="an-tgl-meta"><span className="t">Attempt my {idealNet.missedEasy.count} missed-easy ones</span><span className="d">Left blank, but peers &amp; your strengths say you&apos;d get them</span></span>
+                  <span className="an-gain">+{idealNet.missedEasy.marksGain}</span>
+                </label>
+                <p className="an-foot">Negatives removed when you skip a low-odds question; expected marks added for a high-odds question you skipped.</p>
+              </div>
+
+              <div className="an-card">
+                <h3>Time vs accuracy <span className="an-hint">time per Q vs peers</span></h3>
+                <div className="an-quad">
+                  {(["quick_correct", "slow_correct", "quick_wrong", "slow_wrong"] as Quadrant[]).map((q) => {
+                    const s = quad(q);
+                    return (
+                      <div key={q} className={`an-q ${QUAD[q].cls}`}>
+                        <div className="qh">{QUAD[q].label}</div>
+                        <div className="qn">{s.count}</div>
+                        <div className="qm">{s.marks >= 0 ? "+" : ""}{s.marks} marks · {s.minutes} min · {QUAD[q].note}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <p className="an-foot">The <b>slow &amp; wrong</b> cell is the clearest leak — time spent to lose marks.</p>
+              </div>
+            </div>
+
+            <div className="an-cols2" style={{ marginTop: 14 }}>
+              <div className="an-card">
+                <h3>Where the time went <span className="an-hint">{wastePct}% wasted</span></h3>
+                <div className="an-leak">
+                  <div style={{ flexGrow: timeLeak.productiveSec, background: "var(--correct-text)" }} />
+                  <div style={{ flexGrow: timeLeak.wrongSec, background: "var(--wrong-text)" }} />
+                  <div style={{ flexGrow: Math.max(1, timeLeak.blankSec), background: "var(--ink-faint)" }} />
+                  <div style={{ flexGrow: Math.max(1, timeLeak.overtimeSec), background: "var(--an-caution)" }} />
+                </div>
+                <ul className="an-leaklist">
+                  <li><span className="sw" style={{ background: "var(--wrong-text)" }} />Time on wrong answers<b>{fmtMin(timeLeak.wrongSec)}</b></li>
+                  <li><span className="sw" style={{ background: "var(--ink-faint)" }} />Time on questions left blank<b>{fmtMin(timeLeak.blankSec)}</b></li>
+                  <li><span className="sw" style={{ background: "var(--an-caution)" }} />Over-time on correct answers<b>{fmtMin(timeLeak.overtimeSec)}</b></li>
+                </ul>
+                <p className="an-foot"><b>{fmtMin(timeLeak.negativeSec)}</b> went to questions that earned negative marks.</p>
+              </div>
+
+              <div className="an-card">
+                <h3>Accuracy by difficulty <span className="an-hint">you vs peers</span></h3>
+                {analysis.difficulty.filter((d) => d.band !== "Unknown").map((d) => {
+                  const acc = d.attempted > 0 ? Math.round((d.correct / d.attempted) * 100) : 0;
+                  return (
+                    <div key={d.band} className="an-row">
+                      <div className="rl">{d.band}<small>{d.total} Q · attempted {d.attempted}</small></div>
+                      <div className="track">
+                        <div className="fill" style={{ width: `${acc}%`, background: acc >= 65 ? "var(--correct-text)" : acc >= 45 ? "var(--an-caution)" : "var(--wrong-text)" }} />
+                        {d.crowdAccuracy !== null && <div className="ghost" style={{ left: `${Math.round(d.crowdAccuracy * 100)}%` }} />}
+                      </div>
+                      <div className="rv">{acc}%</div>
+                    </div>
+                  );
+                })}
+                <p className="an-foot">Bar = your accuracy; the tick = peer accuracy for that band.</p>
+              </div>
+            </div>
+          </>
+        )}
+
+        {tab === "topics" && (
+          <div className="an-card">
+            <h3>Topic mastery <span className="an-hint">this paper · deepens across mocks</span></h3>
+            {analysis.topics.map((t) => (
+              <div key={t.topic} className="an-row">
+                <div className="rl rl-wide">{t.topic}<small>{t.correct}/{t.attempted} attempted · {t.total} seen</small></div>
+                <div className="track">
+                  <div className="fill" style={{ width: `${(t.total / maxTopic) * 100}%`, background: t.accuracy >= 65 ? "var(--correct-text)" : t.accuracy >= 45 ? "var(--an-caution)" : "var(--wrong-text)" }} />
+                </div>
+                <div className="rv">{t.accuracy}%</div>
+              </div>
+            ))}
+            <div className="an-study">
+              <span className="lbl">Study next:</span>
+              {analysis.topics.filter((t) => t.accuracy < 50 && t.total >= 3).slice(0, 3).map((t) => (
+                <span key={t.topic} className="s">{t.topic}</span>
+              ))}
+            </div>
+            <p className="an-note">
+              Difficulty &amp; peer numbers come from StudyNaksha takers of this paper{sample !== null ? ` — ${sample} so far` : ""}. They sharpen as more students attempt it; before then, cards fall back to a target pace and never show a fabricated number.
+            </p>
+          </div>
+        )}
+
+        {tab === "compare" && (
+          <div className="an-card">
+            <h3>Question analysis <span className="an-hint">your attempt vs the crowd</span></h3>
+            <div className="an-cmp-wrap">
+              <table className="an-cmp">
+                <thead><tr><th>#</th><th className="l">Topic</th><th>Section</th><th>Marks</th><th>Your time</th><th>Peer avg</th><th>Peer acc.</th><th>Verdict</th></tr></thead>
+                <tbody>
+                  {analysis.questions.map((q, i) => (
+                    <tr key={q.questionId} className={q.selection === "missed_easy" || q.selection === "double_fault" ? "miss" : ""}>
+                      <td className="mono">{i + 1}</td>
+                      <td className="l">{q.topic ?? "—"}</td>
+                      <td>{q.section}</td>
+                      <td className={`num${q.marks < 0 ? " neg" : ""}`}>{q.marks > 0 ? "+" : ""}{q.marks}</td>
+                      <td className={`mono${q.timeSpentSeconds > q.benchmarkSec * 1.5 ? " ot" : ""}`}>{fmtClock(q.timeSpentSeconds)}</td>
+                      <td className="mono">{fmtClock(q.benchmarkSec)}</td>
+                      <td>{q.crowdAccuracy !== null ? `${Math.round(q.crowdAccuracy * 100)}%` : "—"}</td>
+                      <td><span className={`an-tag ${SELECTION_TAG[q.selection].cls}`}>{SELECTION_TAG[q.selection].text}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="an-cmp-cards">
+              <p className="an-cards-lead">{fixes.length} clearest fixes</p>
+              {fixes.map((q) => (
+                <div key={q.questionId} className={`an-qcard${q.selection === "missed_easy" || q.selection === "double_fault" ? " miss" : ""}`}>
+                  <div className="top"><span>{q.topic ?? "—"} · {q.section}</span><span className={`an-tag ${SELECTION_TAG[q.selection].cls}`}>{SELECTION_TAG[q.selection].text}</span></div>
+                  <div className="met">
+                    <span>Marks<b className={q.marks < 0 ? "neg" : ""}>{q.marks > 0 ? "+" : ""}{q.marks}</b></span>
+                    <span>Your time<b>{fmtClock(q.timeSpentSeconds)}</b></span>
+                    <span>Peer acc.<b>{q.crowdAccuracy !== null ? `${Math.round(q.crowdAccuracy * 100)}%` : "—"}</b></span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="an-foot">Red = the crowd got it and you didn&apos;t — your fastest fixes. Peer columns show a note until enough takers exist, never a fabricated number.</p>
+            {reviewHref && <div style={{ marginTop: 14 }}><Link href={reviewHref} className="an-link">Review every answer →</Link></div>}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const CSS = `
+.an-root{ --an-caution:#9a6a12; color:var(--ink); font-variant-numeric:tabular-nums; background:var(--paper); min-height:100vh; }
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .an-root{ --an-caution:#e0ab4e; } }
+:root[data-theme="dark"] .an-root{ --an-caution:#e0ab4e; }
+.an-root *{ box-sizing:border-box; }
+.an-bar{ position:sticky; top:0; z-index:30; background:var(--invert-bg); }
+.an-bar-in{ max-width:1080px; margin:0 auto; padding:0 20px; height:52px; display:flex; align-items:center; gap:12px; }
+.an-brand{ font-weight:800; color:var(--invert-ink); font-size:15px; }
+.an-sub{ color:var(--invert-ink-soft); font-size:13px; }
+.an-gap{ flex:1; }
+.an-chip{ font-size:11px; font-weight:700; padding:3px 9px; border-radius:100px; background:rgba(255,255,255,.14); color:var(--invert-ink); }
+.an-back{ color:var(--invert-ink-soft); font-size:13px; font-weight:700; text-decoration:none; }
+.an-shell{ max-width:1080px; margin:0 auto; padding:18px 20px 56px; }
+.an-tabs{ display:flex; gap:4px; margin-bottom:16px; overflow-x:auto; }
+.an-tab{ white-space:nowrap; border:1px solid transparent; background:transparent; color:var(--ink-faint); padding:8px 14px; border-radius:10px; font-weight:700; font-size:14px; font-family:inherit; cursor:pointer; }
+.an-tab[aria-selected="true"]{ background:var(--paper); color:var(--ink); border-color:var(--rule); }
+.an-kpis{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:14px; }
+.an-kpi{ background:var(--paper); border:1px solid var(--rule); border-radius:14px; padding:14px 15px; }
+.an-lab{ font-size:12px; color:var(--ink-faint); font-weight:700; }
+.an-big{ font-size:28px; font-weight:800; letter-spacing:-.02em; margin-top:6px; line-height:1; }
+.an-big small{ font-size:14px; color:var(--ink-faint); font-weight:700; }
+.an-sub2{ font-size:12px; color:var(--ink-faint); margin-top:5px; }
+.an-cols2{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.an-card{ background:var(--paper); border:1px solid var(--rule); border-radius:16px; padding:16px; }
+.an-card h3{ font-size:12px; color:var(--ink-faint); font-weight:800; letter-spacing:.03em; text-transform:uppercase; margin:0 0 12px; display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
+.an-hint{ font-weight:600; text-transform:none; letter-spacing:0; color:var(--ink-faint); font-size:11.5px; }
+.an-foot{ color:var(--ink-faint); font-size:11.5px; margin:11px 0 0; line-height:1.5; }
+.an-tbl{ width:100%; border-collapse:collapse; }
+.an-tbl th,.an-tbl td{ text-align:right; padding:8px 8px; font-size:13.5px; border-bottom:1px solid var(--rule); }
+.an-tbl th{ color:var(--ink-faint); font-weight:700; font-size:11px; text-transform:uppercase; }
+.an-tbl td:first-child,.an-tbl th:first-child{ text-align:left; font-weight:700; }
+.an-tbl tr:last-child td{ border-bottom:0; }
+.an-tbl .tot td{ font-weight:800; border-top:2px solid var(--rule-firm); }
+.num{ font-variant-numeric:tabular-nums; }
+.an-opp{ display:flex; flex-direction:column; }
+.an-sentence{ background:var(--paper-sunk); border:1px dashed var(--rule-firm); border-radius:12px; padding:12px 14px; font-size:14px; line-height:1.55; margin:0 0 14px; }
+.an-sentence b{ color:var(--accent-text); }
+.an-link{ display:inline-block; background:none; border:0; color:var(--accent-text); font-weight:800; font-size:14px; font-family:inherit; cursor:pointer; padding:0; text-decoration:none; margin-top:auto; }
+.an-wi{ display:flex; align-items:flex-end; gap:14px; margin-bottom:12px; flex-wrap:wrap; }
+.an-wi-net{ font-size:42px; font-weight:800; line-height:.95; letter-spacing:-.03em; }
+.an-wi-net small{ font-size:16px; color:var(--ink-faint); font-weight:700; }
+.an-wi-delta{ font-size:15px; font-weight:800; color:var(--correct-text); padding-bottom:5px; }
+.an-wi-delta.zero{ color:var(--ink-faint); }
+.an-wi-pct{ margin-left:auto; text-align:right; }
+.an-wi-pct .v{ font-size:24px; font-weight:800; }
+.an-wi-pct .l{ font-size:11px; color:var(--ink-faint); }
+.an-tgl{ display:flex; align-items:center; gap:12px; padding:11px 13px; border:1px solid var(--rule); border-radius:12px; background:var(--paper-sunk); margin-top:9px; cursor:pointer; }
+.an-tgl input{ width:20px; height:20px; accent-color:var(--correct-text); flex:none; }
+.an-tgl-meta{ flex:1; }
+.an-tgl-meta .t{ font-weight:700; font-size:14px; display:block; }
+.an-tgl-meta .d{ font-size:12px; color:var(--ink-faint); }
+.an-gain{ font-weight:800; font-size:13px; color:var(--correct-text); }
+.an-quad{ display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+.an-q{ border-radius:12px; padding:12px; border:1px solid var(--rule); }
+.an-q .qh{ font-size:12.5px; font-weight:800; }
+.an-q .qn{ font-size:24px; font-weight:800; margin-top:6px; }
+.an-q .qm{ font-size:12px; color:var(--ink-soft); margin-top:2px; }
+.an-q.qc{ background:var(--correct-wash); border-color:var(--correct-text); } .an-q.qc .qh,.an-q.qc .qn{ color:var(--correct-text); }
+.an-q.sc{ background:var(--paper-sunk); } .an-q.sc .qh,.an-q.sc .qn{ color:var(--accent-text); }
+.an-q.qw{ background:var(--paper-sunk); border-color:var(--an-caution); } .an-q.qw .qh,.an-q.qw .qn{ color:var(--an-caution); }
+.an-q.sw{ background:var(--wrong-wash); border-color:var(--wrong-text); } .an-q.sw .qh,.an-q.sw .qn{ color:var(--wrong-text); }
+.an-leak{ display:flex; height:30px; border-radius:8px; overflow:hidden; border:1px solid var(--rule); }
+.an-leak div{ min-width:2px; }
+.an-leaklist{ list-style:none; margin:12px 0 0; padding:0; display:grid; gap:7px; }
+.an-leaklist li{ display:flex; align-items:center; gap:10px; font-size:13.5px; }
+.an-leaklist li .sw{ width:10px; height:10px; border-radius:3px; flex:none; }
+.an-leaklist li b{ margin-left:auto; }
+.an-row{ display:grid; grid-template-columns:140px 1fr 48px; align-items:center; gap:11px; margin:9px 0; }
+.rl-wide{ grid-column:auto; }
+.an-row .rl{ font-size:13px; font-weight:600; }
+.an-row .rl small{ color:var(--ink-faint); font-weight:500; display:block; font-size:11px; }
+.track{ height:11px; background:var(--paper-sunk); border-radius:100px; position:relative; overflow:hidden; }
+.fill{ height:100%; border-radius:100px; }
+.ghost{ position:absolute; top:50%; transform:translateY(-50%); width:2px; height:16px; background:var(--ink-soft); border-radius:2px; }
+.an-row .rv{ text-align:right; font-weight:800; font-size:13.5px; }
+.an-study{ display:flex; gap:7px; flex-wrap:wrap; margin-top:14px; align-items:center; }
+.an-study .lbl{ font-size:12.5px; font-weight:700; color:var(--ink-soft); }
+.an-study .s{ font-size:12.5px; font-weight:700; padding:5px 11px; border-radius:100px; background:var(--wrong-wash); color:var(--wrong-text); }
+.an-note{ display:block; background:var(--paper-sunk); border:1px solid var(--rule); border-radius:12px; padding:12px 14px; font-size:12.5px; color:var(--ink-soft); margin-top:14px; line-height:1.5; }
+.an-cmp-wrap{ overflow-x:auto; }
+.an-cmp{ width:100%; min-width:640px; border-collapse:collapse; }
+.an-cmp th,.an-cmp td{ padding:8px 10px; font-size:13px; text-align:center; border-bottom:1px solid var(--rule); white-space:nowrap; }
+.an-cmp th{ color:var(--ink-faint); font-weight:700; font-size:11px; text-transform:uppercase; }
+.an-cmp td.l,.an-cmp th.l{ text-align:left; }
+.an-cmp tr.miss{ background:var(--wrong-wash); }
+.an-cmp .neg{ color:var(--wrong-text); }
+.an-cmp .ot{ color:var(--an-caution); font-weight:700; }
+.mono{ font-variant-numeric:tabular-nums; }
+.an-tag{ font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:6px; }
+.an-tag.g{ background:var(--correct-wash); color:var(--correct-text); }
+.an-tag.r{ background:var(--wrong-wash); color:var(--wrong-text); }
+.an-tag.y{ background:var(--paper-sunk); color:var(--accent-text); }
+.an-tag.n{ background:var(--paper-sunk); color:var(--ink-faint); }
+.an-cmp-cards{ display:none; }
+.an-cards-lead{ font-weight:800; font-size:13px; margin:0 0 10px; }
+.an-qcard{ border:1px solid var(--rule); border-radius:12px; padding:12px; margin-bottom:10px; }
+.an-qcard.miss{ border-color:var(--wrong-text); background:var(--wrong-wash); }
+.an-qcard .top{ display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12.5px; color:var(--ink-soft); }
+.an-qcard .met{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; font-size:12px; margin-top:8px; }
+.an-qcard .met b{ display:block; font-size:14px; margin-top:1px; }
+.an-qcard .met b.neg{ color:var(--wrong-text); }
+@media (max-width:640px){
+  .an-cols2{ grid-template-columns:1fr; }
+  .an-kpis{ grid-template-columns:1fr 1fr; }
+  .an-bar-in{ padding:0 14px; }
+  .an-sub{ display:none; }
+  .an-cmp-wrap{ display:none; }
+  .an-cmp-cards{ display:block; }
+  .an-tabs{ position:sticky; top:52px; background:var(--paper); z-index:20; padding:6px 0; }
+  .an-row{ grid-template-columns:120px 1fr 42px; }
+}
+`;

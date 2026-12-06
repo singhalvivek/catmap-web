@@ -1,0 +1,92 @@
+// analysis.test — the pure attempt-analysis derivation
+import { describe, it, expect } from "vitest";
+import { deriveAttemptAnalysis } from "@/lib/analysis";
+import type { AnalysisInput, QuestionStats } from "@/app/cat-prep/models/analysis";
+import { SECTION_TARGET_SECONDS } from "@/constants/analysis";
+
+const stats = (
+  difficulty: QuestionStats["difficulty"],
+  crowdAccuracy: number,
+  avgTimeSec: number
+): QuestionStats => ({ difficulty, crowdAccuracy, attemptRate: 0.8, avgTimeSec, n: 300, source: "ours" });
+
+const SAMPLE: AnalysisInput = {
+  paperSlug: "cat-2024-slot-1-question-paper-solved",
+  totalTimeSeconds: 900,
+  questions: [
+    { questionId: "q1", section: "QA", type: "mcq", topic: "Arithmetic", given: 1, correct: true, marks: 3, timeSpentSeconds: 60, stats: stats("Easy", 0.74, 110) },
+    { questionId: "q2", section: "QA", type: "mcq", topic: "Algebra", given: 0, correct: false, marks: -1, timeSpentSeconds: 235, stats: stats("Hard", 0.22, 140) },
+    { questionId: "q3", section: "VARC", type: "mcq", topic: "Reading Comp.", given: null, correct: false, marks: 0, timeSpentSeconds: 0, stats: stats("Easy", 0.74, 130) },
+    { questionId: "q4", section: "QA", type: "tita", topic: "Number System", given: 24, correct: true, marks: 3, timeSpentSeconds: 150, stats: stats("Medium", 0.5, 150) },
+    { questionId: "q5", section: "DILR", type: "mcq", topic: "LR — Arrangements", given: 2, correct: false, marks: -1, timeSpentSeconds: 320, stats: stats("Hard", 0.19, 180) },
+  ],
+};
+
+describe("deriveAttemptAnalysis", () => {
+  const a = deriveAttemptAnalysis(SAMPLE);
+
+  it("totals the attempt correctly", () => {
+    expect(a.net).toBe(4);
+    expect(a.totalMarks).toBe(15);
+    expect([a.correct, a.wrong, a.blank, a.attempted]).toEqual([2, 2, 1, 4]);
+    expect(a.accuracy).toBe(50);
+  });
+
+  it("classifies quadrants by time vs benchmark and outcome", () => {
+    const byQ = Object.fromEntries(a.quadrants.map((q) => [q.quadrant, q]));
+    expect(byQ.quick_correct.count).toBe(2); // q1 (60<110), q4 (150<=150)
+    expect(byQ.slow_wrong.count).toBe(2); // q2 (235>140), q5 (320>180)
+    expect(byQ.slow_wrong.marks).toBe(-2);
+  });
+
+  it("labels selection and mistake class", () => {
+    const q2 = a.questions.find((q) => q.questionId === "q2")!;
+    expect(q2.selection).toBe("double_fault");
+    expect(q2.mistake).toBe("time"); // 235/140 = 1.68 > 1.5
+    const q3 = a.questions.find((q) => q.questionId === "q3")!;
+    expect(q3.selection).toBe("missed_easy");
+    expect(q3.mistake).toBe("selection");
+  });
+
+  it("computes the Ideal-Net what-if", () => {
+    expect(a.idealNet.doubleFaults).toEqual({ count: 2, marksGain: 2 });
+    expect(a.idealNet.missedEasy).toEqual({ count: 1, marksGain: 3 });
+    expect(a.idealNet.ideal).toBe(9); // 4 + 2 + 3
+    expect(a.idealNet.idealPercentile).toBeGreaterThan(a.idealNet.basePercentile ?? 0);
+  });
+
+  it("measures the time leak", () => {
+    expect(a.timeLeak.wrongSec).toBe(555);
+    expect(a.timeLeak.negativeSec).toBe(555);
+    expect(a.timeLeak.productiveSec).toBe(345);
+  });
+
+  it("breaks accuracy down by difficulty band", () => {
+    const easy = a.difficulty.find((d) => d.band === "Easy")!;
+    expect([easy.total, easy.attempted, easy.correct]).toEqual([2, 1, 1]);
+    expect(easy.crowdAccuracy).toBeCloseTo(0.74, 2);
+  });
+
+  it("reports a modelled percentile band when no published table exists", () => {
+    expect(a.percentileSource).toBe("modelled");
+    expect(a.percentileBand).not.toBeNull();
+  });
+});
+
+describe("deriveAttemptAnalysis cold-start (no stats)", () => {
+  const a = deriveAttemptAnalysis({
+    paperSlug: "cat-2024-slot-1-question-paper-solved",
+    totalTimeSeconds: 200,
+    questions: [
+      { questionId: "n1", section: "QA", type: "mcq", topic: null, given: null, correct: false, marks: 0, timeSpentSeconds: 0 },
+    ],
+  });
+
+  it("falls back to Unknown difficulty and the section target benchmark", () => {
+    const q = a.questions[0];
+    expect(q.difficulty).toBe("Unknown");
+    expect(q.benchmarkSec).toBe(SECTION_TARGET_SECONDS);
+    expect(q.selection).toBe("fair_skip");
+    expect(a.statsCoverage).toEqual({ withStats: 0, total: 1, sampleSize: null });
+  });
+});
