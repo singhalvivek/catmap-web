@@ -84,11 +84,11 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
   const WEAK_PCT = 40;
   const strengths = analysis.topics
     .filter((t) => t.attempted >= 1 && t.accuracy >= STRONG_PCT)
-    .sort((a, b) => b.accuracy - a.accuracy || b.attempted - a.attempted)
+    .sort((a, b) => b.attempted - a.attempted || b.accuracy - a.accuracy)
     .slice(0, 4);
   const focus = analysis.topics
     .filter((t) => t.attempted >= 1 && t.accuracy <= WEAK_PCT)
-    .sort((a, b) => a.accuracy - b.accuracy || b.total - a.total)
+    .sort((a, b) => b.attempted - a.attempted || a.accuracy - b.accuracy)
     .slice(0, 4);
   const frac = (s: { score: number; totalMarks: number }) => (s.totalMarks > 0 ? s.score / s.totalMarks : 0);
   const bestSection = [...analysis.sections].sort((a, b) => frac(b) - frac(a))[0];
@@ -106,8 +106,12 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
   const wiDelta = wiNet - idealNet.base;
 
   const quad = (q: Quadrant) => quadrants.find((x) => x.quadrant === q)!;
-  const maxTopic = Math.max(1, ...analysis.topics.map((t) => t.total));
   const sample = analysis.statsCoverage.sampleSize;
+  // Topic signal only counts questions you actually attempted; seen-but-skipped topics are
+  // listed separately so "0 of 0" never renders as a red 0% weakness.
+  const attemptedTopics = [...analysis.topics].filter((t) => t.attempted > 0).sort((a, b) => a.accuracy - b.accuracy || b.attempted - a.attempted);
+  const skippedTopics = analysis.topics.filter((t) => t.attempted === 0);
+  const topicColor = (acc: number) => (acc >= 65 ? "var(--correct-text)" : acc >= 45 ? "var(--an-caution)" : "var(--wrong-text)");
   const renderSolution = (id: string) => {
     const q = questionById.get(id);
     if (!q) return <p className="an-foot">Solution unavailable for this question.</p>;
@@ -215,7 +219,7 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
                   <div className="an-chips">
                     {strengths.length === 0 && <span className="an-ww-empty">Not enough attempts yet</span>}
                     {strengths.map((t) => (
-                      <button key={t.topic} type="button" className="an-chip2 good" onClick={() => openTopic(t.topic)}>{t.topic} · {t.accuracy}%</button>
+                      <button key={t.topic} type="button" className="an-chip2 good" onClick={() => openTopic(t.topic)}>{t.topic} · {t.correct}/{t.attempted}</button>
                     ))}
                   </div>
                 </div>
@@ -225,7 +229,7 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
                   <div className="an-chips">
                     {focus.length === 0 && <span className="an-ww-empty">Nothing glaring</span>}
                     {focus.map((t) => (
-                      <button key={t.topic} type="button" className="an-chip2 bad" onClick={() => openTopic(t.topic)}>{t.topic} · {t.accuracy}%</button>
+                      <button key={t.topic} type="button" className="an-chip2 bad" onClick={() => openTopic(t.topic)}>{t.topic} · {t.correct}/{t.attempted}</button>
                     ))}
                   </div>
                 </div>
@@ -328,8 +332,9 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
 
         {tab === "topics" && (
           <div className="an-card">
-            <h3>Topic mastery <span className="an-hint">this paper · deepens across mocks</span></h3>
-            {analysis.topics.map((t) => (
+            <h3>Topic mastery <span className="an-hint">topics you attempted · weakest first</span></h3>
+            {attemptedTopics.length === 0 && <p className="an-foot">You didn&apos;t attempt enough questions to break this down by topic.</p>}
+            {attemptedTopics.map((t) => (
               <div
                 key={t.topic}
                 className="an-row an-row-btn"
@@ -338,21 +343,25 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
                 onClick={() => openTopic(t.topic)}
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openTopic(t.topic); } }}
               >
-                <div className="rl rl-wide">{t.topic}<small>{t.correct}/{t.attempted} attempted · {t.total} seen</small></div>
+                <div className="rl rl-wide">{t.topic}<small>{t.correct}/{t.attempted} correct{t.total > t.attempted ? ` · ${t.total - t.attempted} skipped` : ""}</small></div>
                 <div className="track">
-                  <div className="fill" style={{ width: `${(t.total / maxTopic) * 100}%`, background: t.accuracy >= 65 ? "var(--correct-text)" : t.accuracy >= 45 ? "var(--an-caution)" : "var(--wrong-text)" }} />
+                  <div className="fill" style={{ width: `${Math.max(4, t.accuracy)}%`, background: topicColor(t.accuracy) }} />
                 </div>
                 <div className="rv">{t.accuracy}% ›</div>
               </div>
             ))}
-            <div className="an-study">
-              <span className="lbl">Study next:</span>
-              {analysis.topics.filter((t) => t.accuracy < 50 && t.total >= 3).slice(0, 3).map((t) => (
-                <span key={t.topic} className="s">{t.topic}</span>
-              ))}
-            </div>
+            {skippedTopics.length > 0 && (
+              <div className="an-skip">
+                <div className="an-skip-h">Not attempted · {skippedTopics.length}</div>
+                <div className="an-chips">
+                  {skippedTopics.map((t) => (
+                    <button key={t.topic} type="button" className="an-chip2" onClick={() => openTopic(t.topic)}>{t.topic}{t.total > 1 ? ` ×${t.total}` : ""}</button>
+                  ))}
+                </div>
+              </div>
+            )}
             <p className="an-note">
-              Difficulty &amp; peer numbers come from StudyNaksha takers of this paper{sample !== null ? ` — ${sample} so far` : ""}. They sharpen as more students attempt it; before then, cards fall back to a target pace and never show a fabricated number.
+              Per-topic accuracy from one mock is a small sample — often one or two questions a topic — so it firms up across mocks. Peer difficulty comes from StudyNaksha takers of this paper{sample !== null ? ` (${sample} so far)` : ""} and never shows a fabricated number.
             </p>
           </div>
         )}
@@ -538,6 +547,8 @@ const CSS = `
 .an-chip2.good{ background:var(--correct-wash); color:var(--correct-text); border-color:var(--correct-text); }
 .an-chip2.bad{ background:var(--wrong-wash); color:var(--wrong-text); border-color:var(--wrong-text); }
 .an-ww-empty{ font-size:12.5px; color:var(--ink-faint); }
+.an-skip{ margin-top:16px; padding-top:14px; border-top:1px solid var(--rule); }
+.an-skip-h{ font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-faint); margin-bottom:10px; }
 .an-row-btn{ display:grid; width:100%; text-align:left; background:none; border:0; border-bottom:1px solid var(--line-2,var(--rule)); font:inherit; cursor:pointer; padding:8px 0; }
 .an-row-btn:hover .rl{ color:var(--accent-text); }
 .an-filter{ display:flex; align-items:center; gap:10px; font-size:13px; background:var(--paper-sunk); border:1px solid var(--rule); border-radius:10px; padding:8px 12px; margin-bottom:12px; }
