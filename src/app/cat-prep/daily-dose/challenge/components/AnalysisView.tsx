@@ -61,6 +61,10 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
   const maxTopic = Math.max(1, ...analysis.topics.map((t) => t.total));
   const fixes = analysis.questions.filter((q) => q.selection === "missed_easy" || q.selection === "double_fault" || q.selection === "unforced_error");
   const sample = analysis.statsCoverage.sampleSize;
+  // Without peer data every question is "Unknown" difficulty, so no double-faults or missed-easy
+  // can be identified — the Ideal-Net what-if and the difficulty breakdown degrade to a note.
+  const hasOpportunity = idealNet.ideal > idealNet.base;
+  const hasDifficulty = analysis.difficulty.some((d) => d.band !== "Unknown");
 
   return (
     <div className="an-root">
@@ -136,9 +140,15 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
 
               <div className="an-card an-opp">
                 <h3>Biggest opportunity</h3>
-                <p className="an-sentence">
-                  Fix selection on <b>{idealNet.doubleFaults.count + idealNet.missedEasy.count} questions</b> — skip your {idealNet.doubleFaults.count} double-faults, attempt your {idealNet.missedEasy.count} missed-easy ones — and your net goes <b>{idealNet.base} → {idealNet.ideal}</b> (<b>+{idealNet.ideal - idealNet.base}</b>){idealNet.idealPercentile !== null && idealNet.basePercentile !== null ? `, about +${Math.round((idealNet.idealPercentile - idealNet.basePercentile) * 10) / 10} percentile` : ""}, with no new studying.
-                </p>
+                {hasOpportunity ? (
+                  <p className="an-sentence">
+                    Fix selection on <b>{idealNet.doubleFaults.count + idealNet.missedEasy.count} questions</b> — skip your {idealNet.doubleFaults.count} double-faults, attempt your {idealNet.missedEasy.count} missed-easy ones — and your net goes <b>{idealNet.base} → {idealNet.ideal}</b> (<b>+{idealNet.ideal - idealNet.base}</b>){idealNet.idealPercentile !== null && idealNet.basePercentile !== null ? `, about +${Math.round((idealNet.idealPercentile - idealNet.basePercentile) * 10) / 10} percentile` : ""}, with no new studying.
+                  </p>
+                ) : (
+                  <p className="an-sentence">
+                    The <b>Ideal-Net what-if</b> and difficulty breakdown need question difficulty to flag your double-faults and missed-easy questions. This paper has no peer data yet, so they fill in as more StudyNaksha takers attempt it. Your time and topic analysis below are ready now.
+                  </p>
+                )}
                 <button type="button" className="an-link" onClick={() => setTab("strategy")}>Open the Strategy what-if →</button>
               </div>
             </div>
@@ -155,17 +165,23 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
                   <div className={`an-wi-delta${wiDelta === 0 ? " zero" : ""}`}>{wiDelta > 0 ? "+" : ""}{wiDelta}</div>
                   <div className="an-wi-pct"><div className="v">≈ {pctStr(wiPct)}</div><div className="l">est. percentile</div></div>
                 </div>
-                <label className="an-tgl">
-                  <input type="checkbox" checked={skipDF} onChange={(e) => setSkipDF(e.target.checked)} />
-                  <span className="an-tgl-meta"><span className="t">Skip my {idealNet.doubleFaults.count} double-faults</span><span className="d">Wrong on hard questions — cost marks and time</span></span>
-                  <span className="an-gain">+{idealNet.doubleFaults.marksGain}</span>
-                </label>
-                <label className="an-tgl">
-                  <input type="checkbox" checked={addME} onChange={(e) => setAddME(e.target.checked)} />
-                  <span className="an-tgl-meta"><span className="t">Attempt my {idealNet.missedEasy.count} missed-easy ones</span><span className="d">Left blank, but peers &amp; your strengths say you&apos;d get them</span></span>
-                  <span className="an-gain">+{idealNet.missedEasy.marksGain}</span>
-                </label>
-                <p className="an-foot">Negatives removed when you skip a low-odds question; expected marks added for a high-odds question you skipped.</p>
+                {hasOpportunity ? (
+                  <>
+                    <label className="an-tgl">
+                      <input type="checkbox" checked={skipDF} onChange={(e) => setSkipDF(e.target.checked)} />
+                      <span className="an-tgl-meta"><span className="t">Skip my {idealNet.doubleFaults.count} double-faults</span><span className="d">Wrong on hard questions — cost marks and time</span></span>
+                      <span className="an-gain">+{idealNet.doubleFaults.marksGain}</span>
+                    </label>
+                    <label className="an-tgl">
+                      <input type="checkbox" checked={addME} onChange={(e) => setAddME(e.target.checked)} />
+                      <span className="an-tgl-meta"><span className="t">Attempt my {idealNet.missedEasy.count} missed-easy ones</span><span className="d">Left blank, but peers &amp; your strengths say you&apos;d get them</span></span>
+                      <span className="an-gain">+{idealNet.missedEasy.marksGain}</span>
+                    </label>
+                    <p className="an-foot">Negatives removed when you skip a low-odds question; expected marks added for a high-odds question you skipped.</p>
+                  </>
+                ) : (
+                  <p className="an-foot">The what-if needs question difficulty to tell a double-fault from a fair miss. This paper has no peer data yet — once it does, toggles appear here showing the marks and percentile each decision is worth.</p>
+                )}
               </div>
 
               <div className="an-card">
@@ -205,20 +221,26 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
 
               <div className="an-card">
                 <h3>Accuracy by difficulty <span className="an-hint">you vs peers</span></h3>
-                {analysis.difficulty.filter((d) => d.band !== "Unknown").map((d) => {
-                  const acc = d.attempted > 0 ? Math.round((d.correct / d.attempted) * 100) : 0;
-                  return (
-                    <div key={d.band} className="an-row">
-                      <div className="rl">{d.band}<small>{d.total} Q · attempted {d.attempted}</small></div>
-                      <div className="track">
-                        <div className="fill" style={{ width: `${acc}%`, background: acc >= 65 ? "var(--correct-text)" : acc >= 45 ? "var(--an-caution)" : "var(--wrong-text)" }} />
-                        {d.crowdAccuracy !== null && <div className="ghost" style={{ left: `${Math.round(d.crowdAccuracy * 100)}%` }} />}
-                      </div>
-                      <div className="rv">{acc}%</div>
-                    </div>
-                  );
-                })}
-                <p className="an-foot">Bar = your accuracy; the tick = peer accuracy for that band.</p>
+                {hasDifficulty ? (
+                  <>
+                    {analysis.difficulty.filter((d) => d.band !== "Unknown").map((d) => {
+                      const acc = d.attempted > 0 ? Math.round((d.correct / d.attempted) * 100) : 0;
+                      return (
+                        <div key={d.band} className="an-row">
+                          <div className="rl">{d.band}<small>{d.total} Q · attempted {d.attempted}</small></div>
+                          <div className="track">
+                            <div className="fill" style={{ width: `${acc}%`, background: acc >= 65 ? "var(--correct-text)" : acc >= 45 ? "var(--an-caution)" : "var(--wrong-text)" }} />
+                            {d.crowdAccuracy !== null && <div className="ghost" style={{ left: `${Math.round(d.crowdAccuracy * 100)}%` }} />}
+                          </div>
+                          <div className="rv">{acc}%</div>
+                        </div>
+                      );
+                    })}
+                    <p className="an-foot">Bar = your accuracy; the tick = peer accuracy for that band.</p>
+                  </>
+                ) : (
+                  <p className="an-foot">Difficulty comes from how the crowd does on each question. This paper has no peer data yet, so questions aren&apos;t banded — this fills in as more takers attempt it, or from the question-bank import.</p>
+                )}
               </div>
             </div>
           </>
