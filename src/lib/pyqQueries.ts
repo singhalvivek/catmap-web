@@ -576,6 +576,38 @@ export async function getStoredPyqMockAnalysis(
 }
 
 /**
+ * Returns the analysis for a user's attempt, computing and caching it on first view for attempts
+ * graded before the analysis block existed (lazy backfill). Null if the paper is not attempted.
+ */
+export async function fetchOrComputePyqMockAnalysis(
+  uid: string,
+  paperSlug: string
+): Promise<AttemptAnalysis | null> {
+  const db = await getDb();
+  const doc = await db
+    .collection<{ _id: ObjectId; analysis?: AttemptAnalysis | null; result: SerializedDailyChallengeResult }>(ATTEMPTS_COLLECTION)
+    .findOne({ paperSlug, userId: uid });
+  if (!doc) return null;
+  if (doc.analysis) return doc.analysis;
+
+  const questionDocs = await db
+    .collection<PyqQuestionDoc>(QUESTIONS_COLLECTION)
+    .find({ paperSlug })
+    .sort({ questionNumber: 1 })
+    .toArray();
+  const analysis = await computeAttemptAnalysis(
+    paperSlug,
+    questionDocs,
+    doc.result.sections,
+    doc.result.totalTimeSeconds
+  );
+  if (analysis) {
+    await db.collection(ATTEMPTS_COLLECTION).updateOne({ _id: doc._id }, { $set: { analysis } });
+  }
+  return analysis;
+}
+
+/**
  * Per-paper count of mock-test questions actually answered (given !== null),
  * across every attempt this user has submitted. Used for the PYQ progress bar.
  */

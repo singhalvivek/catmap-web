@@ -185,6 +185,7 @@ export default function PyqMockTestView({ test, paperSlug, paperLabel, uid, init
         backHref="/cat-prep/pyq"
         backLabel="← Back to PYQs"
         analyticsEvent="pyq_mock_result_viewed"
+        analysisHref={`/cat-prep/pyq/${paperSlug}/analysis`}
         reviewHref={`/cat-prep/pyq/${paperSlug}/mock/review`}
       />
     );

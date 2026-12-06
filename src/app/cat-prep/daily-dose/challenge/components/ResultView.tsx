@@ -18,6 +18,7 @@ type Props = {
   backLabel?: string;
   analyticsEvent?: string;
   reviewHref?: string;
+  analysisHref?: string;
 };
 
 export default function ResultView({
@@ -30,6 +31,7 @@ export default function ResultView({
   backLabel = "← Back to Roadmap",
   analyticsEvent = "daily_challenge_result_viewed",
   reviewHref,
+  analysisHref,
 }: Props) {
   const pct = result.totalMarks > 0
     ? Math.round((result.score / result.totalMarks) * 100)
@@ -139,6 +141,25 @@ export default function ResultView({
             );
           })}
         </div>
+
+        {analysisHref && (
+          <div style={{ textAlign: "center", marginBottom: 12 }}>
+            <Link
+              href={analysisHref}
+              className="font-bold w-full"
+              style={{
+                display: "block",
+                padding: "13px 32px",
+                background: "var(--accent)",
+                color: "var(--paper)",
+                fontSize: 14,
+                textDecoration: "none",
+              }}
+            >
+              See full analysis →
+            </Link>
+          </div>
+        )}
 
         {reviewHref && (
           <div style={{ textAlign: "center", marginBottom: 28 }}>
