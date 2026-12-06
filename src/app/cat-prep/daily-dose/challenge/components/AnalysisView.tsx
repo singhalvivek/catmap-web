@@ -127,17 +127,13 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
     <div className="an-root">
       <style>{CSS}</style>
 
-      <div className="an-bar">
-        <div className="an-bar-in">
-          <span className="an-brand">{paperLabel}</span>
-          <span className="an-sub">Mock Analysis</span>
-          <span className="an-gap" />
-          {isSample && <span className="an-chip">Sample · illustrative</span>}
-          <Link href={backHref} className="an-back">Back</Link>
-        </div>
-      </div>
-
       <div className="an-shell">
+        <div className="an-ctx">
+          <Link href={backHref} className="an-ctx-back">← Back</Link>
+          <span className="an-ctx-title">{paperLabel}</span>
+          <span className="an-ctx-sub">Mock Analysis</span>
+          {isSample && <span className="an-chip">Sample · illustrative</span>}
+        </div>
         <div className="an-tabs" role="tablist">
           {TABS.map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={tab === id} className="an-tab" onClick={() => setTab(id)}>
@@ -434,18 +430,17 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
 }
 
 const CSS = `
-.an-root{ --an-caution:#9a6a12; color:var(--ink); font-variant-numeric:tabular-nums; background:var(--paper); min-height:100vh; }
+.an-root{ --an-caution:#9a6a12; color:var(--ink); font-variant-numeric:tabular-nums; background:var(--paper); }
 @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .an-root{ --an-caution:#e0ab4e; } }
 :root[data-theme="dark"] .an-root{ --an-caution:#e0ab4e; }
 .an-root *{ box-sizing:border-box; }
-.an-bar{ position:sticky; top:0; z-index:30; background:var(--invert-bg); }
-.an-bar-in{ max-width:1080px; margin:0 auto; padding:0 20px; height:52px; display:flex; align-items:center; gap:12px; }
-.an-brand{ font-weight:800; color:var(--invert-ink); font-size:15px; }
-.an-sub{ color:var(--invert-ink-soft); font-size:13px; }
-.an-gap{ flex:1; }
-.an-chip{ font-size:11px; font-weight:700; padding:3px 9px; border-radius:100px; background:rgba(255,255,255,.14); color:var(--invert-ink); }
-.an-back{ color:var(--invert-ink-soft); font-size:13px; font-weight:700; text-decoration:none; }
-.an-shell{ max-width:1080px; margin:0 auto; padding:18px 20px 56px; }
+.an-shell{ max-width:1080px; margin:0 auto; padding:14px 20px 56px; }
+.an-ctx{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:4px 0 14px; border-bottom:1px solid var(--rule); margin-bottom:14px; }
+.an-ctx-back{ font-size:13px; font-weight:700; color:var(--ink-faint); text-decoration:none; }
+.an-ctx-back:hover{ color:var(--accent-text); }
+.an-ctx-title{ font-size:16px; font-weight:800; color:var(--ink); }
+.an-ctx-sub{ font-size:13px; color:var(--ink-faint); }
+.an-chip{ font-size:11px; font-weight:700; padding:3px 9px; border-radius:100px; background:var(--paper-sunk); color:var(--ink-soft); border:1px solid var(--rule); }
 .an-tabs{ display:flex; gap:4px; margin-bottom:16px; overflow-x:auto; }
 .an-tab{ white-space:nowrap; border:1px solid transparent; background:transparent; color:var(--ink-faint); padding:8px 14px; border-radius:10px; font-weight:700; font-size:14px; font-family:inherit; cursor:pointer; }
 .an-tab[aria-selected="true"]{ background:var(--paper); color:var(--ink); border-color:var(--rule); }
@@ -560,11 +555,9 @@ const CSS = `
   .an-cols2{ grid-template-columns:1fr; }
   .an-ww{ grid-template-columns:1fr; }
   .an-kpis{ grid-template-columns:1fr 1fr; }
-  .an-bar-in{ padding:0 14px; }
-  .an-sub{ display:none; }
+  .an-ctx-sub{ display:none; }
   .an-cmp-wrap{ display:none; }
   .an-cmp-cards{ display:block; }
-  .an-tabs{ position:sticky; top:52px; background:var(--paper); z-index:20; padding:6px 0; }
   .an-row{ grid-template-columns:120px 1fr 42px; }
 }
 `;

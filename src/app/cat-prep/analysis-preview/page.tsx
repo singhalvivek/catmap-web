@@ -7,6 +7,7 @@ import { deriveAttemptAnalysis } from "@/lib/analysis";
 import { buildSampleAnalysisInput, SAMPLE_PAPER_SLUG } from "@/constants/analysisSample";
 import { getPyqPaper, pyqPaperLabel } from "@/constants/pyqPapers";
 import AnalysisView from "@/app/cat-prep/daily-dose/challenge/components/AnalysisView";
+import Header from "@/app/cat-prep/components/Header";
 
 export const metadata: Metadata = {
   title: "Mock Analysis — Preview",
@@ -17,5 +18,10 @@ export default function AnalysisPreviewPage() {
   const analysis = deriveAttemptAnalysis(buildSampleAnalysisInput());
   const meta = getPyqPaper(SAMPLE_PAPER_SLUG);
   const label = meta ? pyqPaperLabel(meta) : "CAT 2024 — Slot 1";
-  return <AnalysisView analysis={analysis} paperLabel={label} isSample backHref="/cat-prep/pyq" />;
+  return (
+    <>
+      <Header />
+      <AnalysisView analysis={analysis} paperLabel={label} isSample backHref="/cat-prep/pyq" />
+    </>
+  );
 }

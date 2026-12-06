@@ -9,6 +9,7 @@ import type { AttemptAnalysis } from "@/app/cat-prep/models/analysis";
 import type { DailyTest, DailyChallengeResult } from "@/app/cat-prep/models/dailyChallenge";
 import { getPyqMockResult } from "@/app/cat-prep/lib/pyqMockStore";
 import AnalysisView from "@/app/cat-prep/daily-dose/challenge/components/AnalysisView";
+import Header from "@/app/cat-prep/components/Header";
 
 type Props = {
   paperSlug: string;
@@ -71,6 +72,8 @@ export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel, revie
 
   if (status === "unauthenticated") {
     return (
+      <>
+        <Header />
       <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--paper)" }}>
         <div style={{ maxWidth: 360, textAlign: "center", padding: "32px 24px" }}>
           <h2 className="font-extrabold text-ink" style={{ fontSize: 22, marginBottom: 8 }}>
@@ -87,11 +90,14 @@ export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel, revie
           {authError && <p className="text-wrong-text text-xs mt-3">{authError}</p>}
         </div>
       </div>
+      </>
     );
   }
 
   if (status === "no_result" || !analysis) {
     return (
+      <>
+        <Header />
       <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--paper)" }}>
         <div style={{ maxWidth: 360, textAlign: "center", padding: "32px 24px" }}>
           <h2 className="font-extrabold text-ink" style={{ fontSize: 22, marginBottom: 8 }}>
@@ -109,17 +115,21 @@ export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel, revie
           </Link>
         </div>
       </div>
+      </>
     );
   }
 
   return (
-    <AnalysisView
-      analysis={analysis}
-      paperLabel={paperLabel}
-      backHref="/cat-prep/pyq"
-      reviewHref={`/cat-prep/pyq/${paperSlug}/mock/review`}
-      reviewTest={reviewTest}
-      result={result}
-    />
+    <>
+      <Header />
+      <AnalysisView
+        analysis={analysis}
+        paperLabel={paperLabel}
+        backHref="/cat-prep/pyq"
+        reviewHref={`/cat-prep/pyq/${paperSlug}/mock/review`}
+        reviewTest={reviewTest}
+        result={result}
+      />
+    </>
   );
 }
