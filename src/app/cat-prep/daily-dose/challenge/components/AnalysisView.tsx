@@ -78,11 +78,17 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
     setExpanded(expanded === id ? null : id);
   };
 
-  const ranked = analysis.topics.filter((t) => t.attempted >= 1);
-  const strengths = [...ranked].sort((a, b) => b.accuracy - a.accuracy || b.attempted - a.attempted).slice(0, 3);
+  // Working = topics you got right at least STRONG_PCT of the time; fix next = at most WEAK_PCT.
+  // Only topics you actually attempted, so a skipped topic isn't mislabelled a weakness.
+  const STRONG_PCT = 75;
+  const WEAK_PCT = 40;
+  const strengths = analysis.topics
+    .filter((t) => t.attempted >= 1 && t.accuracy >= STRONG_PCT)
+    .sort((a, b) => b.accuracy - a.accuracy || b.attempted - a.attempted)
+    .slice(0, 4);
   const focus = analysis.topics
-    .filter((t) => t.accuracy < 50 || t.attempted < t.total)
-    .sort((a, b) => a.accuracy - b.accuracy || b.total - b.attempted - (a.total - a.attempted))
+    .filter((t) => t.attempted >= 1 && t.accuracy <= WEAK_PCT)
+    .sort((a, b) => a.accuracy - b.accuracy || b.total - a.total)
     .slice(0, 4);
   const frac = (s: { score: number; totalMarks: number }) => (s.totalMarks > 0 ? s.score / s.totalMarks : 0);
   const bestSection = [...analysis.sections].sort((a, b) => frac(b) - frac(a))[0];
@@ -105,7 +111,12 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
   const renderSolution = (id: string) => {
     const q = questionById.get(id);
     if (!q) return <p className="an-foot">Solution unavailable for this question.</p>;
-    return <QuestionReviewCard question={q} response={responseById.get(id)} questionNumber={qIndex.get(id) ?? 0} />;
+    return (
+      <div className="an-sol">
+        <div className="an-sol-h">Solution · Q{qIndex.get(id)}</div>
+        <QuestionReviewCard question={q} response={responseById.get(id)} questionNumber={qIndex.get(id) ?? 0} />
+      </div>
+    );
   };
   // Without peer data every question is "Unknown" difficulty, so no double-faults or missed-easy
   // can be identified — the Ideal-Net what-if and the difficulty breakdown degrade to a note.
@@ -200,7 +211,7 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
             </div>
 
             <div className="an-card" style={{ marginTop: 14 }}>
-              <h3>What&apos;s working · what to fix</h3>
+              <h3>What&apos;s working · what to fix <span className="an-hint">strong ≥{STRONG_PCT}% · fix ≤{WEAK_PCT}%</span></h3>
               <div className="an-ww">
                 <div>
                   <div className="an-ww-h good">Working</div>
@@ -539,7 +550,9 @@ const CSS = `
 .an-cmp tr.clk{ cursor:pointer; }
 .an-cmp tr.clk:hover td{ background:var(--paper-sunk); }
 .an-cmp tr.open td{ background:var(--paper-sunk); }
-.an-exp td{ padding:0 !important; background:transparent !important; }
+.an-exp td{ padding:0 !important; background:transparent !important; text-align:left !important; }
+.an-sol{ border-left:3px solid var(--accent); padding-left:14px; margin:2px 0 10px; text-align:left; max-width:880px; }
+.an-sol-h{ font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:var(--accent-text); margin-bottom:10px; }
 .an-qcard-btn{ width:100%; text-align:left; background:none; border:0; font:inherit; cursor:pointer; padding:0; color:inherit; }
 .an-exp-m{ margin-top:10px; }
 .an-inline-link{ color:var(--accent-text); font-weight:700; text-decoration:none; }
