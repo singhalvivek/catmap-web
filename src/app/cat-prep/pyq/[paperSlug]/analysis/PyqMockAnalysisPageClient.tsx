@@ -6,18 +6,22 @@ import Link from "next/link";
 import { onAuthStateChanged, signInWithPopup, type User } from "firebase/auth";
 import { auth, googleProvider } from "@/lib/firebase";
 import type { AttemptAnalysis } from "@/app/cat-prep/models/analysis";
+import type { DailyTest, DailyChallengeResult } from "@/app/cat-prep/models/dailyChallenge";
+import { getPyqMockResult } from "@/app/cat-prep/lib/pyqMockStore";
 import AnalysisView from "@/app/cat-prep/daily-dose/challenge/components/AnalysisView";
 
 type Props = {
   paperSlug: string;
   paperLabel: string;
+  reviewTest: DailyTest | null;
 };
 
 type PageStatus = "loading" | "unauthenticated" | "checking" | "no_result" | "ready";
 
-export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel }: Props) {
+export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel, reviewTest }: Props) {
   const [status, setStatus] = useState<PageStatus>("loading");
   const [analysis, setAnalysis] = useState<AttemptAnalysis | null>(null);
+  const [result, setResult] = useState<DailyChallengeResult | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -28,10 +32,12 @@ export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel }: Pro
       }
       setStatus("checking");
       try {
-        const res = await fetch(
-          `/api/pyq/${encodeURIComponent(paperSlug)}/analysis?uid=${encodeURIComponent(nextUser.uid)}`
-        );
+        const [res, storedResult] = await Promise.all([
+          fetch(`/api/pyq/${encodeURIComponent(paperSlug)}/analysis?uid=${encodeURIComponent(nextUser.uid)}`),
+          getPyqMockResult(nextUser.uid, paperSlug),
+        ]);
         const data: AttemptAnalysis | null = res.ok ? await res.json() : null;
+        setResult(storedResult);
         if (data) {
           setAnalysis(data);
           setStatus("ready");
@@ -112,6 +118,8 @@ export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel }: Pro
       paperLabel={paperLabel}
       backHref="/cat-prep/pyq"
       reviewHref={`/cat-prep/pyq/${paperSlug}/mock/review`}
+      reviewTest={reviewTest}
+      result={result}
     />
   );
 }

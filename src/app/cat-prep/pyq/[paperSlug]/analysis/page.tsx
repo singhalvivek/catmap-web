@@ -2,6 +2,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getPyqPaper, pyqPaperLabel } from "@/constants/pyqPapers";
+import { fetchPyqMockReviewTest } from "@/lib/pyqQueries";
 import PyqMockAnalysisPageClient from "./PyqMockAnalysisPageClient";
 
 type Props = { params: Promise<{ paperSlug: string }> };
@@ -20,5 +21,14 @@ export default async function PyqMockAnalysisPage({ params }: Props) {
   const meta = getPyqPaper(paperSlug);
   if (!meta) notFound();
 
-  return <PyqMockAnalysisPageClient paperSlug={paperSlug} paperLabel={pyqPaperLabel(meta)} />;
+  // The solved questions + explanations, so the analysis can show each solution inline.
+  const reviewTest = await fetchPyqMockReviewTest(paperSlug);
+
+  return (
+    <PyqMockAnalysisPageClient
+      paperSlug={paperSlug}
+      paperLabel={pyqPaperLabel(meta)}
+      reviewTest={reviewTest}
+    />
+  );
 }

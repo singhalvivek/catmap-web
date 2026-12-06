@@ -3,10 +3,12 @@
 // with the same pure functions used server-side. Responsive (phone card-stack, desktop tables).
 "use client";
 
-import { useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import Link from "next/link";
 import type { AttemptAnalysis, Quadrant, SelectionLabel } from "../../../models/analysis";
+import type { DailyTest, DailyChallengeResult, Question, QuestionResponse } from "../../../models/dailyChallenge";
 import { estimatePercentile } from "@/constants/catPercentiles";
+import QuestionReviewCard from "./QuestionReviewCard";
 
 type Props = {
   analysis: AttemptAnalysis;
@@ -14,6 +16,8 @@ type Props = {
   backHref?: string;
   reviewHref?: string;
   isSample?: boolean;
+  reviewTest?: DailyTest | null;
+  result?: DailyChallengeResult | null;
 };
 
 const TABS = [
@@ -44,10 +48,48 @@ const fmtMin = (sec: number) => `${Math.round(sec / 60)} min`;
 const fmtClock = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, "0")}`;
 const pctStr = (p: number | null) => (p === null ? "—" : `${p}`);
 
-export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-prep", reviewHref, isSample = false }: Props) {
+export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-prep", reviewHref, isSample = false, reviewTest = null, result = null }: Props) {
   const [tab, setTab] = useState<Tab>("overview");
   const [skipDF, setSkipDF] = useState(false);
   const [addME, setAddME] = useState(false);
+  const [topicFilter, setTopicFilter] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<string | null>(null);
+
+  const questionById = useMemo(() => {
+    const m = new Map<string, Question>();
+    reviewTest?.sections.forEach((s) => s.questions.forEach((q) => m.set(q.questionId, q)));
+    return m;
+  }, [reviewTest]);
+  const responseById = useMemo(() => {
+    const m = new Map<string, QuestionResponse>();
+    result?.sections.forEach((s) => Object.entries(s.responses).forEach(([id, r]) => m.set(id, r)));
+    return m;
+  }, [result]);
+  const canExpand = questionById.size > 0;
+  const qIndex = useMemo(() => new Map(analysis.questions.map((q, i) => [q.questionId, i + 1])), [analysis]);
+
+  const openTopic = (topic: string) => {
+    setTopicFilter(topic);
+    setExpanded(null);
+    setTab("compare");
+  };
+  const toggleExpand = (id: string) => {
+    if (!canExpand) return;
+    setExpanded(expanded === id ? null : id);
+  };
+
+  const ranked = analysis.topics.filter((t) => t.attempted >= 1);
+  const strengths = [...ranked].sort((a, b) => b.accuracy - a.accuracy || b.attempted - a.attempted).slice(0, 3);
+  const focus = analysis.topics
+    .filter((t) => t.accuracy < 50 || t.attempted < t.total)
+    .sort((a, b) => a.accuracy - b.accuracy || b.total - b.attempted - (a.total - a.attempted))
+    .slice(0, 4);
+  const frac = (s: { score: number; totalMarks: number }) => (s.totalMarks > 0 ? s.score / s.totalMarks : 0);
+  const bestSection = [...analysis.sections].sort((a, b) => frac(b) - frac(a))[0];
+  const worstSection = [...analysis.sections].sort((a, b) => frac(a) - frac(b))[0];
+  const quickCorrect = analysis.quadrants.find((q) => q.quadrant === "quick_correct");
+  const slowWrong = analysis.quadrants.find((q) => q.quadrant === "slow_wrong");
+  const shownQuestions = topicFilter ? analysis.questions.filter((q) => q.topic === topicFilter) : analysis.questions;
 
   const { idealNet, timeLeak, quadrants } = analysis;
   const wasteSec = timeLeak.wrongSec + timeLeak.blankSec + timeLeak.overtimeSec;
@@ -59,8 +101,12 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
 
   const quad = (q: Quadrant) => quadrants.find((x) => x.quadrant === q)!;
   const maxTopic = Math.max(1, ...analysis.topics.map((t) => t.total));
-  const fixes = analysis.questions.filter((q) => q.selection === "missed_easy" || q.selection === "double_fault" || q.selection === "unforced_error");
   const sample = analysis.statsCoverage.sampleSize;
+  const renderSolution = (id: string) => {
+    const q = questionById.get(id);
+    if (!q) return <p className="an-foot">Solution unavailable for this question.</p>;
+    return <QuestionReviewCard question={q} response={responseById.get(id)} questionNumber={qIndex.get(id) ?? 0} />;
+  };
   // Without peer data every question is "Unknown" difficulty, so no double-faults or missed-easy
   // can be identified — the Ideal-Net what-if and the difficulty breakdown degrade to a note.
   const hasOpportunity = idealNet.ideal > idealNet.base;
@@ -151,6 +197,33 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
                 )}
                 <button type="button" className="an-link" onClick={() => setTab("strategy")}>Open the Strategy what-if →</button>
               </div>
+            </div>
+
+            <div className="an-card" style={{ marginTop: 14 }}>
+              <h3>What&apos;s working · what to fix</h3>
+              <div className="an-ww">
+                <div>
+                  <div className="an-ww-h good">Working</div>
+                  <p className="an-ww-line">Strongest section <b>{bestSection.name}</b> ({bestSection.score}). {quickCorrect?.count ?? 0} questions quick &amp; correct.</p>
+                  <div className="an-chips">
+                    {strengths.length === 0 && <span className="an-ww-empty">Not enough attempts yet</span>}
+                    {strengths.map((t) => (
+                      <button key={t.topic} type="button" className="an-chip2 good" onClick={() => openTopic(t.topic)}>{t.topic} · {t.accuracy}%</button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <div className="an-ww-h bad">Fix next</div>
+                  <p className="an-ww-line">Weakest section <b>{worstSection.name}</b> ({worstSection.score}). {slowWrong?.count ?? 0} slow &amp; wrong, {slowWrong?.minutes ?? 0} min lost.</p>
+                  <div className="an-chips">
+                    {focus.length === 0 && <span className="an-ww-empty">Nothing glaring</span>}
+                    {focus.map((t) => (
+                      <button key={t.topic} type="button" className="an-chip2 bad" onClick={() => openTopic(t.topic)}>{t.topic} · {t.accuracy}%</button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <p className="an-foot">Tap a topic to see its questions and open each solution.</p>
             </div>
           </>
         )}
@@ -250,12 +323,19 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
           <div className="an-card">
             <h3>Topic mastery <span className="an-hint">this paper · deepens across mocks</span></h3>
             {analysis.topics.map((t) => (
-              <div key={t.topic} className="an-row">
+              <div
+                key={t.topic}
+                className="an-row an-row-btn"
+                role="button"
+                tabIndex={0}
+                onClick={() => openTopic(t.topic)}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openTopic(t.topic); } }}
+              >
                 <div className="rl rl-wide">{t.topic}<small>{t.correct}/{t.attempted} attempted · {t.total} seen</small></div>
                 <div className="track">
                   <div className="fill" style={{ width: `${(t.total / maxTopic) * 100}%`, background: t.accuracy >= 65 ? "var(--correct-text)" : t.accuracy >= 45 ? "var(--an-caution)" : "var(--wrong-text)" }} />
                 </div>
-                <div className="rv">{t.accuracy}%</div>
+                <div className="rv">{t.accuracy}% ›</div>
               </div>
             ))}
             <div className="an-study">
@@ -272,41 +352,69 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
 
         {tab === "compare" && (
           <div className="an-card">
-            <h3>Question analysis <span className="an-hint">your attempt vs the crowd</span></h3>
+            <h3>Question analysis <span className="an-hint">{canExpand ? "tap a row for its solution" : "your attempt vs the crowd"}</span></h3>
+            {topicFilter && (
+              <div className="an-filter">
+                <span>Showing <b>{topicFilter}</b> · {shownQuestions.length}</span>
+                <button type="button" onClick={() => { setTopicFilter(null); setExpanded(null); }}>Clear ✕</button>
+              </div>
+            )}
             <div className="an-cmp-wrap">
               <table className="an-cmp">
                 <thead><tr><th>#</th><th className="l">Topic</th><th>Section</th><th>Marks</th><th>Your time</th><th>Peer avg</th><th>Peer acc.</th><th>Verdict</th></tr></thead>
                 <tbody>
-                  {analysis.questions.map((q, i) => (
-                    <tr key={q.questionId} className={q.selection === "missed_easy" || q.selection === "double_fault" ? "miss" : ""}>
-                      <td className="mono">{i + 1}</td>
-                      <td className="l">{q.topic ?? "—"}</td>
-                      <td>{q.section}</td>
-                      <td className={`num${q.marks < 0 ? " neg" : ""}`}>{q.marks > 0 ? "+" : ""}{q.marks}</td>
-                      <td className={`mono${q.timeSpentSeconds > q.benchmarkSec * 1.5 ? " ot" : ""}`}>{fmtClock(q.timeSpentSeconds)}</td>
-                      <td className="mono">{fmtClock(q.benchmarkSec)}</td>
-                      <td>{q.crowdAccuracy !== null ? `${Math.round(q.crowdAccuracy * 100)}%` : "—"}</td>
-                      <td><span className={`an-tag ${SELECTION_TAG[q.selection].cls}`}>{SELECTION_TAG[q.selection].text}</span></td>
-                    </tr>
-                  ))}
+                  {shownQuestions.map((q) => {
+                    const isOpen = expanded === q.questionId;
+                    const rowCls = `${q.selection === "missed_easy" || q.selection === "double_fault" ? "miss " : ""}${canExpand ? "clk " : ""}${isOpen ? "open" : ""}`.trim();
+                    return (
+                      <Fragment key={q.questionId}>
+                        <tr className={rowCls} onClick={() => toggleExpand(q.questionId)}>
+                          <td className="mono">{canExpand ? (isOpen ? "▾ " : "▸ ") : ""}{qIndex.get(q.questionId)}</td>
+                          <td className="l">{q.topic ?? "—"}</td>
+                          <td>{q.section}</td>
+                          <td className={`num${q.marks < 0 ? " neg" : ""}`}>{q.marks > 0 ? "+" : ""}{q.marks}</td>
+                          <td className={`mono${q.timeSpentSeconds > q.benchmarkSec * 1.5 ? " ot" : ""}`}>{fmtClock(q.timeSpentSeconds)}</td>
+                          <td className="mono">{fmtClock(q.benchmarkSec)}</td>
+                          <td>{q.crowdAccuracy !== null ? `${Math.round(q.crowdAccuracy * 100)}%` : "—"}</td>
+                          <td><span className={`an-tag ${SELECTION_TAG[q.selection].cls}`}>{SELECTION_TAG[q.selection].text}</span></td>
+                        </tr>
+                        {isOpen && canExpand && (
+                          <tr className="an-exp"><td colSpan={8}>{renderSolution(q.questionId)}</td></tr>
+                        )}
+                      </Fragment>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
             <div className="an-cmp-cards">
-              <p className="an-cards-lead">{fixes.length} clearest fixes</p>
-              {fixes.map((q) => (
-                <div key={q.questionId} className={`an-qcard${q.selection === "missed_easy" || q.selection === "double_fault" ? " miss" : ""}`}>
-                  <div className="top"><span>{q.topic ?? "—"} · {q.section}</span><span className={`an-tag ${SELECTION_TAG[q.selection].cls}`}>{SELECTION_TAG[q.selection].text}</span></div>
-                  <div className="met">
-                    <span>Marks<b className={q.marks < 0 ? "neg" : ""}>{q.marks > 0 ? "+" : ""}{q.marks}</b></span>
-                    <span>Your time<b>{fmtClock(q.timeSpentSeconds)}</b></span>
-                    <span>Peer acc.<b>{q.crowdAccuracy !== null ? `${Math.round(q.crowdAccuracy * 100)}%` : "—"}</b></span>
+              {shownQuestions.map((q) => {
+                const isOpen = expanded === q.questionId;
+                return (
+                  <div key={q.questionId} className={`an-qcard${q.selection === "missed_easy" || q.selection === "double_fault" ? " miss" : ""}`}>
+                    <div
+                      className="an-qcard-btn"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => toggleExpand(q.questionId)}
+                      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleExpand(q.questionId); } }}
+                    >
+                      <div className="top"><span>Q{qIndex.get(q.questionId)} · {q.topic ?? "—"} · {q.section}</span><span className={`an-tag ${SELECTION_TAG[q.selection].cls}`}>{SELECTION_TAG[q.selection].text}</span></div>
+                      <div className="met">
+                        <span>Marks<b className={q.marks < 0 ? "neg" : ""}>{q.marks > 0 ? "+" : ""}{q.marks}</b></span>
+                        <span>Your time<b>{fmtClock(q.timeSpentSeconds)}</b></span>
+                        <span>Peer acc.<b>{q.crowdAccuracy !== null ? `${Math.round(q.crowdAccuracy * 100)}%` : "—"}</b></span>
+                      </div>
+                    </div>
+                    {isOpen && canExpand && <div className="an-exp-m">{renderSolution(q.questionId)}</div>}
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
-            <p className="an-foot">Red = the crowd got it and you didn&apos;t — your fastest fixes. Peer columns show a note until enough takers exist, never a fabricated number.</p>
-            {reviewHref && <div style={{ marginTop: 14 }}><Link href={reviewHref} className="an-link">Review every answer →</Link></div>}
+            <p className="an-foot">
+              {canExpand ? "Tap any question to open its full solution right here." : "Solutions open here once your attempt is loaded."}
+              {reviewHref && <> Or <Link href={reviewHref} className="an-inline-link">the full one-by-one review →</Link></>}
+            </p>
           </div>
         )}
       </div>
@@ -415,8 +523,29 @@ const CSS = `
 .an-qcard .met{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; font-size:12px; margin-top:8px; }
 .an-qcard .met b{ display:block; font-size:14px; margin-top:1px; }
 .an-qcard .met b.neg{ color:var(--wrong-text); }
+.an-ww{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.an-ww-h{ font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; margin-bottom:6px; }
+.an-ww-h.good{ color:var(--correct-text); } .an-ww-h.bad{ color:var(--wrong-text); }
+.an-ww-line{ font-size:13px; color:var(--ink-soft); margin:0 0 10px; line-height:1.5; }
+.an-chips{ display:flex; flex-wrap:wrap; gap:7px; }
+.an-chip2{ font-size:12.5px; font-weight:700; padding:5px 11px; border-radius:100px; border:1px solid var(--rule); background:var(--paper-sunk); color:var(--ink); font-family:inherit; cursor:pointer; }
+.an-chip2.good{ background:var(--correct-wash); color:var(--correct-text); border-color:var(--correct-text); }
+.an-chip2.bad{ background:var(--wrong-wash); color:var(--wrong-text); border-color:var(--wrong-text); }
+.an-ww-empty{ font-size:12.5px; color:var(--ink-faint); }
+.an-row-btn{ display:grid; width:100%; text-align:left; background:none; border:0; border-bottom:1px solid var(--line-2,var(--rule)); font:inherit; cursor:pointer; padding:8px 0; }
+.an-row-btn:hover .rl{ color:var(--accent-text); }
+.an-filter{ display:flex; align-items:center; gap:10px; font-size:13px; background:var(--paper-sunk); border:1px solid var(--rule); border-radius:10px; padding:8px 12px; margin-bottom:12px; }
+.an-filter button{ margin-left:auto; background:none; border:0; color:var(--accent-text); font-weight:700; font-family:inherit; cursor:pointer; font-size:12.5px; }
+.an-cmp tr.clk{ cursor:pointer; }
+.an-cmp tr.clk:hover td{ background:var(--paper-sunk); }
+.an-cmp tr.open td{ background:var(--paper-sunk); }
+.an-exp td{ padding:0 !important; background:transparent !important; }
+.an-qcard-btn{ width:100%; text-align:left; background:none; border:0; font:inherit; cursor:pointer; padding:0; color:inherit; }
+.an-exp-m{ margin-top:10px; }
+.an-inline-link{ color:var(--accent-text); font-weight:700; text-decoration:none; }
 @media (max-width:640px){
   .an-cols2{ grid-template-columns:1fr; }
+  .an-ww{ grid-template-columns:1fr; }
   .an-kpis{ grid-template-columns:1fr 1fr; }
   .an-bar-in{ padding:0 14px; }
   .an-sub{ display:none; }
