@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
   User,
   onAuthStateChanged,
@@ -60,12 +61,13 @@ export default function Header() {
           <ThemeToggle />
           {user ? (
             <>
-              <span
+              <Link
+                href="/cat-prep/profile"
                 className="hidden sm:block truncate"
-                style={{ fontSize: 13, color: "var(--ink-soft)", maxWidth: 160 }}
+                style={{ fontSize: 13, color: "var(--ink-soft)", maxWidth: 160, textDecoration: "none" }}
               >
                 {user.displayName ?? user.email ?? "Signed in"}
-              </span>
+              </Link>
               <button type="button" onClick={handleSignOut} className="site-header__auth">
                 Sign out
               </button>
