@@ -12,19 +12,23 @@ export default function ComprehensionBlock({
     <div
       style={{
         background: "var(--paper-sunk)",
-        border: "1.5px solid var(--rule-firm)",
-        padding: "16px 18px",
-        marginBottom: 20,
+        border: "1px solid var(--rule)",
+        borderLeft: "3px solid var(--rule-firm)",
+        borderRadius: 8,
+        padding: "16px 20px",
+        marginBottom: 18,
+        textAlign: "left",
       }}
     >
       <span
-        className="font-bold ed-muted"
+        className="font-bold"
         style={{
-          fontSize: 10,
-          letterSpacing: "0.5px",
+          fontSize: 10.5,
+          letterSpacing: "0.6px",
           textTransform: "uppercase",
+          color: "var(--accent-text)",
           display: "block",
-          marginBottom: 10,
+          marginBottom: 12,
         }}
       >
         Passage
@@ -39,11 +43,11 @@ export default function ComprehensionBlock({
           <p
             key={key}
             style={{
-              fontSize: 14,
-              color: "var(--ink-soft)",
-              lineHeight: 1.85,
-              margin: 0,
-              marginBottom: 12,
+              fontSize: 14.5,
+              color: "var(--ink)",
+              lineHeight: 1.8,
+              margin: "0 0 12px",
+              textAlign: "left",
               whiteSpace: "pre-line",
             }}
           >
