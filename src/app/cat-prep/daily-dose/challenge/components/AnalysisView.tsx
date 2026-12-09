@@ -5,9 +5,10 @@
 
 import { Fragment, useMemo, useState } from "react";
 import Link from "next/link";
-import type { AttemptAnalysis, Quadrant, SelectionLabel } from "../../../models/analysis";
+import type { AttemptAnalysis, Quadrant, SelectionLabel, MistakeClass, MockTrendPoint } from "../../../models/analysis";
 import type { DailyTest, DailyChallengeResult, Question, QuestionResponse } from "../../../models/dailyChallenge";
 import { estimatePercentile } from "@/constants/catPercentiles";
+import { getPyqPaper, pyqPaperLabel } from "@/constants/pyqPapers";
 import QuestionReviewCard from "./QuestionReviewCard";
 
 type Props = {
@@ -18,6 +19,7 @@ type Props = {
   isSample?: boolean;
   reviewTest?: DailyTest | null;
   result?: DailyChallengeResult | null;
+  trend?: MockTrendPoint[];
 };
 
 const TABS = [
@@ -25,6 +27,7 @@ const TABS = [
   ["strategy", "Strategy"],
   ["topics", "Topics"],
   ["compare", "Compare"],
+  ["progress", "Progress"],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
@@ -44,15 +47,24 @@ const SELECTION_TAG: Record<SelectionLabel, { text: string; cls: string }> = {
   well_left: { text: "Well left", cls: "y" },
 };
 
+const MISTAKE_META: Record<MistakeClass, { label: string; hint: string }> = {
+  silly: { label: "Silly / careless", hint: "fast + wrong on an easy question" },
+  conceptual: { label: "Conceptual", hint: "wrong on a hard topic — needs study" },
+  time: { label: "Time", hint: "over-time, then wrong" },
+  selection: { label: "Selection", hint: "left an easy one you'd likely have got" },
+};
+const MISTAKE_ORDER: MistakeClass[] = ["silly", "conceptual", "time", "selection"];
+
 const fmtMin = (sec: number) => `${Math.round(sec / 60)} min`;
 const fmtClock = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, "0")}`;
 const pctStr = (p: number | null) => (p === null ? "—" : `${p}`);
 
-export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-prep", reviewHref, isSample = false, reviewTest = null, result = null }: Props) {
+export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-prep", reviewHref, isSample = false, reviewTest = null, result = null, trend = [] }: Props) {
   const [tab, setTab] = useState<Tab>("overview");
   const [skipDF, setSkipDF] = useState(false);
   const [addME, setAddME] = useState(false);
   const [topicFilter, setTopicFilter] = useState<string | null>(null);
+  const [mistakeFilter, setMistakeFilter] = useState<MistakeClass | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
 
   const questionById = useMemo(() => {
@@ -70,8 +82,20 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
 
   const openTopic = (topic: string) => {
     setTopicFilter(topic);
+    setMistakeFilter(null);
     setExpanded(null);
     setTab("compare");
+  };
+  const openMistake = (cls: MistakeClass) => {
+    setMistakeFilter(cls);
+    setTopicFilter(null);
+    setExpanded(null);
+    setTab("compare");
+  };
+  const clearFilters = () => {
+    setTopicFilter(null);
+    setMistakeFilter(null);
+    setExpanded(null);
   };
   const toggleExpand = (id: string) => {
     if (!canExpand) return;
@@ -95,7 +119,15 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
   const worstSection = [...analysis.sections].sort((a, b) => frac(a) - frac(b))[0];
   const quickCorrect = analysis.quadrants.find((q) => q.quadrant === "quick_correct");
   const slowWrong = analysis.quadrants.find((q) => q.quadrant === "slow_wrong");
-  const shownQuestions = topicFilter ? analysis.questions.filter((q) => q.topic === topicFilter) : analysis.questions;
+  const shownQuestions = analysis.questions.filter(
+    (q) => (!topicFilter || q.topic === topicFilter) && (!mistakeFilter || q.mistake === mistakeFilter)
+  );
+  const mistakeRows = MISTAKE_ORDER.map((cls) => {
+    const list = analysis.questions.filter((q) => q.mistake === cls);
+    const recoverable = list.reduce((s, q) => s + (q.outcome === "wrong" ? 3 - q.marks : 3), 0);
+    return { cls, count: list.length, recoverable };
+  }).filter((r) => r.count > 0);
+  const dominantMistake = [...mistakeRows].sort((a, b) => b.recoverable - a.recoverable)[0];
 
   const { idealNet, timeLeak, quadrants } = analysis;
   const wasteSec = timeLeak.wrongSec + timeLeak.blankSec + timeLeak.overtimeSec;
@@ -327,6 +359,31 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
                 )}
               </div>
             </div>
+
+            <div className="an-card" style={{ marginTop: 14 }}>
+              <h3>Mistake breakdown <span className="an-hint">where your marks leaked</span></h3>
+              {mistakeRows.length === 0 ? (
+                <p className="an-foot">No wrong or missed-easy questions to classify — a clean run on what you attempted.</p>
+              ) : (
+                <>
+                  {mistakeRows.map((r) => (
+                    <div
+                      key={r.cls}
+                      className="an-mrow an-row-btn"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => openMistake(r.cls)}
+                      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openMistake(r.cls); } }}
+                    >
+                      <span className="an-m-label">{MISTAKE_META[r.cls].label}<small>{MISTAKE_META[r.cls].hint}</small></span>
+                      <span className="an-m-count">{r.count} Q</span>
+                      <span className="an-m-marks">{r.recoverable} marks ›</span>
+                    </div>
+                  ))}
+                  {dominantMistake && <p className="an-foot">Biggest leak: <b>{MISTAKE_META[dominantMistake.cls].label}</b> — {dominantMistake.recoverable} recoverable marks. Tap a type to review those questions.</p>}
+                </>
+              )}
+            </div>
           </>
         )}
 
@@ -369,10 +426,10 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
         {tab === "compare" && (
           <div className="an-card">
             <h3>Question analysis <span className="an-hint">{canExpand ? "tap a row for its solution" : "your attempt vs the crowd"}</span></h3>
-            {topicFilter && (
+            {(topicFilter || mistakeFilter) && (
               <div className="an-filter">
-                <span>Showing <b>{topicFilter}</b> · {shownQuestions.length}</span>
-                <button type="button" onClick={() => { setTopicFilter(null); setExpanded(null); }}>Clear ✕</button>
+                <span>Showing <b>{topicFilter ?? (mistakeFilter ? MISTAKE_META[mistakeFilter].label : "")}</b> · {shownQuestions.length}</span>
+                <button type="button" onClick={clearFilters}>Clear ✕</button>
               </div>
             )}
             <div className="an-cmp-wrap">
@@ -433,6 +490,33 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
             </p>
           </div>
         )}
+
+        {tab === "progress" && (() => {
+          const points = trend;
+          const paperName = (slug: string) => { const m = getPyqPaper(slug); return m ? pyqPaperLabel(m) : slug; };
+          const recent = [...points].reverse();
+          const first = points[0];
+          const last = points[points.length - 1];
+          return (
+            <div className="an-card">
+              <h3>Your mocks over time <span className="an-hint">{points.length} with analysis</span></h3>
+              {points.length === 0 && <p className="an-foot">Take a few mocks and your score, accuracy and time-waste will trend here.</p>}
+              {points.length >= 2 && first && last && (
+                <p className="an-sentence" style={{ marginTop: 0 }}>
+                  Net <b>{first.net} → {last.net}</b> over {points.length} mocks {last.net > first.net ? "↑" : last.net < first.net ? "↓" : "→"} · accuracy {first.accuracy}% → {last.accuracy}% · time wasted {first.wastePct}% → {last.wastePct}%
+                </p>
+              )}
+              {recent.map((p) => (
+                <div key={p.completedAt + p.paperSlug} className={`an-trow${p.paperSlug === analysis.paperSlug ? " cur" : ""}`}>
+                  <div className="an-t-name">{paperName(p.paperSlug)}{p.paperSlug === analysis.paperSlug ? " · this mock" : ""}<small>{p.accuracy}% accuracy · {p.wastePct}% wasted{p.percentile !== null ? ` · ≈${p.percentile} %ile` : ""}</small></div>
+                  <div className="track"><div className="fill" style={{ width: `${Math.round((p.net / p.totalMarks) * 100)}%`, background: "var(--accent)" }} /></div>
+                  <div className="rv">{p.net}</div>
+                </div>
+              ))}
+              {points.length > 0 && <p className="an-foot">One mock is noisy — this sharpens across many. Bar is net score out of the paper total.</p>}
+            </div>
+          );
+        })()}
       </div>
     </div>
   );
@@ -549,6 +633,15 @@ const CSS = `
 .an-ww-empty{ font-size:12.5px; color:var(--ink-faint); }
 .an-skip{ margin-top:16px; padding-top:14px; border-top:1px solid var(--rule); }
 .an-skip-h{ font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-faint); margin-bottom:10px; }
+.an-mrow{ grid-template-columns:1fr auto auto; align-items:center; gap:14px; padding:10px 0; }
+.an-m-label{ font-size:14px; font-weight:640; }
+.an-m-label small{ display:block; font-weight:500; font-size:11.5px; color:var(--ink-faint); }
+.an-m-count{ font-size:13px; color:var(--ink-faint); font-weight:700; }
+.an-m-marks{ font-size:13.5px; font-weight:800; color:var(--wrong-text); white-space:nowrap; }
+.an-trow{ display:grid; grid-template-columns:1.3fr 1fr 44px; align-items:center; gap:14px; padding:10px 0; border-bottom:1px solid var(--rule); }
+.an-trow.cur{ background:var(--paper-sunk); border-radius:8px; padding:10px; }
+.an-t-name{ font-size:13.5px; font-weight:640; }
+.an-t-name small{ display:block; font-weight:500; font-size:11.5px; color:var(--ink-faint); }
 .an-row-btn{ display:grid; width:100%; text-align:left; background:none; border:0; border-bottom:1px solid var(--line-2,var(--rule)); font:inherit; cursor:pointer; padding:8px 0; }
 .an-row-btn:hover .rl{ color:var(--accent-text); }
 .an-filter{ display:flex; align-items:center; gap:10px; font-size:13px; background:var(--paper-sunk); border:1px solid var(--rule); border-radius:10px; padding:8px 12px; margin-bottom:12px; }

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { onAuthStateChanged, signInWithPopup, type User } from "firebase/auth";
 import { auth, googleProvider } from "@/lib/firebase";
-import type { AttemptAnalysis } from "@/app/cat-prep/models/analysis";
+import type { AttemptAnalysis, MockTrendPoint } from "@/app/cat-prep/models/analysis";
 import type { DailyTest, DailyChallengeResult } from "@/app/cat-prep/models/dailyChallenge";
 import { getPyqMockResult } from "@/app/cat-prep/lib/pyqMockStore";
 import AnalysisView from "@/app/cat-prep/daily-dose/challenge/components/AnalysisView";
@@ -23,6 +23,7 @@ export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel, revie
   const [status, setStatus] = useState<PageStatus>("loading");
   const [analysis, setAnalysis] = useState<AttemptAnalysis | null>(null);
   const [result, setResult] = useState<DailyChallengeResult | null>(null);
+  const [trend, setTrend] = useState<MockTrendPoint[]>([]);
   const [authError, setAuthError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -33,12 +34,14 @@ export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel, revie
       }
       setStatus("checking");
       try {
-        const [res, storedResult] = await Promise.all([
+        const [res, storedResult, trendRes] = await Promise.all([
           fetch(`/api/pyq/${encodeURIComponent(paperSlug)}/analysis?uid=${encodeURIComponent(nextUser.uid)}`),
           getPyqMockResult(nextUser.uid, paperSlug),
+          fetch(`/api/pyq/mock/trend?uid=${encodeURIComponent(nextUser.uid)}`),
         ]);
         const data: AttemptAnalysis | null = res.ok ? await res.json() : null;
         setResult(storedResult);
+        setTrend(trendRes.ok ? await trendRes.json() : []);
         if (data) {
           setAnalysis(data);
           setStatus("ready");
@@ -129,6 +132,7 @@ export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel, revie
         reviewHref={`/cat-prep/pyq/${paperSlug}/mock/review`}
         reviewTest={reviewTest}
         result={result}
+        trend={trend}
       />
     </>
   );

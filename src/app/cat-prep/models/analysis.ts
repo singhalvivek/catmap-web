@@ -121,6 +121,17 @@ export type AttemptAnalysis = {
   statsCoverage: { withStats: number; total: number; sampleSize: number | null };
 };
 
+// One point in a user's mock history, read from each attempt's stored analysis block.
+export type MockTrendPoint = {
+  paperSlug: string;
+  completedAt: string; // ISO
+  net: number;
+  totalMarks: number;
+  accuracy: number;
+  percentile: number | null;
+  wastePct: number;
+};
+
 // The normalized input the pure deriver consumes — decoupled from how the attempt is stored,
 // so it can be built from a graded Mongo attempt or from sample data in a test or preview.
 export type AnalysisQuestionInput = {

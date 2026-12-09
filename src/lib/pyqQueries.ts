@@ -26,7 +26,7 @@ import type {
   QuestionResponse,
   SectionResult,
 } from "@/app/cat-prep/models/dailyChallenge";
-import type { AnalysisInput, AttemptAnalysis } from "@/app/cat-prep/models/analysis";
+import type { AnalysisInput, AttemptAnalysis, MockTrendPoint } from "@/app/cat-prep/models/analysis";
 import { deriveAttemptAnalysis } from "./analysis";
 import { fetchQuestionStats } from "./questionStats";
 
@@ -605,6 +605,37 @@ export async function fetchOrComputePyqMockAnalysis(
     await db.collection(ATTEMPTS_COLLECTION).updateOne({ _id: doc._id }, { $set: { analysis } });
   }
   return analysis;
+}
+
+/**
+ * A user's mock history as a trend, one point per attempt that carries an analysis block,
+ * oldest first. Read straight from the stored analysis, so it's a cheap projection.
+ */
+export async function fetchUserMockTrend(uid: string): Promise<MockTrendPoint[]> {
+  const db = await getDb();
+  const docs = await db
+    .collection<{ paperSlug: string; createdAt: Date; analysis?: AttemptAnalysis | null }>(ATTEMPTS_COLLECTION)
+    .find({ userId: uid, analysis: { $ne: null } }, { projection: { paperSlug: 1, createdAt: 1, analysis: 1 } })
+    .sort({ createdAt: 1 })
+    .toArray();
+
+  const points: MockTrendPoint[] = [];
+  for (const d of docs) {
+    const a = d.analysis;
+    if (!a) continue;
+    const wasteSec = a.timeLeak.wrongSec + a.timeLeak.blankSec + a.timeLeak.overtimeSec;
+    const wastePct = a.timeLeak.totalSec > 0 ? Math.round((wasteSec / a.timeLeak.totalSec) * 100) : 0;
+    points.push({
+      paperSlug: d.paperSlug,
+      completedAt: (d.createdAt instanceof Date ? d.createdAt : new Date(d.createdAt)).toISOString(),
+      net: a.net,
+      totalMarks: a.totalMarks,
+      accuracy: a.accuracy,
+      percentile: a.percentile,
+      wastePct,
+    });
+  }
+  return points;
 }
 
 /**
