@@ -26,6 +26,9 @@ import type {
   QuestionResponse,
   SectionResult,
 } from "@/app/cat-prep/models/dailyChallenge";
+import type { AnalysisInput, AttemptAnalysis, MockTrendPoint } from "@/app/cat-prep/models/analysis";
+import { deriveAttemptAnalysis } from "./analysis";
+import { fetchQuestionStats } from "./questionStats";
 
 const SECTION_ORDER: PyqSection[] = ["VARC", "DILR", "QA"];
 
@@ -394,6 +397,50 @@ export async function fetchPyqMockReviewTest(paperSlug: string): Promise<DailyTe
   return { testId: paperSlug, sections };
 }
 
+// Builds the derived analysis for a graded attempt by joining each question's response with its
+// crowd stats (topic from the question doc, difficulty/peer data from question_stats). Defensive:
+// a stats-layer failure must never fail grading, so it returns null and the UI falls back.
+async function computeAttemptAnalysis(
+  paperSlug: string,
+  questionDocs: PyqQuestionDoc[],
+  sections: SectionResult[],
+  totalTimeSeconds: number
+): Promise<AttemptAnalysis | null> {
+  try {
+    const responseById = new Map<string, QuestionResponse>();
+    for (const sec of sections) {
+      for (const [qid, resp] of Object.entries(sec.responses)) responseById.set(qid, resp);
+    }
+    const stats = await fetchQuestionStats(questionDocs.map((d) => d._id.toString()));
+    const input: AnalysisInput = {
+      paperSlug,
+      totalTimeSeconds,
+      questions: questionDocs.flatMap((d) => {
+        const qid = d._id.toString();
+        const resp = responseById.get(qid);
+        if (!resp) return [];
+        return [
+          {
+            questionId: qid,
+            section: d.section,
+            type: d.type,
+            topic: d.topics?.[0]?.name ?? null,
+            given: resp.given,
+            correct: resp.correct,
+            marks: resp.marks,
+            timeSpentSeconds: resp.timeSpentSeconds,
+            stats: stats[qid],
+          },
+        ];
+      }),
+    };
+    return deriveAttemptAnalysis(input);
+  } catch (err) {
+    console.error("[pyqQueries] analysis computation failed:", err);
+    return null;
+  }
+}
+
 /**
  * Grades the user's mock-test answers (+3/-1 MCQ, +3/0 TITA, matching real CAT
  * marking), saves the attempt, and returns the full result. Throws if an attempt
@@ -479,6 +526,8 @@ export async function gradeAndSavePyqMockAttempt(params: {
     sections,
   };
 
+  const analysis = await computeAttemptAnalysis(paperSlug, questionDocs, sections, totalTimeSeconds);
+
   await db.collection(ATTEMPTS_COLLECTION).insertOne({
     paperSlug,
     userId: uid,
@@ -488,6 +537,7 @@ export async function gradeAndSavePyqMockAttempt(params: {
     totalTimeSeconds,
     createdAt: completedAt,
     result: { ...result, completedAt: completedAt.toISOString() },
+    analysis,
   });
 
   return result;
@@ -507,6 +557,85 @@ export async function getStoredPyqMockResult(
   if (!doc) return null;
 
   return { ...doc.result, completedAt: new Date(doc.result.completedAt) };
+}
+
+/**
+ * Retrieves the stored analysis block for a submitted attempt, or null — for a paper the user
+ * has not attempted, or an attempt graded before the analysis block existed (those are filled
+ * in by scripts/backfill-analysis.mjs).
+ */
+export async function getStoredPyqMockAnalysis(
+  uid: string,
+  paperSlug: string
+): Promise<AttemptAnalysis | null> {
+  const db = await getDb();
+  const doc = await db
+    .collection<{ analysis?: AttemptAnalysis | null }>(ATTEMPTS_COLLECTION)
+    .findOne({ paperSlug, userId: uid }, { projection: { analysis: 1 } });
+  return doc?.analysis ?? null;
+}
+
+/**
+ * Returns the analysis for a user's attempt, computing and caching it on first view for attempts
+ * graded before the analysis block existed (lazy backfill). Null if the paper is not attempted.
+ */
+export async function fetchOrComputePyqMockAnalysis(
+  uid: string,
+  paperSlug: string
+): Promise<AttemptAnalysis | null> {
+  const db = await getDb();
+  const doc = await db
+    .collection<{ _id: ObjectId; analysis?: AttemptAnalysis | null; result: SerializedDailyChallengeResult }>(ATTEMPTS_COLLECTION)
+    .findOne({ paperSlug, userId: uid });
+  if (!doc) return null;
+  if (doc.analysis) return doc.analysis;
+
+  const questionDocs = await db
+    .collection<PyqQuestionDoc>(QUESTIONS_COLLECTION)
+    .find({ paperSlug })
+    .sort({ questionNumber: 1 })
+    .toArray();
+  const analysis = await computeAttemptAnalysis(
+    paperSlug,
+    questionDocs,
+    doc.result.sections,
+    doc.result.totalTimeSeconds
+  );
+  if (analysis) {
+    await db.collection(ATTEMPTS_COLLECTION).updateOne({ _id: doc._id }, { $set: { analysis } });
+  }
+  return analysis;
+}
+
+/**
+ * A user's mock history as a trend, one point per attempt that carries an analysis block,
+ * oldest first. Read straight from the stored analysis, so it's a cheap projection.
+ */
+export async function fetchUserMockTrend(uid: string): Promise<MockTrendPoint[]> {
+  const db = await getDb();
+  const docs = await db
+    .collection<{ paperSlug: string; createdAt: Date; analysis?: AttemptAnalysis | null }>(ATTEMPTS_COLLECTION)
+    .find({ userId: uid, analysis: { $ne: null } }, { projection: { paperSlug: 1, createdAt: 1, analysis: 1 } })
+    .sort({ createdAt: 1 })
+    .toArray();
+
+  const points: MockTrendPoint[] = [];
+  for (const d of docs) {
+    const a = d.analysis;
+    if (!a) continue;
+    const wasteSec = a.timeLeak.wrongSec + a.timeLeak.blankSec + a.timeLeak.overtimeSec;
+    const wastePct = a.timeLeak.totalSec > 0 ? Math.round((wasteSec / a.timeLeak.totalSec) * 100) : 0;
+    points.push({
+      paperSlug: d.paperSlug,
+      completedAt: (d.createdAt instanceof Date ? d.createdAt : new Date(d.createdAt)).toISOString(),
+      net: a.net,
+      totalMarks: a.totalMarks,
+      accuracy: a.accuracy,
+      percentile: a.percentile,
+      wastePct,
+    });
+  }
+  return points;
 }
 
 /**
