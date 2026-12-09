@@ -130,6 +130,10 @@ export type MockTrendPoint = {
   accuracy: number;
   percentile: number | null;
   wastePct: number;
+  totalTimeSeconds: number;
+  attempted: number;
+  avgSecPerQ: number; // total time / questions attempted
+  sections: { name: string; accuracy: number }[]; // per-section accuracy %
 };
 
 // The normalized input the pure deriver consumes — decoupled from how the attempt is stored,
