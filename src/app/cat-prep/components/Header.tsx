@@ -18,7 +18,9 @@ export default function Header() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const prevUser = useRef<User | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
@@ -32,6 +34,15 @@ export default function Header() {
     });
     return () => unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [menuOpen]);
 
   const handleGoogleSignIn = async () => {
     setAuthError(null);
@@ -54,24 +65,45 @@ export default function Header() {
 
   return (
     <header className="site-header">
+      <style>{`
+.hdr-user{ position:relative; }
+.hdr-trigger{ display:flex; align-items:center; gap:4px; background:none; border:0; font:inherit; cursor:pointer; color:var(--ink-soft); font-size:13px; font-weight:600; }
+.hdr-name{ max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.hdr-menu{ display:none; position:absolute; right:0; top:100%; padding-top:8px; z-index:60; }
+.hdr-user:hover .hdr-menu, .hdr-user.open .hdr-menu{ display:block; }
+.hdr-menu-box{ background:var(--paper); border:1px solid var(--rule); border-radius:12px; box-shadow:0 8px 28px rgba(0,0,0,.14); min-width:160px; padding:6px; }
+.hdr-item{ display:block; width:100%; text-align:left; padding:9px 12px; border-radius:8px; background:none; border:0; font:inherit; font-size:14px; font-weight:600; color:var(--ink); cursor:pointer; text-decoration:none; }
+.hdr-item:hover{ background:var(--paper-sunk); }
+@media (max-width:480px){ .hdr-name{ max-width:92px; } }
+`}</style>
       <div className="ed-shell site-header__bar">
         <Wordmark size="sm" />
 
         <div className="flex items-center gap-3">
           <ThemeToggle />
           {user ? (
-            <>
-              <Link
-                href="/cat-prep/profile"
-                className="hidden sm:block truncate"
-                style={{ fontSize: 13, color: "var(--ink-soft)", maxWidth: 160, textDecoration: "none" }}
+            <div className={`hdr-user${menuOpen ? " open" : ""}`} ref={menuRef}>
+              <button
+                type="button"
+                className="hdr-trigger"
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen((o) => !o)}
               >
-                {user.displayName ?? user.email ?? "Signed in"}
-              </Link>
-              <button type="button" onClick={handleSignOut} className="site-header__auth">
-                Sign out
+                <span className="hdr-name">{user.displayName ?? user.email ?? "Account"}</span>
+                <span aria-hidden="true">▾</span>
               </button>
-            </>
+              <div className="hdr-menu" role="menu">
+                <div className="hdr-menu-box">
+                  <Link href="/cat-prep/profile" className="hdr-item" role="menuitem" onClick={() => setMenuOpen(false)}>
+                    Profile
+                  </Link>
+                  <button type="button" className="hdr-item" role="menuitem" onClick={() => { setMenuOpen(false); handleSignOut(); }}>
+                    Sign out
+                  </button>
+                </div>
+              </div>
+            </div>
           ) : (
             <button
               type="button"

@@ -180,6 +180,25 @@ export default function ResultView({
           </div>
         )}
 
+        <div
+          style={{
+            textAlign: "center",
+            marginBottom: 20,
+            padding: "12px 16px",
+            background: "var(--paper-sunk)",
+            border: "1px solid var(--rule)",
+            borderRadius: 12,
+          }}
+        >
+          <Link
+            href="/cat-prep/profile"
+            className="font-bold"
+            style={{ color: "var(--accent-text)", fontSize: 13.5, textDecoration: "none" }}
+          >
+            See this in your progress — open your profile →
+          </Link>
+        </div>
+
         <div style={{ textAlign: "center" }}>
           <Link
             href={backHref}
