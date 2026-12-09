@@ -633,6 +633,13 @@ export async function fetchUserMockTrend(uid: string): Promise<MockTrendPoint[]>
       accuracy: a.accuracy,
       percentile: a.percentile,
       wastePct,
+      totalTimeSeconds: a.totalTimeSeconds,
+      attempted: a.attempted,
+      avgSecPerQ: a.attempted > 0 ? Math.round(a.totalTimeSeconds / a.attempted) : 0,
+      sections: a.sections.map((s) => {
+        const att = s.correct + s.wrong;
+        return { name: s.name, accuracy: att > 0 ? Math.round((s.correct / att) * 100) : 0 };
+      }),
     });
   }
   return points;

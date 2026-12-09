@@ -131,6 +131,16 @@ export default function ProfileDashboard() {
   const paperName = (slug: string) => { const m = getPyqPaper(slug); return m ? pyqPaperLabel(m) : slug; };
   const recentTrend = [...trend].reverse();
 
+  // ---- performance-over-time line charts (trend is chronological, oldest first) ----
+  const cW = 560, cH = 110, cpad = 10;
+  const cxAt = (i: number, n: number) => (n <= 1 ? cW / 2 : cpad + (i / (n - 1)) * (cW - 2 * cpad));
+  const cyAt = (v: number, max: number) => cH - cpad - (Math.min(v, max) / Math.max(1, max)) * (cH - 2 * cpad);
+  const lineStr = (vals: number[], max: number) => vals.map((v, i) => `${cxAt(i, vals.length).toFixed(1)},${cyAt(v, max).toFixed(1)}`).join(" ");
+  const sectionNames = [...new Set(trend.flatMap((m) => m.sections.map((s) => s.name)))];
+  const sectionPalette = ["var(--accent)", "#7c6cf0", "#e08b2f", "#d14d7a"];
+  const secColor = (name: string, i: number) => ({ VARC: "var(--accent)", DILR: "#7c6cf0", QA: "#e08b2f" } as Record<string, string>)[name] ?? sectionPalette[i % sectionPalette.length];
+  const maxPace = Math.max(120, ...trend.map((m) => m.avgSecPerQ));
+
   return (
     <>
       <Header />
@@ -208,6 +218,45 @@ export default function ProfileDashboard() {
             ))}
           </div>
 
+          {trend.length > 0 && (
+            <div className="pf-cols2">
+              <div className="pf-card">
+                <h3>Accuracy &amp; percentile <span className="pf-hint">per mock, over time</span></h3>
+                <svg viewBox={`0 0 ${cW} ${cH}`} className="pf-line" role="img" aria-label="Accuracy and percentile over time">
+                  {[25, 50, 75].map((g) => (<line key={g} x1="0" y1={cyAt(g, 100)} x2={cW} y2={cyAt(g, 100)} className="pf-grid" />))}
+                  <polyline points={lineStr(trend.map((m) => m.accuracy), 100)} className="pf-pl" style={{ stroke: "var(--accent)" }} />
+                  <polyline points={lineStr(trend.map((m) => m.percentile ?? 0), 100)} className="pf-pl" style={{ stroke: "#7c6cf0" }} />
+                  {trend.map((m, i) => (<circle key={`a${i}`} cx={cxAt(i, trend.length)} cy={cyAt(m.accuracy, 100)} r="3.5" style={{ fill: "var(--accent)" }} />))}
+                  {trend.map((m, i) => (<circle key={`p${i}`} cx={cxAt(i, trend.length)} cy={cyAt(m.percentile ?? 0, 100)} r="3.5" style={{ fill: "#7c6cf0" }} />))}
+                </svg>
+                <div className="pf-leg"><span><i style={{ background: "var(--accent)" }} />Accuracy</span><span><i style={{ background: "#7c6cf0" }} />Percentile</span></div>
+              </div>
+
+              <div className="pf-card">
+                <h3>Section accuracy <span className="pf-hint">per mock, over time</span></h3>
+                <svg viewBox={`0 0 ${cW} ${cH}`} className="pf-line" role="img" aria-label="Section accuracy over time">
+                  {[25, 50, 75].map((g) => (<line key={g} x1="0" y1={cyAt(g, 100)} x2={cW} y2={cyAt(g, 100)} className="pf-grid" />))}
+                  {sectionNames.map((name, si) => (
+                    <polyline key={name} points={lineStr(trend.map((m) => m.sections.find((s) => s.name === name)?.accuracy ?? 0), 100)} className="pf-pl" style={{ stroke: secColor(name, si) }} />
+                  ))}
+                </svg>
+                <div className="pf-leg">{sectionNames.map((name, si) => (<span key={name}><i style={{ background: secColor(name, si) }} />{name}</span>))}</div>
+              </div>
+            </div>
+          )}
+
+          {trend.length > 0 && (
+            <div className="pf-card">
+              <h3>Pace <span className="pf-hint">average time per question, per mock</span></h3>
+              <svg viewBox={`0 0 ${cW} ${cH}`} className="pf-line" role="img" aria-label="Average time per question over time">
+                {[60, 120].filter((g) => g <= maxPace).map((g) => (<line key={g} x1="0" y1={cyAt(g, maxPace)} x2={cW} y2={cyAt(g, maxPace)} className="pf-grid" />))}
+                <polyline points={lineStr(trend.map((m) => m.avgSecPerQ), maxPace)} className="pf-pl" style={{ stroke: "var(--accent)" }} />
+                {trend.map((m, i) => (<circle key={i} cx={cxAt(i, trend.length)} cy={cyAt(m.avgSecPerQ, maxPace)} r="3.5" style={{ fill: "var(--accent)" }} />))}
+              </svg>
+              <p className="pf-foot">Each mock: {recentTrend.map((m) => `${m.avgSecPerQ}s/Q over ${Math.round(m.totalTimeSeconds / 60)} min`).join(" · ")}. Lower, steadier pace with rising accuracy is the goal.</p>
+            </div>
+          )}
+
           <p className="pf-note">Activity is counted from your mocks, daily challenges, PYQ practice, essays and roadmap. Questions solved includes topic practice.</p>
         </div>
       </div>
@@ -268,6 +317,12 @@ const CSS = `
 .pf-fill{ display:block; height:100%; border-radius:100px; background:var(--accent); }
 .pf-net{ text-align:right; font-weight:800; font-size:14px; }
 .pf-note{ color:var(--ink-faint); font-size:12px; margin-top:8px; }
+.pf-line{ width:100%; height:auto; display:block; }
+.pf-grid{ stroke:var(--rule); stroke-width:1; }
+.pf-pl{ fill:none; stroke-width:2.5; vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round; }
+.pf-leg{ display:flex; gap:16px; flex-wrap:wrap; margin-top:10px; font-size:12px; color:var(--ink-soft); }
+.pf-leg span{ display:flex; align-items:center; gap:6px; }
+.pf-leg i{ width:12px; height:3px; border-radius:2px; display:inline-block; }
 @media (max-width:640px){
   .pf-tiles{ grid-template-columns:1fr 1fr; }
   .pf-cols2{ grid-template-columns:1fr; }
