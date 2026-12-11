@@ -12,6 +12,7 @@ import { ENV } from "@/config/env";
 import { buildLearningResourceSchema } from "@/app/cat-prep/lib/nodeMetadata";
 import QuestionPlayer from "@/app/cat-prep/practice/quant/[topic]/[chapter]/QuestionPlayer";
 import { PRACTICE_INDEX } from "@/constants/routes";
+import { PRACTICE_FEATURE } from "@/constants/analyticsEvents";
 
 type Props = { params: Promise<{ chapter: string }> };
 
@@ -127,6 +128,7 @@ export default async function VarcChapterPage({ params }: Props) {
             backHref={PRACTICE_INDEX}
             backLabel="All practice chapters"
             storageKey={`varc-${slug}`}
+            feature={PRACTICE_FEATURE.varc}
           />
         </Suspense>
       </div>

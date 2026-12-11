@@ -1,4 +1,4 @@
-// usePracticeProgress — cross-session persistence of practice attempt state (localStorage + Firestore)
+// usePracticeProgress — cross-session persistence of practice attempt state (localStorage + Firestore); reports checked answers to GA4
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -10,8 +10,16 @@ import {
   saveLocalProgress,
   loadFirestoreProgress,
   saveFirestoreProgress,
+  NO_ANSWER_SENTINEL,
+  answersMatch,
   type PracticeProgress,
 } from "./practiceProgressStore";
+import { trackEvent } from "@/app/components/analytics";
+import {
+  ANALYTICS_EVENT,
+  PRACTICE_RESULT,
+  type PracticeFeature,
+} from "@/constants/analyticsEvents";
 
 const EMPTY: PracticeProgress = { answers: {}, correctAnswers: {} };
 
@@ -23,7 +31,7 @@ function merge(base: PracticeProgress, incoming: PracticeProgress): PracticeProg
   };
 }
 
-export function usePracticeProgress(storageKey: string) {
+export function usePracticeProgress(storageKey: string, feature: PracticeFeature) {
   const [uid, setUid] = useState<string | null>(auth.currentUser?.uid ?? null);
   // Three layers, merged during render, most recent winning: what is in localStorage,
   // what Firestore returned for this account, and what the user has done since mount.
@@ -43,6 +51,11 @@ export function usePracticeProgress(storageKey: string) {
     [isHydrated, storageKey]
   );
   const progress = merge(merge(stored, remote), edits);
+  // The players call setCorrectAnswer after awaiting the solution fetch, through the closure
+  // of the render where Check was clicked. Reading this ref instead sees an answer changed
+  // while the fetch was in flight, which is the one the player then grades.
+  const latest = useRef(progress);
+  useEffect(() => { latest.current = progress; });
 
   // Sync ref after every render so persist() always sees the latest uid without stale closure
   useEffect(() => { uidRef.current = uid; });
@@ -88,7 +101,22 @@ export function usePracticeProgress(storageKey: string) {
 
   function setCorrectAnswer(qNum: number, letter: string) {
     // Checking an already-checked question must not overwrite the recorded answer.
-    if (progress.correctAnswers[qNum]) return;
+    // A solution with no answer for this question leaves it unchecked, as before; without
+    // this, every later Check would send another event.
+    if (!letter || latest.current.correctAnswers[qNum]) return;
+    // Sent here because every practice player records a checked answer through this call.
+    const given = latest.current.answers[qNum] ?? "";
+    trackEvent(ANALYTICS_EVENT.practiceAnswerChecked, {
+      feature,
+      set_key: storageKey,
+      question_number: qNum,
+      result:
+        letter === NO_ANSWER_SENTINEL
+          ? PRACTICE_RESULT.ungraded
+          : answersMatch(given, letter)
+            ? PRACTICE_RESULT.correct
+            : PRACTICE_RESULT.wrong,
+    });
     setEdits((prev) => {
       const next = { ...prev, correctAnswers: { ...prev.correctAnswers, [qNum]: letter } };
       persist(next);

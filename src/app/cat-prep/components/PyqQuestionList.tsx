@@ -7,16 +7,9 @@ import { buildComprehensionGroups, letterFromIndex } from "@/lib/pyqPresentation
 import type { usePracticeProgress } from "@/app/cat-prep/lib/usePracticeProgress";
 import { PracticeOptionButton, type OptionState } from "@/app/cat-prep/components/practice/PracticeOptionButton";
 import TITAInput from "@/app/cat-prep/daily-dose/challenge/components/TITAInput";
+import { NO_ANSWER_SENTINEL, answersMatch } from "../lib/practiceProgressStore";
 
 export type PyqProgress = ReturnType<typeof usePracticeProgress>;
-
-// Locks a question as "checked" without matching any real option letter or
-// parseFloat-able number, for the rare case the scraped answer is missing.
-const NO_ANSWER_SENTINEL = "—";
-
-function roundTo2dp(n: number): number {
-  return Math.round(n * 100) / 100;
-}
 
 // Renders scraped text with its images interleaved at their original positions
 // (see interleaveImages); falls back to text-then-appended-images when a block has
@@ -87,12 +80,8 @@ function QuestionBlock({
   }
 
   const titaGiven = given ? parseFloat(given) : null;
-  const titaCorrect = isChecked && correctKey ? parseFloat(correctKey) : null;
   const titaIsRight =
-    titaCorrect != null &&
-    titaGiven != null &&
-    !Number.isNaN(titaCorrect) &&
-    roundTo2dp(titaGiven) === roundTo2dp(titaCorrect);
+    isChecked && !!correctKey && !!given && correctKey !== NO_ANSWER_SENTINEL && answersMatch(given, correctKey);
   const mcqIsRight = isChecked && given === correctKey;
 
   return (

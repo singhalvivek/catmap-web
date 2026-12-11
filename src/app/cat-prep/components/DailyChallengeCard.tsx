@@ -3,8 +3,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { onAuthStateChanged, signInWithPopup } from "firebase/auth";
-import { auth, googleProvider } from "@/lib/firebase";
+import { onAuthStateChanged } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 import { getDailyChallengeResult } from "../lib/dailyChallengeStore";
 import type { DailyChallengeResult } from "../models/dailyChallenge";
 import { getTodayIST, formatISTDateLong, formatDuration } from "@/lib/dateIST";
@@ -14,6 +14,8 @@ import DailyDoseCardShell, {
   DailyDoseCardRow,
   DailyDoseCardSkeleton,
 } from "./DailyDoseCardShell";
+import { signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
+import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 
 type CardStatus = "pending" | "absent" | "login" | "cta" | "done";
 
@@ -70,7 +72,7 @@ export default function DailyChallengeCard() {
   const handleSignIn = async () => {
     setLoginError(false);
     try {
-      await signInWithPopup(auth, googleProvider);
+      await signInWithGoogle(SIGN_IN_LOCATION.dailyChallengeCard);
       // onAuthStateChanged will fire and update the card
     } catch {
       setLoginError(true);

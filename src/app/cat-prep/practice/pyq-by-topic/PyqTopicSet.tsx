@@ -11,6 +11,7 @@ import { listYears, pyqTopicHref, questionCountLabel } from "@/lib/pyqTopicQuery
 import { usePracticeProgress } from "@/app/cat-prep/lib/usePracticeProgress";
 import { useMathJax } from "@/app/cat-prep/lib/useMathJax";
 import PyqQuestionList from "@/app/cat-prep/components/PyqQuestionList";
+import { PRACTICE_FEATURE } from "@/constants/analyticsEvents";
 
 type PageInfo = {
   index: number;
@@ -29,7 +30,7 @@ function yearAnchor(year: number): string {
 // here is answered there too. That is why each paper gets its own hook.
 function PaperBlock({ paper }: { paper: PyqTopicPaper }) {
   const ref = useRef<HTMLElement>(null);
-  const progress = usePracticeProgress(paper.paperSlug);
+  const progress = usePracticeProgress(paper.paperSlug, PRACTICE_FEATURE.pyqTopic);
   useMathJax(ref, progress.answers);
   const checked = paper.questions.filter((q) => progress.correctAnswers[q.questionNumber]).length;
 

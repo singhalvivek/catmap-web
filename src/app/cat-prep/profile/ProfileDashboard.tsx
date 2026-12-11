@@ -5,15 +5,17 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { onAuthStateChanged, signInWithPopup, type User } from "firebase/auth";
+import { onAuthStateChanged, type User } from "firebase/auth";
 import { collection, getDocs } from "firebase/firestore";
-import { auth, googleProvider, db } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
 import { getAllProgressStatuses } from "@/app/cat-prep/lib/progressStore";
 import { ProgressStatus } from "@/app/cat-prep/models/progress";
 import Header from "@/app/cat-prep/components/Header";
 import type { ProfileActivity } from "@/app/cat-prep/models/profile";
 import type { MockTrendPoint } from "@/app/cat-prep/models/analysis";
 import { getPyqPaper, pyqPaperLabel } from "@/constants/pyqPapers";
+import { signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
+import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 
 type Status = "loading" | "unauthenticated" | "ready";
 type Extra = { completed: number; started: number; percentylAnswered: number };
@@ -69,7 +71,7 @@ export default function ProfileDashboard() {
         <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--paper)" }}>
           <div style={{ maxWidth: 360, textAlign: "center", padding: "32px 24px" }}>
             <h2 className="font-extrabold text-ink" style={{ fontSize: 22, marginBottom: 8 }}>Sign in to see your profile</h2>
-            <button type="button" onClick={() => signInWithPopup(auth, googleProvider).catch(() => {})} className="font-bold text-paper w-full" style={{ padding: "12px 24px", background: "var(--ink)", border: "none", fontSize: 15, cursor: "pointer", fontFamily: "inherit", marginTop: 12 }}>Login with Google</button>
+            <button type="button" onClick={() => signInWithGoogle(SIGN_IN_LOCATION.profile).catch(() => {})} className="font-bold text-paper w-full" style={{ padding: "12px 24px", background: "var(--ink)", border: "none", fontSize: 15, cursor: "pointer", fontFamily: "inherit", marginTop: 12 }}>Login with Google</button>
           </div>
         </div>
       </>

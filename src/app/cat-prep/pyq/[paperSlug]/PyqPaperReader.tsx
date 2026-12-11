@@ -7,6 +7,7 @@ import type { PyqSolvedPaper } from "@/app/cat-prep/models/pyq";
 import { usePracticeProgress } from "@/app/cat-prep/lib/usePracticeProgress";
 import { useMathJax } from "@/app/cat-prep/lib/useMathJax";
 import PyqQuestionList from "@/app/cat-prep/components/PyqQuestionList";
+import { PRACTICE_FEATURE } from "@/constants/analyticsEvents";
 
 function sectionAnchor(name: string): string {
   return `section-${name.toLowerCase()}`;
@@ -14,7 +15,7 @@ function sectionAnchor(name: string): string {
 
 export default function PyqPaperReader({ paper }: { paper: PyqSolvedPaper }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const progress = usePracticeProgress(paper.paperSlug);
+  const progress = usePracticeProgress(paper.paperSlug, PRACTICE_FEATURE.pyqPaper);
   useMathJax(containerRef, progress.answers);
 
   const sections = paper.sections.filter((s) => s.questions.length > 0);

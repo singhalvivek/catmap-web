@@ -3,20 +3,19 @@
 
 import { useId, useState } from "react";
 import { useDialog } from "../lib/useDialog";
-import { signInWithPopup } from "firebase/auth";
-import { auth, googleProvider } from "@/lib/firebase";
-import { trackEvent } from "@/app/components/analytics";
+import { signInWithGoogle } from "../lib/googleSignIn";
+import { SIGN_IN_LOCATION, type SignInLocation } from "@/constants/analyticsEvents";
 
 export default function SignInModal({
   message,
   onClose,
   onSuccess,
-  triggerLocation = "practice_gate",
+  triggerLocation = SIGN_IN_LOCATION.practiceGate,
 }: {
   message: string;
   onClose: () => void;
   onSuccess?: () => void;
-  triggerLocation?: string;
+  triggerLocation?: SignInLocation;
 }) {
   const [signing, setSigning] = useState(false);
   const titleId = useId();
@@ -24,9 +23,8 @@ export default function SignInModal({
 
   async function handleSignIn() {
     setSigning(true);
-    trackEvent("signin_clicked", { trigger_location: triggerLocation });
     try {
-      await signInWithPopup(auth, googleProvider);
+      await signInWithGoogle(triggerLocation);
       onClose();
       onSuccess?.();
     } catch {

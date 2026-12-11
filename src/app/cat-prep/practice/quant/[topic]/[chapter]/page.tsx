@@ -12,6 +12,7 @@ import { buildLearningResourceSchema } from "@/app/cat-prep/lib/nodeMetadata";
 import QuestionPlayer from "./QuestionPlayer";
 import Link from "next/link";
 import { PRACTICE_INDEX } from "@/constants/routes";
+import { PRACTICE_FEATURE } from "@/constants/analyticsEvents";
 
 type Props = { params: Promise<{ topic: string; chapter: string }> };
 
@@ -127,6 +128,7 @@ export default async function QuantChapterPage({ params }: Props) {
           backHref={PRACTICE_INDEX}
           backLabel="All practice chapters"
           storageKey={`quant-${topicSlug}-${chapterSlug}`}
+          feature={PRACTICE_FEATURE.quant}
         />
       </Suspense>
     </div>

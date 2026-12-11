@@ -2,8 +2,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { onAuthStateChanged, signInWithPopup, type User } from "firebase/auth";
-import { auth, googleProvider } from "@/lib/firebase";
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 import type { DailyChallengeDraft, DailyTest, DailyChallengeResult } from "@/app/cat-prep/models/dailyChallenge";
 import {
   getPyqMockResult,
@@ -14,6 +14,8 @@ import PyqMockTestView from "./PyqMockTestView";
 import ResultView from "@/app/cat-prep/daily-dose/challenge/components/ResultView";
 import { trackEvent } from "@/app/components/analytics";
 import SignInGate from "@/app/cat-prep/components/SignInGate";
+import { signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
+import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 
 type Props = {
   test: DailyTest;
@@ -79,9 +81,8 @@ export default function PyqMockPageClient({ test, paperSlug, paperLabel }: Props
 
   const handleLogin = async () => {
     setAuthError(null);
-    trackEvent("signin_clicked", { trigger_location: "pyq_mock_gate" });
     try {
-      await signInWithPopup(auth, googleProvider);
+      await signInWithGoogle(SIGN_IN_LOCATION.pyqMockGate);
     } catch {
       setAuthError("Could not sign in. Please try again.");
     }
