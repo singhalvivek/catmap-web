@@ -3,11 +3,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { onAuthStateChanged, signInWithPopup, type User } from "firebase/auth";
-import { auth, googleProvider } from "@/lib/firebase";
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 import type { DailyTest, DailyChallengeResult } from "@/app/cat-prep/models/dailyChallenge";
 import { getDailyChallengeResult } from "@/app/cat-prep/lib/dailyChallengeStore";
 import ReviewTestView from "@/app/cat-prep/daily-dose/challenge/components/ReviewTestView";
+import { signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
+import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 
 type Props = {
   test: DailyTest;
@@ -47,7 +49,7 @@ export default function DailyChallengeReviewPageClient({ test, date }: Props) {
   const handleLogin = async () => {
     setAuthError(null);
     try {
-      await signInWithPopup(auth, googleProvider);
+      await signInWithGoogle(SIGN_IN_LOCATION.dailyChallengeReview);
     } catch {
       setAuthError("Could not sign in. Please try again.");
     }

@@ -1,0 +1,44 @@
+// analyticsEvents — GA4 event names and the fixed values their parameters take
+export const ANALYTICS_EVENT = {
+  signinClicked: "signin_clicked",
+  signinCompleted: "signin_completed",
+  signinFailed: "signin_failed",
+  signedOut: "signed_out",
+  practiceAnswerChecked: "practice_answer_checked",
+  clientError: "client_error",
+} as const;
+
+export const SIGN_IN_METHOD = { google: "google" } as const;
+
+// Where a sign-in started. The values are what GA4 reports as trigger_location.
+export const SIGN_IN_LOCATION = {
+  header: "header",
+  practiceGate: "practice_gate",
+  catPrepGate: "cat_prep_gate",
+  dailyChallengeCard: "daily_challenge_card",
+  dailyChallengeGate: "daily_challenge_gate",
+  dailyChallengeReview: "daily_challenge_review",
+  streakBanner: "streak_banner",
+  essay: "essay",
+  profile: "profile",
+  pyqMockGate: "pyq_mock_gate",
+  pyqMockReview: "pyq_mock_review",
+  pyqAnalysis: "pyq_analysis",
+} as const;
+export type SignInLocation = (typeof SIGN_IN_LOCATION)[keyof typeof SIGN_IN_LOCATION];
+
+// The practice surface an answer was checked on, reported as `feature`.
+export const PRACTICE_FEATURE = {
+  quant: "quant",
+  varc: "varc",
+  varcRc: "varc_rc",
+  dilr: "dilr",
+  pyqTopic: "pyq_topic",
+  pyqPaper: "pyq_paper",
+} as const;
+export type PracticeFeature = (typeof PRACTICE_FEATURE)[keyof typeof PRACTICE_FEATURE];
+
+export const PRACTICE_RESULT = { correct: "correct", wrong: "wrong", ungraded: "ungraded" } as const;
+
+export const CLIENT_ERROR_KIND = { render: "render", error: "error", rejection: "rejection" } as const;
+export type ClientErrorKind = (typeof CLIENT_ERROR_KIND)[keyof typeof CLIENT_ERROR_KIND];

@@ -2,8 +2,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { onAuthStateChanged, signInWithPopup } from "firebase/auth";
-import { auth, googleProvider } from "@/lib/firebase";
+import { onAuthStateChanged } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
+import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 
 type StreakData = {
   streak: number;
@@ -56,7 +58,7 @@ export default function DailyDoseStreakBanner() {
   const handleSignIn = async () => {
     setSignInError(false);
     try {
-      await signInWithPopup(auth, googleProvider);
+      await signInWithGoogle(SIGN_IN_LOCATION.streakBanner);
     } catch {
       setSignInError(true);
     }

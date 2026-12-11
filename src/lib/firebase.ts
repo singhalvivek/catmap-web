@@ -1,8 +1,9 @@
-// firebase — browser Firebase app, auth and Google provider singletons
+// firebase — browser Firebase app, auth and Google provider singletons; keeps GA4's user in step with auth
 import { initializeApp, getApp, getApps } from "firebase/app";
-import { getAuth, GoogleAuthProvider } from "firebase/auth";
+import { getAuth, GoogleAuthProvider, onAuthStateChanged } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 import { ENV } from "@/config/env";
+import { setAnalyticsUser } from "@/app/components/analytics";
 
 const firebaseConfig = {
   apiKey: ENV.FIREBASE_API_KEY,
@@ -20,3 +21,9 @@ export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
+
+// Module scope, so it runs once per page load and only on pages that load Firebase. Keeps
+// GA4's user_id and signed_in in step with sign-in, sign-out and a restored session.
+if (typeof window !== "undefined") {
+  onAuthStateChanged(auth, (user) => setAnalyticsUser(user?.uid ?? null));
+}

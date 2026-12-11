@@ -1,7 +1,9 @@
-// ErrorBoundary — catches render errors in child components and shows a fallback UI
+// ErrorBoundary — catches render errors in child components, reports them to GA4 and shows a fallback UI
 "use client";
 
 import React from "react";
+import { trackClientError } from "@/app/components/analytics";
+import { CLIENT_ERROR_KIND } from "@/constants/analyticsEvents";
 
 type Props = { children: React.ReactNode };
 type State = { hasError: boolean };
@@ -18,6 +20,7 @@ export default class ErrorBoundary extends React.Component<Props, State> {
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     console.error("Render error caught by ErrorBoundary:", error, info.componentStack);
+    trackClientError(CLIENT_ERROR_KIND.render, error.message);
   }
 
   render() {

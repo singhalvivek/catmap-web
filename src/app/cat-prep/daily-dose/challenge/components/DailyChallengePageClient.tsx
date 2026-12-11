@@ -2,8 +2,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { onAuthStateChanged, signInWithPopup, type User } from "firebase/auth";
-import { auth, googleProvider } from "@/lib/firebase";
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 import type { DailyChallengeDraft, DailyTest, DailyChallengeResult } from "../../../models/dailyChallenge";
 import {
   getDailyChallengeResult,
@@ -15,6 +15,8 @@ import NoChallengeTodayView from "./NoChallengeTodayView";
 import ResultView from "./ResultView";
 import { trackEvent } from "@/app/components/analytics";
 import SignInGate from "../../../components/SignInGate";
+import { signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
+import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 
 type Props = {
   test: DailyTest | null;
@@ -85,9 +87,8 @@ export default function DailyChallengePageClient({ test, date }: Props) {
 
   const handleLogin = async () => {
     setAuthError(null);
-    trackEvent("signin_clicked", { trigger_location: "daily_challenge_gate" });
     try {
-      await signInWithPopup(auth, googleProvider);
+      await signInWithGoogle(SIGN_IN_LOCATION.dailyChallengeGate);
     } catch {
       setAuthError("Could not sign in. Please try again.");
     }

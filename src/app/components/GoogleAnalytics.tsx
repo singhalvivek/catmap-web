@@ -1,11 +1,12 @@
-// GoogleAnalytics — loads GA4 and sends a page_view on first load and on every route change
+// GoogleAnalytics — loads GA4, sends a page_view on first load and every route change, and reports uncaught errors
 "use client";
 
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { ENV } from "@/config/env";
-import { trackEvent } from "@/app/components/analytics";
+import { trackClientError, trackEvent } from "@/app/components/analytics";
+import { CLIENT_ERROR_KIND } from "@/constants/analyticsEvents";
 
 declare global {
   interface Window {
@@ -48,6 +49,18 @@ export function GoogleAnalytics() {
   // StrictMode runs the mount effect twice in development; one path is one view.
   const lastPath = useRef<string | null>(null);
   const lastTitle = useRef<string | null>(null);
+
+  useEffect(() => {
+    const onError = (e: ErrorEvent) => trackClientError(CLIENT_ERROR_KIND.error, e.message);
+    const onRejection = (e: PromiseRejectionEvent) =>
+      trackClientError(CLIENT_ERROR_KIND.rejection, e.reason instanceof Error ? e.reason.message : String(e.reason));
+    window.addEventListener("error", onError);
+    window.addEventListener("unhandledrejection", onRejection);
+    return () => {
+      window.removeEventListener("error", onError);
+      window.removeEventListener("unhandledrejection", onRejection);
+    };
+  }, []);
 
   useEffect(() => {
     if (lastPath.current === pathname) return;

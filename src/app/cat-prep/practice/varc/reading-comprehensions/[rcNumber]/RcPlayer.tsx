@@ -8,6 +8,7 @@ import { usePracticeProgress } from "@/app/cat-prep/lib/usePracticeProgress";
 import { PracticeOptionButton, type OptionState } from "@/app/cat-prep/components/practice/PracticeOptionButton";
 import DifficultyBadge from "@/app/cat-prep/components/practice/DifficultyBadge";
 import { PRACTICE_INDEX } from "@/constants/routes";
+import { PRACTICE_FEATURE } from "@/constants/analyticsEvents";
 
 type OptionKey = keyof OptionsMap;
 const OPTION_KEYS: OptionKey[] = ["A", "B", "C", "D"];
@@ -23,7 +24,7 @@ export default function RcPlayer({
 }) {
   const [activeTab, setActiveTab] = useState<"passage" | "questions">("passage");
   const [currentQ, setCurrentQ] = useState(1);
-  const { answers, correctAnswers, setAnswer, setCorrectAnswer } = usePracticeProgress(storageKey);
+  const { answers, correctAnswers, setAnswer, setCorrectAnswer } = usePracticeProgress(storageKey, PRACTICE_FEATURE.varcRc);
   const [sessionSolutions, setSessionSolutions] = useState<Record<number, RcQuestionSolution>>({});
   const [loading, setLoading] = useState(false);
   const [openSummary, setOpenSummary] = useState<number | null>(null);
