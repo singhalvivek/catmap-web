@@ -3,10 +3,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { onAuthStateChanged, signInWithPopup, type User } from "firebase/auth";
-import { auth, googleProvider } from "@/lib/firebase";
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 import type { DailyEssay, EssaySubmissionView } from "@/app/cat-prep/models/essay";
 import { ESSAY_QUESTIONS } from "@/constants/essayQuestions";
+import { signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
+import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 
 type PageState = "auth-loading" | "form" | "submitting" | "discussion" | "discussion-loading";
 
@@ -238,7 +240,7 @@ export default function DailyEssayPageClient({
   const handleSignIn = async () => {
     setLoginError(false);
     try {
-      await signInWithPopup(auth, googleProvider);
+      await signInWithGoogle(SIGN_IN_LOCATION.essay);
     } catch {
       setLoginError(true);
     }

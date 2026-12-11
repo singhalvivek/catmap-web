@@ -3,13 +3,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { onAuthStateChanged, signInWithPopup, type User } from "firebase/auth";
-import { auth, googleProvider } from "@/lib/firebase";
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 import type { AttemptAnalysis, MockTrendPoint } from "@/app/cat-prep/models/analysis";
 import type { DailyTest, DailyChallengeResult } from "@/app/cat-prep/models/dailyChallenge";
 import { getPyqMockResult } from "@/app/cat-prep/lib/pyqMockStore";
 import AnalysisView from "@/app/cat-prep/daily-dose/challenge/components/AnalysisView";
 import Header from "@/app/cat-prep/components/Header";
+import { signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
+import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 
 type Props = {
   paperSlug: string;
@@ -59,7 +61,7 @@ export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel, revie
   const handleLogin = async () => {
     setAuthError(null);
     try {
-      await signInWithPopup(auth, googleProvider);
+      await signInWithGoogle(SIGN_IN_LOCATION.pyqAnalysis);
     } catch {
       setAuthError("Could not sign in. Please try again.");
     }

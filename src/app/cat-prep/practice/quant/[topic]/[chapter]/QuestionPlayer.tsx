@@ -8,13 +8,11 @@ import { usePracticeProgress } from "@/app/cat-prep/lib/usePracticeProgress";
 import { PracticeOptionButton, type OptionState } from "@/app/cat-prep/components/practice/PracticeOptionButton";
 import { PracticePalette, type PillState } from "@/app/cat-prep/components/practice/PracticePalette";
 import DifficultyBadge from "@/app/cat-prep/components/practice/DifficultyBadge";
+import { NO_ANSWER_SENTINEL } from "@/app/cat-prep/lib/practiceProgressStore";
+import type { PracticeFeature } from "@/constants/analyticsEvents";
 
 type OptionKey = keyof OptionsMap;
 const OPTION_KEYS: OptionKey[] = ["A", "B", "C", "D"];
-
-// Marks a question checked without matching any real option letter or sequence, for the
-// questions whose answer key is simply missing from the source data (10 Odd One Out).
-const NO_ANSWER_SENTINEL = "—";
 
 // Para Jumbles give four sentences and ask for their order, so the answer is a sequence
 // like "2413" rather than an option. Stored in correct_text; correct_answer is null.
@@ -53,11 +51,13 @@ export default function QuestionPlayer({
   backHref,
   backLabel,
   storageKey,
+  feature,
 }: {
   questions: PracticeQuestion[];
   backHref: string;
   backLabel: string;
   storageKey: string;
+  feature: PracticeFeature;
 }) {
   // `?q=` is read from the URL after mount rather than through useSearchParams, which is
   // a dynamic API: using it during render opted this whole subtree out of prerendering,
@@ -71,7 +71,7 @@ export default function QuestionPlayer({
     if (!isNaN(q) && q >= 1 && q <= questions.length) setCurrentNum(q);
   }, [questions.length]);
 
-  const { answers, correctAnswers, setAnswer, setCorrectAnswer } = usePracticeProgress(storageKey);
+  const { answers, correctAnswers, setAnswer, setCorrectAnswer } = usePracticeProgress(storageKey, feature);
   const [sessionSolutions, setSessionSolutions] = useState<Record<number, PracticeQuestionSolution>>({});
   const [loading, setLoading] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);

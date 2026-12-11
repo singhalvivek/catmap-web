@@ -6,29 +6,22 @@ import Link from "next/link";
 import {
   User,
   onAuthStateChanged,
-  signInWithPopup,
-  signOut,
 } from "firebase/auth";
-import { auth, googleProvider } from "@/lib/firebase";
+import { auth } from "@/lib/firebase";
 import Wordmark from "@/app/components/Wordmark";
-import { trackEvent } from "@/app/components/analytics";
 import ThemeToggle from "@/app/components/ThemeToggle";
+import { signInWithGoogle, signOutOfGoogle } from "@/app/cat-prep/lib/googleSignIn";
+import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 
 export default function Header() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const prevUser = useRef<User | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
-      if (nextUser && !prevUser.current) {
-        const isNew = nextUser.metadata.creationTime === nextUser.metadata.lastSignInTime;
-        trackEvent("signin_completed", { method: "google", is_new_user: isNew });
-      }
-      prevUser.current = nextUser;
       setUser(nextUser);
       setLoading(false);
     });
@@ -46,9 +39,8 @@ export default function Header() {
 
   const handleGoogleSignIn = async () => {
     setAuthError(null);
-    trackEvent("signin_clicked", { trigger_location: "header" });
     try {
-      await signInWithPopup(auth, googleProvider);
+      await signInWithGoogle(SIGN_IN_LOCATION.header);
     } catch {
       setAuthError("Could not sign in. Please try again.");
     }
@@ -57,7 +49,7 @@ export default function Header() {
   const handleSignOut = async () => {
     setAuthError(null);
     try {
-      await signOut(auth);
+      await signOutOfGoogle();
     } catch {
       setAuthError("Could not sign out. Please try again.");
     }
