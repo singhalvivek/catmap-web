@@ -217,7 +217,7 @@ export default function TestView({ test, date, uid, initialState }: Props) {
   return (
     <div className="min-h-screen flex flex-col" style={{ background: "var(--paper)" }}>
       <SectionHeader
-        sectionName={section.name}
+        sectionName={test.source ? `${section.name} · ${test.source}` : section.name}
         sectionTimeLeft={sectionTimeLeft}
         questionTimeLeft={questionTimeLeft}
         onSubmitChallenge={() => setShowConfirmModal(true)}

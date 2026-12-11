@@ -3387,6 +3387,40 @@ mjx-container[display="true"] {
 
 /* ---- year groups ---- */
 
+/* The heading and note before the old-pattern years (P010): a break in the list, not another year. */
+.pyq-old {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1.5px solid var(--rule-firm);
+}
+.pyq-old__title {
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--ink);
+  margin: 0 0 12px;
+  scroll-margin-top: calc(var(--chrome-h) + 20px);
+}
+.pyq-old__note a {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.pyq-old__toggle {
+  display: inline-flex;
+  margin-top: 16px;
+  cursor: pointer;
+  list-style: none;
+}
+.pyq-old__toggle::-webkit-details-marker {
+  display: none;
+}
+.pyq-old__hide,
+.pyq-old__more[open] .pyq-old__show {
+  display: none;
+}
+.pyq-old__more[open] .pyq-old__hide {
+  display: inline;
+}
+
 .pyq-group {
   margin-top: 34px;
 }

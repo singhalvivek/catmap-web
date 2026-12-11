@@ -75,5 +75,12 @@ export const PYQ_YEARS_COVERED = [...new Set(PYQ_PAPERS.map((p) => p.examYear))]
   (a, b) => a - b
 );
 
+/**
+ * The last year of the old exam pattern (paper-based, more questions, five options in some years); later papers are
+ * the current pattern. The PYQ list sets these apart and points to the daily challenge, which draws on them first.
+ * scripts/lib/dailyPoolRules.mjs (`isPreferredYear`) uses the same year and can't import this file.
+ */
+export const OLD_PATTERN_LAST_YEAR = 2008;
+
 export const PYQ_EARLIEST_YEAR = PYQ_YEARS_COVERED[0];
 export const PYQ_LATEST_YEAR = PYQ_YEARS_COVERED[PYQ_YEARS_COVERED.length - 1];
