@@ -1,6 +1,10 @@
-// dailyQuizQueries — server-side functions: fetch quiz, grade attempt, retrieve result
-import { ObjectId } from "mongodb";
+// dailyQuizQueries — server-side functions: fetch or pick the day's quiz, grade attempt, retrieve result
+import { ObjectId, type Db } from "mongodb";
 import { getDb } from "./mongodb";
+import { dayNumber, pickForDay } from "./dailyPool";
+import { DAILY_CHALLENGE_SECONDS, DAILY_ROTATION } from "@/constants/dailyChallenge";
+import { PYQ_PAPERS } from "@/constants/pyqPapers";
+import type { PyqSection } from "@/app/cat-prep/models/pyq";
 import type {
   DailyTest,
   DailyChallengeResult,
@@ -17,6 +21,20 @@ type QuizDoc = {
   isComprehension: boolean;
   comprehensionId?: ObjectId;
   questionIds: ObjectId[];
+  // Set on quizzes picked from daily_pool; absent on hand-set ones.
+  sourceSlugs?: string[];
+  poolOrder?: number;
+};
+
+// A unit written by scripts/build-daily-pool.mjs.
+type PoolDoc = {
+  _id: ObjectId;
+  subject: PyqSection;
+  kind: string;
+  order: number;
+  questionIds: ObjectId[];
+  comprehensionId: ObjectId | null;
+  sourceSlugs: string[];
 };
 
 type QuestionDoc = {
@@ -53,12 +71,6 @@ type AttemptDoc = {
 };
 
 // ---- Time limit helpers ----
-
-function getSectionTimeLimitSeconds(): number {
-  const raw = process.env.DAILY_CHALLENGE_SECTION_TIME_SECONDS;
-  const n = raw ? parseInt(raw, 10) : NaN;
-  return Number.isFinite(n) && n > 0 ? n : 600;
-}
 
 function getQuestionTimeLimitSeconds(): number | null {
   const raw = process.env.DAILY_CHALLENGE_QUESTION_TIME_SECONDS;
@@ -144,14 +156,88 @@ export async function fetchDailyTest(
 
   return {
     testId: date,
+    source: sourceLabel(quiz.sourceSlugs),
     sections: [
       {
         name: quiz.subject,
-        timeLimitSeconds: getSectionTimeLimitSeconds(),
+        timeLimitSeconds: DAILY_CHALLENGE_SECONDS,
         questions,
       },
     ],
   };
+}
+
+/** "CAT 2004", or "CAT 1998 · 2005 · 2018" for a day drawn from several papers; null for a hand-set quiz. */
+function sourceLabel(slugs: string[] | undefined): string | null {
+  if (!slugs || slugs.length === 0) return null;
+  const years = [...new Set(slugs.map((s) => PYQ_PAPERS.find((p) => p.slug === s)?.examYear).filter((y): y is number => !!y))];
+  if (years.length === 0) return null;
+  return `CAT ${years.sort((a, b) => a - b).join(" · ")}`;
+}
+
+// The unique index makes the upsert below race-safe: without it, two first visitors of the day could both insert.
+// Created once per process and non-fatally, as for daily_essays (see essayQueries).
+let quizIndexReady: Promise<void> | null = null;
+function ensureQuizIndex(db: Db): Promise<void> {
+  quizIndexReady ??= db
+    .collection("daily_quizzes")
+    .createIndex({ date: 1 }, { unique: true })
+    .then(() => undefined)
+    .catch((err: unknown) => {
+      console.error("[dailyQuizQueries] unique index on daily_quizzes.date NOT created; picks are race-prone:", err);
+    });
+  return quizIndexReady;
+}
+
+// Pool sizes change only when the pool is rebuilt, so one count per process is enough.
+let poolSizes: Promise<Map<PyqSection, number>> | null = null;
+function getPoolSizes(db: Db): Promise<Map<PyqSection, number>> {
+  poolSizes ??= Promise.all(
+    DAILY_ROTATION.map(async (s) => [s, await db.collection<PoolDoc>("daily_pool").countDocuments({ subject: s })] as const)
+  ).then((pairs) => new Map(pairs));
+  return poolSizes;
+}
+
+/**
+ * Today's quiz, picking it from daily_pool and saving it on the first request of the day. A quiz already saved for
+ * the date (hand-set or picked) is used as it is.
+ *
+ * Writes on a miss, so only ever call this with today's IST date: any other date would save a pick under that
+ * day. Use `fetchDailyTest` everywhere else.
+ */
+export async function fetchOrPickDailyTest(
+  date: string,
+  opts: { includeExplanation?: boolean } = {}
+): Promise<DailyTest | null> {
+  const db = await getDb();
+  if (!(await db.collection<QuizDoc>("daily_quizzes").findOne({ date }, { projection: { _id: 1 } }))) {
+    await ensureQuizIndex(db);
+    const sizes = await getPoolSizes(db);
+    const pick = pickForDay(dayNumber(date), (s) => sizes.get(s) ?? 0);
+    const unit = pick && (await db.collection<PoolDoc>("daily_pool").findOne({ subject: pick.subject, order: pick.order }));
+    if (!unit) return null;
+    try {
+      await db.collection<Omit<QuizDoc, "_id">>("daily_quizzes").updateOne(
+        { date },
+        {
+          $setOnInsert: {
+            date,
+            subject: unit.subject,
+            isComprehension: unit.comprehensionId !== null,
+            ...(unit.comprehensionId ? { comprehensionId: unit.comprehensionId } : {}),
+            questionIds: unit.questionIds,
+            sourceSlugs: unit.sourceSlugs,
+            poolOrder: unit.order,
+          },
+        },
+        { upsert: true }
+      );
+    } catch (err) {
+      // Another request inserted between the read and the write: use theirs.
+      if ((err as { code?: number }).code !== 11000) throw err;
+    }
+  }
+  return fetchDailyTest(date, opts);
 }
 
 /**

@@ -1,4 +1,4 @@
-// ResultView — post-test result screen: overall score, time, and per-section expandable breakdown
+// ResultView — post-test result screen: overall score, time, the source papers, and per-section expandable breakdown
 "use client";
 
 import { useEffect, useRef } from "react";
@@ -93,6 +93,11 @@ export default function ResultView({
           <p className="ed-muted" style={{ fontSize: 13, marginBottom: 16 }}>
             {pct}% · {formatDuration(result.totalTimeSeconds)} total time
           </p>
+          {test.source && (
+            <p className="ed-muted" style={{ fontSize: 12, marginTop: -8, marginBottom: 16 }}>
+              From {test.source}, scored the current CAT way: +3 / −1, TITA +3 / 0
+            </p>
+          )}
 
           {/* Quick stat pills */}
           <div className="flex justify-center gap-3" style={{ flexWrap: "wrap" }}>

@@ -51,6 +51,8 @@ export type TestSection = {
 
 export type DailyTest = {
   testId: string;
+  // The past papers a picked day came from, e.g. "CAT 2004"; null for a hand-set quiz.
+  source?: string | null;
   sections: TestSection[];
 };
 

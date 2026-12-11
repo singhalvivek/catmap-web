@@ -1,7 +1,7 @@
 // page — /cat-prep/daily-dose/challenge server page; resolves today's test
 import type { Metadata } from "next";
 import { ENV } from "@/config/env";
-import { fetchDailyTest } from "@/lib/dailyQuizQueries";
+import { fetchOrPickDailyTest } from "@/lib/dailyQuizQueries";
 import { getTodayIST } from "@/lib/dateIST";
 import DailyChallengePageClient from "./components/DailyChallengePageClient";
 
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 
 export default async function DailyChallengePage() {
   const date = getTodayIST();
-  const rawTest = await fetchDailyTest(date).catch(() => null);
+  const rawTest = await fetchOrPickDailyTest(date).catch(() => null);
   // Guard: ensure only plain, serializable objects cross into the client component
   // (a stray ObjectId/Buffer in the data would otherwise crash client hydration).
   const test = rawTest ? JSON.parse(JSON.stringify(rawTest)) : null;
