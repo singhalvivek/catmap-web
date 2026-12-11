@@ -9,24 +9,12 @@
 //
 // Reads MONGODB_URI and MONGODB_DATABASE from .env.local. Difficulty bands mirror
 // src/constants/analysis.ts (Easy >= 0.70, Hard < 0.40).
-import fs from "node:fs";
-import path from "node:path";
 import { MongoClient } from "mongodb";
+import { loadEnv } from "./lib/loadEnv.mjs";
 
 const DIFF_EASY_MIN = 0.7;
 const DIFF_HARD_MAX = 0.4;
 const bandFromAccuracy = (acc) => (acc >= DIFF_EASY_MIN ? "Easy" : acc < DIFF_HARD_MAX ? "Hard" : "Medium");
-
-function loadEnv() {
-  const file = path.join(process.cwd(), ".env.local");
-  const env = {};
-  for (const line of fs.readFileSync(file, "utf8").split(/\r?\n/)) {
-    if (!line || line.startsWith("#")) continue;
-    const i = line.indexOf("=");
-    if (i > 0) env[line.slice(0, i).trim()] = line.slice(i + 1).trim();
-  }
-  return env;
-}
 
 async function main() {
   const env = loadEnv();

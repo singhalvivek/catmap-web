@@ -1,6 +1,10 @@
-// dailyQuizQueries — server-side functions: fetch quiz, grade attempt, retrieve result
-import { ObjectId } from "mongodb";
+// dailyQuizQueries — server-side functions: fetch or pick the day's quiz, grade attempt, retrieve result
+import { ObjectId, type Db } from "mongodb";
 import { getDb } from "./mongodb";
+import { dayNumber, orderForDay, subjectForDay } from "./dailyPool";
+import { DAILY_CHALLENGE_SECONDS, DAILY_MARKS, DAILY_POOL_COLLECTION } from "@/constants/dailyChallenge";
+import { PYQ_PAPERS } from "@/constants/pyqPapers";
+import type { PyqSection } from "@/app/cat-prep/models/pyq";
 import type {
   DailyTest,
   DailyChallengeResult,
@@ -17,6 +21,20 @@ type QuizDoc = {
   isComprehension: boolean;
   comprehensionId?: ObjectId;
   questionIds: ObjectId[];
+  // Set on quizzes picked from daily_pool; absent on hand-set ones.
+  sourceSlugs?: string[];
+  poolOrder?: number;
+};
+
+// A unit written by scripts/build-daily-pool.mjs.
+type PoolDoc = {
+  _id: ObjectId;
+  subject: PyqSection;
+  kind: string;
+  order: number;
+  questionIds: ObjectId[];
+  comprehensionId: ObjectId | null;
+  sourceSlugs: string[];
 };
 
 type QuestionDoc = {
@@ -53,12 +71,6 @@ type AttemptDoc = {
 };
 
 // ---- Time limit helpers ----
-
-function getSectionTimeLimitSeconds(): number {
-  const raw = process.env.DAILY_CHALLENGE_SECTION_TIME_SECONDS;
-  const n = raw ? parseInt(raw, 10) : NaN;
-  return Number.isFinite(n) && n > 0 ? n : 600;
-}
 
 function getQuestionTimeLimitSeconds(): number | null {
   const raw = process.env.DAILY_CHALLENGE_QUESTION_TIME_SECONDS;
@@ -144,14 +156,111 @@ export async function fetchDailyTest(
 
   return {
     testId: date,
+    source: sourceLabel(quiz.sourceSlugs),
     sections: [
       {
         name: quiz.subject,
-        timeLimitSeconds: getSectionTimeLimitSeconds(),
+        timeLimitSeconds: DAILY_CHALLENGE_SECONDS,
         questions,
       },
     ],
   };
+}
+
+/** "CAT 2004", or "CAT 1998 · 2005 · 2018" for a day drawn from several papers; null for a hand-set quiz. */
+function sourceLabel(slugs: string[] | undefined): string | null {
+  if (!slugs || slugs.length === 0) return null;
+  const years = [...new Set(slugs.map((s) => PYQ_PAPERS.find((p) => p.slug === s)?.examYear).filter((y): y is number => !!y))];
+  if (years.length === 0) return null;
+  return `CAT ${years.sort((a, b) => a - b).join(" · ")}`;
+}
+
+// The unique index makes the upsert below race-safe: without it, two first visitors of the day could both insert.
+// Created once per process and non-fatally, as for daily_essays (see essayQueries).
+let quizIndexReady: Promise<void> | null = null;
+function ensureQuizIndex(db: Db): Promise<void> {
+  quizIndexReady ??= db
+    .collection("daily_quizzes")
+    .createIndex({ date: 1 }, { unique: true })
+    .then(() => undefined)
+    .catch((err: unknown) => {
+      console.error("[dailyQuizQueries] unique index on daily_quizzes.date NOT created; picks are race-prone:", err);
+      quizIndexReady = null; // try again on the next pick rather than for the rest of this process's life
+    });
+  return quizIndexReady;
+}
+
+// How many units further on a pick may look when a unit no longer matches the question bank.
+const MAX_PICK_TRIES = 5;
+
+// A unit is usable only while every question (and its passage) still exists: a re-scrape gives questions new ids,
+// and a day saved with missing ones would serve half a passage, or nothing, for good.
+async function isUnitIntact(db: Db, unit: PoolDoc): Promise<boolean> {
+  const found = await db.collection<QuestionDoc>("cracku_pyq_questions").countDocuments({ _id: { $in: unit.questionIds } });
+  if (found !== unit.questionIds.length) return false;
+  return !unit.comprehensionId
+    || (await db.collection<ComprehensionDoc>("cracku_pyq_comprehensions").countDocuments({ _id: unit.comprehensionId })) === 1;
+}
+
+// The day's unit. The pool is counted on every pick (once a day per date, so it costs nothing), never cached: a
+// cached size outlives a rebuild of the pool, or a first request that came while it was empty.
+async function pickUnit(db: Db, date: string): Promise<PoolDoc | null> {
+  const pool = db.collection<PoolDoc>(DAILY_POOL_COLLECTION);
+  const day = dayNumber(date);
+  const subject = subjectForDay(day);
+  const size = await pool.countDocuments({ subject });
+  const first = orderForDay(day, size);
+  if (first === null) return null;
+  // Stand-ins come from the far end of the pool, not first + 1: that is the subject's next day's own unit, which
+  // would then be served twice in a row.
+  const candidates = [first, ...Array.from({ length: MAX_PICK_TRIES - 1 }, (_, k) => size - 1 - k)]
+    .filter((order, i, all) => order >= 0 && all.indexOf(order) === i);
+  for (const order of candidates) {
+    const unit = await pool.findOne({ subject, order });
+    if (unit && (await isUnitIntact(db, unit))) return unit;
+    console.error(`[dailyQuizQueries] daily_pool ${subject} #${order} is missing or out of date; trying another unit`);
+  }
+  return null;
+}
+
+/**
+ * Today's quiz, picking it from daily_pool and saving it on the first request of the day. A quiz already saved for
+ * the date (hand-set or picked) is used as it is.
+ *
+ * Writes on a miss, so only ever call this with today's IST date: any other date would save a pick under that
+ * day. Use `fetchDailyTest` everywhere else.
+ */
+export async function fetchOrPickDailyTest(
+  date: string,
+  opts: { includeExplanation?: boolean } = {}
+): Promise<DailyTest | null> {
+  const db = await getDb();
+  if (!(await db.collection<QuizDoc>("daily_quizzes").findOne({ date }, { projection: { _id: 1 } }))) {
+    await ensureQuizIndex(db);
+    const unit = await pickUnit(db, date);
+    if (!unit) return null;
+    try {
+      await db.collection<Omit<QuizDoc, "_id">>("daily_quizzes").updateOne(
+        { date },
+        {
+          $setOnInsert: {
+            date,
+            subject: unit.subject,
+            isComprehension: unit.comprehensionId !== null,
+            ...(unit.comprehensionId ? { comprehensionId: unit.comprehensionId } : {}),
+            questionIds: unit.questionIds,
+            sourceSlugs: unit.sourceSlugs,
+            poolOrder: unit.order,
+          },
+        },
+        { upsert: true }
+      );
+    } catch (err) {
+      // Another request inserted between the read and the write: use theirs.
+      if ((err as { code?: number }).code !== 11000) throw err;
+    }
+  }
+  return fetchDailyTest(date, opts);
 }
 
 /**
@@ -193,7 +302,7 @@ export async function gradeAndSaveAttempt(params: {
 
   // Grade
   let totalScore = 0;
-  const totalMarks = questionDocs.length * 3;
+  const totalMarks = questionDocs.length * DAILY_MARKS.correct;
   const sectionResponses: Record<string, QuestionResponse> = {};
 
   for (const q of questionDocs) {
@@ -208,7 +317,7 @@ export async function gradeAndSaveAttempt(params: {
         q.correctOptionIndex !== undefined ? q.correctOptionIndex : null;
       if (given !== null && correctAnswer !== null) {
         correct = given === correctAnswer;
-        marks = correct ? 3 : -1;
+        marks = correct ? DAILY_MARKS.correct : DAILY_MARKS.wrongMcq;
       }
     } else {
       // TITA — correctAnswer stored as string in DB; compare rounded to 2dp
@@ -219,7 +328,7 @@ export async function gradeAndSaveAttempt(params: {
         const g = Math.round(given * 100) / 100;
         const e = Math.round(expectedNum * 100) / 100;
         correct = g === e;
-        marks = correct ? 3 : 0;
+        marks = correct ? DAILY_MARKS.correct : DAILY_MARKS.wrongTita;
       }
     }
 

@@ -39,11 +39,13 @@ export default function DailyChallengeCard() {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      const challengeExists = await fetch(`/api/daily-quiz?date=${date}`)
-        .then((r) => r.ok)
-        .catch(() => false);
+      // No date: the server decides what today is, and says which day it served.
+      const challengeDate = await fetch("/api/daily-quiz")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((t: { testId?: string } | null) => t?.testId ?? null)
+        .catch(() => null);
 
-      if (!challengeExists) {
+      if (!challengeDate) {
         setCardStatus("absent");
         return;
       }
@@ -54,7 +56,7 @@ export default function DailyChallengeCard() {
       }
 
       try {
-        const r = await getDailyChallengeResult(user.uid, date);
+        const r = await getDailyChallengeResult(user.uid, challengeDate);
         if (r) {
           setResult(r);
           setCardStatus("done");
