@@ -78,6 +78,7 @@ See [README.md](./README.md) for the workflow and [instructions.md](./instructio
 |----|--------|------|-------|
 | C001 | 🔄 | [C001-auth-domain-branding.md](./C001-auth-domain-branding.md) | Google sign-in says studynaksha.com, not learnmax-vivek.firebaseapp.com: `/__/auth` proxy in `next.config.ts`, prod `authDomain=studynaksha.com`, project and OAuth branding renamed to StudyNaksha. Same Firebase project, no data move |
 | C002 | ✅ | [C002-ga-page-views.md](./C002-ga-page-views.md) | GA4 recorded no page views ("Views: 0", landing page "(not set)"): config's `send_page_view:false` persisted, the init loaded after the first route effect, and the roadmap's `replaceState` dropped `?utm_*`. Now an explicit `page_view` per route with the full URL |
+| C003 | 🔄 | [C003-cat-prep-landed-once.md](./C003-cat-prep-landed-once.md) | `cat_prep_landed` was sent again on every client navigation between roadmap routes (a `useRef` guard in a component each route remounts) and read the user before Firebase restored the sign-in, so `auth_state` was almost always `signed_out`. Now a module-level guard and `auth.authStateReady()` |
 
 ---
 
