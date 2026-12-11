@@ -3404,6 +3404,22 @@ mjx-container[display="true"] {
   color: var(--accent-text);
   font-weight: 600;
 }
+.pyq-old__toggle {
+  display: inline-flex;
+  margin-top: 16px;
+  cursor: pointer;
+  list-style: none;
+}
+.pyq-old__toggle::-webkit-details-marker {
+  display: none;
+}
+.pyq-old__hide,
+.pyq-old__more[open] .pyq-old__show {
+  display: none;
+}
+.pyq-old__more[open] .pyq-old__hide {
+  display: inline;
+}
 
 .pyq-group {
   margin-top: 34px;

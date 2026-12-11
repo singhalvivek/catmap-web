@@ -1,4 +1,4 @@
-// PyqPapersList — past papers grouped by exam year, newest first, with a jump bar and the old-pattern years set apart
+// PyqPapersList — past papers grouped by exam year, newest first, with a jump bar and the old-pattern years behind a button
 import Link from "next/link";
 import type { PyqPaperSummary } from "@/app/cat-prep/models/pyq";
 import { OLD_PATTERN_LAST_YEAR } from "@/constants/pyqPapers";
@@ -74,6 +74,7 @@ export default function PyqPapersList({
   const years = [...byYear.keys()].sort((a, b) => b - a);
   const currentYears = years.filter((y) => y > OLD_PATTERN_LAST_YEAR);
   const oldYears = years.filter((y) => y <= OLD_PATTERN_LAST_YEAR);
+  const oldPapers = oldYears.flatMap((y) => byYear.get(y)!);
 
   if (years.length === 0) {
     return (
@@ -117,10 +118,20 @@ export default function PyqPapersList({
 
       {oldYears.length > 0 && (
         <section className="pyq-old" aria-labelledby={OLD_ANCHOR}>
-          <OldPapersNote papers={oldYears.flatMap((y) => byYear.get(y)!)} />
-          {oldYears.map((year) => (
-            <YearGroup key={year} year={year} papers={byYear.get(year)!} solvedByPaper={solvedByPaper} heading="h4" />
-          ))}
+          <OldPapersNote papers={oldPapers} />
+          {/*
+            Closed until asked for: the daily challenge is the better way into these. A <details> keeps the papers in
+            the HTML for search engines and needs no script, and the browser opens it for a link to a year inside.
+          */}
+          <details className="pyq-old__more">
+            <summary className="ed-btn pyq-old__toggle" data-weight="secondary">
+              <span className="pyq-old__show">Show the {oldPapers.length} older papers</span>
+              <span className="pyq-old__hide">Hide the older papers</span>
+            </summary>
+            {oldYears.map((year) => (
+              <YearGroup key={year} year={year} papers={byYear.get(year)!} solvedByPaper={solvedByPaper} heading="h4" />
+            ))}
+          </details>
         </section>
       )}
     </div>
