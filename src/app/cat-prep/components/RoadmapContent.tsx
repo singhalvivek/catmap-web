@@ -1,7 +1,7 @@
 // RoadmapContent — client-side roadmap UI; receives pre-built tree data from server page
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Node } from "../models/node";
 import { Description } from "../models/description";
@@ -14,6 +14,7 @@ import { toSlug } from "../lib/nodeMetadata";
 import Header from "./Header";
 import Footer from "./Footer";
 import { trackEvent } from "@/app/components/analytics";
+import { auth } from "@/lib/firebase";
 import ErrorBoundary from "./ErrorBoundary";
 import SubjectTab from "./SubjectTab";
 import TopicRow from "./TopicRow";
@@ -74,6 +75,10 @@ function firstChapterOf(subject: PracticeSubject | undefined) {
   return null;
 }
 
+// Module scope, not a ref: every roadmap route mounts its own RoadmapContent, so a ref
+// sent "landed" again on each client navigation. This sends it once per page load.
+let catPrepLandedSent = false;
+
 export default function RoadmapContent({
   subjects,
   allDescriptions,
@@ -125,7 +130,7 @@ export default function RoadmapContent({
    */
   const pyqPapers = initialPapers ?? [];
 
-  const { progress, isLoggedIn } = useProgressContext();
+  const { progress } = useProgressContext();
   const { isOpen, toggle } = useTopicExpandState(subjects, initialExpandedTopicId);
   const practiceMastery = usePracticeMasterySummary();
   const pyqSolved = usePyqSolvedSummary(mode === "pyq");
@@ -141,13 +146,15 @@ export default function RoadmapContent({
     },
     []
   );
-  const landedFired = useRef(false);
-
   useEffect(() => {
-    if (landedFired.current) return;
-    landedFired.current = true;
-    trackEvent("cat_prep_landed", { auth_state: isLoggedIn ? "signed_in" : "signed_out" });
-  }, [isLoggedIn]);
+    if (catPrepLandedSent) return;
+    catPrepLandedSent = true;
+    // At mount Firebase has not restored a saved sign-in yet, so reading the user then
+    // reported almost every signed-in visitor as signed out.
+    void auth.authStateReady().then(() => {
+      trackEvent("cat_prep_landed", { auth_state: auth.currentUser ? "signed_in" : "signed_out" });
+    });
+  }, []);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
