@@ -1,4 +1,4 @@
-// dailyChallenge — the daily challenge's subject rotation, start day and time limit
+// dailyChallenge — the daily challenge's subject rotation, start day, time limit, pool collection and marking
 import type { PyqSection } from "@/app/cat-prep/models/pyq";
 
 // One subject a day, in this order. Day 0 is DAILY_CHALLENGE_START.
@@ -9,3 +9,9 @@ export const DAILY_CHALLENGE_START = "2026-12-11";
 
 // A product decision, not an environment setting: every day is a 15-minute quiz.
 export const DAILY_CHALLENGE_SECONDS = 15 * 60;
+
+// Where the picked units live. scripts/build-daily-pool.mjs writes the same collection name (POOL there).
+export const DAILY_POOL_COLLECTION = "daily_pool";
+
+// The current CAT's marking, used for every daily question whatever paper it came from.
+export const DAILY_MARKS = { correct: 3, wrongMcq: -1, wrongTita: 0 } as const;

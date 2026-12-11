@@ -7,6 +7,7 @@ import type { DailyChallengeResult, DailyTest } from "../../../models/dailyChall
 import SectionSummaryRow from "./SectionSummaryRow";
 import { trackEvent } from "@/app/components/analytics";
 import { formatDuration } from "@/lib/dateIST";
+import { DAILY_MARKS } from "@/constants/dailyChallenge";
 
 type Props = {
   result: DailyChallengeResult;
@@ -95,7 +96,7 @@ export default function ResultView({
           </p>
           {test.source && (
             <p className="ed-muted" style={{ fontSize: 12, marginTop: -8, marginBottom: 16 }}>
-              From {test.source}, scored the current CAT way: +3 / −1, TITA +3 / 0
+              From {test.source}, scored the current CAT way: +{DAILY_MARKS.correct} / {DAILY_MARKS.wrongMcq}, TITA +{DAILY_MARKS.correct} / {DAILY_MARKS.wrongTita}
             </p>
           )}
 

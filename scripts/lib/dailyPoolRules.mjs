@@ -3,8 +3,6 @@
 // Pure functions over question and passage documents from cracku_pyq_*, so the rules can be tested without a
 // database. scripts/build-daily-pool.mjs applies them and writes the result to `daily_pool`.
 
-export const SUBJECTS = ["VARC", "DILR", "QA"];
-
 // A day's unit. RC passages and DILR sets are always used whole.
 export const KIND = { rc: "rc", va: "va", dilr: "dilr_set", qa: "qa" };
 
@@ -17,6 +15,11 @@ export const RC_MIN_PASSAGE_CHARS = 1000;
 // An RC question that lost its passage link is short and talks about "the passage"; a verbal-ability question
 // carries its own paragraph and is longer.
 export const ORPHAN_RC_MAX_CHARS = 400;
+// Every verbal-ability type CAT asks carries its own sentences or paragraph; anything shorter is a stem that lost
+// its passage.
+export const VA_MIN_CHARS = 200;
+
+export const REASON_FIGURE = "mentions a figure but has no image";
 
 // The years whose papers feed the pool first. 2020 onwards are the current pattern and the main mock papers, so
 // they are drawn on only when a kind falls short of its target.
@@ -64,7 +67,7 @@ export function rejectReason(q, passage) {
     if (!Number.isInteger(q.correctOptionIndex) || q.correctOptionIndex < 0 || q.correctOptionIndex >= n) return "no answer key";
   }
   if (q.section !== "VARC" && VISUAL.test(`${q.text} ${(passage && passage.text) || ""}`) && imageCount(q, passage) === 0) {
-    return "mentions a figure but has no image";
+    return REASON_FIGURE;
   }
   return null;
 }
@@ -75,6 +78,7 @@ export function isVerbalAbility(q) {
   const topics = (q.topics || []).map((t) => t.name);
   if (!topics.some((t) => VA_TOPICS.has(t))) return false;
   if (isObsoleteVarc(q.text)) return false;
+  if ((q.text || "").trim().length < VA_MIN_CHARS) return false;
   const refersToPassage = /\b(the|this) (passage|author)\b/i.test(q.text || "");
   return !(refersToPassage && (q.text || "").length < ORPHAN_RC_MAX_CHARS);
 }
@@ -89,7 +93,7 @@ export function buildUnits(questions, passagesById, { allowQuestionIds = new Set
   const ok = (q) => {
     const passage = q.comprehensionId ? passagesById.get(String(q.comprehensionId)) : null;
     let reason = rejectReason(q, passage);
-    if (reason === "mentions a figure but has no image" && allowQuestionIds.has(String(q._id))) reason = null;
+    if (reason === REASON_FIGURE && allowQuestionIds.has(String(q._id))) reason = null;
     if (reason) rejected.push({ questionId: String(q._id), paperSlug: q.paperSlug, section: q.section, reason });
     return !reason;
   };
@@ -112,7 +116,8 @@ export function buildUnits(questions, passagesById, { allowQuestionIds = new Set
     if (!allOk || group.length < SET_MIN || group.length > SET_MAX || !passage) continue;
     if (first.section === "VARC") {
       if ((passage.text || "").trim().length < RC_MIN_PASSAGE_CHARS) continue;
-      if (group.some((q) => isObsoleteVarc(q.text))) continue;
+      // A cloze passage carries its blanks and "fill in" instruction in the passage, not in the questions.
+      if (isObsoleteVarc(passage.text) || group.some((q) => isObsoleteVarc(q.text))) continue;
     } else if (!hasText(passage.text) && !(passage.imageUrls || []).length) continue;
     units.push({
       subject: first.section,

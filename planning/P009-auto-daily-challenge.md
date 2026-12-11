@@ -12,7 +12,7 @@ Each day is **one subject, rotating VARC → DILR → QA, 15 minutes**:
 
 ## Decisions (11 Dec 2026)
 - **Rotation, not all three daily.** A passage, a set and 5 questions take about 30 minutes at CAT pace, and every paper from 1990 to 2019 together has only about 150 DILR sets, not the 370 a three-subject day would need.
-- **Source: the 1990–2008 papers plus 2017–2019 first, then 2020+ only where a kind falls short.** The 1990–2008 papers alone come up short on DILR and standalone QA; 2017–2019 close both gaps. RC is the one kind that still falls short (70 whole passages of 3–6 questions against 83 RC days), so 13 passages come from 2020+. All these papers stay on the PYQ page too, so a student may meet a set they already did there.
+- **Source: the 1990–2008 papers plus 2017–2019 first, then 2020+ only where a kind falls short.** The 1990–2008 papers alone come up short on DILR and standalone QA; 2017–2019 close both gaps. RC is the one kind that still falls short (68 whole passages of 3–6 questions against 83 RC days), so 15 passages come from 2020+. All these papers stay on the PYQ page too, so a student may meet a set they already did there.
 - **15 minutes is a constant in code** (`DAILY_CHALLENGE_SECONDS`), not the old `DAILY_CHALLENGE_SECTION_TIME_SECONDS` env value, so a stale value on Vercel can't override it. That env variable is no longer read.
 - **No new deployment pieces.** No cron, no worker. The day's challenge is chosen when the first visitor of the day loads it, and saved so it stays the same for everyone.
 - **Scoring is unchanged.** The daily challenge already marks +3/−1 for multiple choice and +3/0 for TITA, whatever the source paper's own scheme was. The result page says so.
@@ -23,12 +23,12 @@ A one-off script, `scripts/build-daily-pool.mjs`, reads `cracku_pyq_questions` a
 **Kept (built 11 Dec 2026):**
 | Subject | Unit | Units | From 2020+ |
 |---|---|---|---|
-| VARC | a whole RC passage with 3–6 questions (passage ≥ 1,000 characters, no obsolete question types) | 83 | 13 |
-| VARC | 4 standalone verbal-ability questions tagged Odd One Out, Para Summary, Verbal Ability or Critical Reasoning, from different papers | 42 | 0 |
+| VARC | a whole RC passage with 3–6 questions (passage ≥ 1,000 characters; no obsolete question type in the passage or its questions) | 83 | 15 |
+| VARC | 4 standalone verbal-ability questions (≥ 200 characters) tagged Odd One Out, Para Summary, Verbal Ability or Critical Reasoning, from different papers; capped at half the RC passages so 2 : 1 holds on every pass | 41 | 0 |
 | DILR | a whole set with 3–6 questions | 145 | 0 |
 | QA | 5 standalone questions, from different papers | 135 | 0 |
 
-VARC's order repeats RC, RC, verbal ability. Days before a subject repeats: VARC 375, DILR 435, QA 405.
+VARC's order repeats RC, RC, verbal ability. Days before a subject repeats: VARC 372, DILR 435, QA 405 (404 units).
 
 **Left out:**
 - VARC question types CAT no longer asks: fill in the blanks, grammar and sentence correction, word usage, analogies, antonyms and synonyms, and untagged old verbal questions (mostly these types).
@@ -48,6 +48,8 @@ VARC's order repeats RC, RC, verbal ability. Days before a subject repeats: VARC
 1. If `daily_quizzes` has a document for the date, use it. A hand-set challenge still wins.
 2. Otherwise compute the day number from a fixed start date (`DAILY_CHALLENGE_START`, the launch day, in IST). Subject = `["VARC", "DILR", "QA"][day % 3]`. Unit = that subject's `daily_pool` entry with `order = floor(day / 3) % poolSize`.
 3. Write it to `daily_quizzes` with an upsert on `date` (a unique index on `date` makes two first-visitors at once safe), then load it as today.
+
+The pool is counted on every pick, never cached, so a rebuild or a first visit while the pool was empty can't leave a server stuck. A unit is saved only if all its questions and its passage still exist; otherwise the next unit (up to 5) is tried, so a re-scrape can't save a broken day.
 
 Everything after that is the existing flow: the test page, grading, attempts, the review page and the streak.
 

@@ -11,14 +11,16 @@ export function dayNumber(date: string, start: string = DAILY_CHALLENGE_START): 
   return Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / DAY_MS);
 }
 
-/**
- * The subject and pool position for a day. Each subject comes round every third day and walks its own pool in
- * order, starting again when the pool is used up. Days before the start count from the start.
- */
-export function pickForDay(day: number, poolSize: (subject: PyqSection) => number): { subject: PyqSection; order: number } | null {
-  const d = Math.max(0, day);
-  const subject = DAILY_ROTATION[d % DAILY_ROTATION.length];
-  const size = poolSize(subject);
-  if (size <= 0) return null;
-  return { subject, order: Math.floor(d / DAILY_ROTATION.length) % size };
+// Days before the start count as the start.
+const clamp = (day: number) => Math.max(0, day);
+
+/** The subject a day gets: each comes round every third day. */
+export function subjectForDay(day: number): PyqSection {
+  return DAILY_ROTATION[clamp(day) % DAILY_ROTATION.length];
+}
+
+/** The day's position in its subject's pool, which it walks in order and starts again once used up. */
+export function orderForDay(day: number, poolSize: number): number | null {
+  if (poolSize <= 0) return null;
+  return Math.floor(clamp(day) / DAILY_ROTATION.length) % poolSize;
 }

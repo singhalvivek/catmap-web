@@ -21,6 +21,7 @@ import path from "node:path";
 import { MongoClient } from "mongodb";
 import {
   KIND,
+  REASON_FIGURE,
   QA_PER_DAY,
   VA_PER_DAY,
   buildUnits,
@@ -32,6 +33,7 @@ import {
 
 const TARGET_DAYS = 370;
 const SEED = 20261211;
+// Must match DAILY_POOL_COLLECTION in src/constants/dailyChallenge.ts, which reads it.
 const POOL = "daily_pool";
 
 function loadEnv() {
@@ -119,7 +121,9 @@ async function main() {
       want[KIND.qa], SEED + 32);
 
     const bySubject = {
-      VARC: interleaveVarc(rc.units, va.units),
+      // At most one verbal-ability day per two RC passages, so the 2 : 1 order holds on every pass through the pool;
+      // spare verbal-ability days would otherwise bunch up after the last passage.
+      VARC: interleaveVarc(rc.units, va.units.slice(0, Math.floor(rc.units.length / 2))),
       DILR: dilr.units,
       QA: qa.units,
     };
@@ -134,7 +138,7 @@ async function main() {
     const reasons = {};
     for (const r of rejected) reasons[r.reason] = (reasons[r.reason] || 0) + 1;
     console.log("Left out (questions):", JSON.stringify(reasons));
-    const figures = rejected.filter((r) => r.reason === "mentions a figure but has no image");
+    const figures = rejected.filter((r) => r.reason === REASON_FIGURE);
     if (figures.length) {
       console.log(`Figure review list (${figures.length}); add an id to scripts/daily-pool-review.json once checked:`);
       const byId = new Map(questions.map((q) => [String(q._id), q]));
@@ -146,7 +150,7 @@ async function main() {
       return;
     }
     const docs = Object.values(bySubject).flatMap((list) =>
-      list.map(({ year, ...u }, order) => ({ ...u, order, year })));
+      list.map((u, order) => ({ ...u, order })));
     const pool = db.collection(POOL);
     await pool.deleteMany({});
     await pool.insertMany(docs);

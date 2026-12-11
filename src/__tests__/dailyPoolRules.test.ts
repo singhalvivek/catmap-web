@@ -74,6 +74,7 @@ describe("verbal ability", () => {
     expect(isVerbalAbility(q({ section: "VARC", topics: tag("Verbal Ability"), text: "Fill in the blank: ___" }))).toBe(false);
     expect(isVerbalAbility(q({ section: "VARC", topics: tag("Venn Diagrams (DI)"), text: longPassage }))).toBe(false);
     expect(isVerbalAbility(q({ section: "VARC", topics: tag("Odd One Out"), comprehensionId: "c1" }))).toBe(false);
+    expect(isVerbalAbility(q({ section: "VARC", topics: tag("Verbal Ability"), text: "Which of these is most likely true?" }))).toBe(false);
   });
 });
 
@@ -97,6 +98,12 @@ describe("buildUnits", () => {
     const block = [1, 2, 3].map(() => q({ section: "VARC", comprehensionId: "block" }));
     const bad = [q({ section: "VARC", comprehensionId: "bad" }), q({ section: "VARC", comprehensionId: "bad" }), q({ section: "VARC", comprehensionId: "bad", text: "" })];
     expect(buildUnits([...tooLong, ...block, ...bad], passages).units).toHaveLength(0);
+  });
+
+  it("drops a fill-in-the-blanks passage even when its questions only say which blank", () => {
+    const cloze = [1, 2, 3, 4].map((n) => q({ section: "VARC", comprehensionId: "cloze", text: `Blank ${n}` }));
+    const passage = `${longPassage} The committee ____ the proposal.`;
+    expect(buildUnits(cloze, new Map([["cloze", { text: passage, imageUrls: [] }]])).units).toHaveLength(0);
   });
 
   it("makes a DILR set a unit, and keeps QA questions that share a setup out of the QA pool", () => {

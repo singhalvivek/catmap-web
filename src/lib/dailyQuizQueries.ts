@@ -1,8 +1,8 @@
 // dailyQuizQueries — server-side functions: fetch or pick the day's quiz, grade attempt, retrieve result
 import { ObjectId, type Db } from "mongodb";
 import { getDb } from "./mongodb";
-import { dayNumber, pickForDay } from "./dailyPool";
-import { DAILY_CHALLENGE_SECONDS, DAILY_ROTATION } from "@/constants/dailyChallenge";
+import { dayNumber, orderForDay, subjectForDay } from "./dailyPool";
+import { DAILY_CHALLENGE_SECONDS, DAILY_MARKS, DAILY_POOL_COLLECTION } from "@/constants/dailyChallenge";
 import { PYQ_PAPERS } from "@/constants/pyqPapers";
 import type { PyqSection } from "@/app/cat-prep/models/pyq";
 import type {
@@ -189,13 +189,33 @@ function ensureQuizIndex(db: Db): Promise<void> {
   return quizIndexReady;
 }
 
-// Pool sizes change only when the pool is rebuilt, so one count per process is enough.
-let poolSizes: Promise<Map<PyqSection, number>> | null = null;
-function getPoolSizes(db: Db): Promise<Map<PyqSection, number>> {
-  poolSizes ??= Promise.all(
-    DAILY_ROTATION.map(async (s) => [s, await db.collection<PoolDoc>("daily_pool").countDocuments({ subject: s })] as const)
-  ).then((pairs) => new Map(pairs));
-  return poolSizes;
+// How many units further on a pick may look when a unit no longer matches the question bank.
+const MAX_PICK_TRIES = 5;
+
+// A unit is usable only while every question (and its passage) still exists: a re-scrape gives questions new ids,
+// and a day saved with missing ones would serve half a passage, or nothing, for good.
+async function isUnitIntact(db: Db, unit: PoolDoc): Promise<boolean> {
+  const found = await db.collection<QuestionDoc>("cracku_pyq_questions").countDocuments({ _id: { $in: unit.questionIds } });
+  if (found !== unit.questionIds.length) return false;
+  return !unit.comprehensionId
+    || (await db.collection<ComprehensionDoc>("cracku_pyq_comprehensions").countDocuments({ _id: unit.comprehensionId })) === 1;
+}
+
+// The day's unit. The pool is counted on every pick (once a day per date, so it costs nothing), never cached: a
+// cached size outlives a rebuild of the pool, or a first request that came while it was empty.
+async function pickUnit(db: Db, date: string): Promise<PoolDoc | null> {
+  const pool = db.collection<PoolDoc>(DAILY_POOL_COLLECTION);
+  const day = dayNumber(date);
+  const subject = subjectForDay(day);
+  const size = await pool.countDocuments({ subject });
+  const first = orderForDay(day, size);
+  if (first === null) return null;
+  for (let k = 0; k < Math.min(MAX_PICK_TRIES, size); k++) {
+    const unit = await pool.findOne({ subject, order: (first + k) % size });
+    if (unit && (await isUnitIntact(db, unit))) return unit;
+    console.error(`[dailyQuizQueries] daily_pool ${subject} #${(first + k) % size} is missing or out of date; trying the next unit`);
+  }
+  return null;
 }
 
 /**
@@ -212,9 +232,7 @@ export async function fetchOrPickDailyTest(
   const db = await getDb();
   if (!(await db.collection<QuizDoc>("daily_quizzes").findOne({ date }, { projection: { _id: 1 } }))) {
     await ensureQuizIndex(db);
-    const sizes = await getPoolSizes(db);
-    const pick = pickForDay(dayNumber(date), (s) => sizes.get(s) ?? 0);
-    const unit = pick && (await db.collection<PoolDoc>("daily_pool").findOne({ subject: pick.subject, order: pick.order }));
+    const unit = await pickUnit(db, date);
     if (!unit) return null;
     try {
       await db.collection<Omit<QuizDoc, "_id">>("daily_quizzes").updateOne(
@@ -279,7 +297,7 @@ export async function gradeAndSaveAttempt(params: {
 
   // Grade
   let totalScore = 0;
-  const totalMarks = questionDocs.length * 3;
+  const totalMarks = questionDocs.length * DAILY_MARKS.correct;
   const sectionResponses: Record<string, QuestionResponse> = {};
 
   for (const q of questionDocs) {
@@ -294,7 +312,7 @@ export async function gradeAndSaveAttempt(params: {
         q.correctOptionIndex !== undefined ? q.correctOptionIndex : null;
       if (given !== null && correctAnswer !== null) {
         correct = given === correctAnswer;
-        marks = correct ? 3 : -1;
+        marks = correct ? DAILY_MARKS.correct : DAILY_MARKS.wrongMcq;
       }
     } else {
       // TITA — correctAnswer stored as string in DB; compare rounded to 2dp
@@ -305,7 +323,7 @@ export async function gradeAndSaveAttempt(params: {
         const g = Math.round(given * 100) / 100;
         const e = Math.round(expectedNum * 100) / 100;
         correct = g === e;
-        marks = correct ? 3 : 0;
+        marks = correct ? DAILY_MARKS.correct : DAILY_MARKS.wrongTita;
       }
     }
 
