@@ -169,7 +169,10 @@ export default function RoadmapContent({
       const topic = allTopics.find((t) => t.id === activeTopicId);
       if (topic) url = `/cat-prep/${toSlug(topic.title)}`;
     }
-    window.history.replaceState(null, "", url);
+    // Keep the query while the path is unchanged: this runs on mount, and dropping it there erased ?utm_*
+    // before analytics recorded the landing page. Once the reader opens a topic, the campaign tags go.
+    const query = url === window.location.pathname ? window.location.search : "";
+    window.history.replaceState(null, "", url + query);
   }, [mode, selected, activeTopicId, allTopics]);
 
   /*

@@ -77,6 +77,7 @@ See [README.md](./README.md) for the workflow and [instructions.md](./instructio
 | ID | Status | Spec | Notes |
 |----|--------|------|-------|
 | C001 | 🔄 | [C001-auth-domain-branding.md](./C001-auth-domain-branding.md) | Google sign-in says studynaksha.com, not learnmax-vivek.firebaseapp.com: `/__/auth` proxy in `next.config.ts`, prod `authDomain=studynaksha.com`, project and OAuth branding renamed to StudyNaksha. Same Firebase project, no data move |
+| C002 | ✅ | [C002-ga-page-views.md](./C002-ga-page-views.md) | GA4 recorded no page views ("Views: 0", landing page "(not set)"): config's `send_page_view:false` persisted, the init loaded after the first route effect, and the roadmap's `replaceState` dropped `?utm_*`. Now an explicit `page_view` per route with the full URL |
 
 ---
 
