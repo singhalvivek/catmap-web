@@ -7,6 +7,9 @@
  */
 export const PRACTICE_INDEX = "/cat-prep/practice";
 
+/** Today's daily challenge. */
+export const DAILY_CHALLENGE_PATH = "/cat-prep/daily-dose/challenge";
+
 /** The past-papers index; one paper lives at `${PYQ_INDEX}/<paperSlug>`. */
 export const PYQ_INDEX = "/cat-prep/pyq";
 

@@ -51,6 +51,7 @@ See [README.md](./README.md) for the workflow and [instructions.md](./instructio
 | P006 | 🔄 | [P006-daily-dose-date-rollover.md](./P006-daily-dose-date-rollover.md) | Daily Dose date rollover — ISR was freezing "today" into the cache, serving yesterday's challenge/essay for up to an hour past IST midnight. Pages made dynamic; `getTodayIST` extracted to `src/lib/dateIST.ts` |
 | P007 | 🔄 | [P007-pyq-by-topic.md](./P007-pyq-by-topic.md) | PYQ practice by topic — pick a topic (Arithmetic, Para Summary, Para Jumbles …) and any of the last ten exam years, get every past-paper question on it, answerable inline. Progress shares the paper reader's keys |
 | P009 | ✅ | [P009-auto-daily-challenge.md](./P009-auto-daily-challenge.md) | The daily challenge sets itself: one subject a day (VARC → DILR → QA), 15 minutes, picked on the first visit of the day from `daily_pool` (404 units: 83 whole RC passages + 41 verbal-ability days in a 2:1 VARC ratio, 145 DILR sets, 135 QA days) built from 1990–2008 and 2017–2019 papers (15 RC from 2020+). No repeat for 372+ days. Last hand-set challenge was 13 Jul 2026 |
+| P010 | ✅ | [P010-pyq-old-papers-daily.md](./P010-pyq-old-papers-daily.md) | PYQ page keeps every paper; the 1990–2008 ones sit under an "Older papers" note that explains the old pattern and points to the Daily Challenge; jump bar gets one "Older" link. Merges after P009 |
 
 ---
 
