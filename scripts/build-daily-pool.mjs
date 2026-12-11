@@ -19,6 +19,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { MongoClient } from "mongodb";
+import { loadEnv } from "./lib/loadEnv.mjs";
 import {
   KIND,
   REASON_FIGURE,
@@ -35,16 +36,6 @@ const TARGET_DAYS = 370;
 const SEED = 20261211;
 // Must match DAILY_POOL_COLLECTION in src/constants/dailyChallenge.ts, which reads it.
 const POOL = "daily_pool";
-
-function loadEnv() {
-  const env = {};
-  for (const line of fs.readFileSync(path.join(process.cwd(), ".env.local"), "utf8").split(/\r?\n/)) {
-    if (!line || line.startsWith("#")) continue;
-    const i = line.indexOf("=");
-    if (i > 0) env[line.slice(0, i).trim()] = line.slice(i + 1).trim();
-  }
-  return env;
-}
 
 function loadAllowList() {
   const file = path.join(process.cwd(), "scripts", "daily-pool-review.json");
@@ -151,10 +142,14 @@ async function main() {
     }
     const docs = Object.values(bySubject).flatMap((list) =>
       list.map((u, order) => ({ ...u, order })));
-    const pool = db.collection(POOL);
-    await pool.deleteMany({});
-    await pool.insertMany(docs);
-    await pool.createIndex({ subject: 1, order: 1 }, { unique: true });
+    if (docs.length === 0) throw new Error(`No units built; ${POOL} left as it was. Check the database name in .env.local.`);
+    // Built aside and swapped in by rename, so a first visit of the day during a rebuild never sees a half-written
+    // pool (and picks a unit by the wrong size).
+    const staging = db.collection(`${POOL}_next`);
+    await staging.drop().catch(() => {});
+    await staging.insertMany(docs);
+    await staging.createIndex({ subject: 1, order: 1 }, { unique: true });
+    await staging.rename(POOL, { dropTarget: true });
     console.log(`Wrote ${docs.length} units to ${POOL}.`);
   } finally {
     await client.close();

@@ -52,7 +52,7 @@ export default function SectionHeader({
         style={{ maxWidth: 960, margin: "0 auto" }}
       >
         {/* Left: back link + section name */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3" style={{ minWidth: 0 }}>
           <Link
             href={backHref}
             className="font-semibold"
@@ -66,7 +66,12 @@ export default function SectionHeader({
             ← Back
           </Link>
           <span style={{ color: "var(--invert-rule)", fontSize: 14 }}>|</span>
-          <span className="font-extrabold" style={{ fontSize: 15, color: "var(--invert-ink)" }}>
+          {/* Truncated, so a long name (the daily challenge adds its source papers) never pushes the timer off a phone. */}
+          <span
+            className="font-extrabold"
+            title={sectionName}
+            style={{ fontSize: 15, color: "var(--invert-ink)", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+          >
             {sectionName}
           </span>
         </div>

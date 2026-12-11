@@ -185,6 +185,7 @@ function ensureQuizIndex(db: Db): Promise<void> {
     .then(() => undefined)
     .catch((err: unknown) => {
       console.error("[dailyQuizQueries] unique index on daily_quizzes.date NOT created; picks are race-prone:", err);
+      quizIndexReady = null; // try again on the next pick rather than for the rest of this process's life
     });
   return quizIndexReady;
 }
@@ -210,10 +211,14 @@ async function pickUnit(db: Db, date: string): Promise<PoolDoc | null> {
   const size = await pool.countDocuments({ subject });
   const first = orderForDay(day, size);
   if (first === null) return null;
-  for (let k = 0; k < Math.min(MAX_PICK_TRIES, size); k++) {
-    const unit = await pool.findOne({ subject, order: (first + k) % size });
+  // Stand-ins come from the far end of the pool, not first + 1: that is the subject's next day's own unit, which
+  // would then be served twice in a row.
+  const candidates = [first, ...Array.from({ length: MAX_PICK_TRIES - 1 }, (_, k) => size - 1 - k)]
+    .filter((order, i, all) => order >= 0 && all.indexOf(order) === i);
+  for (const order of candidates) {
+    const unit = await pool.findOne({ subject, order });
     if (unit && (await isUnitIntact(db, unit))) return unit;
-    console.error(`[dailyQuizQueries] daily_pool ${subject} #${(first + k) % size} is missing or out of date; trying the next unit`);
+    console.error(`[dailyQuizQueries] daily_pool ${subject} #${order} is missing or out of date; trying another unit`);
   }
   return null;
 }

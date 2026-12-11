@@ -45,6 +45,8 @@ describe("rejectReason", () => {
     expect(rejectReason(q({ correctOptionIndex: 4 }), null)).toBe("no answer key");
     expect(rejectReason(q({ type: "tita", correctAnswer: "5" }), null)).toMatch(/scraping error/);
     expect(rejectReason(q({ type: "tita", examYear: 2018, correctAnswer: "5" }), null)).toBeNull();
+    expect(rejectReason(q({ type: "tita", examYear: 2018, correctAnswer: "1/3" }), null)).toMatch(/not a number/);
+    expect(rejectReason(q({ type: "tita", examYear: 2018, correctAnswer: "10 to 12" }), null)).toMatch(/not a number/);
   });
 
   it("accepts five options (2005-2008 papers)", () => {

@@ -61,6 +61,8 @@ export function rejectReason(q, passage) {
   if (q.type === "tita") {
     if (q.examYear <= 2008) return "TITA in a paper that had none (scraping error)";
     if (!hasText(q.correctAnswer)) return "no answer key";
+    // Grading compares numbers; a key like "1/3" or "10 to 12" would mark every right answer wrong.
+    if (!Number.isFinite(Number(String(q.correctAnswer).trim()))) return "TITA key is not a number";
   } else {
     const n = (q.options || []).length;
     if (n < 4 || n > 5) return `${n} options`;
