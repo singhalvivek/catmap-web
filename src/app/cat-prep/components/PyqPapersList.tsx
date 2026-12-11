@@ -5,8 +5,10 @@ import { OLD_PATTERN_LAST_YEAR } from "@/constants/pyqPapers";
 import { DAILY_CHALLENGE_SECONDS } from "@/constants/dailyChallenge";
 import { DAILY_CHALLENGE_PATH } from "@/constants/routes";
 import PyqPaperRow from "./PyqPaperRow";
+import OpenDetailsForHash from "./OpenDetailsForHash";
 
 const OLD_ANCHOR = "older-papers";
+const OLD_LIST_ID = "older-papers-list";
 
 const questionCount = (p: PyqPaperSummary) =>
   Object.values(p.sectionCounts).reduce((n, c) => n + (c ?? 0), 0);
@@ -121,9 +123,10 @@ export default function PyqPapersList({
           <OldPapersNote papers={oldPapers} />
           {/*
             Closed until asked for: the daily challenge is the better way into these. A <details> keeps the papers in
-            the HTML for search engines and needs no script, and the browser opens it for a link to a year inside.
+            the HTML for search engines and needs no script to toggle; OpenDetailsForHash opens it for a link to a year
+            inside, which not every browser does on its own.
           */}
-          <details className="pyq-old__more">
+          <details id={OLD_LIST_ID} className="pyq-old__more">
             <summary className="ed-btn pyq-old__toggle" data-weight="secondary">
               <span className="pyq-old__show">Show the {oldPapers.length} older papers</span>
               <span className="pyq-old__hide">Hide the older papers</span>
@@ -132,6 +135,7 @@ export default function PyqPapersList({
               <YearGroup key={year} year={year} papers={byYear.get(year)!} solvedByPaper={solvedByPaper} heading="h4" />
             ))}
           </details>
+          <OpenDetailsForHash detailsId={OLD_LIST_ID} />
         </section>
       )}
     </div>
