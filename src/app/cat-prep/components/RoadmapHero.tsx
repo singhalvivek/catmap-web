@@ -14,7 +14,9 @@ import { HOME_COUNTS, PYQ_YEAR_RANGE } from "@/app/lib/homeCounts";
 const MODE_COPY: Record<Mode, { title: string; subtitle: string }> = {
   learn: {
     title: "CAT Preparation Roadmap",
-    subtitle: "Follow structured learning paths across all three sections",
+    // U006: was "Follow structured learning paths across all three sections", which could
+    // describe any course. This says what the page holds, with the derived count.
+    subtitle: `${HOME_COUNTS.subtopics} subtopics in the order to study them, each with its lessons`,
   },
   practice: {
     title: "CAT Practice",
@@ -49,9 +51,6 @@ export default function RoadmapHero({ mode, showNav, learn, practice, pyq }: Roa
     <>
       <div className="roadmap-hero">
         <div className="roadmap-hero__inner">
-          <p className="ed-kicker" style={{ margin: "0 0 12px" }}>
-            CAT preparation
-          </p>
           <h1 className="display roadmap-hero__title">{copy.title}</h1>
           <p className="roadmap-hero__subtitle">{copy.subtitle}</p>
 

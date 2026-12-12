@@ -28,6 +28,7 @@ export default function SubjectTab({
       type="button"
       onClick={onClick}
       className="subject-tab"
+      data-empty={percent === 0}
       aria-pressed={isActive}
       aria-label={`${meta.abbr}, ${meta.label}, ${percent}% ${measure}`}
     >
@@ -36,8 +37,15 @@ export default function SubjectTab({
         <span className="subject-tab__abbr" style={{ display: "block" }}>
           {meta.abbr}
         </span>
-        <span className="subject-tab__pct" style={{ display: "block" }}>
-          {percent}%<span className="subject-tab__done"> {measure}</span>
+        {/* Nothing done yet: the section's name, rather than a "0%" before they begin. */}
+        <span className="subject-tab__pct">
+          {percent === 0 ? (
+            meta.label
+          ) : (
+            <>
+              {percent}%<span className="subject-tab__done"> {measure}</span>
+            </>
+          )}
         </span>
       </span>
     </button>

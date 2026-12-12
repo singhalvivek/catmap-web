@@ -1,5 +1,4 @@
 // SurfaceList — the five product surfaces as a rule-separated contents list
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import { HOME_SURFACES } from "@/constants/homeSurfaces";
 import SectionHeading from "./SectionHeading";
@@ -13,13 +12,9 @@ export default function SurfaceList() {
         note="All of it is free, and three of the five need no account at all."
       />
 
-      <div style={{ marginTop: 34 }}>
+      <div style={{ marginTop: 32 }}>
         {HOME_SURFACES.map((surface, i) => (
-          <div
-            key={surface.id}
-            className="ed-row reveal-left"
-            style={{ "--reveal-delay": `${i * 95}ms` } as CSSProperties}
-          >
+          <div key={surface.id} className="ed-row">
             <Link
               href={surface.href}
               className="ed-row-grid"
@@ -74,9 +69,8 @@ export default function SurfaceList() {
               <span
                 style={{
                   display: "block",
-                  fontSize: 13,
-                  fontWeight: 700,
-                  letterSpacing: "0.03em",
+                  fontSize: 14,
+                  fontWeight: 500,
                   color: "var(--accent-text)",
                   marginTop: 12,
                   fontVariantNumeric: "tabular-nums",

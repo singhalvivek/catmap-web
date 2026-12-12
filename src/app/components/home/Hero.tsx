@@ -1,5 +1,4 @@
 // Hero — home page opening: one claim, one action, and the real roadmap beside it
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import RoadmapPreview from "./RoadmapPreview";
 import { HOME_COUNTS, NEWEST_PYQ } from "@/app/lib/homeCounts";
@@ -19,72 +18,40 @@ export default function Hero() {
         }}
         className="hero-grid"
       >
-        <div>
-          <p className="ed-kicker reveal" style={{ margin: "0 0 22px" }}>
+        {/* The page's one entrance: the hero copy fades up together, nothing else moves. */}
+        <div className="reveal">
+          <p className="ed-kicker" style={{ margin: "0 0 20px" }}>
             Free · No account needed
           </p>
 
           {/*
             Capped at 50px rather than 76: at 1440 the left column is ~600px, and the second
-            sentence overflowed it, orphaning "paper." onto a third line. `text-wrap: balance`
-            evens the break at narrow widths; "last paper" is held together so the italic
-            phrase never splits across lines.
+            sentence overflowed it. `text-wrap: balance` evens the break at narrow widths.
+            Hierarchy comes from size alone (U006): the coloured italic "last paper" was the
+            single-word-in-teal move U001 itself called a template tell.
           */}
           <h1
             className="display"
             style={{
               fontSize: "clamp(34px, 4.6vw, 50px)",
               color: "var(--ink)",
-              margin: "0 0 26px",
+              margin: "0 0 24px",
               textWrap: "balance",
             }}
           >
-            <span className="reveal-mask" style={{ "--reveal-delay": "120ms" } as CSSProperties}>
-              <span className="reveal-mask__line">Start at the first topic.</span>
-            </span>
-            <span className="reveal-mask" style={{ "--reveal-delay": "240ms" } as CSSProperties}>
-              <span className="reveal-mask__line">
-                Finish at the{" "}
-                <em
-                  style={{
-                    fontStyle: "italic",
-                    color: "var(--accent-text)",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  last paper
-                </em>
-                .
-              </span>
-            </span>
+            <span style={{ display: "block" }}>Start at the first topic.</span>
+            <span style={{ display: "block" }}>Finish at the last paper.</span>
           </h1>
 
           <p
-            className="reveal"
             style={{
               fontSize: "clamp(17px, 1.7vw, 19px)",
               lineHeight: 1.6,
               color: "var(--ink-soft)",
               maxWidth: "50ch",
-              margin: "0 0 34px",
-              paddingLeft: 18,
-              position: "relative",
-              "--reveal-delay": "380ms",
-            } as CSSProperties}
+              margin: "0 0 32px",
+            }}
           >
-            <span
-              aria-hidden="true"
-              className="reveal-bar"
-              style={{
-                position: "absolute",
-                left: 0,
-                top: 0,
-                bottom: 0,
-                width: 3,
-                background: "var(--accent)",
-                "--reveal-delay": "340ms",
-              } as CSSProperties}
-            />
             A free, self-paced route through the CAT: the syllabus in order, a question set
             for every chapter, and the official past papers to sit when you are ready.
           </p>
@@ -93,14 +60,14 @@ export default function Hero() {
             style={{
               display: "flex",
               alignItems: "center",
-              gap: 26,
+              gap: 24,
               flexWrap: "wrap",
             }}
           >
-            <Link href="/cat-prep" className="ed-cta reveal-pop" style={{ "--reveal-delay": "460ms" } as CSSProperties}>
+            <Link href="/cat-prep" className="ed-cta">
               Open the syllabus
             </Link>
-            <Link href="/cat-prep/pyq" className="ed-link-strong reveal" style={{ "--reveal-delay": "560ms" } as CSSProperties}>
+            <Link href="/cat-prep/pyq" className="ed-link-strong">
               or sit a past paper
             </Link>
           </div>
@@ -108,9 +75,7 @@ export default function Hero() {
           {/* Footnote. Fills the column under the action so the hero balances against the
               plate, and answers the three objections a cold visitor arrives with. */}
           <p
-            className="reveal"
             style={{
-              "--reveal-delay": "640ms",
               marginTop: 36,
               paddingTop: 16,
               borderTop: "1px solid var(--rule-firm)",
@@ -118,7 +83,7 @@ export default function Hero() {
               lineHeight: 1.6,
               color: "var(--ink-soft)",
               maxWidth: "46ch",
-            } as CSSProperties}
+            }}
           >
             No sign-up, no advertisements, nothing paid. Built on{" "}
             {HOME_COUNTS.pyqPapers} official papers and {HOME_COUNTS.resourceLinks} free
@@ -131,7 +96,7 @@ export default function Hero() {
                   href={NEWEST_PYQ.href}
                   style={{
                     color: "var(--accent-text)",
-                    fontWeight: 600,
+                    fontWeight: 500,
                     textDecoration: "underline",
                     textUnderlineOffset: 2,
                   }}

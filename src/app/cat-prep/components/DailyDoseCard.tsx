@@ -5,7 +5,7 @@ export default function DailyDoseCard() {
   return (
     <div className="dd-promo">
       <div>
-        <p className="ed-kicker" style={{ margin: "0 0 8px" }}>
+        <p className="ed-kicker" style={{ margin: "0 0 4px" }}>
           Daily Dose
         </p>
         <p className="display dd-promo__title">Today&apos;s timed set</p>

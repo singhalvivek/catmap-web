@@ -1,5 +1,4 @@
 // StartHere — three entry points chosen by situation, not three abstract steps
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import { HOME_COUNTS } from "@/app/lib/homeCounts";
 import SectionHeading from "./SectionHeading";
@@ -44,69 +43,20 @@ export default function StartHere() {
         note="Nothing below needs an account, and none of it is a trial."
       />
 
-      <div style={{ marginTop: 34 }}>
-        {ENTRY_POINTS.map((entry, i) => (
-          <div
-            key={entry.id}
-            className="ed-row reveal-left"
-            style={{ "--reveal-delay": `${i * 110}ms` } as CSSProperties}
-          >
-            <Link
-              href={entry.href}
-              className="ed-row-plain"
-              style={{ textDecoration: "none", color: "inherit" }}
-            >
-              <span>
-                <span
-                  style={{
-                    display: "block",
-                    fontSize: 12,
-                    fontWeight: 700,
-                    letterSpacing: "0.12em",
-                    textTransform: "uppercase",
-                    color: "var(--accent-text)",
-                    marginBottom: 9,
-                  }}
-                >
-                  {entry.condition}
-                </span>
-                <span
-                  className="display"
-                  style={{
-                    display: "block",
-                    fontSize: "clamp(23px, 2.8vw, 30px)",
-                    color: "var(--ink)",
-                    marginBottom: 8,
-                  }}
-                >
-                  {entry.action}
-                </span>
-                <span
-                  style={{
-                    display: "block",
-                    fontSize: 16,
-                    lineHeight: 1.6,
-                    color: "var(--ink-soft)",
-                    maxWidth: "58ch",
-                  }}
-                >
-                  {entry.detail}
-                </span>
-              </span>
-              <span
-                className="ed-arrow"
-                aria-hidden="true"
-                style={{
-                  display: "block",
-                  fontSize: 20,
-                  color: "var(--accent-text)",
-                  marginTop: 10,
-                }}
-              >
+      {/* Three columns, not a second rule list: directly under "What is inside" the same
+          row shape made the two sections read as one long list (U006). */}
+      <div className="ed-entry-grid" style={{ marginTop: 32 }}>
+        {ENTRY_POINTS.map((entry) => (
+          <Link key={entry.id} href={entry.href} className="ed-entry">
+            <span className="ed-entry__condition">{entry.condition}</span>
+            <span className="display ed-entry__action">
+              {entry.action}
+              <span className="ed-arrow" aria-hidden="true" style={{ fontSize: 18 }}>
                 &rarr;
               </span>
-            </Link>
-          </div>
+            </span>
+            <span className="ed-entry__detail">{entry.detail}</span>
+          </Link>
         ))}
       </div>
     </section>

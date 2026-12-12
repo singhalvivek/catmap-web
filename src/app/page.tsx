@@ -4,7 +4,6 @@ import type { Metadata } from "next";
 import HomeHeader from "@/app/components/home/HomeHeader";
 import Hero from "@/app/components/home/Hero";
 import SurfaceList from "@/app/components/home/SurfaceList";
-import Figures from "@/app/components/home/Figures";
 import WhyItWorks from "@/app/components/home/WhyItWorks";
 import StartHere from "@/app/components/home/StartHere";
 import FaqAccordion from "@/app/components/home/FaqAccordion";
@@ -61,12 +60,6 @@ export default function Page() {
         <div className="ed-shell">
           <Hero />
           <SurfaceList />
-        </div>
-
-        {/* Full-bleed band, so it owns its own shell. */}
-        <Figures />
-
-        <div className="ed-shell">
           <WhyItWorks />
           <StartHere />
 

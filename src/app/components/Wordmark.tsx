@@ -48,10 +48,8 @@ export default function Wordmark({
           <span
             style={{
               display: "block",
-              fontSize: 10,
-              fontWeight: 700,
-              letterSpacing: "0.16em",
-              textTransform: "uppercase",
+              fontSize: 12,
+              fontWeight: 500,
               color: onDark ? "var(--accent-bright)" : "var(--accent-text)",
               marginTop: 3,
             }}

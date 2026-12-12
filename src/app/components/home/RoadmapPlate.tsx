@@ -60,19 +60,15 @@ export default function RoadmapPlate({ subjects }: Props) {
   if (!subject) return null;
 
   return (
-    <figure
-      data-parallax="0.05"
-      style={{ margin: 0, transform: "translate3d(0, var(--parallax-y, 0px), 0)" }}
-    >
-      {/* Framed like a plate in a book: solid ink header, offset accent shadow, so the
-          product itself is the most physically present object in the hero. */}
+    <figure style={{ margin: 0 }}>
+      {/* Framed like a plate in a book: a solid ink header over a paper body. U006 dropped
+          the offset accent shadow and the scroll parallax; the real data is the presence. */}
       <div
         onMouseEnter={stopCycling}
         onFocusCapture={stopCycling}
         style={{
           border: "2px solid var(--ink)",
           background: "var(--paper)",
-          boxShadow: "7px 7px 0 var(--accent)",
         }}
       >
         <div

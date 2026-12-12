@@ -1,7 +1,7 @@
 // useScrollReveal — hysteresis IntersectionObserver that drives the .is-visible reveal classes
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 
 /** Reveal a little before the element is fully on screen, so it is never caught mid-fade. */
 const DEFAULT_MARGIN = "0px 0px -12% 0px";
@@ -27,37 +27,18 @@ function releaseAnimFlag() {
   if (animUsers === 0) document.documentElement.removeAttribute("data-anim");
 }
 
-type RevealCallback = (el: HTMLElement) => void;
-
 export function useScrollReveal({
   selector,
   ratio = DEFAULT_RATIO,
   margin = DEFAULT_MARGIN,
   resetKey,
-  onReveal,
-  onReset,
 }: {
   selector: string;
   ratio?: number;
   margin?: string;
   /** Re-queries the DOM when this changes — for lists that remount under a new key. */
   resetKey?: string | number;
-  onReveal?: RevealCallback;
-  onReset?: RevealCallback;
 }) {
-  /*
-   * The callbacks are held in refs rather than listed as dependencies. Both call sites pass
-   * inline closures, so depending on them directly would tear down and re-observe every
-   * element on every parent render — and on this page the parent re-renders on each
-   * progress write.
-   */
-  const revealRef = useRef<RevealCallback | undefined>(onReveal);
-  const resetRef = useRef<RevealCallback | undefined>(onReset);
-  useEffect(() => {
-    revealRef.current = onReveal;
-    resetRef.current = onReset;
-  });
-
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -80,13 +61,11 @@ export function useScrollReveal({
 
           if (!entry.isIntersecting && entry.intersectionRatio === 0) {
             el.classList.remove("is-visible");
-            resetRef.current?.(el);
             return;
           }
 
           if (entry.intersectionRatio < ratio) return;
           el.classList.add("is-visible");
-          revealRef.current?.(el);
         });
       },
       { threshold: [0, ratio], rootMargin: margin }

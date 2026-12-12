@@ -145,25 +145,23 @@ body {
   --color-inert-text: var(--inert-text);
 }
 
-/* ---- Kicker: small-caps label with a rule, the newspaper standfirst idiom ---- */
+/* ---- Kicker: a short sentence-case label above a heading ---- */
+/* U006: was 12px uppercase at 0.14em tracking with a trailing rule, stacked under the
+   section's own 3px rule. Three rules and a shouted label per section read as template. */
 .ed-kicker {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--accent-text);
 }
-.ed-kicker::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--rule-firm);
-}
 
-/* ---- Primary action: solid accent with real presence ---- */
+/* ---- Primary action: a flat ink fill. U006 removed the offset accent shadow. ---- */
+:root {
+  --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+}
 .ed-cta {
   display: inline-flex;
   align-items: center;
@@ -171,31 +169,28 @@ body {
   background: var(--ink);
   color: var(--on-fill);
   font-size: 16px;
-  font-weight: 600;
-  padding: 16px 30px;
+  font-weight: 500;
+  padding: 14px 24px;
   text-decoration: none;
-  box-shadow: 4px 4px 0 var(--accent);
   transition:
-    transform 0.14s ease,
-    box-shadow 0.14s ease;
+    background-color 0.15s var(--ease-ui),
+    transform 0.15s var(--ease-ui);
 }
 @media (hover: hover) {
   .ed-cta:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 var(--accent);
+    background: var(--ink-soft);
   }
 }
 .ed-cta:active {
-  transform: translate(1px, 1px);
-  box-shadow: 2px 2px 0 var(--accent);
+  transform: scale(0.98);
 }
 
 .ed-link-strong {
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--accent-text);
   text-decoration: none;
-  border-bottom: 2px solid var(--accent-bright);
+  border-bottom: 1px solid var(--accent);
   padding-bottom: 2px;
   transition: border-color 0.14s ease;
 }
@@ -212,9 +207,6 @@ body {
 }
 .ed-invert .ed-kicker {
   color: var(--accent-bright);
-}
-.ed-invert .ed-kicker::after {
-  background: rgba(255, 255, 255, 0.22);
 }
 
 /* Display face: Instrument Serif ships weight 400 only, which is the editorial setting
@@ -407,120 +399,39 @@ body {
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* 1. Default — rise and fade. For blocks of prose. */
+/* U006: one entrance, a short fade and rise. The rule wipes, bar growth, mask titling,
+   slide-ins, springy pop and count-up were seven motions on one page. */
 [data-anim="on"] .reveal {
   opacity: 0;
-  transform: translateY(28px);
+  transform: translateY(8px);
 }
 [data-anim="on"] .reveal.is-visible {
   opacity: 1;
   transform: none;
   transition:
-    opacity 0.7s var(--ease-out-expo),
-    transform 0.7s var(--ease-out-expo);
+    opacity 0.4s var(--ease-ui),
+    transform 0.4s var(--ease-ui);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
 /*
- * 1b. Fade only — for a block that contains an anchor target. .reveal translates 28px, and
- * a browser scrolling to an id inside it computes the position while that translate is
- * still applied; the reveal then fires and the heading jumps 28px up, landing it under the
- * sticky chrome. Nothing moves here, so the anchor lands where scroll-margin-top says.
+ * Fade only — for a block that contains an anchor target. .reveal translates, and a browser
+ * scrolling to an id inside it computes the position while that translate is still
+ * applied; the reveal then fires and the heading jumps, landing it under the sticky
+ * chrome. Nothing moves here, so the anchor lands where scroll-margin-top says.
  */
 [data-anim="on"] .reveal-fade {
   opacity: 0;
 }
 [data-anim="on"] .reveal-fade.is-visible {
   opacity: 1;
-  transition: opacity 0.7s var(--ease-out-expo);
+  transition: opacity 0.4s var(--ease-ui);
   transition-delay: var(--reveal-delay, 0ms);
-}
-
-/* 2. Rule wipe — a rule draws itself across rather than fading in. */
-[data-anim="on"] .reveal-rule {
-  transform: scaleX(0);
-  transform-origin: left;
-}
-[data-anim="on"] .reveal-rule.is-visible {
-  transform: scaleX(1);
-  transition: transform 0.75s var(--ease-out-expo);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-/* 3. Vertical bar — the accent bar beside a pull-quote grows downward. */
-[data-anim="on"] .reveal-bar {
-  transform: scaleY(0);
-  transform-origin: top;
-}
-[data-anim="on"] .reveal-bar.is-visible {
-  transform: scaleY(1);
-  transition: transform 0.8s var(--ease-out-expo);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-/* 4. Slide from the left — for list rows, so they enter along the reading direction. */
-[data-anim="on"] .reveal-left {
-  opacity: 0;
-  transform: translateX(-26px);
-}
-[data-anim="on"] .reveal-left.is-visible {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.65s var(--ease-out-expo),
-    transform 0.65s var(--ease-out-expo);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-/*
- * 5. Mask reveal — the line rises from behind its own edge, as type does in print titling.
- * Needs the two-element structure: .reveal-mask wraps, .reveal-mask__line moves.
- */
-.reveal-mask {
-  display: block;
-  overflow: hidden;
-  /* Descenders would otherwise be clipped by the overflow. */
-  padding-bottom: 0.12em;
-  margin-bottom: -0.12em;
-}
-[data-anim="on"] .reveal-mask .reveal-mask__line {
-  display: block;
-  transform: translateY(105%);
-}
-[data-anim="on"] .reveal-mask.is-visible .reveal-mask__line {
-  transform: none;
-  transition: transform 0.85s var(--ease-out-expo);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-/* 6. Pop — for the single primary action. Scale plus its offset shadow arriving. */
-[data-anim="on"] .reveal-pop {
-  opacity: 0;
-  transform: scale(0.94) translateY(10px);
-}
-[data-anim="on"] .reveal-pop.is-visible {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.5s var(--ease-out-expo),
-    transform 0.6s cubic-bezier(0.34, 1.4, 0.5, 1);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-/* 7. Counting figures hold their width while the digits run, so nothing reflows. */
-.countup {
-  display: inline-block;
-  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {
   [data-anim="on"] .reveal,
-  [data-anim="on"] .reveal-fade,
-  [data-anim="on"] .reveal-rule,
-  [data-anim="on"] .reveal-bar,
-  [data-anim="on"] .reveal-left,
-  [data-anim="on"] .reveal-pop,
-  [data-anim="on"] .reveal-mask .reveal-mask__line {
+  [data-anim="on"] .reveal-fade {
     opacity: 1;
     transform: none;
     transition: none;
@@ -531,12 +442,7 @@ body {
    page would print blank from the second section down. */
 @media print {
   [data-anim="on"] .reveal,
-  [data-anim="on"] .reveal-fade,
-  [data-anim="on"] .reveal-rule,
-  [data-anim="on"] .reveal-bar,
-  [data-anim="on"] .reveal-left,
-  [data-anim="on"] .reveal-pop,
-  [data-anim="on"] .reveal-mask .reveal-mask__line {
+  [data-anim="on"] .reveal-fade {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
@@ -546,9 +452,9 @@ body {
 /* ---- Hero plate: an openable roadmap, not a picture of one ---- */
 .plate-tab {
   font-family: inherit;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   padding: 5px 8px;
   border: 1px solid var(--invert-rule);
   background: none;
@@ -559,15 +465,16 @@ body {
     border-color 0.15s ease,
     background-color 0.15s ease;
 }
+/* U006: the active tab is the ramp's off-white on ink rather than a second, brighter teal. */
 .plate-tab[data-active="true"] {
-  color: var(--on-accent);
-  background: var(--accent-bright);
-  border-color: var(--accent-bright);
+  color: var(--invert-bg);
+  background: var(--invert-ink);
+  border-color: var(--invert-ink);
 }
 @media (hover: hover) {
   .plate-tab:not([data-active="true"]):hover {
-    color: var(--accent-bright);
-    border-color: var(--accent-bright);
+    color: var(--invert-ink);
+    border-color: var(--invert-ink-soft);
   }
 }
 /* Switching section cross-fades the panel rather than snapping it. */
@@ -627,8 +534,8 @@ body {
   color: var(--ink);
 }
 .plate-topic__count {
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--accent-text);
   font-variant-numeric: tabular-nums;
 }
@@ -641,7 +548,7 @@ body {
   list-style: none;
   margin: 0 0 10px;
   padding: 2px 0 0 13px;
-  border-left: 2px solid var(--accent-bright);
+  border-left: 1px solid var(--rule-firm);
 }
 .plate-topic[open] .plate-topic__list {
   animation: plateOpen 0.3s var(--ease-out-expo) both;
@@ -699,7 +606,7 @@ body {
   width: 100%;
   transform: scaleX(var(--read-progress, 0));
   transform-origin: left;
-  background: var(--accent-bright);
+  background: var(--accent);
   z-index: 100;
   pointer-events: none;
 }
@@ -817,7 +724,7 @@ body {
 .site-footer__cta {
   display: inline-block;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--accent-bright);
   text-decoration: none;
   border-bottom: 2px solid var(--accent);
@@ -914,15 +821,50 @@ body {
   }
 }
 
-/* Figures: two up on a phone, four across once there is room. */
-.ed-figures {
+/* Entry points: three columns on desktop, so "Where to start" does not repeat the
+   rule-list shape of "What is inside" directly above it. */
+.ed-entry-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px 20px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 32px;
 }
-@media (min-width: 820px) {
-  .ed-figures {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+@media (min-width: 900px) {
+  .ed-entry-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.ed-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 0 24px;
+  border-top: 1px solid var(--rule-firm);
+  color: inherit;
+  text-decoration: none;
+}
+.ed-entry__condition {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--accent-text);
+}
+.ed-entry__action {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: clamp(23px, 2.4vw, 26px);
+  color: var(--ink);
+}
+.ed-entry__detail {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+@media (hover: hover) {
+  .ed-entry:hover .ed-entry__action {
+    color: var(--accent-text);
+  }
+  .ed-entry:hover .ed-arrow {
+    transform: translateX(3px);
   }
 }
 
@@ -1007,7 +949,7 @@ body {
   gap: 8px;
   font-family: inherit;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1;
   padding: 12px 22px;
   border: 1.5px solid transparent;
@@ -1017,27 +959,26 @@ body {
   text-decoration: none;
   cursor: pointer;
   transition:
-    background-color 0.14s ease,
-    border-color 0.14s ease,
-    color 0.14s ease,
-    box-shadow 0.14s ease,
-    transform 0.14s ease;
+    background-color 0.15s var(--ease-ui),
+    border-color 0.15s var(--ease-ui),
+    color 0.15s var(--ease-ui),
+    transform 0.15s var(--ease-ui);
 }
 
+/* U006: flat ink, like .ed-cta. The offset accent shadow was a trend, not a decision. */
 .ed-btn[data-weight="primary"] {
   background: var(--ink);
+  border-color: var(--ink);
   color: var(--on-fill);
-  box-shadow: 3px 3px 0 var(--accent);
 }
 @media (hover: hover) {
   .ed-btn[data-weight="primary"]:hover:not(:disabled) {
-    transform: translate(-1px, -1px);
-    box-shadow: 4px 4px 0 var(--accent);
+    background: var(--ink-soft);
+    border-color: var(--ink-soft);
   }
 }
-.ed-btn[data-weight="primary"]:active:not(:disabled) {
-  transform: translate(1px, 1px);
-  box-shadow: 2px 2px 0 var(--accent);
+.ed-btn:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .ed-btn[data-weight="secondary"] {
@@ -1616,11 +1557,12 @@ textarea.ed-field {
 }
 .subject-tab__abbr {
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink);
   letter-spacing: 0.01em;
 }
 .subject-tab__pct {
+  display: block;
   font-size: 12px;
   color: var(--ink-faint);
   font-variant-numeric: tabular-nums;
@@ -2099,6 +2041,10 @@ mjx-container[display="true"] {
   .roadmap-nav::-webkit-scrollbar {
     display: none;
   }
+  /* The row scrolls; a soft fade at the right edge says so (U006). */
+  .roadmap-navbar .roadmap-nav {
+    mask-image: linear-gradient(to right, #000 85%, transparent);
+  }
   .roadmap-nav__item {
     scroll-snap-align: start;
   }
@@ -2133,6 +2079,87 @@ mjx-container[display="true"] {
   color: var(--ink-soft);
   margin: 0;
   max-width: 56ch;
+}
+
+/*
+ * ---- Next up (Learn) ----
+ * U006: "New here" and the Daily Dose promo were two boxed callouts with two different
+ * border treatments, and on a phone they pushed the roadmap below the second screen. Inside
+ * this strip both become hairline-ruled rows of one shape, so the tree starts higher.
+ */
+.next-up {
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--rule-firm);
+}
+.next-up .start-here,
+.next-up .dd-promo {
+  margin: 0;
+  padding: 16px 0;
+  gap: 8px 24px;
+  background: none;
+  border: none;
+  border-top: 1px solid var(--rule-firm);
+}
+.next-up .ed-kicker {
+  font-size: 13px;
+}
+.next-up .start-here__title,
+.next-up .dd-promo__title {
+  font-size: 22px;
+  margin: 0 0 4px;
+}
+.next-up .start-here__sub,
+.next-up .dd-promo__sub {
+  font-size: 14px;
+  line-height: 1.55;
+}
+@media (max-width: 599px) {
+  .next-up .start-here__sub,
+  .next-up .dd-promo__sub {
+    display: none;
+  }
+}
+
+/* ---- Feedback strip: ruled, on paper. Was a second navy slab with the bright teal. ---- */
+.feedback-strip {
+  margin-top: 48px;
+  padding: 20px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--rule-firm);
+  border-bottom: 1px solid var(--rule-firm);
+}
+.feedback-strip__title {
+  font-size: 22px;
+  color: var(--ink);
+  margin: 0 0 4px;
+}
+.feedback-strip__sub {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+/* A subject with nothing read yet shows its name, not an empty ring and "0%". The ring
+   stays in the tree and returns with the first completed subtopic. */
+.subject-tab[data-empty="true"] svg {
+  display: none;
+}
+/* At phone width the full section name wraps to four lines; the abbreviation carries it. */
+@media (max-width: 599px) {
+  .subject-tab[data-empty="true"] .subject-tab__pct {
+    display: none;
+  }
+}
+
+/* A zero meter is noise to a first-time visitor; the count beside it still reads, and the
+   progressbar stays in the accessibility tree. */
+.ed-meter[data-empty="true"] {
+  opacity: 0;
 }
 
 /* ---- Continue learning / practice strips ---- */
@@ -2423,12 +2450,11 @@ mjx-container[display="true"] {
 
 .tree-branch {
   position: relative;
-  display: grid;
-  grid-template-columns: 1fr auto auto;
+  display: flex;
   align-items: center;
   gap: 16px;
   width: 100%;
-  padding: 10px 12px 10px 30px;
+  padding: 10px 4px 10px 30px;
   border: none;
   background: none;
   font-size: 15px;
@@ -2477,6 +2503,7 @@ mjx-container[display="true"] {
 }
 
 .tree-branch__label {
+  flex: 1;
   min-width: 0;
 }
 .tree-branch[data-state="correct"] .tree-branch__label {
@@ -2485,6 +2512,7 @@ mjx-container[display="true"] {
 
 /* The count that tells a reader whether a row is worth opening. */
 .tree-branch__lessons {
+  order: 1;
   font-size: 13px;
   color: var(--ink-faint);
   font-variant-numeric: tabular-nums;
@@ -2492,14 +2520,15 @@ mjx-container[display="true"] {
 }
 
 .tree-branch__status {
-  min-width: 5.6rem;
-  text-align: right;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 500;
   white-space: nowrap;
   color: var(--ink-faint);
+}
+/* An unstarted row has no status; a reserved empty column pushed every lesson count off
+   the right edge the topic chevrons sit on (U006). */
+.tree-branch__status:empty {
+  display: none;
 }
 .tree-branch[data-state="correct"] .tree-branch__status {
   color: var(--correct-text);
@@ -2530,7 +2559,6 @@ mjx-container[display="true"] {
     left: 3px;
   }
   .tree-branch {
-    grid-template-columns: 1fr auto;
     gap: 10px;
     padding-left: 26px;
   }
@@ -2860,7 +2888,7 @@ mjx-container[display="true"] {
   opacity: 1;
   transition:
     transform 0.22s var(--ease-out-expo),
-    scale 0.6s cubic-bezier(0.34, 1.5, 0.5, 1) var(--sd),
+    scale 0.6s var(--ease-ui) var(--sd),
     opacity 0.4s ease var(--sd),
     background-color 0.35s ease,
     box-shadow 0.22s ease;

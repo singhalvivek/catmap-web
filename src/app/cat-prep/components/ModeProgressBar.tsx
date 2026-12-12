@@ -28,6 +28,7 @@ export default function ModeProgressBar({
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuetext={`${current} of ${total} ${label}`}
+        data-empty={current === 0}
         style={{ flex: 1, "--meter-value": pct } as React.CSSProperties}
       >
         <span className="ed-meter__fill" />
@@ -35,7 +36,7 @@ export default function ModeProgressBar({
       <span
         style={{
           fontSize: 13,
-          fontWeight: 700,
+          fontWeight: 500,
           color: "var(--ink)",
           whiteSpace: "nowrap",
           display: "inline-flex",

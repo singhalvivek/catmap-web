@@ -282,29 +282,35 @@ export default function RoadmapContent({
           collapsed rows and a 0/61 bar, with nothing indicating where to begin — the most
           common thing a new reader needs and the one thing the page did not say. It
           disappears the moment they have ticked anything, so it never nags a returning user.
+          U006: it and the Daily Dose promo share one ruled strip, so the tree starts higher.
         */}
-        {mode === "learn" && doneSubs === 0 && firstSubtopic && (
-          <div className="start-here">
-            <div>
-              <p className="ed-kicker" style={{ margin: "0 0 8px" }}>
-                New here
-              </p>
-              <p className="display start-here__title">
-                Start with {firstSubtopic.title}
-              </p>
-              <p className="start-here__sub">
-                The syllabus is ordered, so working top to bottom is a reasonable plan. You
-                do not need an account to read anything.
-              </p>
-            </div>
-            <button
-              type="button"
-              className="ed-btn"
-              data-weight="primary"
-              onClick={() => handleSelectNode(firstSubtopic)}
-            >
-              Open it
-            </button>
+        {mode === "learn" && (
+          <div className="next-up">
+            {doneSubs === 0 && firstSubtopic && (
+              <div className="start-here">
+                <div>
+                  <p className="ed-kicker" style={{ margin: "0 0 4px" }}>
+                    New here
+                  </p>
+                  <p className="display start-here__title">
+                    Start with {firstSubtopic.title}
+                  </p>
+                  <p className="start-here__sub">
+                    The syllabus is ordered, so working top to bottom is a reasonable plan. You
+                    do not need an account to read anything.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="ed-btn"
+                  data-weight="primary"
+                  onClick={() => handleSelectNode(firstSubtopic)}
+                >
+                  Open it
+                </button>
+              </div>
+            )}
+            <DailyDoseCard />
           </div>
         )}
 
@@ -334,8 +340,6 @@ export default function RoadmapContent({
           </div>
         )}
 
-        {/* Daily Dose promo — surfaces the section from the Learn home */}
-        {mode === "learn" && <DailyDoseCard />}
 
         {/* Continue Practice strip */}
         {mode === "practice" && <ContinuePractice />}
@@ -536,31 +540,11 @@ export default function RoadmapContent({
           )}
         </ErrorBoundary>
 
-        {/* Community feedback */}
-        <div
-          className="ed-invert"
-          style={{
-            marginTop: 48,
-            padding: "28px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 20,
-            flexWrap: "wrap",
-          }}
-        >
+        {/* Community feedback — a ruled strip on paper, not a second navy slab (U006). */}
+        <div className="feedback-strip">
           <div>
-            <p className="display" style={{ fontSize: 22, color: "var(--invert-ink)", margin: "0 0 6px" }}>
-              Got feedback or found an issue?
-            </p>
-            <p
-              style={{
-                fontSize: 15,
-                color: "rgba(255,255,255,0.7)",
-                margin: 0,
-                lineHeight: 1.6,
-              }}
-            >
+            <p className="display feedback-strip__title">Got feedback or found an issue?</p>
+            <p className="feedback-strip__sub">
               Share what&apos;s working, what&apos;s broken, or what you wish existed.
             </p>
           </div>
@@ -569,7 +553,8 @@ export default function RoadmapContent({
             target="_blank"
             rel="noopener noreferrer"
             className="ed-btn"
-            style={{ background: "var(--accent-bright)", color: "var(--on-accent)", flexShrink: 0 }}
+            data-weight="secondary"
+            style={{ flexShrink: 0 }}
           >
             Join on Telegram →
           </a>
