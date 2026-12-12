@@ -58,16 +58,11 @@ export default function PrivacyPage() {
           timings), and your Daily Challenge results against your account ID, so they follow
           you across devices.
         </p>
-        <p className="guide-prose">
-          <strong>What you post.</strong> If you submit a response to a Daily Essay, we store
-          it and show it to other visitors with your name and profile photo. Votes on responses
-          are stored against your account ID.
-        </p>
       </LegalSection>
 
       <LegalSection heading="How we use it">
         <ul className="guide-list">
-          <li>To run the features you use: syncing progress, showing results, and attributing your posts.</li>
+          <li>To run the features you use: syncing progress and showing results.</li>
           <li>To see which pages and features are used, so we can fix and improve them.</li>
           <li>To keep the site secure and prevent abuse.</li>
         </ul>
@@ -79,8 +74,7 @@ export default function PrivacyPage() {
       <LegalSection heading="Google user data">
         <p className="guide-prose">
           We use the name, email address, profile photo and account ID from Google Sign-In only
-          to create your StudyNaksha account, show who is signed in, attribute your essay
-          responses, and keep your progress. We do not transfer this data to others except as
+          to create your StudyNaksha account, show who is signed in, and keep your progress. We do not transfer this data to others except as
           described in this policy, and we do not use it for advertising.
           StudyNaksha&rsquo;s use of information received from Google APIs adheres to the{" "}
           <a href={GOOGLE_API_POLICY_URL} target="_blank" rel="noopener noreferrer" style={linkStyle}>
@@ -94,7 +88,7 @@ export default function PrivacyPage() {
         <p className="guide-prose">
           Your data is processed by the services that run the site, under their own security
           and privacy terms: Google Firebase (sign-in, the progress database and Analytics),
-          a hosted MongoDB database (practice attempts, results and essay responses), and our
+          a hosted MongoDB database (practice attempts and results), and our
           web hosting provider. These services may store data outside India.
         </p>
         <p className="guide-prose">
@@ -106,7 +100,7 @@ export default function PrivacyPage() {
       <LegalSection heading="How long we keep it">
         <p className="guide-prose">
           We keep your account data for as long as your account is active. If you ask us to
-          delete it, we remove your account data and posts within 30 days, except where we
+          delete it, we remove your account data within 30 days, except where we
           are required by law to keep something longer. Analytics data is kept under Google
           Analytics&rsquo; standard retention settings.
         </p>

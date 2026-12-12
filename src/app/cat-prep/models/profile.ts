@@ -5,16 +5,14 @@ export type DayActivity = {
   mocks: number;
   daily: number; // daily challenges
   practice: number; // PYQ one-by-one practice sessions
-  essays: number;
   questions: number; // questions attempted that day (across mocks/daily/practice)
-  total: number; // activity count = mocks + daily + practice + essays
+  total: number; // activity count = mocks + daily + practice
 };
 
 export type ProfileTotals = {
   mocks: number;
   daily: number;
   practice: number;
-  essays: number;
   questions: number;
   activeDays: number;
   streak: number;

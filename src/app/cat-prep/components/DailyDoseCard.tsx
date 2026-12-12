@@ -8,9 +8,9 @@ export default function DailyDoseCard() {
         <p className="ed-kicker" style={{ margin: "0 0 8px" }}>
           Daily Dose
         </p>
-        <p className="display dd-promo__title">Today&apos;s essay and timed set</p>
+        <p className="display dd-promo__title">Today&apos;s timed set</p>
         <p className="dd-promo__sub">
-          A short daily habit for VARC reading, and a set to keep problem-solving warm.
+          A few timed questions a day to keep problem-solving and pacing warm.
         </p>
       </div>
       <Link href="/cat-prep/daily-dose" className="ed-btn" data-weight="secondary">

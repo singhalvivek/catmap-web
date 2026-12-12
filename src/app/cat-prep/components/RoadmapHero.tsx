@@ -22,7 +22,7 @@ const MODE_COPY: Record<Mode, { title: string; subtitle: string }> = {
   },
   "daily-dose": {
     title: "Your Daily Dose",
-    subtitle: "One essay, one challenge — a small daily habit that compounds.",
+    subtitle: "One timed challenge a day — a small habit that compounds.",
   },
   pyq: {
     title: "CAT Previous Year Papers",

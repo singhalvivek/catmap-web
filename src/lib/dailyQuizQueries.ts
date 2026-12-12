@@ -176,7 +176,7 @@ function sourceLabel(slugs: string[] | undefined): string | null {
 }
 
 // The unique index makes the upsert below race-safe: without it, two first visitors of the day could both insert.
-// Created once per process and non-fatally, as for daily_essays (see essayQueries).
+// Created once per process and non-fatally: a pre-existing duplicate must not take the page down.
 let quizIndexReady: Promise<void> | null = null;
 function ensureQuizIndex(db: Db): Promise<void> {
   quizIndexReady ??= db

@@ -21,8 +21,6 @@ const DEFAULT_ROUTES = [
   "/cat-prep/pyq",
   "/cat-prep/daily-dose",
   "/cat-prep/how-to-prepare",
-  "/cat-prep/daily-dose/essay",
-  "/cat-prep/daily-dose/essay/archive",
   "/cat-prep/practice/varc/reading-comprehensions/1",
   "/cat-prep/practice/dilr/arrangements/1",
 ];

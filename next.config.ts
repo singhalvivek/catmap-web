@@ -14,17 +14,12 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      // Daily Essay & Daily Challenge moved under the Daily Dose section
-      {
-        source: "/cat-prep/daily-essay",
-        destination: "/cat-prep/daily-dose/essay",
-        permanent: true,
-      },
-      {
-        source: "/cat-prep/daily-essay/:path*",
-        destination: "/cat-prep/daily-dose/essay/:path*",
-        permanent: true,
-      },
+      // The Daily Essay was removed (U005); its old and current URLs land on Daily Dose.
+      { source: "/cat-prep/daily-essay", destination: "/cat-prep/daily-dose", permanent: true },
+      { source: "/cat-prep/daily-essay/:path*", destination: "/cat-prep/daily-dose", permanent: true },
+      { source: "/cat-prep/daily-dose/essay", destination: "/cat-prep/daily-dose", permanent: true },
+      { source: "/cat-prep/daily-dose/essay/:path*", destination: "/cat-prep/daily-dose", permanent: true },
+      // Daily Challenge moved under the Daily Dose section
       {
         source: "/cat-prep/daily-challenge",
         destination: "/cat-prep/daily-dose/challenge",
