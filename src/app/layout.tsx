@@ -3,8 +3,7 @@ import type { Metadata, Viewport } from "next";
 import {
   Plus_Jakarta_Sans,
   Instrument_Serif,
-  Instrument_Sans,
-  Newsreader,
+  Archivo,
   IBM_Plex_Mono,
 } from "next/font/google";
 import Script from "next/script";
@@ -14,6 +13,8 @@ import { JsonLd } from "@/app/components/JsonLd";
 import ThemeScript from "@/app/components/ThemeScript";
 import "./globals.css";
 import "./naksha.css";
+import "./naksha-home.css";
+import "./naksha-learn.css";
 
 const jakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -34,19 +35,14 @@ const instrumentSerif = Instrument_Serif({
   preload: true,
 });
 
-// U006 naksha faces. Read only inside `.nk` (the home page and the Learn roadmap), so they
+// U006-C transit faces. Read only inside `.nk` (the home page and the Learn roadmap), so they
 // are not preloaded: every other route declares the variables and never fetches the files.
-const instrumentSans = Instrument_Sans({
+// Archivo is the signage grotesk for every line of text there; the mono is for figures only.
+// Loaded as the variable font: listing static weights makes Turbopack's build fail on
+// this family ("next/font/google queries have exactly one entry").
+const archivo = Archivo({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
   variable: "--font-nk-sans",
-  preload: false,
-});
-
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-nk-serif",
   preload: false,
 });
 
@@ -116,7 +112,7 @@ export default function RootLayout({
         <ThemeScript />
       </head>
       <body
-        className={`${jakartaSans.variable} ${instrumentSerif.variable} ${instrumentSans.variable} ${newsreader.variable} ${plexMono.variable} antialiased`}
+        className={`${jakartaSans.variable} ${instrumentSerif.variable} ${archivo.variable} ${plexMono.variable} antialiased`}
       >
         {children}
         <JsonLd data={websiteSchema} />

@@ -1,4 +1,4 @@
-// SubjectTab — tab button for a CAT subject; shows its progress as a ring or a station marker
+// SubjectTab — tab button for a CAT subject on Practice; shows its progress as a ring
 import { SubjectMeta } from "../lib/subjectMeta";
 import ProgressRing from "./ProgressRing";
 
@@ -9,15 +9,12 @@ export default function SubjectTab({
   /** What the percentage counts, for the accessible name: "read", "practised". */
   measure,
   meta,
-  marker = "ring",
 }: {
   isActive: boolean;
   onClick: () => void;
   percent: number;
   measure: string;
   meta: SubjectMeta;
-  /** "station" is the naksha marker Learn uses; the other surfaces keep the ring. */
-  marker?: "ring" | "station";
 }) {
   return (
     // The percentage arrives as a prop rather than being computed here. This component used
@@ -34,16 +31,7 @@ export default function SubjectTab({
       aria-pressed={isActive}
       aria-label={`${meta.abbr}, ${meta.label}, ${percent}% ${measure}`}
     >
-      {marker === "station" ? (
-        <span
-          className="nk-station"
-          data-state={percent === 100 ? "correct" : percent > 0 ? "caution" : "inert"}
-          style={{ "--pct": percent } as React.CSSProperties}
-          aria-hidden="true"
-        />
-      ) : (
-        <ProgressRing percent={percent} size={38} stroke={3} color={meta.ring} />
-      )}
+      <ProgressRing percent={percent} size={38} stroke={3} color={meta.ring} />
       <span style={{ flex: 1, minWidth: 0 }}>
         <span className="subject-tab__abbr" style={{ display: "block" }}>
           {meta.abbr}

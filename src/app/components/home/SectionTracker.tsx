@@ -1,4 +1,4 @@
-// SectionTracker — section-view and scroll-depth analytics, plus the reading-progress bar
+// SectionTracker — section-view and scroll-depth analytics for the home page
 "use client";
 
 import { useEffect } from "react";
@@ -46,11 +46,6 @@ export default function SectionTracker({ page }: Props) {
       const total = root.scrollHeight;
       if (total <= 0) return;
 
-      // Reading progress: how much of the page has passed the bottom of the viewport.
-      const scrollable = total - window.innerHeight;
-      const ratio = scrollable > 0 ? Math.min(1, window.scrollY / scrollable) : 1;
-      root.style.setProperty("--read-progress", ratio.toFixed(4));
-
       const pct = Math.round(((window.scrollY + window.innerHeight) / total) * 100);
       for (const threshold of SCROLL_THRESHOLDS) {
         if (pct >= threshold && !fired.has(threshold)) {
@@ -73,7 +68,6 @@ export default function SectionTracker({ page }: Props) {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       if (frame) cancelAnimationFrame(frame);
-      root.style.removeProperty("--read-progress");
     };
   }, [page]);
 

@@ -1,0 +1,707 @@
+/*
+ * naksha-learn.css — Learn roadmap (/cat-prep and its topic routes), U006-C transit direction.
+ *
+ * Scoped to `.nk`, which RoadmapContent sets only in Learn mode, so Practice, Past papers
+ * and Daily Dose keep U002. The section's line colour arrives as --nk-line from data-line
+ * (naksha.css); it is the only hue on the page and it always means that section.
+ *
+ * Built with the unslop skill by Damir Sokolovsky (@heydamir), CC BY 4.0.
+ */
+
+/* =========================================== */
+/* Page frame                                   */
+/* =========================================== */
+
+.nk .roadmap-hero__inner,
+.nk .roadmap-navbar__inner,
+.nk-learn {
+  max-width: 1040px;
+}
+.nk-learn {
+  width: 100%;
+  margin: 0 auto;
+  padding: 32px 24px 0;
+}
+@media (max-width: 699px) {
+  .nk-learn {
+    padding: 24px 16px 0;
+  }
+}
+
+/* ---- Signage header ---- */
+.nk .roadmap-hero {
+  background: var(--paper);
+  padding-top: 48px;
+}
+/* The kicker repeated the title. */
+.nk .roadmap-hero .ed-kicker {
+  display: none;
+}
+.nk .roadmap-hero__title {
+  font-size: clamp(36px, 5vw, 56px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  margin: 0 0 12px;
+}
+.nk .roadmap-hero__subtitle {
+  font-size: 17px;
+  line-height: 26px;
+  color: var(--ink-soft);
+  max-width: 60ch;
+  margin: 0 0 24px;
+}
+.nk .roadmap-hero__progress {
+  padding: 0 0 24px;
+  max-width: 480px;
+}
+.nk .roadmap-hero__progress:empty {
+  padding: 0;
+}
+@media (max-width: 699px) {
+  .nk .roadmap-hero {
+    padding-top: 32px;
+  }
+}
+
+/* ---- Surface nav: a quiet row of labels, the current one underlined in ink ---- */
+.nk .roadmap-navbar {
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  animation: none;
+}
+.nk .roadmap-nav {
+  gap: 24px;
+}
+.nk .roadmap-nav__item {
+  padding: 12px 0;
+  font-weight: 500;
+  color: var(--ink-faint);
+}
+@media (hover: hover) {
+  .nk .roadmap-nav__item:hover {
+    background: none;
+    color: var(--ink);
+  }
+}
+.nk .roadmap-nav__item[aria-current="page"] {
+  color: var(--ink);
+}
+.nk .roadmap-nav__item[aria-current="page"]::after {
+  height: 2px;
+  background: var(--ink);
+}
+@media (max-width: 699px) {
+  .nk .roadmap-nav {
+    gap: 20px;
+    /* Say that the row scrolls instead of cutting a label in half. */
+    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  }
+  .nk .roadmap-nav__item {
+    padding: 12px 0;
+  }
+}
+
+/* ---- Continue learning: a ruled strip, not an amber card ---- */
+.nk .continue {
+  border: none;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: none;
+  padding: 0 0 24px;
+  margin-bottom: 32px;
+}
+.nk .continue__item {
+  border: 1px solid var(--rule-firm);
+  border-radius: 8px;
+  background: var(--nk-card);
+  padding: 8px 12px;
+}
+.nk .continue__item-title {
+  font-weight: 500;
+}
+@media (hover: hover) {
+  .nk .continue__item:hover {
+    border-color: var(--rule-hard);
+    background: var(--nk-card);
+  }
+}
+
+/* =========================================== */
+/* Line selector                                */
+/* =========================================== */
+
+.nk-lines {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+/* A platform sign: the bar on top takes the line colour when that line is chosen. */
+.nk-lines__tab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0 4px;
+  border: none;
+  border-top: 4px solid var(--rule);
+  background: none;
+  color: var(--ink-soft);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 150ms var(--nk-ease),
+    color 150ms var(--nk-ease);
+}
+.nk-lines__tab[aria-pressed="true"] {
+  border-top-color: var(--nk-line);
+  color: var(--ink);
+}
+@media (hover: hover) {
+  .nk-lines__tab:hover {
+    color: var(--ink);
+    border-top-color: var(--rule-hard);
+  }
+  .nk-lines__tab[aria-pressed="true"]:hover {
+    border-top-color: var(--nk-line);
+  }
+}
+.nk-lines__tab:active {
+  transform: scale(0.98);
+}
+.nk-lines__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.nk-lines__name {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.nk-lines__meta {
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 639px) {
+  .nk-lines {
+    gap: 12px;
+  }
+  /* The bullet names the line; the full name is in the accessible label. */
+  .nk-lines__tab {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding-top: 12px;
+  }
+  .nk-lines__name {
+    display: none;
+  }
+}
+
+/* =========================================== */
+/* Station roundel, shared by strip and route   */
+/* =========================================== */
+
+.nk-roundel {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 4px solid var(--nk-line, var(--ink));
+  background: var(--nk-card);
+}
+.nk-roundel[data-state="done"] {
+  background: var(--nk-line, var(--ink));
+}
+.nk-roundel[data-state="partial"]::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--nk-line, var(--ink));
+}
+/* The interchange every line ends at: the classic ink-ringed white station. */
+.nk-roundel[data-state="interchange"] {
+  width: 28px;
+  height: 28px;
+  border: 5px solid var(--ink);
+}
+.nk-roundel[data-next="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* =========================================== */
+/* Strip map: the moment                        */
+/* =========================================== */
+
+.nk-strip {
+  margin-bottom: 40px;
+  padding: 24px 28px 28px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--nk-card);
+}
+.nk-strip__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.nk-strip__next {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+.nk-strip__label {
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--ink-faint);
+}
+.nk-strip__go {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.nk-strip__go::after {
+  content: " \2192";
+}
+.nk-strip__where {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-soft);
+}
+.nk-strip__aside {
+  flex-shrink: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+.nk-strip__aside::after {
+  content: " \2192";
+}
+@media (hover: hover) {
+  .nk-strip__go:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--nk-line);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+  .nk-strip__aside:hover {
+    color: var(--ink);
+  }
+}
+
+.nk-strip__line {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nk-strip__stop {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+/*
+ * The leg from this station to the next, centred on the roundels (flag 16 + gap 8 + half
+ * of 28 = 38). Travelled legs are solid; legs still ahead are drawn hollow, the way a map
+ * shows a line that is planned but not yet open.
+ */
+.nk-strip__stop::before {
+  content: "";
+  position: absolute;
+  top: 32px;
+  left: 50%;
+  width: 100%;
+  height: 12px;
+  box-sizing: border-box;
+  border: 3px solid var(--nk-line);
+  border-radius: 6px;
+  background: var(--nk-card);
+}
+.nk-strip__stop[data-travelled="true"]::before {
+  background: var(--nk-line);
+}
+.nk-strip__stop[data-terminus="true"]::before {
+  content: none;
+}
+.nk-strip__station {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: var(--ink);
+  font-family: inherit;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.nk-strip__flag {
+  height: 16px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+/* Stations on the strip are drawn a size up from the route's. */
+.nk-strip .nk-roundel {
+  width: 28px;
+  height: 28px;
+  border-width: 5px;
+}
+.nk-strip .nk-roundel[data-state="partial"]::after {
+  inset: 5px;
+}
+.nk-strip__stop[data-terminus="true"] .nk-roundel {
+  width: 32px;
+  height: 32px;
+  margin: -2px 0;
+  border-width: 6px;
+}
+.nk-strip__stop[data-next="true"] .nk-roundel {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.nk-strip__name {
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 500;
+}
+.nk-strip__count {
+  margin-top: -4px;
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+@media (hover: hover) {
+  .nk-strip__station:hover .nk-strip__name {
+    text-decoration: underline;
+    text-decoration-color: var(--nk-line);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .nk-strip__stop[data-terminus="true"] .nk-strip__station:hover .nk-strip__name {
+    text-decoration-color: var(--ink);
+  }
+}
+@media (max-width: 699px) {
+  .nk-strip {
+    margin-bottom: 32px;
+    padding: 20px 16px 20px;
+  }
+  .nk-strip__head {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 24px;
+  }
+  .nk-strip__go {
+    font-size: 20px;
+    line-height: 28px;
+  }
+  /* Five stations do not fit across a phone; the line scrolls sideways like the real one. */
+  .nk-strip__line {
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -16px;
+    padding: 0 8px 4px;
+  }
+  .nk-strip__line::-webkit-scrollbar {
+    display: none;
+  }
+  .nk-strip__stop {
+    flex: 0 0 104px;
+  }
+}
+
+/* =========================================== */
+/* The route                                    */
+/* =========================================== */
+
+.nk-route {
+  position: relative;
+}
+.nk-topic {
+  position: relative;
+  scroll-margin-top: calc(var(--chrome-h) + 16px);
+}
+/*
+ * The line runs down the roundel column (centre x 12). Each row draws the leg into its
+ * station (above the roundel) and the leg out of it (below, through the open stops), so a
+ * leg changes from solid to hollow exactly at a station, never mid-way.
+ */
+.nk-topic::before,
+.nk-topic::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  width: 8px;
+  box-sizing: border-box;
+  border-left: 2px solid var(--nk-line);
+  border-right: 2px solid var(--nk-line);
+  background: var(--paper);
+}
+.nk-topic::before {
+  top: 0;
+  height: 28px;
+}
+.nk-topic::after {
+  top: 28px;
+  bottom: 0;
+}
+.nk-topic[data-reached="true"]::before,
+.nk-topic[data-travelled="true"]::after {
+  background: var(--nk-line);
+}
+.nk-topic:first-child::before {
+  content: none;
+}
+/* The line terminates at the last station, or at its last stop when that topic is open. */
+.nk-topic:last-child::after {
+  bottom: 22px;
+}
+.nk-topic:last-child[data-open="false"]::after {
+  content: none;
+}
+
+.nk-topic__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 4px 0 0;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.nk-topic__title {
+  min-width: 0;
+  font-size: 19px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.nk-topic__tag {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+.nk-topic__meta {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.nk-topic__chev {
+  flex-shrink: 0;
+  color: var(--ink-faint);
+  transition: transform 200ms var(--nk-ease);
+}
+.nk-topic[data-open="true"] .nk-topic__chev {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  .nk-topic__head:hover .nk-topic__title {
+    text-decoration: underline;
+    text-decoration-color: var(--nk-line);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+  .nk-topic__head:hover .nk-topic__chev {
+    color: var(--ink);
+  }
+}
+.nk-topic__stops {
+  padding: 0 0 12px;
+}
+.nk-topic__empty {
+  display: block;
+  padding: 8px 0 8px 44px;
+  font-size: 15px;
+  color: var(--ink-faint);
+}
+
+/* ---- Stops: one subtopic each, ticked off the line ---- */
+.nk .nk-topic .tree-branch {
+  grid-template-columns: minmax(0, 1fr) auto 6rem;
+  gap: 16px;
+  min-height: 44px;
+  padding: 10px 8px 10px 44px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--ink);
+  transition: background-color 150ms var(--nk-ease);
+}
+/* The tick: a short bar off the line, as a metro map marks a station that is not an
+   interchange. A stop marked read becomes a filled dot on the line itself. */
+.nk .nk-topic .tree-branch::before,
+.nk .nk-topic .tree-branch[data-last="true"]::before {
+  top: 50%;
+  bottom: auto;
+  left: 16px;
+  width: 12px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 0;
+  background: var(--nk-line);
+}
+.nk .nk-topic .tree-branch[data-state="correct"]::before {
+  left: 6px;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--paper);
+}
+.nk .nk-topic .tree-branch::after {
+  content: none;
+}
+.nk .nk-topic .tree-branch[data-state="correct"] .tree-branch__label {
+  color: var(--ink-soft);
+}
+.nk .nk-topic .tree-branch__status {
+  order: 1;
+  min-width: 0;
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-faint);
+}
+.nk .nk-topic .tree-branch[data-state="correct"] .tree-branch__status,
+.nk .nk-topic .tree-branch[data-state="caution"] .tree-branch__status {
+  color: var(--ink-soft);
+}
+.nk .nk-topic .tree-branch__lessons {
+  order: 2;
+  text-align: right;
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+@media (hover: hover) {
+  .nk .nk-topic .tree-branch:hover {
+    padding-left: 44px;
+    background: var(--paper-sunk);
+  }
+}
+.nk .nk-topic .tree-branch[data-selected="true"] {
+  background: var(--paper-sunk);
+  color: var(--ink);
+  box-shadow: none;
+}
+.nk .nk-topic .tree-branch[data-selected="true"] .tree-branch__label {
+  font-weight: 500;
+}
+@media (max-width: 599px) {
+  .nk .nk-topic .tree-branch {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 12px;
+  }
+  /* The lesson count is what tells a reader whether a stop is worth opening; keep it. */
+  .nk .nk-topic .tree-branch__lessons {
+    display: block;
+  }
+  .nk-topic__title {
+    font-size: 17px;
+  }
+  .nk-topic__head {
+    gap: 12px;
+  }
+}
+
+/* =========================================== */
+/* After the route                              */
+/* =========================================== */
+
+/* Feedback: a ruled strip on the page, not an ink slab. */
+.nk .roadmap-feedback {
+  margin-top: 64px;
+  padding: 24px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+}
+.nk .roadmap-feedback__title {
+  font-size: 20px;
+  line-height: 28px;
+  color: var(--ink);
+  margin: 0 0 4px;
+}
+.nk .roadmap-feedback__sub {
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+.nk .roadmap-feedback__cta {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--rule-firm);
+}
+@media (hover: hover) {
+  .nk .roadmap-feedback__cta:hover:not(:disabled) {
+    background: var(--nk-card);
+    border-color: var(--rule-hard);
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+.nk .roadmap-faq {
+  margin-top: 48px;
+  margin-bottom: 80px;
+  padding-top: 0;
+  border-top: none;
+}
+
+/* The topic notes are Tailwind-coloured; inside .nk their teal links take ink. */
+.nk .text-teal-700 {
+  color: var(--ink);
+}

@@ -1,4 +1,4 @@
-// page — the StudyNaksha home page: what the site is, and the five things inside it
+// page — the StudyNaksha home page: the syllabus as a metro diagram, and the five things on it
 import type { Metadata } from "next";
 
 import HomeHeader from "@/app/components/home/HomeHeader";
@@ -8,7 +8,6 @@ import WhyItWorks from "@/app/components/home/WhyItWorks";
 import StartHere from "@/app/components/home/StartHere";
 import FaqAccordion from "@/app/components/home/FaqAccordion";
 import SectionTracker from "@/app/components/home/SectionTracker";
-import SectionHeading from "@/app/components/home/SectionHeading";
 import Footer from "@/app/cat-prep/components/Footer";
 import { JsonLd } from "@/app/components/JsonLd";
 import { HOME_COUNTS, PYQ_YEAR_RANGE } from "@/app/lib/homeCounts";
@@ -52,25 +51,19 @@ export default function Page() {
     <div className="nk nk-home">
       <JsonLd data={faqSchema} />
       <SectionTracker page={PAGE_ID} />
-      {/* Width is driven by --read-progress, which SectionTracker updates once per frame. */}
-      <div className="read-progress" aria-hidden="true" />
       <HomeHeader />
 
       <main>
         <Hero />
 
-        <div className="ed-shell">
-          <SurfaceList />
-          <WhyItWorks />
-          <StartHere />
+        <SurfaceList />
+        <StartHere />
+        <WhyItWorks />
 
-          <section data-section="faq" className="nk-section">
-            <div className="ed-split">
-              <SectionHeading title="Questions" />
-              <FaqAccordion page={PAGE_ID} />
-            </div>
-          </section>
-        </div>
+        <section data-section="faq" className="nk-section nk-wrap nk-faq">
+          <h2 className="display nk-h2">Questions</h2>
+          <FaqAccordion page={PAGE_ID} />
+        </section>
       </main>
 
       <Footer />

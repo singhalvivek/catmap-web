@@ -1,0 +1,664 @@
+/*
+ * naksha-home.css — home page (/) styles for the U006-C transit direction, scoped to .nk-home.
+ *
+ * Tokens, buttons, the masthead and the line bullet come from naksha.css. This file holds
+ * the page: the metro diagram hero, the services board, the journey planner, the why
+ * statement and the FAQ. Each section has its own form, so no two read as one template.
+ */
+
+.nk-home {
+  min-height: 100vh;
+}
+
+/* The shared masthead and footer use .ed-shell; widening it here keeps their edges on the
+   same line as the diagram instead of 80px inside it. */
+.nk-home .ed-shell,
+.nk-home .nk-wrap {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+@media (min-width: 768px) {
+  .nk-home .nk-wrap {
+    padding: 0 32px;
+  }
+}
+
+/* ---- Masthead links ---- */
+.nk .site-header__bar .home-nav-link {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color 150ms var(--nk-ease);
+}
+@media (hover: hover) {
+  .nk .site-header__bar .home-nav-link:hover {
+    color: var(--ink);
+  }
+}
+.nk-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+@media (max-width: 599px) {
+  .nk-nav {
+    gap: 16px;
+  }
+}
+
+/* =========================================== */
+/* Hero                                         */
+/* =========================================== */
+
+.nk-hero {
+  padding-top: 56px;
+}
+@media (max-width: 767px) {
+  .nk-hero {
+    padding-top: 32px;
+  }
+}
+.nk-hero__text {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin-bottom: 40px;
+}
+@media (min-width: 1080px) {
+  .nk-hero__text {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 64px;
+    align-items: end;
+  }
+}
+.nk-hero__title {
+  margin: 0;
+  font-size: clamp(36px, 4.6vw, 64px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.nk-hero__sub {
+  margin: 0 0 24px;
+  max-width: 34rem;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+.nk-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ---- The diagram ---- */
+.nk-dia {
+  margin: 0;
+}
+
+/* Wide: one SVG, drawn about 1:1 at desktop width. */
+.nk-dia__wide {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.nk-dia__upright {
+  display: none;
+}
+@media (max-width: 1079px) {
+  .nk-dia__wide {
+    display: none;
+  }
+  .nk-dia__upright {
+    display: grid;
+  }
+}
+
+.nk-dia__track {
+  fill: none;
+  stroke: var(--nk-line);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nk-dia__line-name {
+  font-family: var(--nk-sans);
+  font-size: 13px;
+  font-weight: 500;
+  fill: var(--ink-faint);
+}
+.nk-dia__bullet {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+}
+
+.nk-dia__stop,
+.nk-dia__hub {
+  cursor: pointer;
+  outline: none;
+}
+.nk-dia__stop circle {
+  fill: var(--paper);
+  stroke: var(--nk-line);
+  stroke-width: 4;
+  transition: fill 150ms var(--nk-ease);
+}
+.nk-dia__name {
+  font-family: var(--nk-sans);
+  font-size: 15px;
+  font-weight: 500;
+  fill: var(--ink);
+}
+.nk-dia__count {
+  font-family: var(--nk-mono);
+  font-size: 13px;
+  fill: var(--ink-faint);
+}
+.nk-dia__hub circle {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 6;
+  transition: fill 150ms var(--nk-ease);
+}
+.nk-dia__hub-kicker {
+  font-family: var(--nk-sans);
+  font-size: 13px;
+  font-weight: 500;
+  fill: var(--ink-faint);
+}
+.nk-dia__hub-name {
+  font-family: var(--nk-sans);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  fill: var(--ink);
+}
+@media (hover: hover) {
+  .nk-dia__stop:hover circle {
+    fill: var(--nk-line);
+  }
+  .nk-dia__hub:hover circle {
+    fill: var(--ink);
+  }
+  .nk-dia__stop:hover .nk-dia__name,
+  .nk-dia__hub:hover .nk-dia__hub-name {
+    text-decoration: underline;
+  }
+}
+.nk-dia__stop:focus-visible circle,
+.nk-dia__hub:focus-visible circle {
+  stroke: var(--focus-ring);
+  stroke-width: 6;
+}
+.nk-dia__stop:focus-visible .nk-dia__name,
+.nk-dia__hub:focus-visible .nk-dia__hub-name {
+  text-decoration: underline;
+}
+
+/* The one entrance on the page: the three lines draw into the interchange once. */
+@media (prefers-reduced-motion: no-preference) {
+  .nk-dia__track {
+    stroke-dasharray: var(--nk-len);
+    animation: nk-draw 1100ms var(--nk-ease) both;
+  }
+}
+@keyframes nk-draw {
+  from {
+    stroke-dashoffset: var(--nk-len);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Upright: each line runs down the page, then all three join at the interchange. */
+.nk-dia__upright {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+@media (min-width: 640px) {
+  .nk-dia__upright {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .nk-dia__vhub {
+    grid-column: 1 / -1;
+  }
+}
+.nk-dia__vhead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--ink-soft);
+}
+.nk-dia__vtrack {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nk-dia__vtrack::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 16px;
+  bottom: 16px;
+  width: 6px;
+  border-radius: 3px;
+  background: var(--nk-line);
+}
+.nk-dia__vstop {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 8px 0 8px 32px;
+  color: inherit;
+  text-decoration: none;
+}
+.nk-dia__vstop::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 12px;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 4px solid var(--nk-line);
+  background: var(--paper);
+  transition: background-color 150ms var(--nk-ease);
+}
+.nk-dia__vname {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--ink);
+}
+.nk-dia__vcount {
+  display: block;
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-faint);
+}
+@media (hover: hover) {
+  .nk-dia__vstop:hover::before {
+    background: var(--nk-line);
+  }
+  .nk-dia__vstop:hover .nk-dia__vname {
+    text-decoration: underline;
+  }
+}
+.nk-dia__vhub {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: inherit;
+  text-decoration: none;
+}
+.nk-dia__join {
+  flex-shrink: 0;
+  width: 56px;
+  height: 64px;
+}
+.nk-dia__join path {
+  fill: none;
+  stroke: var(--nk-line);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nk-dia__join circle {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 5;
+}
+.nk-dia__vkicker {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--ink-faint);
+}
+.nk-dia__vhubname {
+  display: block;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  color: var(--ink);
+}
+
+/* The map key closes the diagram: what a station is, and the totals. */
+.nk-dia__key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-soft);
+}
+.nk-dia__totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+}
+.nk-dia__totals b {
+  font-family: var(--nk-mono);
+  font-weight: 500;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================== */
+/* Sections                                     */
+/* =========================================== */
+
+.nk-home .nk-section {
+  padding-top: 128px;
+}
+.nk-home .nk-section:last-child {
+  padding-bottom: 128px;
+}
+@media (max-width: 767px) {
+  .nk-home .nk-section {
+    padding-top: 80px;
+  }
+  .nk-home .nk-section:last-child {
+    padding-bottom: 80px;
+  }
+}
+.nk-h2 {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.1;
+  color: var(--ink);
+}
+.nk-note {
+  margin: 12px 0 0;
+  max-width: 52ch;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+/* ---- Services board ---- */
+.nk-board__head {
+  display: grid;
+  gap: 0;
+  margin-bottom: 32px;
+}
+@media (min-width: 900px) {
+  .nk-board__head {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    gap: 64px;
+    align-items: end;
+  }
+  .nk-board__head .nk-note {
+    margin: 0;
+  }
+}
+.nk-board {
+  border-top: 2px solid var(--ink);
+}
+.nk-board__cols,
+.nk-board__row {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 2.4fr) minmax(0, 2fr);
+  gap: 32px;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+.nk-board__cols {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--ink-faint);
+}
+.nk-board__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nk-board__row {
+  padding-top: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--rule);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 150ms var(--nk-ease);
+}
+.nk-board__name {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.nk-board__blurb {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.nk-board__meta {
+  font-family: var(--nk-mono);
+  font-size: 13px;
+  line-height: 24px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.nk-board__account {
+  font-size: 14px;
+  line-height: 24px;
+  color: var(--ink-soft);
+}
+@media (hover: hover) {
+  .nk-board__row:hover {
+    background: var(--paper-sunk);
+  }
+  .nk-board__row:hover .nk-board__name {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+@media (max-width: 899px) {
+  .nk-board__cols {
+    display: none;
+  }
+  .nk-board__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name name"
+      "blurb blurb"
+      "meta account";
+    gap: 8px 16px;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .nk-board__name {
+    grid-area: name;
+  }
+  .nk-board__blurb {
+    grid-area: blurb;
+  }
+  .nk-board__meta {
+    grid-area: meta;
+  }
+  .nk-board__account {
+    grid-area: account;
+    text-align: right;
+  }
+}
+
+/* ---- Journey planner ---- */
+.nk-plan {
+  display: grid;
+  gap: 32px;
+}
+@media (min-width: 900px) {
+  .nk-plan {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 64px;
+  }
+}
+.nk-plan__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nk-plan__row {
+  display: grid;
+  gap: 16px;
+  padding: 28px 0;
+  border-top: 1px solid var(--rule);
+}
+.nk-plan__row:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+@media (min-width: 640px) {
+  .nk-plan__row {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 32px;
+  }
+}
+.nk-plan__label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--ink-faint);
+}
+.nk-plan__from {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+.nk-plan__action {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .nk-plan__action:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+.nk-plan__detail {
+  margin: 8px 0 0;
+  max-width: 56ch;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+/* ---- Why ---- */
+.nk-why__label {
+  margin: 0 0 20px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--ink-faint);
+}
+.nk-why__lead {
+  margin: 0 0 40px;
+  max-width: 30ch;
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.nk-why__cols {
+  display: grid;
+  gap: 16px;
+  max-width: 960px;
+}
+@media (min-width: 900px) {
+  .nk-why__cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px;
+  }
+}
+.nk-why__cols p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+.nk-why__cols a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- FAQ ---- */
+.nk-faq {
+  display: grid;
+  gap: 24px;
+}
+@media (min-width: 900px) {
+  .nk-faq {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 64px;
+    align-items: start;
+  }
+}
+.nk-faq .ed-row:first-child {
+  border-top: 1px solid var(--rule);
+}
+.nk-faq__q {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.nk-faq__sign {
+  flex-shrink: 0;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--ink-faint);
+}
+.nk-faq__a {
+  margin: 0;
+  padding-bottom: 20px;
+  max-width: 62ch;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}

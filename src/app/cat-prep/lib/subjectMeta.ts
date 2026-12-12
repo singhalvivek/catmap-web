@@ -89,6 +89,11 @@ export const SUBJECT_META: Record<number, SubjectMeta> = {
   },
 };
 
+/** The U006-C transit line each section runs on; naksha.css maps 1–3 to a line colour. */
+export type SubjectLine = 1 | 2 | 3;
+
+export const SUBJECT_LINE: Record<number, SubjectLine> = { 2: 1, 3: 2, 4: 3 };
+
 /** Reverse lookup: abbr string → SubjectMeta (e.g. "QA" → QA meta) */
 export const SUBJECT_META_BY_ABBR: Record<string, SubjectMeta> = Object.values(
   SUBJECT_META

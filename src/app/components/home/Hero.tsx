@@ -1,48 +1,31 @@
-// Hero — home page opening: one claim, two actions, and the syllabus drawn as a route map
+// Hero — home page opening: one claim, two actions, and the syllabus drawn as a metro diagram
 import Link from "next/link";
-import RouteMap from "./RouteMap";
-import { HOME_COUNTS, NEWEST_PYQ } from "@/app/lib/homeCounts";
+import LineDiagram from "./LineDiagram";
 
 export default function Hero() {
   return (
     <section data-section="hero" className="nk-hero">
-      <div className="ed-shell">
-        <div className="nk-hero__text">
-          <div>
-            <h1 className="display nk-hero__title">
-              <span>Start at the first topic</span>
-              <span>Finish at the last paper</span>
-            </h1>
-            <p className="nk-hero__sub">
-              A free, self-paced route through the CAT: the syllabus in order, a question set
-              for every chapter, and the official past papers to sit when you are ready.
-            </p>
-            <div className="nk-hero__actions">
-              <Link href="/cat-prep" className="ed-btn nk-btn-lg" data-weight="primary">
-                Open the syllabus
-              </Link>
-              <Link href="/cat-prep/pyq" className="ed-btn nk-btn-lg" data-weight="secondary">
-                Sit a past paper
-              </Link>
-            </div>
+      <div className="nk-wrap nk-hero__text">
+        <h1 className="display nk-hero__title">Every CAT topic, in order, to the real past papers</h1>
+        <div>
+          <p className="nk-hero__sub">
+            The syllabus laid out as three lines, one per section. Start at the first station of
+            any line and work along it to where all three meet: the official papers, with full
+            solutions. Free to read, no sign-up.
+          </p>
+          <div className="nk-hero__actions">
+            <Link href="/cat-prep" className="ed-btn nk-btn-lg" data-weight="primary">
+              Open the syllabus
+            </Link>
+            <Link href="/cat-prep/pyq" className="ed-btn nk-btn-lg" data-weight="secondary">
+              Sit a past paper
+            </Link>
           </div>
-
-          {/* The three objections a cold visitor arrives with, answered beside the claim. */}
-          <ul className="nk-hero__facts">
-            <li>No sign-up, no advertisements, nothing paid</li>
-            <li>
-              {HOME_COUNTS.pyqPapers} official papers and {HOME_COUNTS.resourceLinks} free
-              lessons
-            </li>
-            {NEWEST_PYQ && (
-              <li>
-                Newest paper: <Link href={NEWEST_PYQ.href}>{NEWEST_PYQ.label}</Link>
-              </li>
-            )}
-          </ul>
         </div>
+      </div>
 
-        <RouteMap />
+      <div className="nk-wrap">
+        <LineDiagram />
       </div>
     </section>
   );

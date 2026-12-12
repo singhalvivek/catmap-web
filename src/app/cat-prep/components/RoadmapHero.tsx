@@ -13,8 +13,8 @@ import { HOME_COUNTS, PYQ_YEAR_RANGE } from "@/app/lib/homeCounts";
  */
 const MODE_COPY: Record<Mode, { title: string; subtitle: string }> = {
   learn: {
-    title: "CAT Preparation Roadmap",
-    subtitle: `${HOME_COUNTS.subtopics} subtopics across ${HOME_COUNTS.topics} topics, in the order to study them, each with its lessons`,
+    title: "The CAT syllabus, in order",
+    subtitle: `${HOME_COUNTS.sections} sections, ${HOME_COUNTS.topics} topics and ${HOME_COUNTS.subtopics} subtopics, each laid out in the order to study it, with the lessons inside every subtopic`,
   },
   practice: {
     title: "CAT Practice",
