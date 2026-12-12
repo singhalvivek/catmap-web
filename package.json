@@ -10,7 +10,8 @@
     "test": "vitest run",
     "check:content": "node scripts/check-content-links.mjs",
     "shot": "node scripts/screenshot.mjs",
-    "contrast": "node scripts/contrast.mjs"
+    "contrast": "node scripts/contrast.mjs",
+    "email:inactive": "node scripts/email-inactive-segment.mjs"
   },
   "dependencies": {
     "firebase": "^12.11.0",

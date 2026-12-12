@@ -6,6 +6,7 @@ import {
   ConsentConflictError,
   getProfileDoc,
   markEmailListSynced,
+  touchLastSeen,
   saveProfile,
   skipProfile,
   toProfileView,
@@ -18,8 +19,16 @@ export async function GET(request: NextRequest) {
   const auth = await requireUser(request);
   if ("response" in auth) return auth.response;
 
+  const { uid } = auth.user;
   try {
-    return NextResponse.json(toProfileView(await getProfileDoc(auth.user.uid)));
+    const doc = await getProfileDoc(uid);
+    // The Header asks once per browser session, so this is a visit record, not a page count.
+    if (doc) {
+      after(() =>
+        touchLastSeen(uid).catch((err) => console.error("[GET /api/me/profile] lastSeenAt failed", err)),
+      );
+    }
+    return NextResponse.json(toProfileView(doc));
   } catch (err) {
     console.error("[GET /api/me/profile]", err);
     return NextResponse.json({ error: "Failed to load profile" }, { status: 500 });
