@@ -46,15 +46,6 @@ export default function TermsPage() {
         </ul>
       </LegalSection>
 
-      <LegalSection heading="Your content">
-        <p className="guide-prose">
-          You keep ownership of the essay responses and other content you post. By posting, you
-          give StudyNaksha a free, worldwide, non-exclusive licence to store, display and
-          share that content on the site, with your name and profile photo, for as long as it
-          remains posted. We may remove any content that breaks these terms, without notice.
-        </p>
-      </LegalSection>
-
       <LegalSection heading="Our content and third-party material">
         <p className="guide-prose">
           The site&rsquo;s design, lessons, explanations and original questions belong to

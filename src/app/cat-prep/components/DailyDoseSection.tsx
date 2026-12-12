@@ -1,7 +1,6 @@
-// DailyDoseSection — Daily Dose body: short intro + today's essay and challenge cards.
+// DailyDoseSection — Daily Dose body: short intro + today's challenge card.
 "use client";
 
-import DailyEssayCard from "./DailyEssayCard";
 import DailyChallengeCard from "./DailyChallengeCard";
 
 export default function DailyDoseSection() {
@@ -17,17 +16,13 @@ export default function DailyDoseSection() {
         }}
       >
         <p className="font-bold" style={{ fontSize: 14, margin: "0 0 4px" }}>
-          Two things a day. That&apos;s it.
+          One thing a day. That&apos;s it.
         </p>
         <p style={{ fontSize: 13, color: "var(--ink-soft)", margin: 0, lineHeight: 1.6 }}>
-          Read today&apos;s Aeon essay and respond for sharper VARC, then take the timed Daily
-          Challenge to keep your problem-solving warm. Do either to keep your streak alive — doing
-          both is even better.
+          Take the timed Daily Challenge to keep your problem-solving warm. Do it every day to keep
+          your streak alive.
         </p>
       </div>
-
-      {/* Today's essay */}
-      <DailyEssayCard />
 
       {/* Today's challenge */}
       <DailyChallengeCard />
@@ -52,10 +47,6 @@ export default function DailyDoseSection() {
           }}
         >
           {[
-            {
-              title: "Sharper VARC, daily",
-              body: "Real Aeon essays stretch your reading and reasoning far more than drilled RC passages — and you see how others interpreted the same piece.",
-            },
             {
               title: "Stay exam-warm",
               body: "A short timed challenge every day keeps section pacing and accuracy from going rusty between full mocks.",

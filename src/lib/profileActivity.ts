@@ -1,5 +1,5 @@
 // profileActivity — server-side aggregation of a user's Mongo-tracked activity for the dashboard.
-// Pulls mocks, daily challenges, PYQ one-by-one practice and essays (all carry a server timestamp)
+// Pulls mocks, daily challenges and PYQ one-by-one practice (all carry a server timestamp)
 // into a per-day activity map + totals + a current streak. Firestore-tracked activity (lectures,
 // percentyl practice) is layered on the client.
 
@@ -14,7 +14,6 @@ type MockDoc = { createdAt: Date; totalQuestions?: number; analysis?: { attempte
 type QuizDoc = { createdAt: Date; result?: { sections?: Section[] } };
 type SessEvent = { type: string; q?: number; value?: string };
 type SessDoc = { createdAt: Date; events?: SessEvent[]; questionIds?: string[] };
-type EssayDoc = { submittedAt?: Date; createdAt?: Date };
 
 function countAnswered(sections: Section[] | undefined): number {
   return (sections ?? []).reduce(
@@ -25,17 +24,16 @@ function countAnswered(sections: Section[] | undefined): number {
 
 export async function fetchProfileActivity(uid: string): Promise<ProfileActivity> {
   const db = await getDb();
-  const [mocks, quizzes, sessions, essays] = await Promise.all([
+  const [mocks, quizzes, sessions] = await Promise.all([
     db.collection<MockDoc>("pyq_attempts").find({ userId: uid }, { projection: { createdAt: 1, totalQuestions: 1, "analysis.attempted": 1 } }).toArray(),
     db.collection<QuizDoc>("quiz_attempts").find({ userId: uid }, { projection: { createdAt: 1, result: 1 } }).toArray(),
     db.collection<SessDoc>("pyq_practice_sessions").find({ uid }, { projection: { createdAt: 1, events: 1, questionIds: 1 } }).toArray(),
-    db.collection<EssayDoc>("essay_submissions").find({ userId: uid }, { projection: { submittedAt: 1, createdAt: 1 } }).toArray(),
   ]);
 
   const map = new Map<string, DayActivity>();
   const get = (k: string): DayActivity => {
     let d = map.get(k);
-    if (!d) { d = { date: k, mocks: 0, daily: 0, practice: 0, essays: 0, questions: 0, total: 0 }; map.set(k, d); }
+    if (!d) { d = { date: k, mocks: 0, daily: 0, practice: 0, questions: 0, total: 0 }; map.set(k, d); }
     return d;
   };
 
@@ -55,13 +53,9 @@ export async function fetchProfileActivity(uid: string): Promise<ProfileActivity
     const answered = new Set((s.events ?? []).filter((e) => e.type === "answer" && e.value !== "").map((e) => e.q)).size;
     d.questions += answered || (s.questionIds?.length ?? 0);
   }
-  for (const e of essays) {
-    const when = e.submittedAt ?? e.createdAt;
-    if (when) get(dayKey(new Date(when))).essays++;
-  }
 
   const days = [...map.values()]
-    .map((d) => ({ ...d, total: d.mocks + d.daily + d.practice + d.essays }))
+    .map((d) => ({ ...d, total: d.mocks + d.daily + d.practice }))
     .sort((a, b) => a.date.localeCompare(b.date));
 
   const active = new Set(days.filter((d) => d.total > 0).map((d) => d.date));
@@ -80,7 +74,6 @@ export async function fetchProfileActivity(uid: string): Promise<ProfileActivity
       mocks: mocks.length,
       daily: quizzes.length,
       practice: sessions.length,
-      essays: essays.length,
       questions: days.reduce((s, d) => s + d.questions, 0),
       activeDays: active.size,
       streak,

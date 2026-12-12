@@ -93,11 +93,11 @@ export default function DailyChallengeCard() {
     return (
       <DailyDoseCardShell name="Daily Challenge" date={today}>
         {/* This used to read "Check back tomorrow!" and stop, which on the page whose whole
-            premise is a daily habit is a dead end. The other half of the Dose is still here. */}
+            premise is a daily habit is a dead end. A practice set keeps the habit going. */}
         <DailyDoseCardRow
           muted
           title="No challenge today"
-          sub="Today's essay still counts towards your streak, and a practice set keeps the habit."
+          sub="A practice set keeps the habit going until tomorrow's challenge."
           action={
             <Link href="/cat-prep/practice" className="ed-btn" data-weight="secondary">
               Practise instead

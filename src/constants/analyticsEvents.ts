@@ -19,7 +19,6 @@ export const SIGN_IN_LOCATION = {
   dailyChallengeGate: "daily_challenge_gate",
   dailyChallengeReview: "daily_challenge_review",
   streakBanner: "streak_banner",
-  essay: "essay",
   profile: "profile",
   pyqMockGate: "pyq_mock_gate",
   pyqMockReview: "pyq_mock_review",

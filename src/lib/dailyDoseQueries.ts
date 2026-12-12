@@ -1,11 +1,10 @@
 // dailyDoseQueries — server-side streak computation for the Daily Dose section.
-// A day "counts" toward the streak if the user did the daily essay OR the daily challenge.
+// A day "counts" toward the streak if the user did that day's Daily Challenge.
 import { getDb } from "./mongodb";
 import { getTodayIST } from "./dateIST";
 
 export type DailyDoseStreak = {
   streak: number;
-  essayDoneToday: boolean;
   challengeDoneToday: boolean;
 };
 
@@ -16,28 +15,19 @@ function shiftDate(dateStr: string, deltaDays: number): string {
 }
 
 /**
- * Compute the user's current Daily Dose streak plus today's completion flags.
+ * Compute the user's current Daily Dose streak plus today's completion flag.
  * Streak = count of consecutive days (ending today, or yesterday if today not yet done)
- * on which the user completed either the essay or the challenge.
+ * on which the user completed the challenge.
  */
 export async function getDailyDoseStreak(uid: string): Promise<DailyDoseStreak> {
   const db = await getDb();
-
-  const [quizDates, essayDates] = await Promise.all([
-    db.collection("quiz_attempts").distinct("date", { userId: uid }),
-    db.collection("essay_submissions").distinct("date", { userId: uid }),
-  ]);
-
-  const done = new Set<string>([
-    ...(quizDates as string[]),
-    ...(essayDates as string[]),
-  ]);
+  const done = new Set(
+    (await db.collection("quiz_attempts").distinct("date", { userId: uid })) as string[],
+  );
 
   const today = getTodayIST();
   const yesterday = shiftDate(today, -1);
-
-  const essayDoneToday = (essayDates as string[]).includes(today);
-  const challengeDoneToday = (quizDates as string[]).includes(today);
+  const challengeDoneToday = done.has(today);
 
   // Anchor the streak at today if done, otherwise at yesterday (today still open).
   let cursor: string;
@@ -46,7 +36,7 @@ export async function getDailyDoseStreak(uid: string): Promise<DailyDoseStreak> 
   } else if (done.has(yesterday)) {
     cursor = yesterday;
   } else {
-    return { streak: 0, essayDoneToday, challengeDoneToday };
+    return { streak: 0, challengeDoneToday };
   }
 
   let streak = 0;
@@ -55,5 +45,5 @@ export async function getDailyDoseStreak(uid: string): Promise<DailyDoseStreak> 
     cursor = shiftDate(cursor, -1);
   }
 
-  return { streak, essayDoneToday, challengeDoneToday };
+  return { streak, challengeDoneToday };
 }

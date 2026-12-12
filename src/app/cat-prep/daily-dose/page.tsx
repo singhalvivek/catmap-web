@@ -13,9 +13,9 @@ import type { Faq as FaqType } from "../models/faq";
 import { ProgressProvider } from "../lib/ProgressContext";
 import RoadmapContent from "../components/RoadmapContent";
 
-const TITLE = "Daily Dose — Daily Essay & Daily Challenge";
+const TITLE = "Daily Dose — Daily Challenge";
 const DESCRIPTION =
-  "Your daily CAT habit in one place: read today's Aeon essay for VARC and take a timed Daily Challenge. Build a streak and stay exam-warm.";
+  "Your daily CAT habit: a short timed Daily Challenge to keep problem-solving and pacing warm. Build a streak and stay exam-warm.";
 
 export const metadata: Metadata = {
   title: TITLE,

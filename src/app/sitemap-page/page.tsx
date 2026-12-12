@@ -32,7 +32,6 @@ const HUB_PAGES = [
   { href: "/cat-prep/pyq", label: "PYQ Papers Hub" },
   { href: "/cat-prep/practice", label: "Practice Hub" },
   { href: PYQ_TOPIC_PRACTICE, label: "PYQs by Topic" },
-  { href: "/cat-prep/daily-dose/essay", label: "Daily Essay" },
   { href: "/cat-prep/daily-dose/challenge", label: "Daily Challenge" },
 ];
 

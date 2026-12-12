@@ -28,7 +28,7 @@ const UPSERT_AFTER: FindOneAndUpdateOptions & { includeResultMetadata: false } =
 
 // The unique index is what stops two tabs (or a skip racing a save) from both inserting a
 // profile. Created once per process and
-// non-fatally, as in essayQueries: a failure must not take sign-in down.
+// non-fatally, as in dailyQuizQueries: a failure must not take sign-in down.
 let indexReady: Promise<void> | null = null;
 function ensureUidIndex(col: Collection<UserProfileDoc>): Promise<void> {
   indexReady ??= col

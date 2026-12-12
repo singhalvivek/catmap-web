@@ -63,8 +63,8 @@ export const HOME_SURFACES: HomeSurface[] = [
     label: "Daily Dose",
     href: "/cat-prep/daily-dose",
     blurb:
-      "A reading habit for VARC. Each day brings a new long-form essay and four questions on it, and you can read and rate how other people answered the same four.",
-    meta: "A new essay every day",
-    signIn: "Needs sign-in to submit an answer or see anyone else's.",
+      "A small daily habit. Each day brings a short timed challenge to keep problem-solving and pacing warm between full mocks, and a streak to keep you showing up.",
+    meta: "A new challenge every day",
+    signIn: "Needs sign-in to take the challenge.",
   },
 ];

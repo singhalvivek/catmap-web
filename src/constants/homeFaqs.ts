@@ -27,7 +27,7 @@ export const HOME_FAQS: HomeFaq[] = [
   {
     id: "what-is-studynaksha",
     question: "What do I actually get?",
-    answer: `Five things: ${HOME_COUNTS.pyqPapers} official CAT papers from ${PYQ_YEAR_RANGE} with full solutions and a timed mock mode; ${HOME_COUNTS.practiceQuestions}+ practice questions across ${HOME_COUNTS.practiceChapters} chapters, each with a worked explanation; the syllabus as ${HOME_COUNTS.subtopics} ordered subtopics with ${HOME_COUNTS.resourceLinks} video and article links; a written guide to preparing; and a daily essay with questions for VARC reading.`,
+    answer: `Five things: ${HOME_COUNTS.pyqPapers} official CAT papers from ${PYQ_YEAR_RANGE} with full solutions and a timed mock mode; ${HOME_COUNTS.practiceQuestions}+ practice questions across ${HOME_COUNTS.practiceChapters} chapters, each with a worked explanation; the syllabus as ${HOME_COUNTS.subtopics} ordered subtopics with ${HOME_COUNTS.resourceLinks} video and article links; a written guide to preparing; and a short timed challenge every day.`,
   },
   {
     id: "crack-cat-free",
