@@ -44,6 +44,8 @@ export type UserProfileDoc = Partial<ProfileDetails> & {
   skippedAt?: Date;
   /** Set on every save until Resend's contact list has been told. */
   emailListSyncPending?: boolean;
+  /** Last time a signed-in visit checked the profile; read by scripts/email-inactive-segment.mjs. */
+  lastSeenAt?: Date;
   /** A subscription change decided on the site and not yet sent to Resend; absent if none. */
   emailListPendingUnsubscribed?: boolean;
   createdAt: Date;
