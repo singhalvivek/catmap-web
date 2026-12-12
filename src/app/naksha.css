@@ -1,0 +1,1174 @@
+/*
+ * naksha.css — U006 Plan B: the "naksha" (map) direction, scoped to `.nk`.
+ *
+ * `.nk` sits on the home page root and on the Learn roadmap root only. Every token the
+ * site already uses is re-declared inside it, so shared components (header, footer, the
+ * route tree, the details panel) re-theme by inheritance and every other page keeps the
+ * U001/U002 look untouched.
+ *
+ * Direction, from the unslop pass:
+ *   Product    A free, ordered route through the CAT syllabus to the official past papers.
+ *   Character  Patient, exact, quietly encouraging.
+ *   World      A survey map: warm paper, route lines, station markers.
+ *   Moments    The syllabus drawn as a route map (home hero) and the roadmap as that map.
+ *   Signature  The station marker, a ring that fills as a topic is done.
+ *
+ * Built with the unslop skill by Damir Sokolovsky (@heydamir), CC BY 4.0.
+ */
+
+/* =========================================== */
+/* Tokens                                       */
+/* =========================================== */
+
+.nk {
+  /* Warm neutral ramp. Every text value was measured against --paper and --paper-sunk. */
+  --paper: #f7f3ea;
+  --paper-sunk: #efe9dd;
+  --nk-card: #fdfbf6;
+  --ink: #1f1b16; /* 15.46:1 on paper */
+  --ink-soft: #5e554a; /* 6.60:1 */
+  --ink-faint: #6f665a; /* 5.09:1 on paper, 4.66:1 on sunk */
+  --inert-text: var(--ink-faint);
+
+  --rule: rgba(31, 27, 22, 0.1);
+  --rule-firm: rgba(31, 27, 22, 0.2);
+  --rule-hard: #8a7f6e; /* 3.4:1, for borders that carry state */
+
+  /* Route vermilion. #b8431f is 4.91:1 on paper and 5.44:1 under white text, so it
+     carries fills and white labels; words on paper use the darker #a8401c (5.55:1). */
+  --accent: #b8431f;
+  --accent-text: #a8401c;
+  --accent-bright: var(--accent);
+  --on-accent: #ffffff;
+  --on-fill: var(--paper);
+  --focus-ring: var(--accent-text);
+
+  /* The three map lines. QA leads in the accent; the others sit quieter. White text on
+     each clears 5.4:1. */
+  --nk-line-1: var(--accent);
+  --nk-line-2: #3b5b7a;
+  --nk-line-3: #56703a;
+  --nk-on-line: #ffffff;
+
+  /* Legacy text tokens still read by the server-rendered topic notes under the route. */
+  --trust-navy: var(--ink);
+
+  --invert-bg: var(--paper-sunk);
+  --invert-ink: var(--ink);
+  --invert-ink-soft: var(--ink-soft);
+  --invert-rule: var(--rule-firm);
+
+  /* One hairline under the masthead instead of the double rule, so the offsets follow. */
+  --header-bar: 64px;
+  --header-rule: 1px;
+  --header-h: calc(var(--header-bar) + var(--header-rule));
+  --chrome-h: calc(var(--header-h) + var(--navbar-h));
+
+  --nk-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --nk-sans: var(--font-nk-sans), system-ui, sans-serif;
+  --nk-serif: var(--font-nk-serif), Georgia, serif;
+  --nk-mono: var(--font-nk-mono), ui-monospace, monospace;
+
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--nk-sans);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .nk {
+    --paper: #161513;
+    --paper-sunk: #1f1d1a;
+    --nk-card: #1c1a18;
+    --ink: #efe9de; /* 15.10:1 */
+    --ink-soft: #aaa398; /* 7.30:1 */
+    --ink-faint: #968f84; /* 5.70:1 */
+    --rule: rgba(239, 233, 222, 0.1);
+    --rule-firm: rgba(239, 233, 222, 0.18);
+    --rule-hard: #6f6a61;
+    --accent: #f08a5d; /* 7.38:1 on paper */
+    --accent-text: #f08a5d;
+    --on-accent: #1f1b16; /* 6.93:1 */
+    --focus-ring: var(--accent);
+    --nk-line-2: #8fb0d0;
+    --nk-line-3: #a3be7e;
+    --nk-on-line: #1f1b16;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] .nk {
+  --paper: #161513;
+  --paper-sunk: #1f1d1a;
+  --nk-card: #1c1a18;
+  --ink: #efe9de;
+  --ink-soft: #aaa398;
+  --ink-faint: #968f84;
+  --rule: rgba(239, 233, 222, 0.1);
+  --rule-firm: rgba(239, 233, 222, 0.18);
+  --rule-hard: #6f6a61;
+  --accent: #f08a5d;
+  --accent-text: #f08a5d;
+  --on-accent: #1f1b16;
+  --focus-ring: var(--accent);
+  --nk-line-2: #8fb0d0;
+  --nk-line-3: #a3be7e;
+  --nk-on-line: #1f1b16;
+  color-scheme: dark;
+}
+
+/* =========================================== */
+/* Shared primitives, re-set inside .nk         */
+/* =========================================== */
+
+.nk .display {
+  font-family: var(--nk-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Labels: sentence case, no tracking, no trailing rule. */
+.nk .ed-kicker {
+  display: block;
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-faint);
+}
+.nk .ed-kicker::after {
+  content: none;
+}
+
+.nk .ed-btn {
+  border-radius: 8px;
+  font-weight: 500;
+  box-shadow: none;
+  transition:
+    background-color 150ms var(--nk-ease),
+    border-color 150ms var(--nk-ease),
+    color 150ms var(--nk-ease),
+    transform 150ms var(--nk-ease);
+}
+.nk .ed-btn[data-weight="primary"] {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: none;
+}
+.nk .ed-btn[data-weight="secondary"] {
+  background: var(--nk-card);
+  border-color: var(--rule-firm);
+  color: var(--ink);
+}
+@media (hover: hover) {
+  .nk .ed-btn[data-weight="primary"]:hover:not(:disabled) {
+    transform: none;
+    box-shadow: none;
+    background: color-mix(in srgb, var(--ink) 88%, var(--paper));
+  }
+  .nk .ed-btn[data-weight="secondary"]:hover:not(:disabled) {
+    border-color: var(--rule-hard);
+    background: var(--nk-card);
+  }
+}
+.nk .ed-btn:active:not(:disabled),
+.nk .ed-btn[data-weight="primary"]:active:not(:disabled) {
+  transform: scale(0.98);
+  box-shadow: none;
+}
+.nk .nk-btn-lg {
+  height: 48px;
+  padding: 0 20px;
+  font-size: 16px;
+}
+
+/* Masthead: paper, one hairline. */
+.nk .site-header {
+  background: var(--paper);
+  border-bottom: var(--header-rule) solid var(--rule-firm);
+  box-shadow: none;
+}
+.nk .site-header__auth,
+.nk .theme-toggle {
+  border: 1px solid var(--rule-firm);
+  border-radius: 8px;
+  background: var(--nk-card);
+}
+.nk .site-header__auth {
+  font-weight: 500;
+}
+.nk .wordmark__strap {
+  font-family: var(--nk-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-faint);
+}
+.nk .sticky-under-header {
+  background: var(--paper);
+}
+.nk .read-progress {
+  height: 2px;
+  background: var(--accent);
+}
+
+/* Footer: a quiet band on sunk paper, not an ink slab. */
+.nk .site-footer {
+  background: var(--paper-sunk);
+  color: var(--ink-soft);
+  border-top: 1px solid var(--rule-firm);
+}
+.nk .site-footer__blurb,
+.nk .site-footer__link {
+  color: var(--ink-soft);
+}
+.nk .site-footer__kicker {
+  color: var(--ink-faint);
+}
+.nk .site-footer__cta {
+  font-weight: 500;
+  color: var(--accent-text);
+  border-bottom: 1px solid currentColor;
+}
+.nk .site-footer__list li,
+.nk .site-footer__list li:last-child {
+  border-color: var(--rule);
+}
+@media (hover: hover) {
+  .nk .site-footer__link:hover {
+    color: var(--ink);
+    padding-left: 0;
+  }
+  .nk .site-footer__cta:hover {
+    border-bottom-color: currentColor;
+  }
+}
+
+/* Rows: a surface step on hover, no sliding bar. */
+.nk .ed-row,
+.nk .ed-row:last-child {
+  border-color: var(--rule-firm);
+}
+@media (hover: hover) {
+  .nk .ed-row:hover {
+    box-shadow: none;
+    background-color: transparent;
+  }
+}
+
+/* The station marker. A ring that fills with --pct, read round the rim like a dial. */
+.nk-station {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--rule-hard);
+  background: conic-gradient(var(--accent) calc(var(--pct, 0) * 1%), var(--nk-card) 0);
+}
+.nk-station[data-state="caution"],
+.nk-station[data-state="correct"] {
+  border-color: var(--accent);
+}
+
+/* =========================================== */
+/* Home                                         */
+/* =========================================== */
+
+.nk-home {
+  min-height: 100vh;
+}
+
+.nk .site-header__bar .home-nav-link {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color 150ms var(--nk-ease);
+}
+@media (hover: hover) {
+  .nk .site-header__bar .home-nav-link:hover {
+    color: var(--ink);
+  }
+}
+.nk-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+@media (max-width: 599px) {
+  .nk-nav {
+    gap: 16px;
+  }
+}
+
+/* ---- Hero ---- */
+.nk-hero {
+  padding: 96px 0 0;
+}
+@media (max-width: 767px) {
+  .nk-hero {
+    padding-top: 48px;
+  }
+}
+.nk-hero__text {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  align-items: end;
+  margin-bottom: 48px;
+}
+@media (min-width: 900px) {
+  .nk-hero__text {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: 64px;
+  }
+}
+.nk-hero__title {
+  font-size: clamp(36px, 6vw, 68px);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  margin: 0 0 24px;
+  text-wrap: balance;
+}
+.nk-hero__title span {
+  display: block;
+}
+.nk-hero__sub {
+  font-size: clamp(17px, 1.6vw, 19px);
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 36rem;
+  margin: 0 0 32px;
+}
+.nk-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.nk-hero__facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--nk-mono);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink-soft);
+}
+.nk-hero__facts li {
+  padding: 8px 0;
+  border-top: 1px solid var(--rule);
+}
+.nk-hero__facts li:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.nk-hero__facts a {
+  color: var(--accent-text);
+  text-underline-offset: 3px;
+}
+
+/* ---- Route map ---- */
+.nk-map {
+  margin: 0;
+  background: var(--nk-card);
+  border: 1px solid var(--rule-firm);
+  border-radius: 16px;
+  padding: 32px 32px 0;
+}
+@media (max-width: 899px) {
+  .nk-map {
+    padding: 20px 16px 0;
+  }
+}
+.nk-map__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.nk-map__title {
+  font-family: var(--nk-serif);
+  font-size: 22px;
+  line-height: 1.2;
+  margin: 0;
+  color: var(--ink);
+}
+.nk-map__hint {
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  color: var(--ink-faint);
+  margin: 0;
+}
+
+.nk-map__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15rem;
+  grid-auto-rows: auto;
+}
+
+.nk-map__line {
+  grid-column: 1;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: start;
+  padding: 16px 0 24px;
+}
+.nk-map__line[data-line="0"] {
+  --line: var(--nk-line-1);
+  --nk-delay: 0ms;
+}
+.nk-map__line[data-line="1"] {
+  --line: var(--nk-line-2);
+  --nk-delay: 60ms;
+}
+.nk-map__line[data-line="2"] {
+  --line: var(--nk-line-3);
+  --nk-delay: 120ms;
+}
+
+.nk-map__bullet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--line);
+  color: var(--nk-on-line);
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: -3px;
+}
+
+.nk-map__track {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0 48px 0 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+/* The line itself. It runs past the last station into the terminus. */
+.nk-map__track::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 5px;
+  height: 6px;
+  border-radius: 3px 0 0 3px;
+  background: var(--line);
+  transform-origin: left center;
+}
+
+.nk-map__stop {
+  position: relative;
+  min-width: 0;
+}
+.nk-map__station {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.nk-map__dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--nk-card);
+  border: 3px solid var(--line);
+  margin-bottom: 6px;
+  transition: background-color 150ms var(--nk-ease);
+}
+.nk-map__name {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.nk-map__count {
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+@media (hover: hover) {
+  .nk-map__station:hover .nk-map__dot {
+    background: var(--line);
+  }
+  .nk-map__station:hover .nk-map__name {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.nk-map__terminus {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: stretch;
+  margin: 12px 0 20px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  background: var(--nk-card);
+}
+.nk-map__terminus-label {
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+.nk-map__terminus-name {
+  font-family: var(--nk-serif);
+  font-size: 22px;
+  line-height: 1.15;
+  color: var(--ink);
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .nk-map__terminus-name:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.nk-map__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin: 0 -32px;
+  padding: 16px 32px;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink-soft);
+}
+.nk-map__key {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.nk-map__key::before {
+  content: "";
+  width: 20px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.nk-map__key[data-line="0"] {
+  --line: var(--nk-line-1);
+}
+.nk-map__key[data-line="1"] {
+  --line: var(--nk-line-2);
+}
+.nk-map__key[data-line="2"] {
+  --line: var(--nk-line-3);
+}
+.nk-map__totals {
+  margin-left: auto;
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Phone: the same map, turned upright. Three vertical lines run down into the terminus. */
+@media (max-width: 899px) {
+  .nk-map__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 8px;
+  }
+  .nk-map__line {
+    grid-column: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 0;
+  }
+  .nk-map__bullet {
+    margin-top: 0;
+  }
+  .nk-map__track {
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 20px;
+    padding: 0 0 32px;
+  }
+  .nk-map__track::before {
+    left: 5px;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    height: auto;
+    border-radius: 3px 3px 0 0;
+    transform-origin: center top;
+  }
+  .nk-map__station {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .nk-map__dot {
+    margin: 2px 0 0;
+  }
+  .nk-map__name {
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .nk-map__station .nk-map__count {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .nk-map__label {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .nk-map__terminus {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    margin: 0 0 20px;
+  }
+  .nk-map__legend {
+    margin: 0 -16px;
+    padding: 16px;
+  }
+  .nk-map__totals {
+    margin-left: 0;
+  }
+}
+@media (min-width: 900px) {
+  .nk-map__label {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+/* The one entrance on the page: the lines draw out once. */
+@media (prefers-reduced-motion: no-preference) {
+  .nk-map__track::before {
+    animation: nk-draw-x 900ms var(--nk-ease) var(--nk-delay, 0ms) both;
+  }
+  @media (max-width: 899px) {
+    .nk-map__track::before {
+      animation-name: nk-draw-y;
+    }
+  }
+}
+@keyframes nk-draw-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes nk-draw-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* ---- Sections ---- */
+.nk-section {
+  padding: 96px 0 0;
+}
+@media (max-width: 767px) {
+  .nk-section {
+    padding-top: 64px;
+  }
+}
+.nk-section:last-child {
+  padding-bottom: 96px;
+}
+.nk-h2 {
+  font-size: clamp(30px, 3.4vw, 40px);
+  line-height: 1.1;
+  color: var(--ink);
+  margin: 0;
+}
+.nk-note {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  margin: 12px 0 0;
+  max-width: 58ch;
+}
+
+/* ---- What is inside: the surfaces as stops on one line ---- */
+.nk-stops {
+  position: relative;
+  list-style: none;
+  margin: 32px 0 0;
+  padding: 0;
+}
+.nk-stops::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 32px;
+  bottom: 32px;
+  width: 2px;
+  background: var(--rule-firm);
+}
+.nk-stops__link {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 4px 16px;
+  padding: 24px 16px 24px 0;
+  border-radius: 12px;
+  text-decoration: none;
+  color: inherit;
+  transition: background-color 150ms var(--nk-ease);
+}
+.nk-stops__link .nk-station {
+  justify-self: center;
+  margin-top: 8px;
+  background: var(--paper);
+}
+.nk-stops__title {
+  display: block;
+  font-family: var(--nk-serif);
+  font-size: clamp(22px, 2.4vw, 26px);
+  line-height: 1.2;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.nk-stops__blurb {
+  display: block;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 58ch;
+}
+.nk-stops__note {
+  display: block;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink-faint);
+  margin-top: 8px;
+}
+.nk-stops__meta {
+  grid-column: 2;
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--accent-text);
+  font-variant-numeric: tabular-nums;
+  margin-top: 8px;
+}
+@media (min-width: 900px) {
+  .nk-stops__link {
+    grid-template-columns: 32px minmax(0, 1fr) 14rem;
+    gap: 0 24px;
+  }
+  .nk-stops__meta {
+    grid-column: 3;
+    text-align: right;
+    margin-top: 10px;
+  }
+}
+@media (hover: hover) {
+  .nk-stops__link:hover {
+    background: var(--paper-sunk);
+  }
+  .nk-stops__link:hover .nk-station {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+}
+
+/* ---- Why it is built this way ---- */
+.nk-why {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.nk-why__lead {
+  font-size: clamp(17px, 1.7vw, 19px);
+  line-height: 1.65;
+  color: var(--ink);
+  margin: 0;
+}
+.nk-why__pull {
+  font-family: var(--nk-serif);
+  font-size: clamp(22px, 2.6vw, 28px);
+  line-height: 1.3;
+  color: var(--ink);
+  margin: 0;
+  max-width: 34ch;
+}
+.nk-why__small {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  margin: 0;
+}
+.nk-why__small a {
+  color: var(--accent-text);
+  text-underline-offset: 3px;
+}
+
+/* ---- Where to start: three entry points side by side ---- */
+.nk-ways {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 32px;
+}
+@media (min-width: 900px) {
+  .nk-ways {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+.nk-way {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid var(--rule-firm);
+  border-radius: 12px;
+  background: var(--nk-card);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 150ms var(--nk-ease);
+}
+.nk-way__when {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-faint);
+}
+.nk-way__action {
+  font-family: var(--nk-serif);
+  font-size: 24px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.nk-way__detail {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+@media (hover: hover) {
+  .nk-way:hover {
+    border-color: var(--rule-hard);
+  }
+  .nk-way:hover .nk-way__action {
+    color: var(--accent-text);
+  }
+}
+
+/* ---- FAQ ---- */
+.nk-faq__q {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  font-size: clamp(16px, 1.6vw, 17px);
+  font-weight: 500;
+  color: var(--ink);
+}
+.nk-faq__sign {
+  flex-shrink: 0;
+  font-family: var(--nk-mono);
+  font-size: 16px;
+  line-height: 1;
+  color: var(--ink-faint);
+}
+.nk-faq__a {
+  margin: 0;
+  padding-bottom: 20px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  max-width: 62ch;
+}
+
+/* =========================================== */
+/* Learn roadmap                                */
+/* =========================================== */
+
+.nk .roadmap-hero {
+  background: var(--paper);
+  padding-top: 40px;
+}
+/* The kicker repeated the title. */
+.nk .roadmap-hero .ed-kicker {
+  display: none;
+}
+.nk .roadmap-hero__title {
+  font-size: clamp(30px, 4vw, 40px);
+  letter-spacing: -0.015em;
+}
+.nk .roadmap-hero__subtitle {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+.nk .roadmap-hero__progress:empty {
+  padding: 8px 0 0;
+}
+.nk .roadmap-navbar {
+  border-bottom: 1px solid var(--rule-firm);
+}
+.nk .roadmap-nav__item {
+  font-weight: 500;
+}
+.nk .roadmap-nav__item[aria-current="page"]::after {
+  height: 2px;
+  background: var(--ink);
+}
+@media (max-width: 699px) {
+  /* Say that the row scrolls instead of cutting a label in half. */
+  .nk .roadmap-nav {
+    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  }
+}
+
+/* ---- Next up: first step and Daily Dose in one strip ---- */
+.nk-next {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--rule-firm);
+  border-radius: 12px;
+  background: var(--nk-card);
+  margin-bottom: 24px;
+}
+@media (min-width: 700px) {
+  .nk-next[data-count="2"] {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+.nk-next__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 16px 20px;
+}
+.nk-next__item + .nk-next__item {
+  border-top: 1px solid var(--rule);
+}
+@media (min-width: 700px) {
+  .nk-next__item + .nk-next__item {
+    border-top: none;
+    border-left: 1px solid var(--rule);
+  }
+}
+.nk-next__label {
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-faint);
+}
+.nk-next__action {
+  font-family: var(--nk-serif);
+  font-size: 20px;
+  line-height: 1.25;
+  color: var(--ink);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: none;
+}
+.nk-next__action::after {
+  content: " \2192";
+  color: var(--accent-text);
+}
+.nk-next__hint {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-soft);
+}
+@media (hover: hover) {
+  .nk-next__action:hover {
+    color: var(--accent-text);
+  }
+}
+
+/* ---- Subject tabs: station marker, quieter frame ---- */
+.nk .subject-tab {
+  border: 1px solid var(--rule-firm);
+  border-radius: 10px;
+  background: var(--nk-card);
+  gap: 12px;
+}
+.nk .subject-tab[aria-pressed="true"] {
+  border: 1px solid var(--ink);
+  background: var(--nk-card);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.nk .subject-tab:active {
+  transform: scale(0.98);
+}
+.nk .subject-tab__abbr {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.nk .subject-tab__pct {
+  font-family: var(--nk-mono);
+}
+
+/* ---- The route ---- */
+/* The leg you have travelled carries the accent; the rest is a quiet rule. */
+.nk .topic-list[data-layout="path"] > .topic-row[data-state="correct"] .topic-row__bend path {
+  stroke: var(--accent);
+}
+.nk .topic-list[data-layout="path"] > .topic-row[data-state="correct"] .topic-row__run {
+  background: var(--accent);
+}
+.nk .topic-list[data-layout="path"] .topic-row__dot {
+  background: var(--nk-card);
+}
+.nk .topic-list[data-layout="path"] .topic-row__dot[data-state="correct"] {
+  background: var(--accent);
+}
+.nk .topic-list[data-layout="path"] .topic-row__dot[data-state="caution"] .topic-row__ring {
+  --ring-on: var(--accent);
+  --ring-off: var(--rule-hard);
+}
+.nk .topic-list[data-layout="path"] .topic-row__dot[data-state="correct"] .topic-row__ring {
+  --ring-on: var(--accent);
+  --ring-off: var(--accent);
+}
+.nk .topic-list[data-layout="path"] .topic-row__station {
+  font-family: var(--nk-mono);
+  font-size: 13px;
+}
+.nk .topic-list[data-layout="path"] .topic-row__dot[data-state="correct"] .topic-row__station {
+  color: var(--on-accent);
+}
+/* No pulsing halo: the filled ring already says where you are. */
+.nk .topic-list[data-layout="path"] > .topic-row[data-state="caution"] .topic-row__dot {
+  box-shadow: none;
+}
+.nk .topic-list[data-layout="path"] > .topic-row[data-state="caution"] .topic-row__dot::after {
+  content: none;
+}
+.nk .topic-list[data-layout="path"] .topic-row__header {
+  border-radius: 8px;
+}
+.nk .topic-list[data-layout="path"] .topic-row__title {
+  font-size: 17px;
+  font-weight: 500;
+}
+.nk .topic-row__count,
+.nk .topic-row__pct {
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  font-weight: 400;
+}
+.nk .topic-row__toggle {
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--rule-firm);
+  border-radius: 6px;
+}
+/* Hover is a surface step, not a swelling station and a sliding title. */
+@media (hover: hover) {
+  .nk .topic-list[data-layout="path"] > .topic-row:hover .topic-row__dot,
+  .nk .topic-list[data-layout="path"] > .topic-row[data-open="true"] .topic-row__dot {
+    transform: none;
+  }
+  .nk .topic-list[data-layout="path"] > .topic-row:hover .topic-row__bend path {
+    stroke-width: 3.4;
+  }
+  .nk .topic-list[data-layout="path"] > .topic-row:hover .topic-row__run {
+    transform: none;
+  }
+  .nk .topic-list[data-layout="path"] > .topic-row:hover .topic-row__title {
+    transform: none;
+  }
+  .nk .tree-branch:hover {
+    padding-left: 30px;
+  }
+}
+.nk .topic-list[data-layout="path"] > .topic-row[data-open="true"] .topic-row__dot {
+  transform: none;
+}
+
+/* Subtopic rows: lesson counts in one right-hand column that lines up with the toggles. */
+.nk .tree-branch {
+  grid-template-columns: minmax(0, 1fr) auto 5.5rem;
+  padding-right: 2px;
+  border-radius: 6px;
+}
+.nk .tree-branch__status {
+  order: 1;
+  min-width: 0;
+  font-family: var(--nk-mono);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.nk .tree-branch__lessons {
+  order: 2;
+  text-align: right;
+  font-family: var(--nk-mono);
+  font-size: 12px;
+}
+.nk .tree-branch[data-selected="true"] {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+@media (max-width: 599px) {
+  .nk .tree-branch {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+/* Feedback: a ruled strip on the page, not a second ink slab. */
+.nk .roadmap-feedback {
+  background: transparent;
+  color: var(--ink);
+  padding: 24px 0 0;
+  border-top: 1px solid var(--rule-firm);
+}
+.nk .roadmap-feedback__title {
+  color: var(--ink);
+}
+.nk .roadmap-feedback__sub {
+  color: var(--ink-soft);
+}
+.nk .roadmap-feedback__cta {
+  background: var(--nk-card);
+  color: var(--ink);
+  border-color: var(--rule-firm);
+}
+
+/* The topic notes are Tailwind-coloured; inside .nk their teal links take the accent. */
+.nk .text-teal-700 {
+  color: var(--accent-text);
+}
+
+.nk .continue {
+  border: 1px solid var(--rule-firm);
+  border-radius: 12px;
+  background: var(--nk-card);
+}
+
+/* Section heading over the FAQ: no heavy ink rule. */
+.nk .roadmap-faq {
+  border-top: 1px solid var(--rule-firm);
+}

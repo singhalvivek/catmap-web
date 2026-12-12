@@ -34,6 +34,7 @@ export function useScrollReveal({
   ratio = DEFAULT_RATIO,
   margin = DEFAULT_MARGIN,
   resetKey,
+  enabled = true,
   onReveal,
   onReset,
 }: {
@@ -42,6 +43,8 @@ export function useScrollReveal({
   margin?: string;
   /** Re-queries the DOM when this changes — for lists that remount under a new key. */
   resetKey?: string | number;
+  /** False on a surface that has opted out of scroll motion entirely. */
+  enabled?: boolean;
   onReveal?: RevealCallback;
   onReset?: RevealCallback;
 }) {
@@ -59,6 +62,7 @@ export function useScrollReveal({
   });
 
   useEffect(() => {
+    if (!enabled) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const targets = Array.from(document.querySelectorAll<HTMLElement>(selector));
@@ -98,5 +102,5 @@ export function useScrollReveal({
       observer.disconnect();
       releaseAnimFlag();
     };
-  }, [selector, ratio, margin, resetKey]);
+  }, [selector, ratio, margin, resetKey, enabled]);
 }

@@ -18,7 +18,7 @@ import { auth } from "@/lib/firebase";
 import ErrorBoundary from "./ErrorBoundary";
 import SubjectTab from "./SubjectTab";
 import TopicRow from "./TopicRow";
-import DailyDoseCard from "./DailyDoseCard";
+import NextUp from "./NextUp";
 import DailyDoseSection from "./DailyDoseSection";
 import ContinueLearning from "./ContinueLearning";
 import ContinuePractice from "./ContinuePractice";
@@ -121,6 +121,8 @@ export default function RoadmapContent({
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   // Never setState-d: this is a per-route constant, not state.
   const mode = initialMode;
+  /** Learn is the surface the U006 naksha direction covers; the others keep U002. */
+  const isLearn = mode === "learn";
   const [openPracticeTopics, setOpenPracticeTopics] = useState<Record<string, boolean>>({});
   /*
    * Papers are server-rendered. There used to be a client fetch of /api/pyq/papers behind a
@@ -191,6 +193,9 @@ export default function RoadmapContent({
   useScrollReveal({
     selector: ROW_SELECTOR,
     resetKey: mode + ":" + activeSubjectId,
+    // Learn wears the naksha styles, which keep motion to the one route-line draw on the
+    // home page: the route here is simply there, not built row by row as it scrolls.
+    enabled: !isLearn,
   });
 
   /*
@@ -256,7 +261,10 @@ export default function RoadmapContent({
   const faqSlice = allFaqs.slice(0, 3);
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: "var(--paper)" }}>
+    <div
+      className={`min-h-screen flex flex-col${isLearn ? " nk" : ""}`}
+      style={{ background: "var(--paper)" }}
+    >
       <Header />
 
       <RoadmapHero
@@ -277,35 +285,11 @@ export default function RoadmapContent({
           <ContinueLearning subjects={subjects} progress={progress} onSelectNode={handleSelectNode} />
         )}
 
-        {/*
-          First-run guidance. A visitor with no progress previously landed on eleven
-          collapsed rows and a 0/61 bar, with nothing indicating where to begin — the most
-          common thing a new reader needs and the one thing the page did not say. It
-          disappears the moment they have ticked anything, so it never nags a returning user.
-        */}
-        {mode === "learn" && doneSubs === 0 && firstSubtopic && (
-          <div className="start-here">
-            <div>
-              <p className="ed-kicker" style={{ margin: "0 0 8px" }}>
-                New here
-              </p>
-              <p className="display start-here__title">
-                Start with {firstSubtopic.title}
-              </p>
-              <p className="start-here__sub">
-                The syllabus is ordered, so working top to bottom is a reasonable plan. You
-                do not need an account to read anything.
-              </p>
-            </div>
-            <button
-              type="button"
-              className="ed-btn"
-              data-weight="primary"
-              onClick={() => handleSelectNode(firstSubtopic)}
-            >
-              Open it
-            </button>
-          </div>
+        {mode === "learn" && (
+          <NextUp
+            firstSubtopic={doneSubs === 0 ? firstSubtopic : null}
+            onOpen={handleSelectNode}
+          />
         )}
 
         {/*
@@ -334,9 +318,6 @@ export default function RoadmapContent({
           </div>
         )}
 
-        {/* Daily Dose promo — surfaces the section from the Learn home */}
-        {mode === "learn" && <DailyDoseCard />}
-
         {/* Continue Practice strip */}
         {mode === "practice" && <ContinuePractice />}
 
@@ -361,6 +342,7 @@ export default function RoadmapContent({
                   percent={subjectPercent(subject)}
                   measure={mode === "practice" ? "practised" : "read"}
                   meta={subMeta}
+                  marker={isLearn ? "station" : "ring"}
                 />
               );
             })}
@@ -537,30 +519,10 @@ export default function RoadmapContent({
         </ErrorBoundary>
 
         {/* Community feedback */}
-        <div
-          className="ed-invert"
-          style={{
-            marginTop: 48,
-            padding: "28px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 20,
-            flexWrap: "wrap",
-          }}
-        >
+        <div className="ed-invert roadmap-feedback">
           <div>
-            <p className="display" style={{ fontSize: 22, color: "var(--invert-ink)", margin: "0 0 6px" }}>
-              Got feedback or found an issue?
-            </p>
-            <p
-              style={{
-                fontSize: 15,
-                color: "rgba(255,255,255,0.7)",
-                margin: 0,
-                lineHeight: 1.6,
-              }}
-            >
+            <p className="display roadmap-feedback__title">Got feedback or found an issue?</p>
+            <p className="roadmap-feedback__sub">
               Share what&apos;s working, what&apos;s broken, or what you wish existed.
             </p>
           </div>
@@ -568,15 +530,14 @@ export default function RoadmapContent({
             href="https://t.me/studynaksha"
             target="_blank"
             rel="noopener noreferrer"
-            className="ed-btn"
-            style={{ background: "var(--accent-bright)", color: "var(--on-accent)", flexShrink: 0 }}
+            className="ed-btn roadmap-feedback__cta"
           >
             Join on Telegram →
           </a>
         </div>
 
         {/* FAQ */}
-        <div style={{ marginTop: 44, borderTop: "3px solid var(--ink)", paddingTop: 18 }}>
+        <div className="roadmap-faq">
           <p className="ed-kicker" style={{ margin: "0 0 10px" }}>
             Before you ask
           </p>

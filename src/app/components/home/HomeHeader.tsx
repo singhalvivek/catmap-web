@@ -11,25 +11,13 @@ const NAV = [
 
 export default function HomeHeader() {
   return (
-    // Double rule under the masthead: the newspaper device, and the thing that makes the
-    // top of the page read as deliberate rather than as an empty bar.
     <header className="site-header">
       <div className="ed-shell site-header__bar">
         <Wordmark />
 
-        <nav style={{ display: "flex", alignItems: "center", gap: 20 }}>
+        <nav className="nk-nav">
           {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="home-nav-link"
-              style={{
-                fontSize: 14,
-                fontWeight: 600,
-                color: "var(--ink)",
-                textDecoration: "none",
-              }}
-            >
+            <Link key={item.href} href={item.href} className="home-nav-link">
               {item.label}
             </Link>
           ))}

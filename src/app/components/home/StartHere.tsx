@@ -1,5 +1,4 @@
-// StartHere — three entry points chosen by situation, not three abstract steps
-import type { CSSProperties } from "react";
+// StartHere — three entry points chosen by situation, set side by side
 import Link from "next/link";
 import { HOME_COUNTS } from "@/app/lib/homeCounts";
 import SectionHeading from "./SectionHeading";
@@ -37,76 +36,19 @@ const ENTRY_POINTS = [
 
 export default function StartHere() {
   return (
-    <section data-section="start_here" style={{ padding: "clamp(36px, 4.4vw, 56px) 0" }}>
+    <section data-section="start_here" className="nk-section">
       <SectionHeading
-        eyebrow="Three ways in"
         title="Where to start"
         note="Nothing below needs an account, and none of it is a trial."
       />
 
-      <div style={{ marginTop: 34 }}>
-        {ENTRY_POINTS.map((entry, i) => (
-          <div
-            key={entry.id}
-            className="ed-row reveal-left"
-            style={{ "--reveal-delay": `${i * 110}ms` } as CSSProperties}
-          >
-            <Link
-              href={entry.href}
-              className="ed-row-plain"
-              style={{ textDecoration: "none", color: "inherit" }}
-            >
-              <span>
-                <span
-                  style={{
-                    display: "block",
-                    fontSize: 12,
-                    fontWeight: 700,
-                    letterSpacing: "0.12em",
-                    textTransform: "uppercase",
-                    color: "var(--accent-text)",
-                    marginBottom: 9,
-                  }}
-                >
-                  {entry.condition}
-                </span>
-                <span
-                  className="display"
-                  style={{
-                    display: "block",
-                    fontSize: "clamp(23px, 2.8vw, 30px)",
-                    color: "var(--ink)",
-                    marginBottom: 8,
-                  }}
-                >
-                  {entry.action}
-                </span>
-                <span
-                  style={{
-                    display: "block",
-                    fontSize: 16,
-                    lineHeight: 1.6,
-                    color: "var(--ink-soft)",
-                    maxWidth: "58ch",
-                  }}
-                >
-                  {entry.detail}
-                </span>
-              </span>
-              <span
-                className="ed-arrow"
-                aria-hidden="true"
-                style={{
-                  display: "block",
-                  fontSize: 20,
-                  color: "var(--accent-text)",
-                  marginTop: 10,
-                }}
-              >
-                &rarr;
-              </span>
-            </Link>
-          </div>
+      <div className="nk-ways">
+        {ENTRY_POINTS.map((entry) => (
+          <Link key={entry.id} href={entry.href} className="nk-way">
+            <span className="nk-way__when">{entry.condition}</span>
+            <span className="nk-way__action">{entry.action} &rarr;</span>
+            <span className="nk-way__detail">{entry.detail}</span>
+          </Link>
         ))}
       </div>
     </section>

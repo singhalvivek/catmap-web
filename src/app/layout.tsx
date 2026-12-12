@@ -1,12 +1,19 @@
 // layout — root layout: fonts, site-wide metadata, analytics and MathJax
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Instrument_Serif } from "next/font/google";
+import {
+  Plus_Jakarta_Sans,
+  Instrument_Serif,
+  Instrument_Sans,
+  Newsreader,
+  IBM_Plex_Mono,
+} from "next/font/google";
 import Script from "next/script";
 import { ENV } from "@/config/env";
 import { GoogleAnalytics } from "@/app/components/GoogleAnalytics";
 import { JsonLd } from "@/app/components/JsonLd";
 import ThemeScript from "@/app/components/ThemeScript";
 import "./globals.css";
+import "./naksha.css";
 
 const jakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -25,6 +32,29 @@ const instrumentSerif = Instrument_Serif({
   // Preloaded: the home page paints display type above the fold, so the font is on the
   // critical path for the site's most-linked route.
   preload: true,
+});
+
+// U006 naksha faces. Read only inside `.nk` (the home page and the Learn roadmap), so they
+// are not preloaded: every other route declares the variables and never fetches the files.
+const instrumentSans = Instrument_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-nk-sans",
+  preload: false,
+});
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-nk-serif",
+  preload: false,
+});
+
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-nk-mono",
+  preload: false,
 });
 
 const websiteSchema = {
@@ -86,7 +116,7 @@ export default function RootLayout({
         <ThemeScript />
       </head>
       <body
-        className={`${jakartaSans.variable} ${instrumentSerif.variable} antialiased`}
+        className={`${jakartaSans.variable} ${instrumentSerif.variable} ${instrumentSans.variable} ${newsreader.variable} ${plexMono.variable} antialiased`}
       >
         {children}
         <JsonLd data={websiteSchema} />
