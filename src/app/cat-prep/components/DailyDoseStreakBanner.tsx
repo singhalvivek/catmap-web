@@ -1,4 +1,4 @@
-// DailyDoseStreakBanner — the signed-in streak and today's two items, or a way to start one
+// DailyDoseStreakBanner — the signed-in streak and whether today's challenge is done, or a way to start one
 "use client";
 
 import { useEffect, useState } from "react";
@@ -9,7 +9,6 @@ import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 
 type StreakData = {
   streak: number;
-  essayDoneToday: boolean;
   challengeDoneToday: boolean;
 };
 
@@ -20,7 +19,7 @@ type BannerState =
 
 /**
  * State reaches a screen reader as a word. This used to be a tick glyph in a filled box
- * with the same label either way, so "Essay today" was announced identically whether it was
+ * with the same label either way, so "Challenge today" was announced identically whether it was
  * done or not — and the not-done fill was --rule at 1.47:1, below the 3:1 WCAG 1.4.11 asks
  * of a non-text indicator.
  */
@@ -94,7 +93,7 @@ export default function DailyDoseStreakBanner() {
     );
   }
 
-  const { streak, essayDoneToday, challengeDoneToday } = state.data;
+  const { streak, challengeDoneToday } = state.data;
 
   return (
     <div className="dd-streak">
@@ -107,7 +106,6 @@ export default function DailyDoseStreakBanner() {
         </span>
       </p>
       <div className="dd-streak__items">
-        <Item done={essayDoneToday} label="Essay today" />
         <Item done={challengeDoneToday} label="Challenge today" />
       </div>
     </div>

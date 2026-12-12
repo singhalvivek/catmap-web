@@ -22,3 +22,8 @@ export const LEARN_INDEX = "/cat-prep";
 export const PRIVACY_PATH = "/privacy";
 
 export const TERMS_PATH = "/terms";
+
+export const PROFILE_PATH = "/cat-prep/profile";
+
+/** The signed-in user's profile details and consents (GET, PUT). */
+export const ME_PROFILE_API_PATH = "/api/me/profile";

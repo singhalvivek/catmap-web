@@ -6,6 +6,12 @@ export function getTodayIST(): string {
   return new Date(Date.now() + IST_OFFSET_MS).toISOString().slice(0, 10);
 }
 
+/** Calendar year and 0-based month in IST, so browser and server (UTC) agree at month ends. */
+export function yearMonthIST(now: Date = new Date()): { year: number; month: number } {
+  const ist = new Date(now.getTime() + IST_OFFSET_MS);
+  return { year: ist.getUTCFullYear(), month: ist.getUTCMonth() };
+}
+
 /**
  * Formats a `YYYY-MM-DD` date for display, pinned to IST. Derived from the date
  * string rather than the clock, so it always agrees with `getTodayIST()` and

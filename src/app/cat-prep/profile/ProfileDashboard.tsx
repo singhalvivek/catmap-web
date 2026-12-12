@@ -1,5 +1,5 @@
 // ProfileDashboard — learner activity dashboard: GitHub-style heatmap, activity radar, questions
-// over time, mock progress and stat tiles. Server activity (mocks/daily/practice/essays) from
+// over time, mock progress and stat tiles, plus the editable "Your details" form. Server activity (mocks/daily/practice) from
 // /api/profile/activity; lectures (roadmap) and percentyl practice read from Firestore client-side.
 "use client";
 
@@ -16,6 +16,7 @@ import type { MockTrendPoint } from "@/app/cat-prep/models/analysis";
 import { getPyqPaper, pyqPaperLabel } from "@/constants/pyqPapers";
 import { signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
+import YourDetails from "./YourDetails";
 
 type Status = "loading" | "unauthenticated" | "ready";
 type Extra = { completed: number; started: number; percentylAnswered: number };
@@ -25,6 +26,7 @@ const dayKey = (d: Date) => d.toISOString().slice(0, 10);
 export default function ProfileDashboard() {
   const [status, setStatus] = useState<Status>("loading");
   const [name, setName] = useState<string>("");
+  const [user, setUser] = useState<User | null>(null);
   const [activity, setActivity] = useState<ProfileActivity | null>(null);
   const [trend, setTrend] = useState<MockTrendPoint[]>([]);
   const [extra, setExtra] = useState<Extra>({ completed: 0, started: 0, percentylAnswered: 0 });
@@ -33,6 +35,7 @@ export default function ProfileDashboard() {
     const unsub = onAuthStateChanged(auth, async (u: User | null) => {
       if (!u) { setStatus("unauthenticated"); return; }
       setName(u.displayName ?? u.email ?? "");
+      setUser(u);
       try {
         const [actRes, trendRes, statuses, practiceSnap] = await Promise.all([
           fetch(`/api/profile/activity?uid=${encodeURIComponent(u.uid)}`),
@@ -40,7 +43,7 @@ export default function ProfileDashboard() {
           getAllProgressStatuses(u.uid).catch(() => ({})),
           getDocs(collection(db, "users", u.uid, "practiceProgress")).catch(() => null),
         ]);
-        setActivity(actRes.ok ? await actRes.json() : { days: [], totals: { mocks: 0, daily: 0, practice: 0, essays: 0, questions: 0, activeDays: 0, streak: 0 } });
+        setActivity(actRes.ok ? await actRes.json() : { days: [], totals: { mocks: 0, daily: 0, practice: 0, questions: 0, activeDays: 0, streak: 0 } });
         setTrend(trendRes.ok ? await trendRes.json() : []);
         const sv = Object.values(statuses);
         let percentylAnswered = 0;
@@ -78,7 +81,7 @@ export default function ProfileDashboard() {
     );
   }
 
-  const act = activity ?? { days: [], totals: { mocks: 0, daily: 0, practice: 0, essays: 0, questions: 0, activeDays: 0, streak: 0 } };
+  const act = activity ?? { days: [], totals: { mocks: 0, daily: 0, practice: 0, questions: 0, activeDays: 0, streak: 0 } };
   const t = act.totals;
   const byDate = new Map(act.days.map((d) => [d.date, d]));
   const questionsTotal = t.questions + extra.percentylAnswered;
@@ -106,7 +109,7 @@ export default function ProfileDashboard() {
   const axes = [
     { label: "Mocks", angle: -90, raw: t.mocks, ref: 10 },
     { label: "Questions", angle: 0, raw: questionsTotal, ref: 300 },
-    { label: "Daily Dose", angle: 90, raw: t.daily + t.essays, ref: 30 },
+    { label: "Daily Dose", angle: 90, raw: t.daily, ref: 30 },
     { label: "Lectures", angle: 180, raw: extra.completed, ref: 30 },
   ];
   const cx = 120, cy = 120, R = 74;
@@ -259,7 +262,9 @@ export default function ProfileDashboard() {
             </div>
           )}
 
-          <p className="pf-note">Activity is counted from your mocks, daily challenges, PYQ practice, essays and roadmap. Questions solved includes topic practice.</p>
+          <p className="pf-note">Activity is counted from your mocks, daily challenges, PYQ practice and roadmap. Questions solved includes topic practice.</p>
+
+          {user && <YourDetails user={user} />}
         </div>
       </div>
     </>

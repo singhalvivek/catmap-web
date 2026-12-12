@@ -72,6 +72,7 @@ See [README.md](./README.md) for the workflow and [instructions.md](./instructio
 |----|--------|------|-------|
 | U001 | ✅ | [U001-home-page-redesign.md](./U001-home-page-redesign.md) | Home page rebuilt CAT-only and surface-first in an editorial visual language; comparison table, waitlist and other-exam framing removed; `LandingPageClient` split into server components. Phase A previewed at `/home-preview`; Phase B swapped it into `/` and deleted `LandingPageClient`, `data.ts`, the preview route and the whole waitlist (`/api/waitlist` + libs + model + tests). Branch `feat/u001-home-page-redesign` |
 | U002 | ⬜ | [U002-site-wide-editorial-pass.md](./U002-site-wide-editorial-pass.md) | Site-wide editorial pass across Learn/Practice/PYQ/Daily Dose/How to Prepare. 18 phases in 5 stages, all decisions settled, mock engine last. Adds the semantic status scale and a site-wide focus system; fixes three U001 defects (`--ink-faint` fails AA, the `.ed-page > *` z-index trap, dead `--measure`) |
+| U005 | ✅ | [U005-remove-daily-essay.md](./U005-remove-daily-essay.md) | Removed the Daily Essay (Aeon) and community responses/voting; Daily Dose is the Daily Challenge only; old essay URLs 308 to /cat-prep/daily-dose; streak and profile count challenges only; privacy/terms updated; essay Mongo collections dropped after deploy (JSON backup kept) |
 
 ---
 
@@ -82,6 +83,7 @@ See [README.md](./README.md) for the workflow and [instructions.md](./instructio
 | C002 | ✅ | [C002-ga-page-views.md](./C002-ga-page-views.md) | GA4 recorded no page views ("Views: 0", landing page "(not set)"): config's `send_page_view:false` persisted, the init loaded after the first route effect, and the roadmap's `replaceState` dropped `?utm_*`. Now an explicit `page_view` per route with the full URL |
 | C003 | ✅ | [C003-cat-prep-landed-once.md](./C003-cat-prep-landed-once.md) | `cat_prep_landed` was sent again on every client navigation between roadmap routes (a `useRef` guard in a component each route remounts) and read the user before Firebase restored the sign-in, so `auth_state` was almost always `signed_out`. Now a module-level guard and `auth.authStateReady()` |
 | C004 | ✅ | [C004-feature-tracking.md](./C004-feature-tracking.md) | `signin_completed` fired on every page load for a signed-in user (auth listener in a header every page mounts); 11 sign-in buttons now go through one helper that sends clicked/completed/failed; GA `user_id` + `signed_in`; `practice_answer_checked` for all six practice surfaces; `client_error` for render errors, uncaught errors and rejections |
+| C005 | ✅ | [C005-profile-consent-email-list.md](./C005-profile-consent-email-list.md) | First-sign-in "Complete your profile" step (name, exam, year, status, WhatsApp) with one unticked updates box and a consent log in Mongo; opted-in users synced to a Resend contact list for broadcasts from updates.studynaksha.com; Resend unsubscribes withdraw consent via webhook; new routes verify the Firebase ID token server-side |
 
 ---
 

@@ -1,0 +1,80 @@
+// YourDetails — the Profile page card for editing profile details and email/WhatsApp consent
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import type { User } from "firebase/auth";
+import ProfileForm from "@/app/cat-prep/components/ProfileForm";
+import { fetchMyProfile } from "@/app/cat-prep/lib/meApi";
+import { CONSENT_SOURCE } from "@/constants/userProfile";
+import type { ProfileView } from "@/app/cat-prep/models/userProfile";
+
+type LoadState =
+  | { status: "loading" }
+  | { status: "error" }
+  | { status: "ready"; profile: ProfileView; version: number };
+
+export default function YourDetails({ user }: { user: User }) {
+  const [state, setState] = useState<LoadState>({ status: "loading" });
+  const [reloadedAfterConflict, setReloadedAfterConflict] = useState(false);
+
+  const load = useCallback(
+    (isCancelled: () => boolean = () => false) =>
+      fetchMyProfile(user)
+        .then((profile) => {
+          if (isCancelled()) return;
+          // A new version remounts the form, so it shows what is stored now.
+          setState((prev) => ({
+            status: "ready",
+            profile,
+            version: prev.status === "ready" ? prev.version + 1 : 0,
+          }));
+        })
+        .catch(() => !isCancelled() && setState({ status: "error" })),
+    [user],
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    load(() => cancelled);
+    return () => {
+      cancelled = true;
+    };
+  }, [load]);
+
+  function handleConflict() {
+    setReloadedAfterConflict(true);
+    load();
+  }
+
+  return (
+    <section className="pf-card" aria-labelledby="your-details-heading">
+      <h3 id="your-details-heading">Your details</h3>
+      {state.status === "loading" && <p className="pf-note">Loading…</p>}
+      {state.status === "error" && <p className="pf-note">Could not load your details. Refresh to try again.</p>}
+      {reloadedAfterConflict && state.status === "ready" && (
+        <p className="pform-error" role="alert" style={{ marginBottom: 12 }}>
+          Your update choices were changed somewhere else, for example from an unsubscribe link,
+          so nothing was saved. This shows them as they are now; make your changes and save again.
+        </p>
+      )}
+      {state.status === "ready" && (
+        <ProfileForm
+          key={`${user.uid}-${state.version}`}
+          user={user}
+          profile={state.profile}
+          source={CONSENT_SOURCE.profilePage}
+          submitLabel="Save details"
+          onSaved={(profile) => {
+            setReloadedAfterConflict(false);
+            setState((prev) => ({
+              status: "ready",
+              profile,
+              version: prev.status === "ready" ? prev.version : 0,
+            }));
+          }}
+          onConflict={handleConflict}
+        />
+      )}
+    </section>
+  );
+}

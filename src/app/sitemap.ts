@@ -85,15 +85,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         })
     : [];
 
-  // Past essay pages are deliberately NOT listed. Each holds an Aeon title, author and
-  // a ~150-character excerpt — roughly 190 characters, none of it ours — plus community
-  // responses that currently number six across all 37 essays. Asking Google to index 30-odd
-  // near-empty pages wrapped around someone else's writing spends crawl budget that
-  // belongs to the PYQ papers, and invites a thin-content judgement on the whole domain.
-  // The daily-dose hubs below are the right level of granularity for this section.
-  // They stay prerendered and reachable from the archive for people; they just aren't
-  // put forward for indexing.
-
   // Para Jumbles, Para Summary and Odd One Out. Reading Comprehension is excluded — its
   // questions live in another collection and it has its own per-passage route below.
   const varcSubject = PRACTICE_SUBJECTS.find((s) => s.section === "VARC");
@@ -128,7 +119,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${ENV.SITE_URL}${PYQ_TOPIC_PRACTICE}`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${ENV.SITE_URL}/cat-prep/pyq`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${ENV.SITE_URL}/cat-prep/daily-dose`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
-    { url: `${ENV.SITE_URL}/cat-prep/daily-dose/essay`, lastModified: now, changeFrequency: "daily", priority: 0.7 },
     { url: `${ENV.SITE_URL}/cat-prep/daily-dose/challenge`, lastModified: now, changeFrequency: "daily", priority: 0.7 },
     { url: `${ENV.SITE_URL}/sitemap-page`, lastModified: now, changeFrequency: "monthly", priority: 0.3 },
     { url: `${ENV.SITE_URL}${PRIVACY_PATH}`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },

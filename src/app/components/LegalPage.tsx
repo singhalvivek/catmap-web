@@ -5,7 +5,7 @@ import Footer from "@/app/cat-prep/components/Footer";
 import { CONTACT_EMAIL, GITHUB_ISSUES_URL, WHATSAPP_URL } from "@/constants/contact";
 
 /** Both documents carry the same date; bump it whenever either one changes. */
-export const LEGAL_LAST_UPDATED = "17 November 2026";
+export const LEGAL_LAST_UPDATED = "12 December 2026";
 
 export function LegalPage({
   title,
