@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, LegalSection, linkStyle } from "@/app/components/LegalPage";
 import { ENV } from "@/config/env";
-import { PRIVACY_PATH, TERMS_PATH } from "@/constants/routes";
+import { PRIVACY_PATH, PROFILE_PATH, TERMS_PATH } from "@/constants/routes";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -53,6 +53,16 @@ export default function PrivacyPage() {
           we do not ask for access to your Gmail, Drive, contacts or any other Google data.
         </p>
         <p className="guide-prose">
+          <strong>Your profile details.</strong> After you sign in we ask, once, for your name,
+          the exam and year you are aiming for, whether you are in college or working, and
+          your WhatsApp number. You can skip this, and change it later on your{" "}
+          <Link href={PROFILE_PATH} style={linkStyle}>
+            profile
+          </Link>
+          . For updates, we store your choice, when and where you made it, the exact
+          wording you were shown and, for WhatsApp, the number it covers.
+        </p>
+        <p className="guide-prose">
           <strong>Your study activity.</strong> Once you are signed in, we store your progress
           through the syllabus, your practice and past-paper attempts (answers, scores and
           timings), and your Daily Challenge results against your account ID, so they follow
@@ -70,9 +80,17 @@ export default function PrivacyPage() {
           <li>To run the features you use: syncing progress, showing results, and attributing your posts.</li>
           <li>To see which pages and features are used, so we can fix and improve them.</li>
           <li>To keep the site secure and prevent abuse.</li>
+          <li>To understand who uses StudyNaksha, from the profile details you give, so we build the right things next.</li>
         </ul>
         <p className="guide-prose">
-          We do not show advertisements, sell or rent your data, or send marketing email.
+          <strong>Emails and WhatsApp messages.</strong> We send updates (new mocks and
+          practice sets, exam dates, study plans) only if you tick the box for them, which starts
+          unticked. They come by email and on WhatsApp. You can stop them at any time on your
+          profile, or with the unsubscribe link in any update email, which stops both; this does
+          not affect your account.
+        </p>
+        <p className="guide-prose">
+          We do not show advertisements, and we do not sell or rent your data.
         </p>
       </LegalSection>
 
@@ -80,7 +98,7 @@ export default function PrivacyPage() {
         <p className="guide-prose">
           We use the name, email address, profile photo and account ID from Google Sign-In only
           to create your StudyNaksha account, show who is signed in, attribute your essay
-          responses, and keep your progress. We do not transfer this data to others except as
+          responses, keep your progress, and send update emails if you have asked for them. We do not transfer this data to others except as
           described in this policy, and we do not use it for advertising.
           StudyNaksha&rsquo;s use of information received from Google APIs adheres to the{" "}
           <a href={GOOGLE_API_POLICY_URL} target="_blank" rel="noopener noreferrer" style={linkStyle}>
@@ -94,8 +112,9 @@ export default function PrivacyPage() {
         <p className="guide-prose">
           Your data is processed by the services that run the site, under their own security
           and privacy terms: Google Firebase (sign-in, the progress database and Analytics),
-          a hosted MongoDB database (practice attempts, results and essay responses), and our
-          web hosting provider. These services may store data outside India.
+          a hosted MongoDB database (practice attempts, results, essay responses and your profile
+          details), Resend (which holds the email address and first name of everyone who asked for updates,
+          whether they have since unsubscribed, and delivers those emails), and our web hosting provider. These services may store data outside India.
         </p>
         <p className="guide-prose">
           Beyond them, we share data only when the law requires it, or to protect the rights
@@ -129,6 +148,13 @@ export default function PrivacyPage() {
               Google account permissions
             </a>
             .
+          </li>
+          <li>
+            Turn updates off, by email and WhatsApp, at any time on your{" "}
+            <Link href={PROFILE_PATH} style={linkStyle}>
+              profile
+            </Link>
+            , or with the unsubscribe link in any update email.
           </li>
           <li>Ask us for a copy of your data, to correct it, or to delete your account and everything stored with it.</li>
         </ul>

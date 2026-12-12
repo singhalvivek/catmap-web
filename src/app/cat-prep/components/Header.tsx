@@ -1,4 +1,4 @@
-// Header — sticky nav for the roadmap pages; auth via Firebase Google sign-in
+// Header — sticky nav for the roadmap pages; auth via Firebase Google sign-in, and the first-sign-in profile prompt
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -12,6 +12,9 @@ import Wordmark from "@/app/components/Wordmark";
 import ThemeToggle from "@/app/components/ThemeToggle";
 import { signInWithGoogle, signOutOfGoogle } from "@/app/cat-prep/lib/googleSignIn";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
+import { PROFILE_PATH } from "@/constants/routes";
+import { useProfileSetupPrompt } from "@/app/cat-prep/lib/useProfileSetupPrompt";
+import ProfileSetupModal from "./ProfileSetupModal";
 
 export default function Header() {
   const [user, setUser] = useState<User | null>(null);
@@ -19,6 +22,7 @@ export default function Header() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const { showPrompt, dismissPrompt } = useProfileSetupPrompt(user);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
@@ -87,7 +91,7 @@ export default function Header() {
               </button>
               <div className="hdr-menu" role="menu">
                 <div className="hdr-menu-box">
-                  <Link href="/cat-prep/profile" className="hdr-item" role="menuitem" onClick={() => setMenuOpen(false)}>
+                  <Link href={PROFILE_PATH} className="hdr-item" role="menuitem" onClick={() => setMenuOpen(false)}>
                     Profile
                   </Link>
                   <button type="button" className="hdr-item" role="menuitem" onClick={() => { setMenuOpen(false); handleSignOut(); }}>
@@ -117,6 +121,8 @@ export default function Header() {
           {authError}
         </p>
       )}
+
+      {user && showPrompt && <ProfileSetupModal user={user} onDone={dismissPrompt} />}
     </header>
   );
 }
