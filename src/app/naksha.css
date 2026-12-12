@@ -1,0 +1,311 @@
+/*
+ * naksha.css — U006-C transit direction: shared tokens and primitives, scoped to `.nk`.
+ *
+ * `.nk` sits on the home page root and on the Learn roadmap root only. Every token the
+ * site already uses is re-declared inside it, so shared components (header, footer, the
+ * route tree, the details panel) re-theme by inheritance and every other page keeps the
+ * U001/U002 look untouched. Page styles live in naksha-home.css and naksha-learn.css.
+ *
+ * Direction, from the unslop pass:
+ *   Product    A free, ordered route through the CAT syllabus to the official past papers.
+ *   Character  Bold, legible, dependable: a map you cannot get lost on.
+ *   World      A metro system diagram: coloured lines at 0/45/90 degrees, stations,
+ *              interchanges, line bullets, platform signage.
+ *   Moments    Home: the syllabus as a full-width line diagram ending at the past-paper
+ *              interchange. Learn: the selected line as an in-train strip map.
+ *   Signature  The line bullet: QA, DILR and VARC in their line colour, wherever a
+ *              section is named.
+ *
+ * Chrome is monochrome signage (white, ink, hairlines). The three line colours are the
+ * only hues, and they appear only where they mean a section.
+ *
+ * Built with the unslop skill by Damir Sokolovsky (@heydamir), CC BY 4.0.
+ */
+
+/* =========================================== */
+/* Tokens                                       */
+/* =========================================== */
+
+.nk {
+  /* Neutral signage ramp. Text values measured on --paper and --paper-sunk. */
+  --paper: #fafaf8;
+  --paper-sunk: #efefec;
+  --nk-card: #ffffff;
+  --ink: #111214; /* 17.9:1 on paper */
+  --ink-soft: #474a50; /* 8.5:1 */
+  --ink-faint: #5f636a; /* 5.8:1 on paper, 5.2:1 on sunk */
+  --inert-text: var(--ink-faint);
+
+  --rule: rgba(17, 18, 20, 0.1);
+  --rule-firm: rgba(17, 18, 20, 0.18);
+  --rule-hard: #8a8d93; /* 3.3:1, for borders that carry state */
+
+  /* Chrome accent is ink: the signage is black on white and colour belongs to the lines. */
+  --accent: var(--ink);
+  --accent-text: var(--ink);
+  --accent-bright: var(--ink);
+  --on-accent: var(--paper);
+  --on-fill: var(--paper);
+  --focus-ring: #1c5bbf;
+
+  /* The three lines. Each carries white text at 5.4:1 or better and reads as text on
+     paper at 4.6:1 or better. Index 1 = QA, 2 = DILR, 3 = VARC. */
+  --nk-line-1: #c4362b;
+  --nk-line-2: #1c5bbf;
+  --nk-line-3: #11794a;
+  --nk-on-line: #ffffff;
+
+  /* The logo keeps its red half on these pages, drawn in the QA line red. */
+  --brand-mark: var(--nk-line-1);
+
+  /* Legacy text tokens still read by the server-rendered topic notes under the route. */
+  --trust-navy: var(--ink);
+
+  --invert-bg: var(--paper-sunk);
+  --invert-ink: var(--ink);
+  --invert-ink-soft: var(--ink-soft);
+  --invert-rule: var(--rule-firm);
+
+  --header-bar: 64px;
+  --header-rule: 1px;
+  --header-h: calc(var(--header-bar) + var(--header-rule));
+  --chrome-h: calc(var(--header-h) + var(--navbar-h));
+
+  --nk-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --nk-sans: var(--font-nk-sans), system-ui, sans-serif;
+  --nk-mono: var(--font-nk-mono), ui-monospace, monospace;
+
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--nk-sans);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .nk {
+    --paper: #0f1012;
+    --paper-sunk: #18191c;
+    --nk-card: #1c1d21;
+    --ink: #f2f2ef; /* 17.0:1 */
+    --ink-soft: #b4b6ba; /* 9.4:1 */
+    --ink-faint: #8f9298; /* 6.1:1 */
+    --rule: rgba(242, 242, 239, 0.1);
+    --rule-firm: rgba(242, 242, 239, 0.18);
+    --rule-hard: #6b6e74;
+    --focus-ring: #5c9bff;
+    --nk-line-1: #ff6a55;
+    --nk-line-2: #5c9bff;
+    --nk-line-3: #3fbf7a;
+    --nk-on-line: #0f1012;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] .nk {
+  --paper: #0f1012;
+  --paper-sunk: #18191c;
+  --nk-card: #1c1d21;
+  --ink: #f2f2ef;
+  --ink-soft: #b4b6ba;
+  --ink-faint: #8f9298;
+  --rule: rgba(242, 242, 239, 0.1);
+  --rule-firm: rgba(242, 242, 239, 0.18);
+  --rule-hard: #6b6e74;
+  --focus-ring: #5c9bff;
+  --nk-line-1: #ff6a55;
+  --nk-line-2: #5c9bff;
+  --nk-line-3: #3fbf7a;
+  --nk-on-line: #0f1012;
+  color-scheme: dark;
+}
+
+/* =========================================== */
+/* Shared primitives, re-set inside .nk         */
+/* =========================================== */
+
+/* Signage headlines: the same grotesk, heavier and tighter, no serif anywhere. */
+.nk .display {
+  font-family: var(--nk-sans);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Labels: sentence case, no tracking, no trailing rule. */
+.nk .ed-kicker {
+  display: block;
+  font-family: var(--nk-sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-faint);
+}
+.nk .ed-kicker::after {
+  content: none;
+}
+
+.nk :focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.nk .ed-btn {
+  border-radius: 8px;
+  font-weight: 500;
+  box-shadow: none;
+  transition:
+    background-color 150ms var(--nk-ease),
+    border-color 150ms var(--nk-ease),
+    color 150ms var(--nk-ease),
+    transform 150ms var(--nk-ease);
+}
+.nk .ed-btn[data-weight="primary"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+  box-shadow: none;
+}
+.nk .ed-btn[data-weight="secondary"] {
+  background: transparent;
+  border-color: var(--rule-firm);
+  color: var(--ink);
+}
+@media (hover: hover) {
+  .nk .ed-btn[data-weight="primary"]:hover:not(:disabled) {
+    transform: none;
+    box-shadow: none;
+    background: color-mix(in srgb, var(--ink) 86%, var(--paper));
+  }
+  .nk .ed-btn[data-weight="secondary"]:hover:not(:disabled) {
+    border-color: var(--rule-hard);
+    background: var(--nk-card);
+  }
+}
+.nk .ed-btn:active:not(:disabled),
+.nk .ed-btn[data-weight="primary"]:active:not(:disabled) {
+  transform: scale(0.98);
+  box-shadow: none;
+}
+.nk .nk-btn-lg {
+  height: 48px;
+  padding: 0 20px;
+  font-size: 16px;
+}
+
+/* Masthead: white signage bar, one hairline. */
+.nk .site-header {
+  background: var(--paper);
+  border-bottom: var(--header-rule) solid var(--rule);
+  box-shadow: none;
+}
+.nk .site-header__auth,
+.nk .theme-toggle {
+  border: 1px solid var(--rule-firm);
+  border-radius: 8px;
+  background: transparent;
+}
+.nk .site-header__auth {
+  font-weight: 500;
+}
+/* The wordmark stands alone on this direction: the strapline repeated the page's job. */
+.nk .wordmark__strap {
+  display: none;
+}
+.nk .sticky-under-header {
+  background: var(--paper);
+}
+
+/* Footer: a quiet band on sunk ground, not an ink slab. */
+.nk .site-footer {
+  background: var(--paper-sunk);
+  color: var(--ink-soft);
+  border-top: 1px solid var(--rule);
+}
+.nk .site-footer__blurb,
+.nk .site-footer__link {
+  color: var(--ink-soft);
+}
+.nk .site-footer__kicker {
+  font-family: var(--nk-sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-faint);
+}
+.nk .site-footer__cta {
+  font-weight: 500;
+  color: var(--ink);
+  border-bottom: 1px solid currentColor;
+}
+.nk .site-footer__list li,
+.nk .site-footer__list li:last-child {
+  border-color: var(--rule);
+}
+@media (hover: hover) {
+  .nk .site-footer__link:hover {
+    color: var(--ink);
+    padding-left: 0;
+  }
+  .nk .site-footer__cta:hover {
+    border-bottom-color: currentColor;
+  }
+}
+
+/* Rows: no sliding bar. */
+.nk .ed-row,
+.nk .ed-row:last-child {
+  border-color: var(--rule);
+}
+@media (hover: hover) {
+  .nk .ed-row:hover {
+    box-shadow: none;
+    background-color: transparent;
+  }
+}
+
+/* =========================================== */
+/* Signature: the line bullet                   */
+/* =========================================== */
+
+/* A section's name on a filled tile in its line colour, like a metro line badge.
+   Rendered by components/LineBullet.tsx; data-line is 1 (QA), 2 (DILR) or 3 (VARC). */
+.nk-bullet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: 24px;
+  min-width: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--nk-line, var(--ink));
+  color: var(--nk-on-line);
+  font-family: var(--nk-sans);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.nk-bullet[data-size="lg"] {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.nk-bullet[data-size="sm"] {
+  height: 20px;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+/* Any element can pick up a line colour as --nk-line from data-line. */
+.nk [data-line="1"] {
+  --nk-line: var(--nk-line-1);
+}
+.nk [data-line="2"] {
+  --nk-line: var(--nk-line-2);
+}
+.nk [data-line="3"] {
+  --nk-line: var(--nk-line-3);
+}

@@ -8,7 +8,7 @@ import { Description } from "../models/description";
 import { Resource } from "../models/resource";
 import type { Faq as FaqType } from "../models/faq";
 import { ProgressStatus } from "../models/progress";
-import { SUBJECT_META } from "../lib/subjectMeta";
+import { SUBJECT_LINE, SUBJECT_META } from "../lib/subjectMeta";
 
 import { toSlug } from "../lib/nodeMetadata";
 import Header from "./Header";
@@ -18,7 +18,8 @@ import { auth } from "@/lib/firebase";
 import ErrorBoundary from "./ErrorBoundary";
 import SubjectTab from "./SubjectTab";
 import TopicRow from "./TopicRow";
-import DailyDoseCard from "./DailyDoseCard";
+import LineSelector from "./LineSelector";
+import StripMap from "./StripMap";
 import DailyDoseSection from "./DailyDoseSection";
 import ContinueLearning from "./ContinueLearning";
 import ContinuePractice from "./ContinuePractice";
@@ -36,7 +37,8 @@ import {
   RC_CHAPTER_SLUG,
   type PracticeSubject,
 } from "@/constants/practiceChapters";
-import { TREE_LAYOUT, type TreeLayout } from "../lib/treeLayout";
+import type { TreeLayout } from "../lib/treeLayout";
+import { lineProgress, topicAnchorId } from "../lib/lineProgress";
 import { useScrollReveal } from "@/app/lib/useScrollReveal";
 import { PYQ_YEARS_COVERED } from "@/constants/pyqPapers";
 import type { PyqPaperSummary } from "../models/pyq";
@@ -121,6 +123,8 @@ export default function RoadmapContent({
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   // Never setState-d: this is a per-route constant, not state.
   const mode = initialMode;
+  /** Learn is the surface the U006 naksha direction covers; the others keep U002. */
+  const isLearn = mode === "learn";
   const [openPracticeTopics, setOpenPracticeTopics] = useState<Record<string, boolean>>({});
   /*
    * Papers are server-rendered. There used to be a client fetch of /api/pyq/papers behind a
@@ -146,6 +150,46 @@ export default function RoadmapContent({
     },
     []
   );
+  const selectSubject = useCallback((subject: Node) => {
+    setActiveSubjectId(subject.id);
+    setSelected(null);
+    setActiveTopicId(null);
+    trackEvent("subject_tab_changed", { subject: SUBJECT_META[subject.id]?.abbr ?? "" });
+  }, []);
+
+  /** Opens or closes a topic on the route, from its own row. */
+  const toggleTopic = useCallback(
+    (topic: Node) => {
+      const willOpen = !isOpen(topic.id);
+      if (willOpen) {
+        trackEvent("topic_expanded", { topic_id: String(topic.id), topic_name: topic.title });
+      }
+      toggle(topic.id);
+      if (willOpen) {
+        setActiveTopicId(topic.id);
+      } else if (activeTopicId === topic.id) {
+        setActiveTopicId(null);
+      }
+      setSelected(null);
+    },
+    [isOpen, toggle, activeTopicId]
+  );
+
+  /** A station on the strip map: open that topic if it is closed, then bring it into view. */
+  const goToTopic = useCallback(
+    (topic: Node) => {
+      if (!isOpen(topic.id)) toggleTopic(topic);
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      requestAnimationFrame(() => {
+        const row = document.getElementById(topicAnchorId(topic.id));
+        row?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+        // Keyboard and screen-reader users follow the jump instead of staying on the strip map.
+        row?.querySelector<HTMLElement>(".nk-topic__head")?.focus({ preventScroll: true });
+      });
+    },
+    [isOpen, toggleTopic]
+  );
+
   useEffect(() => {
     if (catPrepLandedSent) return;
     catPrepLandedSent = true;
@@ -191,29 +235,23 @@ export default function RoadmapContent({
   useScrollReveal({
     selector: ROW_SELECTOR,
     resetKey: mode + ":" + activeSubjectId,
+    // Learn wears the naksha styles, which keep motion to the one route-line draw on the
+    // home page: the route here is simply there, not built row by row as it scrolls.
+    enabled: !isLearn,
   });
 
   /*
-   * The tabs sit above both Learn and Practice and have to measure whichever surface they
-   * are on. Learn counts syllabus subtopics marked complete; Practice counts units — a
-   * Quant chapter, a DILR set, an RC passage — fully attempted.
+   * Practice's tabs count units — a Quant chapter, a DILR set, an RC passage — fully
+   * attempted. Learn measures its sections through lineProgress instead.
    */
   const subjectPercent = useCallback(
     (subject: Node): number => {
-      if (mode === "practice") {
-        const section = getPracticeSubject(subject.id)?.section;
-        const tally = section ? practiceMastery.bySection[section] : undefined;
-        if (!tally || tally.total === 0) return 0;
-        return Math.round((tally.done / tally.total) * 100);
-      }
-      const subs = (subject.children ?? []).flatMap((t) => t.children ?? []);
-      if (subs.length === 0) return 0;
-      const read = subs.filter(
-        (n) => (progress[n.id] ?? ProgressStatus.NOT_STARTED) === ProgressStatus.COMPLETED
-      ).length;
-      return Math.round((read / subs.length) * 100);
+      const section = getPracticeSubject(subject.id)?.section;
+      const tally = section ? practiceMastery.bySection[section] : undefined;
+      if (!tally || tally.total === 0) return 0;
+      return Math.round((tally.done / tally.total) * 100);
     },
-    [mode, practiceMastery, progress]
+    [practiceMastery]
   );
 
   const practiceSubject = getPracticeSubject(activeSubjectId);
@@ -232,18 +270,12 @@ export default function RoadmapContent({
     return { totalSubs: allSubs.length, doneSubs: done };
   }, [subjects, progress]);
 
-  // First subtopic of the active subject, in order_index order — the roadmap's own idea of
-  // "the beginning", not merely the first element in the file.
-  const firstSubtopic = useMemo(() => {
-    const topics = [...(activeSubject?.children ?? [])].sort(
-      (a, b) => a.order_index - b.order_index
-    );
-    for (const topic of topics) {
-      const subs = [...(topic.children ?? [])].sort((a, b) => a.order_index - b.order_index);
-      if (subs.length > 0) return subs[0];
-    }
-    return null;
-  }, [activeSubject]);
+  // Each section as a line: its stations, read counts and next unread stop. Learn only.
+  const lines = useMemo(
+    () => (isLearn ? subjects.map((subject) => lineProgress(subject, progress)) : []),
+    [isLearn, subjects, progress]
+  );
+  const activeLine = lines[subjects.findIndex((s) => s.id === activeSubjectId)];
 
   const lessonCounts = useMemo(() => {
     const counts: Record<number, number> = {};
@@ -256,7 +288,10 @@ export default function RoadmapContent({
   const faqSlice = allFaqs.slice(0, 3);
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: "var(--paper)" }}>
+    <div
+      className={`min-h-screen flex flex-col${isLearn ? " nk" : ""}`}
+      style={{ background: "var(--paper)" }}
+    >
       <Header />
 
       <RoadmapHero
@@ -269,43 +304,33 @@ export default function RoadmapContent({
 
       {/* Main content */}
       <div
-        className="flex-1"
-        style={{ maxWidth: 900, margin: "0 auto", width: "100%", padding: "32px 24px" }}
+        className={isLearn ? "flex-1 nk-learn" : "flex-1"}
+        style={
+          isLearn ? undefined : { maxWidth: 900, margin: "0 auto", width: "100%", padding: "32px 24px" }
+        }
       >
         {/* Continue Learning strip */}
         {mode === "learn" && (
           <ContinueLearning subjects={subjects} progress={progress} onSelectNode={handleSelectNode} />
         )}
 
-        {/*
-          First-run guidance. A visitor with no progress previously landed on eleven
-          collapsed rows and a 0/61 bar, with nothing indicating where to begin — the most
-          common thing a new reader needs and the one thing the page did not say. It
-          disappears the moment they have ticked anything, so it never nags a returning user.
-        */}
-        {mode === "learn" && doneSubs === 0 && firstSubtopic && (
-          <div className="start-here">
-            <div>
-              <p className="ed-kicker" style={{ margin: "0 0 8px" }}>
-                New here
-              </p>
-              <p className="display start-here__title">
-                Start with {firstSubtopic.title}
-              </p>
-              <p className="start-here__sub">
-                The syllabus is ordered, so working top to bottom is a reasonable plan. You
-                do not need an account to read anything.
-              </p>
-            </div>
-            <button
-              type="button"
-              className="ed-btn"
-              data-weight="primary"
-              onClick={() => handleSelectNode(firstSubtopic)}
-            >
-              Open it
-            </button>
-          </div>
+        {isLearn && (
+          <LineSelector
+            subjects={subjects}
+            lines={lines}
+            activeId={activeSubjectId}
+            onSelect={selectSubject}
+          />
+        )}
+
+        {isLearn && activeLine && (
+          <StripMap
+            subjectId={activeSubjectId}
+            line={activeLine}
+            lessonCounts={lessonCounts}
+            onStation={goToTopic}
+            onNext={handleSelectNode}
+          />
         )}
 
         {/*
@@ -334,16 +359,13 @@ export default function RoadmapContent({
           </div>
         )}
 
-        {/* Daily Dose promo — surfaces the section from the Learn home */}
-        {mode === "learn" && <DailyDoseCard />}
-
         {/* Continue Practice strip */}
         {mode === "practice" && <ContinuePractice />}
 
         {mode === "practice" && <PyqTopicCard />}
 
         {/* Subject tabs — hidden in PYQ & Daily Dose (not organized by subject) */}
-        {mode !== "pyq" && mode !== "daily-dose" && (
+        {mode === "practice" && (
           <div className="subject-tabs">
             {subjects.map((subject) => {
               const subMeta = SUBJECT_META[subject.id];
@@ -352,14 +374,9 @@ export default function RoadmapContent({
                 <SubjectTab
                   key={subject.id}
                   isActive={activeSubjectId === subject.id}
-                  onClick={() => {
-                    setActiveSubjectId(subject.id);
-                    setSelected(null);
-                    setActiveTopicId(null);
-                    trackEvent("subject_tab_changed", { subject: subMeta.abbr });
-                  }}
+                  onClick={() => selectSubject(subject)}
                   percent={subjectPercent(subject)}
-                  measure={mode === "practice" ? "practised" : "read"}
+                  measure="practised"
                   meta={subMeta}
                 />
               );
@@ -469,44 +486,40 @@ export default function RoadmapContent({
               </>
             )
           ) : mode === "learn" ? (
-            // Keyed on the subject so switching tabs remounts the list and the crossfade
-            // replays — otherwise the rows swap contents in place with no transition.
-            <div className="topic-list" data-layout={TREE_LAYOUT} key={activeSubjectId}>
-              {activeSubject?.children
-                ?.slice()
-                .sort((a, b) => a.order_index - b.order_index)
-                .map((topic, ti, arr) => (
-                  <TopicRow
-                    key={topic.id}
-                    topic={topic}
-                    lessonCounts={lessonCounts}
-                    station={ti + 1}
-                    isLastTopic={ti === arr.length - 1}
-                    isOpen={isOpen(topic.id)}
-                    onToggle={() => {
-                      const willClose = isOpen(topic.id);
-                      toggle(topic.id);
-                      if (!willClose) {
-                        setActiveTopicId(topic.id);
-                      } else if (activeTopicId === topic.id) {
-                        setActiveTopicId(null);
-                      }
-                      setSelected(null);
-                    }}
-                    onSelectNode={(node) => {
-                      handleSelectNode(node);
-                      trackEvent("subtopic_clicked", {
-                        subtopic_id: String(node.id),
-                        subtopic_name: node.title,
-                        topic_id: String(topic.id),
-                        subject: meta?.abbr ?? "",
-                      });
-                    }}
-                    selectedId={selected?.id ?? null}
-                    progress={progress}
-                  />
-                ))}
-            </div>
+            activeLine && (
+              <div
+                className="nk-route"
+                data-line={SUBJECT_LINE[activeSubjectId]}
+                key={activeSubjectId}
+              >
+                {activeLine.stations.map((station, si) => {
+                  const reachedIndex = activeLine.next?.station ?? activeLine.stations.length;
+                  return (
+                    <TopicRow
+                      key={station.topic.id}
+                      station={station}
+                      reached={si <= reachedIndex}
+                      travelled={si < reachedIndex}
+                      isNext={si === activeLine.next?.station}
+                      lessonCounts={lessonCounts}
+                      isOpen={isOpen(station.topic.id)}
+                      onToggle={() => toggleTopic(station.topic)}
+                      onSelectNode={(node) => {
+                        handleSelectNode(node);
+                        trackEvent("subtopic_clicked", {
+                          subtopic_id: String(node.id),
+                          subtopic_name: node.title,
+                          topic_id: String(station.topic.id),
+                          subject: meta?.abbr ?? "",
+                        });
+                      }}
+                      selectedId={selected?.id ?? null}
+                      progress={progress}
+                    />
+                  );
+                })}
+              </div>
+            )
           ) : !practiceSubject ? (
             <p className="ed-empty">No practice sets for this subject yet.</p>
           ) : (
@@ -537,30 +550,10 @@ export default function RoadmapContent({
         </ErrorBoundary>
 
         {/* Community feedback */}
-        <div
-          className="ed-invert"
-          style={{
-            marginTop: 48,
-            padding: "28px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 20,
-            flexWrap: "wrap",
-          }}
-        >
+        <div className="ed-invert roadmap-feedback">
           <div>
-            <p className="display" style={{ fontSize: 22, color: "var(--invert-ink)", margin: "0 0 6px" }}>
-              Got feedback or found an issue?
-            </p>
-            <p
-              style={{
-                fontSize: 15,
-                color: "rgba(255,255,255,0.7)",
-                margin: 0,
-                lineHeight: 1.6,
-              }}
-            >
+            <p className="display roadmap-feedback__title">Got feedback or found an issue?</p>
+            <p className="roadmap-feedback__sub">
               Share what&apos;s working, what&apos;s broken, or what you wish existed.
             </p>
           </div>
@@ -568,19 +561,21 @@ export default function RoadmapContent({
             href="https://t.me/studynaksha"
             target="_blank"
             rel="noopener noreferrer"
-            className="ed-btn"
-            style={{ background: "var(--accent-bright)", color: "var(--on-accent)", flexShrink: 0 }}
+            className="ed-btn roadmap-feedback__cta"
           >
             Join on Telegram →
           </a>
         </div>
 
         {/* FAQ */}
-        <div style={{ marginTop: 44, borderTop: "3px solid var(--ink)", paddingTop: 18 }}>
-          <p className="ed-kicker" style={{ margin: "0 0 10px" }}>
-            Before you ask
-          </p>
-          <h3 className="display" style={{ fontSize: 28, color: "var(--ink)", margin: "0 0 20px" }}>
+        <div className="roadmap-faq">
+          {/* Learn's heading stands alone: the kicker only restated it. */}
+          {!isLearn && (
+            <p className="ed-kicker" style={{ margin: "0 0 10px" }}>
+              Before you ask
+            </p>
+          )}
+          <h3 className="display" style={{ fontSize: isLearn ? 24 : 28, color: "var(--ink)", margin: "0 0 20px" }}>
             Questions about CAT preparation
           </h3>
           <div>
@@ -606,7 +601,7 @@ export default function RoadmapContent({
                         fontFamily: "inherit",
                         textAlign: "left",
                         fontSize: 16,
-                        fontWeight: 600,
+                        fontWeight: isLearn ? 500 : 600,
                         color: "var(--ink)",
                       }}
                     >

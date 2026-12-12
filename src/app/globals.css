@@ -163,46 +163,18 @@ body {
   background: var(--rule-firm);
 }
 
-/* ---- Primary action: solid accent with real presence ---- */
-.ed-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--ink);
-  color: var(--on-fill);
-  font-size: 16px;
-  font-weight: 600;
-  padding: 16px 30px;
-  text-decoration: none;
-  box-shadow: 4px 4px 0 var(--accent);
-  transition:
-    transform 0.14s ease,
-    box-shadow 0.14s ease;
-}
-@media (hover: hover) {
-  .ed-cta:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 var(--accent);
-  }
-}
-.ed-cta:active {
-  transform: translate(1px, 1px);
-  box-shadow: 2px 2px 0 var(--accent);
-}
-
-.ed-link-strong {
-  font-size: 16px;
-  font-weight: 600;
+/* ---- Wordmark strapline ---- */
+.wordmark__strap {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   color: var(--accent-text);
-  text-decoration: none;
-  border-bottom: 2px solid var(--accent-bright);
-  padding-bottom: 2px;
-  transition: border-color 0.14s ease;
+  margin-top: 3px;
 }
-@media (hover: hover) {
-  .ed-link-strong:hover {
-    border-bottom-color: var(--accent-text);
-  }
+.wordmark__strap[data-on-dark="true"] {
+  color: var(--accent-bright);
 }
 
 /* ---- Inverted band, for rhythm. Solid colour, never a gradient. ---- */
@@ -278,15 +250,6 @@ body {
   }
 }
 
-.ed-arrow {
-  transition: transform 0.15s ease;
-}
-@media (hover: hover) {
-  .ed-row:hover .ed-arrow {
-    transform: translateX(3px);
-  }
-}
-
 /* Accordion that cannot clip its own content — the old max-height: 200px cap silently
    truncated the longest answer at narrow widths. */
 .ed-collapse {
@@ -303,38 +266,11 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .ed-row,
-  .ed-arrow,
   .ed-collapse {
     transition: none;
   }
 }
 
-/*
- * Paper grain. A tiny SVG turbulence tile at very low opacity, so the cream reads as
- * printed stock rather than a flat fill. Fixed attachment means it does not swim while
- * scrolling, and pointer-events are off so it never intercepts a click.
- */
-.ed-page {
-  /* Contains the grain's negative z-index so it cannot slip behind the page background,
-     without needing to touch a single child. */
-  isolation: isolate;
-}
-.ed-page::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  /*
-   * Behind the content, not in front of it. This replaces a `.ed-page > *` rule that set
-   * `position: relative; z-index: 1` on every direct child — which, being unlayered, beat
-   * Tailwind v4's @layer utilities and would have clamped DetailsPanel (z-[199]) and
-   * SignInModal (z-[201]) to z-index 1, behind the sticky header, the moment `ed-page`
-   * was added to a /cat-prep root. Children now keep their own stacking entirely.
-   */
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-}
 /* Page measure. 16px gutters at phone width, per the spec's 360px requirement. */
 .ed-shell {
   max-width: 1120px;
@@ -344,46 +280,6 @@ body {
 @media (min-width: 768px) {
   .ed-shell {
     padding: 0 32px;
-  }
-}
-
-/* The hero is asymmetric on desktop and a single column on a phone, where the roadmap
-   specimen reads better below the claim than squeezed beside it. */
-@media (max-width: 899px) {
-  .hero-grid {
-    grid-template-columns: minmax(0, 1fr) !important;
-  }
-}
-
-/*
- * Surface rows. Four children: number, body, meta, arrow.
- * Phone: two columns, with meta and arrow placed explicitly into the body column so they
- * stack under it rather than falling into the narrow number column.
- * Desktop: four columns on one baseline, contents-page style.
- */
-.ed-row-grid {
-  display: grid;
-  grid-template-columns: 2.2rem minmax(0, 1fr);
-  gap: 0 16px;
-  align-items: start;
-  padding: 20px 0;
-}
-.ed-row-grid > :nth-child(3),
-.ed-row-grid > :nth-child(4) {
-  grid-column: 2;
-}
-@media (min-width: 900px) {
-  .ed-row-grid {
-    grid-template-columns: 2.6rem minmax(0, 1fr) 15rem 1.5rem;
-    gap: 0 24px;
-    align-items: baseline;
-  }
-  .ed-row-grid > :nth-child(3) {
-    grid-column: 3;
-  }
-  .ed-row-grid > :nth-child(4) {
-    grid-column: 4;
-    text-align: right;
   }
 }
 
@@ -397,7 +293,7 @@ body {
 
 /*
  * ---- Scroll reveal ----
- * The hidden state is scoped to [data-anim="on"], a flag SectionTracker sets on mount.
+ * The hidden state is scoped to [data-anim="on"], a flag useScrollReveal sets on mount.
  * Without JavaScript, or before hydration, the attribute is absent and every element
  * renders normally — so a failed script can never leave the page blank.
  * --reveal-delay staggers rows within a section.
@@ -436,91 +332,9 @@ body {
   transition-delay: var(--reveal-delay, 0ms);
 }
 
-/* 2. Rule wipe — a rule draws itself across rather than fading in. */
-[data-anim="on"] .reveal-rule {
-  transform: scaleX(0);
-  transform-origin: left;
-}
-[data-anim="on"] .reveal-rule.is-visible {
-  transform: scaleX(1);
-  transition: transform 0.75s var(--ease-out-expo);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-/* 3. Vertical bar — the accent bar beside a pull-quote grows downward. */
-[data-anim="on"] .reveal-bar {
-  transform: scaleY(0);
-  transform-origin: top;
-}
-[data-anim="on"] .reveal-bar.is-visible {
-  transform: scaleY(1);
-  transition: transform 0.8s var(--ease-out-expo);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-/* 4. Slide from the left — for list rows, so they enter along the reading direction. */
-[data-anim="on"] .reveal-left {
-  opacity: 0;
-  transform: translateX(-26px);
-}
-[data-anim="on"] .reveal-left.is-visible {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.65s var(--ease-out-expo),
-    transform 0.65s var(--ease-out-expo);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-/*
- * 5. Mask reveal — the line rises from behind its own edge, as type does in print titling.
- * Needs the two-element structure: .reveal-mask wraps, .reveal-mask__line moves.
- */
-.reveal-mask {
-  display: block;
-  overflow: hidden;
-  /* Descenders would otherwise be clipped by the overflow. */
-  padding-bottom: 0.12em;
-  margin-bottom: -0.12em;
-}
-[data-anim="on"] .reveal-mask .reveal-mask__line {
-  display: block;
-  transform: translateY(105%);
-}
-[data-anim="on"] .reveal-mask.is-visible .reveal-mask__line {
-  transform: none;
-  transition: transform 0.85s var(--ease-out-expo);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-/* 6. Pop — for the single primary action. Scale plus its offset shadow arriving. */
-[data-anim="on"] .reveal-pop {
-  opacity: 0;
-  transform: scale(0.94) translateY(10px);
-}
-[data-anim="on"] .reveal-pop.is-visible {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.5s var(--ease-out-expo),
-    transform 0.6s cubic-bezier(0.34, 1.4, 0.5, 1);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-/* 7. Counting figures hold their width while the digits run, so nothing reflows. */
-.countup {
-  display: inline-block;
-  font-variant-numeric: tabular-nums;
-}
-
 @media (prefers-reduced-motion: reduce) {
   [data-anim="on"] .reveal,
-  [data-anim="on"] .reveal-fade,
-  [data-anim="on"] .reveal-rule,
-  [data-anim="on"] .reveal-bar,
-  [data-anim="on"] .reveal-left,
-  [data-anim="on"] .reveal-pop,
-  [data-anim="on"] .reveal-mask .reveal-mask__line {
+  [data-anim="on"] .reveal-fade {
     opacity: 1;
     transform: none;
     transition: none;
@@ -531,177 +345,11 @@ body {
    page would print blank from the second section down. */
 @media print {
   [data-anim="on"] .reveal,
-  [data-anim="on"] .reveal-fade,
-  [data-anim="on"] .reveal-rule,
-  [data-anim="on"] .reveal-bar,
-  [data-anim="on"] .reveal-left,
-  [data-anim="on"] .reveal-pop,
-  [data-anim="on"] .reveal-mask .reveal-mask__line {
+  [data-anim="on"] .reveal-fade {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
   }
-}
-
-/* ---- Hero plate: an openable roadmap, not a picture of one ---- */
-.plate-tab {
-  font-family: inherit;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  padding: 5px 8px;
-  border: 1px solid var(--invert-rule);
-  background: none;
-  color: var(--invert-ink-soft);
-  cursor: pointer;
-  transition:
-    color 0.15s ease,
-    border-color 0.15s ease,
-    background-color 0.15s ease;
-}
-.plate-tab[data-active="true"] {
-  color: var(--on-accent);
-  background: var(--accent-bright);
-  border-color: var(--accent-bright);
-}
-@media (hover: hover) {
-  .plate-tab:not([data-active="true"]):hover {
-    color: var(--accent-bright);
-    border-color: var(--accent-bright);
-  }
-}
-/* Switching section cross-fades the panel rather than snapping it. */
-.plate-body {
-  animation: plateSwap 0.4s var(--ease-out-expo) both;
-}
-@keyframes plateSwap {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .plate-body {
-    animation: none;
-  }
-}
-
-.plate-topic {
-  border-top: 1px solid var(--rule);
-}
-.plate-topic:first-child {
-  border-top: none;
-}
-
-.plate-topic__summary {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 9px 0;
-  cursor: pointer;
-  list-style: none;
-  user-select: none;
-}
-/* Safari paints its own disclosure triangle without this. */
-.plate-topic__summary::-webkit-details-marker {
-  display: none;
-}
-
-.plate-topic__chevron {
-  display: inline-flex;
-  color: var(--accent);
-  transition: transform 0.22s var(--ease-out-expo);
-}
-.plate-topic[open] .plate-topic__chevron {
-  transform: rotate(90deg);
-}
-
-.plate-topic__title {
-  flex: 1;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink);
-}
-.plate-topic__count {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--accent-text);
-  font-variant-numeric: tabular-nums;
-}
-@media (hover: hover) {
-  .plate-topic__summary:hover .plate-topic__title {
-    color: var(--accent-text);
-  }
-}
-.plate-topic__list {
-  list-style: none;
-  margin: 0 0 10px;
-  padding: 2px 0 0 13px;
-  border-left: 2px solid var(--accent-bright);
-}
-.plate-topic[open] .plate-topic__list {
-  animation: plateOpen 0.3s var(--ease-out-expo) both;
-}
-@keyframes plateOpen {
-  from {
-    opacity: 0;
-    transform: translateY(-5px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.plate-topic__link,
-.plate-topic__more {
-  display: block;
-  padding: 3px 0;
-  font-size: 13px;
-  color: var(--ink-soft);
-  text-decoration: none;
-  transition:
-    color 0.14s ease,
-    transform 0.14s ease;
-}
-.plate-topic__more {
-  color: var(--ink-faint);
-  font-size: 12px;
-}
-@media (hover: hover) {
-  .plate-topic__link:hover,
-  .plate-topic__more:hover {
-    color: var(--accent-text);
-    transform: translateX(3px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .plate-topic__chevron,
-  .plate-topic[open] .plate-topic__list,
-  .plate-topic__link,
-  .plate-topic__more {
-    transition: none;
-    animation: none;
-  }
-}
-
-/* ---- Reading progress: a hairline that fills as the page is read ---- */
-.read-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 3px;
-  width: 100%;
-  transform: scaleX(var(--read-progress, 0));
-  transform-origin: left;
-  background: var(--accent-bright);
-  z-index: 100;
-  pointer-events: none;
 }
 
 /* ---- Shared site header ---- */
@@ -882,49 +530,8 @@ body {
   color: var(--invert-ink-soft);
 }
 
-/* Row without a numeral column — body and arrow only, so the text aligns with the
-   section heading instead of being indented past an empty column. */
-.ed-row-plain {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 1.5rem;
-  gap: 0 16px;
-  align-items: start;
-  padding: 20px 0;
-}
-@media (min-width: 900px) {
-  .ed-row-plain {
-    gap: 0 24px;
-  }
-  .ed-row-plain > :last-child {
-    text-align: right;
-  }
-}
-
 /* Split section: heading in a narrow left column, prose in a wide right one. The
    documentation idiom, and it stops long-form sections leaving half the page empty. */
-.ed-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
-}
-@media (min-width: 900px) {
-  .ed-split {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-    gap: 56px;
-  }
-}
-
-/* Figures: two up on a phone, four across once there is room. */
-.ed-figures {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px 20px;
-}
-@media (min-width: 820px) {
-  .ed-figures {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
 
 /* =========================================== */
 /* Animations                                   */
@@ -1913,6 +1520,38 @@ textarea.ed-field {
   margin: 0;
 }
 
+/* ---- Roadmap feedback band and FAQ (below every roadmap surface) ---- */
+.roadmap-feedback {
+  margin-top: 48px;
+  padding: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.roadmap-feedback__title {
+  font-size: 22px;
+  color: var(--invert-ink);
+  margin: 0 0 6px;
+}
+.roadmap-feedback__sub {
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 0;
+  line-height: 1.6;
+}
+.roadmap-feedback__cta {
+  background: var(--accent-bright);
+  color: var(--on-accent);
+  flex-shrink: 0;
+}
+.roadmap-faq {
+  margin-top: 44px;
+  border-top: 3px solid var(--ink);
+  padding-top: 18px;
+}
+
 /* ---- Sign-in dialog ---- */
 .sign-in-modal {
   transform: translate(-50%, -50%);
@@ -2548,393 +2187,6 @@ mjx-container[display="true"] {
   }
   .tree-branch:hover {
     padding-left: 30px;
-  }
-}
-
-/* =========================================== */
-/* U002 — the syllabus as a route               */
-/*                                              */
-/* Same data as the tree, different question.   */
-/* A tree answers "what sits inside what"; a    */
-/* route answers "how far am I and what is      */
-/* next", which is what someone with an exam    */
-/* date actually wants to know.                 */
-/*                                              */
-/* The line weaves, and it is drawn rather than */
-/* ruled. A straight vertical rule is a margin; */
-/* a line that bends is a road, and that is     */
-/* most of the difference between this and a    */
-/* numbered list.                               */
-/* =========================================== */
-
-.topic-list[data-layout="path"] {
-  position: relative;
-  /* Clears the outer ring of a left-hand station, which the list edge would otherwise shave. */
-  padding-left: 4px;
-  /* The gutter the route runs in. Everything below is derived from these three. */
-  --route-w: 92px;
-  --station-y: 36px;
-  --dot: 36px;
-  /* How much of a leg the bend takes. A collapsed row is only a little longer than this. */
-  --bend-h: 56px;
-}
-.topic-list[data-layout="path"]::before {
-  content: none;
-}
-
-.topic-list[data-layout="path"] > .topic-row {
-  position: relative;
-  border: none;
-  padding-left: calc(var(--route-w) + 6px);
-  /* Rows already on screen at first paint arrive in sequence. Rows met by scrolling are
-     staggered by the scrolling itself, so the ramp is capped early. */
-  --sd: calc(min(var(--si, 0), 6) * 70ms);
-}
-
-/* ---- the road ---- */
-
-.topic-row__road {
-  position: absolute;
-  left: 0;
-  /*
-   * Station centre to station centre, so the road hangs below its row by half a station.
-   * The height is explicit because the bend inside is an SVG, a replaced element: given
-   * top and bottom alone it ignores the constraint and takes its size from the viewBox
-   * ratio instead, which pinned every leg to the same length whatever the row did.
-   */
-  top: var(--station-y);
-  width: var(--route-w);
-  height: 100%;
-  pointer-events: none;
-}
-
-.topic-row__bend {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: var(--bend-h);
-  overflow: visible;
-}
-.topic-row__bend path {
-  fill: none;
-  stroke: var(--rule-firm);
-  /* User units against a 100-unit viewBox drawn 92 wide, so this lands near 3px on screen. */
-  stroke-width: 3.4;
-  stroke-linecap: round;
-  transition:
-    stroke 0.35s ease,
-    stroke-width 0.2s ease;
-}
-
-/* The straight run from the end of the bend down to the next station. */
-.topic-row__run {
-  position: absolute;
-  top: var(--bend-h);
-  left: calc(var(--route-w) * var(--sx2, 50) / 100 - 1.5px);
-  width: 3px;
-  /* A collapsed row is barely longer than the bend, so the run can legitimately be nothing. */
-  height: max(0px, calc(100% - var(--bend-h)));
-  background: var(--rule-firm);
-  transition:
-    background-color 0.35s ease,
-    transform 0.2s ease;
-}
-
-/* A travelled leg fills in, so progress reads straight down the road. */
-.topic-list[data-layout="path"]
-  > .topic-row[data-state="correct"]
-  .topic-row__bend
-  path {
-  stroke: var(--correct-text);
-}
-.topic-list[data-layout="path"]
-  > .topic-row[data-state="correct"]
-  .topic-row__run {
-  background: var(--correct-text);
-}
-
-/* ---- the station ---- */
-
-.topic-list[data-layout="path"] .topic-row__dot {
-  position: absolute;
-  width: var(--dot);
-  height: var(--dot);
-  top: calc(var(--station-y) - var(--dot) / 2);
-  left: calc(var(--route-w) * var(--sx, 50) / 100 - var(--dot) / 2);
-  border: none;
-  border-radius: 50%;
-  background: var(--paper);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1;
-  transition:
-    transform 0.22s var(--ease-out-expo),
-    background-color 0.35s ease,
-    box-shadow 0.22s ease;
-}
-.topic-list[data-layout="path"] .topic-row__dot[data-state="correct"] {
-  background: var(--correct-text);
-}
-
-/*
- * The ring is a meter for the station it encircles: how much of this topic is done, read
- * round the rim. Masked to an annulus so the conic gradient shows as a ring, not a pie.
- */
-.topic-row__ring {
-  display: none;
-}
-.topic-list[data-layout="path"] .topic-row__ring {
-  display: block;
-  position: absolute;
-  inset: -3px;
-  border-radius: 50%;
-  --ring-on: var(--rule-hard);
-  --ring-off: var(--rule-hard);
-  background: conic-gradient(
-    var(--ring-on) calc(var(--pct, 0) * 1%),
-    var(--ring-off) 0
-  );
-  -webkit-mask: radial-gradient(
-    circle closest-side,
-    transparent calc(100% - 3px),
-    #000 calc(100% - 3px)
-  );
-  mask: radial-gradient(
-    circle closest-side,
-    transparent calc(100% - 3px),
-    #000 calc(100% - 3px)
-  );
-}
-.topic-list[data-layout="path"]
-  .topic-row__dot[data-state="caution"]
-  .topic-row__ring {
-  --ring-on: var(--caution-text);
-  --ring-off: var(--rule-firm);
-}
-.topic-list[data-layout="path"]
-  .topic-row__dot[data-state="correct"]
-  .topic-row__ring {
-  --ring-on: var(--correct-text);
-  --ring-off: var(--correct-text);
-}
-
-.topic-row__station {
-  display: none;
-}
-.topic-list[data-layout="path"] .topic-row__station {
-  display: block;
-  position: relative;
-  font-family: var(--font-instrument), Georgia, serif;
-  font-size: 17px;
-  line-height: 1;
-  color: var(--ink);
-}
-.topic-list[data-layout="path"]
-  .topic-row__dot[data-state="correct"]
-  .topic-row__station {
-  color: var(--paper);
-}
-
-/* You are here. A map that cannot answer that is a diagram. */
-.topic-list[data-layout="path"]
-  > .topic-row[data-state="caution"]
-  .topic-row__dot {
-  box-shadow: 0 0 0 5px var(--caution-wash);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .topic-list[data-layout="path"]
-    > .topic-row[data-state="caution"]
-    .topic-row__dot::after {
-    content: "";
-    position: absolute;
-    inset: -3px;
-    border-radius: 50%;
-    border: 2px solid var(--caution-text);
-    /* transform and opacity only, so the one looping animation here is composited. */
-    animation: station-ping 3s ease-out infinite;
-    pointer-events: none;
-  }
-}
-@keyframes station-ping {
-  0% {
-    transform: scale(1);
-    opacity: 0.5;
-  }
-  65%,
-  100% {
-    transform: scale(1.8);
-    opacity: 0;
-  }
-}
-
-/* ---- the row ---- */
-
-.topic-list[data-layout="path"] .topic-row__header {
-  padding: 22px 6px;
-  border-radius: 3px;
-}
-.topic-list[data-layout="path"] .topic-row__title {
-  font-size: 18px;
-  font-weight: 600;
-  transition: transform 0.22s var(--ease-out-expo);
-}
-
-/* Hover answers on the road as well as in the row: the station swells and its leg thickens,
-   so the pointer reads as travelling the route rather than skimming a list. */
-@media (hover: hover) {
-  .topic-list[data-layout="path"] > .topic-row:hover .topic-row__dot {
-    transform: scale(1.09);
-  }
-  .topic-list[data-layout="path"] > .topic-row:hover .topic-row__bend path {
-    stroke-width: 5.4;
-  }
-  .topic-list[data-layout="path"] > .topic-row:hover .topic-row__run {
-    transform: scaleX(1.7);
-  }
-  .topic-list[data-layout="path"] > .topic-row:hover .topic-row__title {
-    transform: translateX(3px);
-  }
-}
-.topic-list[data-layout="path"]
-  > .topic-row
-  .topic-row__header:active
-  .topic-row__dot {
-  transform: scale(0.94);
-}
-/* An open station is the one being read, so it keeps the swell without the pointer. */
-.topic-list[data-layout="path"] > .topic-row[data-open="true"] .topic-row__dot {
-  transform: scale(1.09);
-}
-
-/* Subtopics keep a small trunk of their own, indented inside the station. */
-.topic-list[data-layout="path"] .topic-row__chips {
-  margin-left: 0;
-  padding-bottom: 22px;
-}
-/* Here the road carries containment, so the nested trunk is lighter than in the tree. */
-.topic-list[data-layout="path"] .tree-branch::before,
-.topic-list[data-layout="path"] .tree-branch::after {
-  background: var(--rule-firm);
-}
-.topic-list[data-layout="path"] .tree-branch[data-state="correct"]::after {
-  background: var(--correct-text);
-}
-.topic-list[data-layout="path"] .tree-branch[data-state="caution"]::after {
-  background: var(--caution-text);
-}
-
-/* ---- arrival ---- */
-/*
- * The road builds itself as you scroll: the leg draws down from the station above, the
- * station lands, and the row slides in behind it. All of it is scoped to [data-anim="on"],
- * which useScrollReveal sets on mount — without JavaScript, or under reduced motion, none
- * of the hidden states exist at all. The class is removed again when a row leaves the
- * viewport entirely, so the build replays on the way back up.
- *
- * The station animates the scale property rather than transform, because hover above owns
- * transform and the two compose instead of overwriting one another.
- */
-/*
- * The leg is wiped in from the top rather than dash-drawn. stroke-dashoffset is the usual
- * way to draw a path, but it measures in the user coordinate system while this SVG is
- * stretched vertically to whatever the row is tall — so on an expanded topic the dash ran
- * out a fifth of the way down and the road simply stopped. A clip wipe measures in the
- * rendered box, so it is immune to that, and it reads the same: the road building downward.
- */
-[data-anim="on"] .topic-list[data-layout="path"] > .topic-row .topic-row__road {
-  clip-path: inset(-6px -6px -6px -6px);
-  transition: clip-path 1s var(--ease-out-expo) var(--sd);
-}
-[data-anim="on"]
-  .topic-list[data-layout="path"]
-  > .topic-row:not(.is-visible)
-  .topic-row__road {
-  clip-path: inset(-6px -6px 100% -6px);
-  transition: none;
-}
-
-[data-anim="on"] .topic-list[data-layout="path"] > .topic-row .topic-row__dot {
-  scale: 1;
-  opacity: 1;
-  transition:
-    transform 0.22s var(--ease-out-expo),
-    scale 0.6s cubic-bezier(0.34, 1.5, 0.5, 1) var(--sd),
-    opacity 0.4s ease var(--sd),
-    background-color 0.35s ease,
-    box-shadow 0.22s ease;
-}
-[data-anim="on"]
-  .topic-list[data-layout="path"]
-  > .topic-row:not(.is-visible)
-  .topic-row__dot {
-  scale: 0.2;
-  opacity: 0;
-  transition: none;
-}
-
-[data-anim="on"] .topic-list[data-layout="path"] > .topic-row .topic-row__title,
-[data-anim="on"]
-  .topic-list[data-layout="path"]
-  > .topic-row
-  .topic-row__count {
-  opacity: 1;
-  translate: 0;
-  transition:
-    opacity 0.5s ease var(--sd),
-    translate 0.65s var(--ease-out-expo) var(--sd),
-    transform 0.22s var(--ease-out-expo);
-}
-[data-anim="on"]
-  .topic-list[data-layout="path"]
-  > .topic-row:not(.is-visible)
-  .topic-row__title,
-[data-anim="on"]
-  .topic-list[data-layout="path"]
-  > .topic-row:not(.is-visible)
-  .topic-row__count {
-  opacity: 0;
-  translate: -16px 0;
-  transition: none;
-}
-
-/* The meter only fades. It contains its own fill, and translating it would drag that too. */
-[data-anim="on"] .topic-list[data-layout="path"] > .topic-row .topic-row__meta {
-  opacity: 1;
-  transition: opacity 0.55s ease calc(var(--sd) + 120ms);
-}
-[data-anim="on"]
-  .topic-list[data-layout="path"]
-  > .topic-row:not(.is-visible)
-  .topic-row__meta {
-  opacity: 0;
-  transition: none;
-}
-
-@media (max-width: 599px) {
-  .topic-list[data-layout="path"] {
-    --route-w: 64px;
-    --station-y: 30px;
-    --dot: 32px;
-    --bend-h: 42px;
-  }
-  .topic-list[data-layout="path"] .topic-row__station {
-    font-size: 15px;
-  }
-  .topic-list[data-layout="path"] .topic-row__title {
-    font-size: 16px;
-  }
-}
-
-/* Nothing below the fold would ever be revealed on paper, so the route would print empty. */
-@media print {
-  [data-anim="on"] .topic-list[data-layout="path"] > .topic-row * {
-    opacity: 1 !important;
-    scale: none !important;
-    translate: none !important;
-    clip-path: none !important;
-    animation: none !important;
   }
 }
 
@@ -4183,22 +3435,6 @@ mjx-container[display="true"] {
 .site-footer {
   background: var(--invert-bg);
   color: var(--invert-ink-soft);
-}
-
-/*
- * The grain is a dark turbulence tile multiplied over cream. Over a dark ground it reads as
- * dirt rather than paper, so it is lightened and dialled back instead of removed — the
- * texture is half of why the page does not look like a template.
- */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .ed-page::before {
-    opacity: 0.5;
-    filter: invert(1);
-  }
-}
-:root[data-theme="dark"] .ed-page::before {
-  opacity: 0.5;
-  filter: invert(1);
 }
 
 /* ---- the toggle ---- */

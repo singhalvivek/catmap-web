@@ -1,105 +1,37 @@
-// SurfaceList — the five product surfaces as a rule-separated contents list
-import type { CSSProperties } from "react";
+// SurfaceList — the five product surfaces as a station information board
 import Link from "next/link";
 import { HOME_SURFACES } from "@/constants/homeSurfaces";
-import SectionHeading from "./SectionHeading";
 
 export default function SurfaceList() {
   return (
-    <section data-section="surfaces" style={{ padding: "clamp(36px, 4.4vw, 56px) 0" }}>
-      <SectionHeading
-        eyebrow={`${HOME_SURFACES.length} parts`}
-        title="What is inside"
-        note="All of it is free, and three of the five need no account at all."
-      />
+    <section data-section="surfaces" className="nk-section nk-wrap">
+      <div className="nk-board__head">
+        <h2 className="display nk-h2">What runs on this map</h2>
+        <p className="nk-note">
+          All five are free. Reading and practising are open; sign in only for the timed mock,
+          the Daily Dose, and to tick topics off
+        </p>
+      </div>
 
-      <div style={{ marginTop: 34 }}>
-        {HOME_SURFACES.map((surface, i) => (
-          <div
-            key={surface.id}
-            className="ed-row reveal-left"
-            style={{ "--reveal-delay": `${i * 95}ms` } as CSSProperties}
-          >
-            <Link
-              href={surface.href}
-              className="ed-row-grid"
-              style={{ textDecoration: "none", color: "inherit" }}
-            >
-              <span
-                className="display"
-                style={{ fontSize: 24, color: "var(--accent)" }}
-                aria-hidden="true"
-              >
-                {String(i + 1).padStart(2, "0")}
-              </span>
-
-              <span>
-                <span
-                  className="display"
-                  style={{
-                    display: "block",
-                    fontSize: "clamp(23px, 2.8vw, 30px)",
-                    color: "var(--ink)",
-                    marginBottom: 8,
-                  }}
-                >
-                  {surface.label}
-                </span>
-                <span
-                  style={{
-                    display: "block",
-                    fontSize: 16,
-                    lineHeight: 1.6,
-                    color: "var(--ink-soft)",
-                    maxWidth: "58ch",
-                  }}
-                >
-                  {surface.blurb}
-                </span>
-                {surface.signIn && (
-                  <span
-                    style={{
-                      display: "block",
-                      fontSize: 13,
-                      lineHeight: 1.55,
-                      color: "var(--ink-faint)",
-                      marginTop: 8,
-                    }}
-                  >
-                    {surface.signIn}
-                  </span>
-                )}
-              </span>
-
-              <span
-                style={{
-                  display: "block",
-                  fontSize: 13,
-                  fontWeight: 700,
-                  letterSpacing: "0.03em",
-                  color: "var(--accent-text)",
-                  marginTop: 12,
-                  fontVariantNumeric: "tabular-nums",
-                }}
-              >
-                {surface.meta}
-              </span>
-
-              <span
-                className="ed-arrow"
-                aria-hidden="true"
-                style={{
-                  display: "block",
-                  fontSize: 20,
-                  color: "var(--accent-text)",
-                  marginTop: 10,
-                }}
-              >
-                &rarr;
-              </span>
-            </Link>
-          </div>
-        ))}
+      <div className="nk-board">
+        <div className="nk-board__cols" aria-hidden="true">
+          <span>Service</span>
+          <span>What you get</span>
+          <span>Size</span>
+          <span>Account</span>
+        </div>
+        <ol className="nk-board__rows">
+          {HOME_SURFACES.map((surface) => (
+            <li key={surface.id}>
+              <Link href={surface.href} className="nk-board__row">
+                <span className="nk-board__name">{surface.label}</span>
+                <span className="nk-board__blurb">{surface.blurb}</span>
+                <span className="nk-board__meta">{surface.meta}</span>
+                <span className="nk-board__account">{surface.account}</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

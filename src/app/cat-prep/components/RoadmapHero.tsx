@@ -13,8 +13,8 @@ import { HOME_COUNTS, PYQ_YEAR_RANGE } from "@/app/lib/homeCounts";
  */
 const MODE_COPY: Record<Mode, { title: string; subtitle: string }> = {
   learn: {
-    title: "CAT Preparation Roadmap",
-    subtitle: "Follow structured learning paths across all three sections",
+    title: "The CAT syllabus, in order",
+    subtitle: `${HOME_COUNTS.sections} sections, ${HOME_COUNTS.topics} topics and ${HOME_COUNTS.subtopics} subtopics, each laid out in the order to study it, with the lessons inside every subtopic`,
   },
   practice: {
     title: "CAT Practice",
@@ -60,12 +60,15 @@ export default function RoadmapHero({ mode, showNav, learn, practice, pyq }: Roa
         {mode === "daily-dose" ? (
           <DailyDoseStreakBanner />
         ) : mode === "learn" ? (
-          <ModeProgressBar
-            current={learn.done}
-            total={learn.total}
-            label="subtopics"
-            infoText="Counts subtopics you've marked complete in Learn mode."
-          />
+          // A 0/61 bar is the first data a new reader would meet, and it says nothing yet.
+          learn.done > 0 && (
+            <ModeProgressBar
+              current={learn.done}
+              total={learn.total}
+              label="subtopics"
+              infoText="Counts subtopics you've marked complete in Learn mode."
+            />
+          )
         ) : mode === "practice" ? (
           <ModeProgressBar
             current={practice.done}

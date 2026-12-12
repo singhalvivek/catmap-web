@@ -11,8 +11,8 @@ export type HomeSurface = {
   blurb: string;
   /** Derived scale, or a cadence where no count is derivable. */
   meta: string;
-  /** Honest note on what needs an account. null when nothing does. */
-  signIn: string | null;
+  /** What an account is needed for, in a few words: the board's "Account" column. */
+  account: string;
 };
 
 /**
@@ -29,7 +29,7 @@ export const HOME_SURFACES: HomeSurface[] = [
     blurb:
       "Official CAT question papers, every question with its answer and worked explanation. Read one straight through, or sit it as a timed three-section exam scored the way the real CAT scores.",
     meta: `${HOME_COUNTS.pyqPapers} papers, ${PYQ_YEAR_RANGE}`,
-    signIn: "Reading is open to everyone. The timed mock saves your score, so it needs sign-in.",
+    account: "Only for the timed mock",
   },
   {
     id: "practice",
@@ -38,7 +38,7 @@ export const HOME_SURFACES: HomeSurface[] = [
     blurb:
       "Chapter-by-chapter question sets across Quant, DILR and VARC. Pick an answer, then read why it is right. Your place in a chapter is kept in the browser.",
     meta: `${HOME_COUNTS.practiceQuestions}+ questions, ${HOME_COUNTS.practiceChapters} chapters`,
-    signIn: null,
+    account: "Not needed",
   },
   {
     id: "learn",
@@ -47,7 +47,7 @@ export const HOME_SURFACES: HomeSurface[] = [
     blurb:
       "The whole CAT syllabus as an ordered tree. Each subtopic opens a short description and the free video lessons and articles chosen for it, embedded in the page.",
     meta: `${HOME_COUNTS.subtopics} subtopics, ${HOME_COUNTS.resourceLinks} lesson links`,
-    signIn: "Browsing is open. Ticking topics off saves to your account, so that needs sign-in.",
+    account: "Only to tick topics off",
   },
   {
     id: "how-to-prepare",
@@ -56,7 +56,7 @@ export const HOME_SURFACES: HomeSurface[] = [
     blurb:
       "A straight written guide: what percentile the schools you want actually need, whether coaching is worth the money for you, and a month-by-month plan from here to the exam.",
     meta: "Four phases, written out",
-    signIn: null,
+    account: "Not needed",
   },
   {
     id: "daily-dose",
@@ -65,6 +65,6 @@ export const HOME_SURFACES: HomeSurface[] = [
     blurb:
       "A small daily habit. Each day brings a short timed challenge to keep problem-solving and pacing warm between full mocks, and a streak to keep you showing up.",
     meta: "A new challenge every day",
-    signIn: "Needs sign-in to take the challenge.",
+    account: "Needed",
   },
 ];

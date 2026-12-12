@@ -1,4 +1,4 @@
-// SubjectTab — tab button for a CAT subject; shows a ProgressRing for the surface it is on
+// SubjectTab — tab button for a CAT subject on Practice; shows its progress as a ring
 import { SubjectMeta } from "../lib/subjectMeta";
 import ProgressRing from "./ProgressRing";
 

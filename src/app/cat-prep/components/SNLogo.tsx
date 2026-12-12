@@ -12,7 +12,11 @@ export default function SNLogo({ size = 32, onDark = false }: { size?: number; o
   const m = BRAND_MARK;
   const ink = onDark ? "var(--invert-ink)" : "var(--ink)";
   const paper = onDark ? "var(--invert-bg)" : "var(--paper)";
-  const accent = onDark ? "var(--accent-bright)" : "var(--accent)";
+  // --brand-mark lets a page whose accent is not the brand colour (the U006-C transit pages,
+  // where the accent is ink) keep the mark two-tone.
+  const accent = onDark
+    ? "var(--brand-mark, var(--accent-bright))"
+    : "var(--brand-mark, var(--accent))";
 
   return (
     <svg
