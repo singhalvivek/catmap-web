@@ -206,6 +206,14 @@ export async function markEmailListSynced(doc: UserProfileDoc): Promise<void> {
   );
 }
 
+/**
+ * Notes a visit for the inactive-users segment. Never creates a profile, and leaves
+ * `updatedAt` alone: the email-list sync matches on it, and a visit isn't an edit.
+ */
+export async function touchLastSeen(uid: string): Promise<void> {
+  await (await profiles()).updateOne({ uid }, { $set: { lastSeenAt: new Date() } });
+}
+
 export async function findUidByEmail(email: string): Promise<string | null> {
   const doc = await (await profiles()).findOne({ email: email.toLowerCase() }, { projection: { uid: 1 } });
   return doc?.uid ?? null;
