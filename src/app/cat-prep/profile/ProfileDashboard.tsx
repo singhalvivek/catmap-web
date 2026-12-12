@@ -1,5 +1,5 @@
 // ProfileDashboard — learner activity dashboard: GitHub-style heatmap, activity radar, questions
-// over time, mock progress and stat tiles. Server activity (mocks/daily/practice/essays) from
+// over time, mock progress and stat tiles, plus the editable "Your details" form. Server activity (mocks/daily/practice/essays) from
 // /api/profile/activity; lectures (roadmap) and percentyl practice read from Firestore client-side.
 "use client";
 
@@ -16,6 +16,7 @@ import type { MockTrendPoint } from "@/app/cat-prep/models/analysis";
 import { getPyqPaper, pyqPaperLabel } from "@/constants/pyqPapers";
 import { signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
+import YourDetails from "./YourDetails";
 
 type Status = "loading" | "unauthenticated" | "ready";
 type Extra = { completed: number; started: number; percentylAnswered: number };
@@ -25,6 +26,7 @@ const dayKey = (d: Date) => d.toISOString().slice(0, 10);
 export default function ProfileDashboard() {
   const [status, setStatus] = useState<Status>("loading");
   const [name, setName] = useState<string>("");
+  const [user, setUser] = useState<User | null>(null);
   const [activity, setActivity] = useState<ProfileActivity | null>(null);
   const [trend, setTrend] = useState<MockTrendPoint[]>([]);
   const [extra, setExtra] = useState<Extra>({ completed: 0, started: 0, percentylAnswered: 0 });
@@ -33,6 +35,7 @@ export default function ProfileDashboard() {
     const unsub = onAuthStateChanged(auth, async (u: User | null) => {
       if (!u) { setStatus("unauthenticated"); return; }
       setName(u.displayName ?? u.email ?? "");
+      setUser(u);
       try {
         const [actRes, trendRes, statuses, practiceSnap] = await Promise.all([
           fetch(`/api/profile/activity?uid=${encodeURIComponent(u.uid)}`),
@@ -260,6 +263,8 @@ export default function ProfileDashboard() {
           )}
 
           <p className="pf-note">Activity is counted from your mocks, daily challenges, PYQ practice, essays and roadmap. Questions solved includes topic practice.</p>
+
+          {user && <YourDetails user={user} />}
         </div>
       </div>
     </>

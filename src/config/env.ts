@@ -1,10 +1,5 @@
 // env — validates and exports all required environment variables at startup
-function required(name: string, value?: string) {
-  if (!value) {
-    throw new Error(`Missing required env var: ${name}`);
-  }
-  return value;
-}
+import { required } from "./requireEnv";
 
 export const ENV = {
   SITE_URL: required("NEXT_PUBLIC_SITE_URL", process.env.NEXT_PUBLIC_SITE_URL),
