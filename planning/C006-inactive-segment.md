@@ -21,6 +21,10 @@ when each signed-in user was last on the site, and adds a script that fills a Re
   consent to be emailed, and isn't in Resend anyway.
 - **The script mirrors, it doesn't accumulate:** each run adds people who are newly inactive and
   removes anyone who came back or withdrew, so the segment is exactly right at send time.
+- **Charlie can trigger it.** `POST /api/admin/email/inactive-segment` with `Authorization: Bearer
+  ADMIN_SYNC_SECRET` and `{"days": N}` (1–365) runs the same sync and returns only counts and the
+  segment id (no addresses). Charlie's Resend connector calls it before drafting a come-back email.
+  The script and the route share `scripts/lib/inactiveSync.mjs`.
 - **Manual, not scheduled.** Run it just before sending. A Vercel cron would be a deployment
   change; it can be added later if a weekly automatic run is wanted.
 - **Dry run by default**, `--write` to change Resend, following `build-daily-pool.mjs`. Writes are
@@ -38,12 +42,20 @@ Then in Resend: duplicate the template draft, set **To** = "Inactive 14+ days", 
 ## Files Affected
 
 - `scripts/lib/inactiveRules.mjs` — **new**. Pure: last-active time, who is inactive, segment diff.
-- `scripts/email-inactive-segment.mjs` — **new**. Reads Mongo, syncs the Resend segment.
+- `scripts/lib/inactiveSync.mjs` — **new**. The sync itself, given an open Mongo db.
+- `scripts/email-inactive-segment.mjs` — **new**. CLI around it.
+- `src/app/api/admin/email/inactive-segment/route.ts` — **new**. Same sync, for Charlie.
 - `src/__tests__/inactiveRules.test.ts` — **new**.
 - `src/lib/userProfileQueries.ts` — `touchLastSeen`.
 - `src/app/api/me/profile/route.ts` — GET records `lastSeenAt` in `after()`.
 - `src/app/cat-prep/models/userProfile.ts` — `lastSeenAt` on the profile document.
 - `package.json` — `email:inactive` script.
+
+## Environment
+
+| Var | Where |
+|---|---|
+| `ADMIN_SYNC_SECRET` | `.env.local`, Vercel (Secret), and Charlie's Resend connector settings |
 
 ## Acceptance Criteria
 
