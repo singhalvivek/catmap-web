@@ -14,6 +14,8 @@ import { ProgressProvider } from "../lib/ProgressContext";
 import RoadmapContent from "../components/RoadmapContent";
 import NodeContent from "../components/NodeContent";
 import { JsonLd } from "@/app/components/JsonLd";
+import CitationAnchor from "@/app/components/CitationAnchor";
+import { buildTopicAnchor } from "@/lib/citationAnchor";
 import { ENV } from "@/config/env";
 
 type Props = { params: Promise<{ topic: string }> };
@@ -79,6 +81,7 @@ export default async function TopicPage({ params }: Props) {
           allResources={ALL_RESOURCES}
           allFaqs={faqs as FaqType[]}
           initialExpandedTopicId={node.id}
+          aboveSurface={<CitationAnchor content={buildTopicAnchor(node)} />}
           beforeFooter={
             <NodeContent
               node={node}

@@ -49,6 +49,7 @@ export default function RoadmapContent({
   initialMode = "learn",
   initialPapers = null,
   beforeFooter = null,
+  aboveSurface = null,
 }: {
   subjects: Node[];
   allDescriptions: Description[];
@@ -60,6 +61,8 @@ export default function RoadmapContent({
   initialPapers?: PyqPaperSummary[] | null;
   /** Server-rendered page content placed just above the footer. */
   beforeFooter?: ReactNode;
+  /** Server-rendered block placed between the hero and the roadmap. */
+  aboveSurface?: ReactNode;
 }) {
   const allTopics = useMemo(() => subjects.flatMap((s) => s.children ?? []), [subjects]);
 
@@ -225,6 +228,8 @@ export default function RoadmapContent({
         practice={{ done: practiceMastery.done, total: practiceMastery.total }}
         pyq={{ solved: pyqSolved.solved, target: pyqSolved.target }}
       />
+
+      {isLearn && aboveSurface}
 
       {/* Main content */}
       <div className="flex-1 nk-surface">
