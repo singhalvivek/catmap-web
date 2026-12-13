@@ -1,5 +1,5 @@
 // verifyIdToken.test — Firebase ID-token checks against a locally generated key and a stubbed Google key endpoint
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const PROJECT = "test-project";
 const KID = "key-1";
@@ -120,6 +120,58 @@ describe("verifyIdToken", () => {
     await expect(mod.verifyIdToken(unknown)).rejects.toBeInstanceOf(mod.InvalidTokenError);
     await expect(mod.verifyIdToken(unknown)).rejects.toBeInstanceOf(mod.InvalidTokenError);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  describe("after a failed key fetch", () => {
+    const down = async () => new Response("down", { status: 503 });
+    afterEach(() => vi.useRealTimers());
+
+    it("does not ask Google again inside the back-off, and fails as unavailable", async () => {
+      fetchMock.mockImplementation(down);
+      const jwt = await sign(claims());
+      await expect(mod.verifyIdToken(jwt)).rejects.toBeInstanceOf(mod.KeysUnavailableError);
+      await expect(mod.verifyIdToken(jwt)).rejects.toBeInstanceOf(mod.KeysUnavailableError);
+      await expect(mod.verifyIdToken(await sign(claims(), { alg: "RS256", kid: "other" }))).rejects.toBeInstanceOf(
+        mod.KeysUnavailableError,
+      );
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("fetches again once the back-off has passed, and then caches as usual", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      fetchMock.mockImplementationOnce(down);
+      const jwt = await sign(claims());
+      await expect(mod.verifyIdToken(jwt)).rejects.toBeInstanceOf(mod.KeysUnavailableError);
+      vi.advanceTimersByTime(29_000);
+      await expect(mod.verifyIdToken(jwt)).rejects.toBeInstanceOf(mod.KeysUnavailableError);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(2_000);
+      await expect(mod.verifyIdToken(await sign(claims()))).resolves.toMatchObject({ uid: "uid-123" });
+      await mod.verifyIdToken(await sign(claims()));
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it("keeps verifying with an expired key it already holds, without fetching", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      fetchMock.mockImplementationOnce(async () =>
+        new Response(JSON.stringify({ keys: [{ ...publicJwk, kid: KID, alg: "RS256", use: "sig" }] }), {
+          headers: { "cache-control": "public, max-age=60" },
+        }),
+      );
+      await mod.verifyIdToken(await sign(claims()));
+      vi.advanceTimersByTime(61_000);
+      fetchMock.mockImplementation(down);
+      await expect(mod.verifyIdToken(await sign(claims()))).resolves.toMatchObject({ uid: "uid-123" });
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      await expect(mod.verifyIdToken(await sign(claims()))).resolves.toMatchObject({ uid: "uid-123" });
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it("still reports a bad token as invalid, not unavailable", async () => {
+      fetchMock.mockImplementation(down);
+      await expect(mod.verifyIdToken(await sign(claims()))).rejects.toBeInstanceOf(mod.KeysUnavailableError);
+      await expect(mod.verifyIdToken("not.a.jwt")).rejects.toBeInstanceOf(mod.InvalidTokenError);
+    });
   });
 
   it("reports an unreachable key endpoint as unavailable, not as a bad token", async () => {

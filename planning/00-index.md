@@ -42,6 +42,7 @@ See [README.md](./README.md) for the workflow and [instructions.md](./instructio
 | ID | Status | Spec | Notes |
 |----|--------|------|-------|
 | SEC001 | ✅ | [SEC001-authenticated-user-routes.md](./SEC001-authenticated-user-routes.md) | The nine user-scoped API routes (PYQ progress, mock trend, result, analysis and submit; daily-challenge result and submit; Daily Dose streak; profile activity) took the uid from the query string or body, so anyone who knew a uid could read or write that user's data. They now use the ID token through `requireUser`, the browser sends it through `authedFetch`, and `userRoutesAuth.test.ts` fails for any route that is neither authenticated nor on a public allowlist. Open follow-ups: Firestore security rules (in the Firebase console), a negative cache for failed Google key fetches, no token revocation check |
+| SEC002 | ✅ | [SEC002-jwks-backoff-and-signin-status.md](./SEC002-jwks-backoff-and-signin-status.md) | SEC001 follow-ups: a failed fetch of Google's signing keys is remembered for 30 s (a held key keeps verifying; with none, requests fail fast as 503 instead of each starting another fetch), and the header announces "Checking sign-in…" to screen readers through a visually hidden `role="status"` while the button keeps its constant label. Token revocation remains open (a token stays valid up to an hour after sign-out) |
 
 ---
 
@@ -69,6 +70,7 @@ See [README.md](./README.md) for the workflow and [instructions.md](./instructio
 | P007 | 🔄 | [P007-pyq-by-topic.md](./P007-pyq-by-topic.md) | PYQ practice by topic — pick a topic (Arithmetic, Para Summary, Para Jumbles …) and any of the last ten exam years, get every past-paper question on it, answerable inline. Progress shares the paper reader's keys |
 | P009 | ✅ | [P009-auto-daily-challenge.md](./P009-auto-daily-challenge.md) | The daily challenge sets itself: one subject a day (VARC → DILR → QA), 15 minutes, picked on the first visit of the day from `daily_pool` (404 units: 83 whole RC passages + 41 verbal-ability days in a 2:1 VARC ratio, 145 DILR sets, 135 QA days) built from 1990–2008 and 2017–2019 papers (15 RC from 2020+). No repeat for 372+ days. Last hand-set challenge was 13 Jul 2026 |
 | P010 | ✅ | [P010-pyq-old-papers-daily.md](./P010-pyq-old-papers-daily.md) | PYQ page keeps every paper; the 1990–2008 ones sit under an "Older papers" note that explains the old pattern and points to the Daily Challenge, behind a "Show the older papers" button; jump bar gets one "Older" link. Merges after P009 |
+| P011 | ✅ | [P011-practice-progress-hydration.md](./P011-practice-progress-hydration.md) | Practice answers follow the account: after sign-in, once per page load, the account's `practiceProgress` documents are pulled into localStorage (local answers win, nothing deleted, one notification), so the Continue practice strip, the practice index and the PYQ solved count are no longer empty on a new device or after site data is cleared. Found by a production sign-out/clear/sign-in test the same day the missing `practiceProgress` Firestore rule was published |
 
 ---
 

@@ -7,7 +7,7 @@ import { auth } from "@/lib/firebase";
 import { PYQ_PAPERS } from "@/constants/pyqPapers";
 import { PYQ_PROGRESS_API_PATH } from "@/constants/routes";
 import { authedFetch } from "./authedFetch";
-import { loadLocalProgress } from "./practiceProgressStore";
+import { loadLocalProgress, subscribePracticeProgress } from "./practiceProgressStore";
 
 // 20 official CAT questions is treated as sufficient hands-on exposure to the real format.
 const PYQ_SOLVED_TARGET = 20;
@@ -28,21 +28,14 @@ export function usePyqSolvedSummary(enabled = true): PyqSolvedSummary {
     if (!enabled) return;
     let cancelled = false;
 
-    async function compute(uid: string | null) {
+    // Fetched once per sign-in; the browse counts are re-read from localStorage on every change.
+    let mockCounts: Record<string, number> = {};
+
+    function publish() {
       const browseCounts: Record<string, number> = {};
       for (const paper of PYQ_PAPERS) {
         const progress = loadLocalProgress(paper.slug);
         browseCounts[paper.slug] = progress ? Object.keys(progress.answers).length : 0;
-      }
-
-      let mockCounts: Record<string, number> = {};
-      if (uid) {
-        try {
-          const res = await authedFetch(PYQ_PROGRESS_API_PATH);
-          if (res.ok) mockCounts = await res.json();
-        } catch {
-          // network/API failure — fall back to the browse-only count
-        }
       }
 
       /*
@@ -62,10 +55,27 @@ export function usePyqSolvedSummary(enabled = true): PyqSolvedSummary {
       if (!cancelled) setSummary({ solved: total, target: PYQ_SOLVED_TARGET, byPaper });
     }
 
-    const unsubscribe = onAuthStateChanged(auth, (user) => compute(user?.uid ?? null));
+    async function loadMockCounts(uid: string | null) {
+      mockCounts = {};
+      if (uid) {
+        try {
+          const res = await authedFetch(PYQ_PROGRESS_API_PATH);
+          if (res.ok) mockCounts = await res.json();
+        } catch {
+          // network/API failure — fall back to the browse-only count
+        }
+      }
+      publish();
+    }
+
+    const unsubscribeAuth = onAuthStateChanged(auth, (user) => loadMockCounts(user?.uid ?? null));
+    // Answers pulled from the account after sign-in land in localStorage after the first
+    // publish above, so the figures have to follow the store rather than be read once.
+    const unsubscribeProgress = subscribePracticeProgress(publish);
     return () => {
       cancelled = true;
-      unsubscribe();
+      unsubscribeAuth();
+      unsubscribeProgress();
     };
   }, [enabled]);
 
