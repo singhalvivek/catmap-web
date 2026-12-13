@@ -54,10 +54,10 @@ export default function QuestionRenderer({
           imgAlt="Question diagram"
           imgStyle={{ maxWidth: "100%", borderRadius: 8, marginTop: 12, marginBottom: 4 }}
           renderParagraph={(segment, key) => (
+            // Regular weight: a whole passage or DILR set in semibold is hard to read for 40 minutes.
             <p
               key={key}
-              className="font-semibold"
-              style={{ fontSize: 15, lineHeight: 1.75, margin: 0, marginBottom: 8, color: "var(--ink)" }}
+              style={{ fontSize: 16, lineHeight: 1.7, margin: 0, marginBottom: 8, color: "var(--ink)" }}
             >
               <MathText text={segment} />
             </p>

@@ -1,13 +1,16 @@
-// ResultView — post-test result screen: overall score, time, the source papers, and per-section expandable breakdown
+// ResultView — post-test result screen: overall score, time, the source papers, and a row per section
 "use client";
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import type { DailyChallengeResult, DailyTest } from "../../../models/dailyChallenge";
 import SectionSummaryRow from "./SectionSummaryRow";
+import Header from "@/app/cat-prep/components/Header";
+import Footer from "@/app/cat-prep/components/Footer";
 import { trackEvent } from "@/app/components/analytics";
 import { formatDuration } from "@/lib/dateIST";
 import { DAILY_MARKS } from "@/constants/dailyChallenge";
+import { PROFILE_PATH } from "@/constants/routes";
 
 type Props = {
   result: DailyChallengeResult;
@@ -27,9 +30,9 @@ export default function ResultView({
   test,
   saveError,
   is_returning = false,
-  title = "Daily Challenge · Results",
+  title = "Today's daily challenge",
   backHref = "/cat-prep",
-  backLabel = "← Back to Roadmap",
+  backLabel = "Back to the syllabus",
   analyticsEvent = "daily_challenge_result_viewed",
   reviewHref,
   analysisHref,
@@ -49,92 +52,37 @@ export default function ResultView({
   }, [analyticsEvent]);
 
   return (
-    <div className="min-h-screen" style={{ background: "var(--paper)" }}>
-      {/* Sticky top bar */}
-      <div
-        style={{
-          background: "var(--invert-bg)",
-          height: 52,
-          display: "flex",
-          alignItems: "center",
-          padding: "0 24px",
-          position: "sticky",
-          top: 0,
-          zIndex: 40,
-        }}
-      >
-        <span className="font-semibold" style={{ fontSize: 15, color: "var(--invert-ink)" }}>
-          {title}
-        </span>
-      </div>
-
-      <div style={{ maxWidth: 680, margin: "0 auto", padding: "32px 16px 48px" }}>
-        {/* Score hero */}
-        <div
-          style={{
-            background: "var(--paper)",
-            border: "1.5px solid var(--rule)",
-            padding: "28px 24px",
-            textAlign: "center",
-            marginBottom: 20,
-          }}
-        >
-          <p className="ed-muted" style={{ fontSize: 12, marginBottom: 8 }}>
-            Total Score
-          </p>
-          <p
-            className="font-semibold"
-            style={{ fontSize: 44, lineHeight: 1, marginBottom: 4, color: "var(--ink)" }}
-          >
-            {result.score}
-            <span className="font-medium ed-muted" style={{ fontSize: 24 }}>
-              {" "}/ {result.totalMarks}
-            </span>
-          </p>
-          <p className="ed-muted" style={{ fontSize: 13, marginBottom: 16 }}>
-            {pct}% · {formatDuration(result.totalTimeSeconds)} total time
-          </p>
-          {test.source && (
-            <p className="ed-muted" style={{ fontSize: 12, marginTop: -8, marginBottom: 16 }}>
-              From {test.source}, scored the current CAT way: +{DAILY_MARKS.correct} / {DAILY_MARKS.wrongMcq}, TITA +{DAILY_MARKS.correct} / {DAILY_MARKS.wrongTita}
-            </p>
-          )}
-
-          {/* Quick stat pills */}
-          <div className="flex justify-center gap-3" style={{ flexWrap: "wrap" }}>
-            {result.sections.map((sec) => (
-              <div
-                key={sec.name}
-                style={{
-                  padding: "5px 14px",
-                  borderRadius: 100,
-                  background: "var(--paper-sunk)",
-                  fontSize: 12,
-                  fontWeight: 600,
-                  color: "var(--ink)",
-                }}
-              >
-                {sec.name}: {sec.score > 0 ? `+${sec.score}` : sec.score}
-              </div>
-            ))}
-          </div>
+    <div className="min-h-screen flex flex-col" style={{ background: "var(--paper)" }}>
+      <Header />
+      <header className="nk-head">
+        <div className="nk-head__inner">
+          <h1 className="display nk-head__title">{title}</h1>
+          <p className="nk-head__meta">Your result</p>
         </div>
+      </header>
+
+      <main className="nk-result">
+        <p className="nk-result__score">
+          <span className="nk-result__net">{result.score}</span>
+          <span className="nk-result__total"> / {result.totalMarks}</span>
+        </p>
+        <p className="nk-result__meta">
+          {pct}% of the marks, {formatDuration(result.totalTimeSeconds)} in all
+        </p>
+        {test.source && (
+          <p className="nk-result__note">
+            From {test.source}, scored the current CAT way: +{DAILY_MARKS.correct} / {DAILY_MARKS.wrongMcq}, TITA +{DAILY_MARKS.correct} / {DAILY_MARKS.wrongTita}
+          </p>
+        )}
 
         {saveError && (
-          <p className="text-xs mb-4 text-center" style={{ color: "var(--wrong-text)" }}>
+          <p className="ed-notice" data-state="wrong" role="alert">
             Could not save your result. Please note your score.
           </p>
         )}
 
-        {/* Per-section breakdown */}
-        <p
-          className="font-semibold"
-          style={{ fontSize: 13, marginBottom: 10, color: "var(--ink)" }}
-        >
-          Section Breakdown
-        </p>
-
-        <div className="flex flex-col gap-3" style={{ marginBottom: 20 }}>
+        <h2 className="nk-result__h2">By section</h2>
+        <ol className="nk-result__sections">
           {result.sections.map((secResult, i) => {
             const testSection = test.sections[i];
             if (!testSection) return null;
@@ -146,82 +94,33 @@ export default function ResultView({
               />
             );
           })}
-        </div>
+        </ol>
 
-        {analysisHref && (
-          <div style={{ textAlign: "center", marginBottom: 12 }}>
-            <Link
-              href={analysisHref}
-              className="font-medium w-full"
-              style={{
-                display: "block",
-                padding: "13px 32px",
-                background: "var(--accent)",
-                color: "var(--paper)",
-                fontSize: 14,
-                textDecoration: "none",
-              }}
-            >
-              See full analysis →
-            </Link>
+        {(analysisHref || reviewHref) && (
+          <div className="nk-result__actions">
+            {analysisHref && (
+              <Link href={analysisHref} className="ed-btn nk-btn-lg" data-weight="primary">
+                See the full analysis
+              </Link>
+            )}
+            {reviewHref && (
+              <Link
+                href={reviewHref}
+                className="ed-btn nk-btn-lg"
+                data-weight={analysisHref ? "secondary" : "primary"}
+              >
+                Review your answers
+              </Link>
+            )}
           </div>
         )}
 
-        {reviewHref && (
-          <div style={{ textAlign: "center", marginBottom: 28 }}>
-            <Link
-              href={reviewHref}
-              className="font-medium w-full"
-              style={{
-                display: "block",
-                padding: "13px 32px",
-                background: "var(--ink)",
-                color: "var(--paper)",
-                fontSize: 14,
-                textDecoration: "none",
-              }}
-            >
-              Review Answers →
-            </Link>
-          </div>
-        )}
-
-        <div
-          style={{
-            textAlign: "center",
-            marginBottom: 20,
-            padding: "12px 16px",
-            background: "var(--paper-sunk)",
-            border: "1px solid var(--rule)",
-            borderRadius: 12,
-          }}
-        >
-          <Link
-            href="/cat-prep/profile"
-            className="font-medium"
-            style={{ color: "var(--accent-text)", fontSize: 13.5, textDecoration: "none" }}
-          >
-            See this in your progress — open your profile →
-          </Link>
-        </div>
-
-        <div style={{ textAlign: "center" }}>
-          <Link
-            href={backHref}
-            className="font-medium"
-            style={{
-              display: "inline-block",
-              padding: "12px 32px",
-              background: reviewHref ? "var(--paper-sunk)" : "var(--ink)",
-              color: reviewHref ? "var(--ink)" : "var(--paper)",
-              fontSize: 14,
-              textDecoration: "none",
-            }}
-          >
-            {backLabel}
-          </Link>
-        </div>
-      </div>
+        <p className="nk-result__links">
+          <Link href={PROFILE_PATH}>See it on your profile</Link>
+          <Link href={backHref}>{backLabel}</Link>
+        </p>
+      </main>
+      <Footer />
     </div>
   );
 }

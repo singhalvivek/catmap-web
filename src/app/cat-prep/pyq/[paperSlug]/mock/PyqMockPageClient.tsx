@@ -135,9 +135,9 @@ export default function PyqMockPageClient({ test, paperSlug, paperLabel }: Props
         test={test}
         saveError={false}
         is_returning={true}
-        title={`${paperLabel} · Mock Results`}
+        title={paperLabel}
         backHref="/cat-prep/pyq"
-        backLabel="← Back to PYQs"
+        backLabel="Back to past papers"
         analyticsEvent="pyq_mock_result_viewed"
         analysisHref={`/cat-prep/pyq/${paperSlug}/analysis`}
         reviewHref={`/cat-prep/pyq/${paperSlug}/mock/review`}

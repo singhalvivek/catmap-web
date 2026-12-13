@@ -80,8 +80,7 @@ export default function QuestionReviewCard({ question, response, questionNumber 
         renderParagraph={(segment, key) => (
           <p
             key={key}
-            className="font-semibold"
-            style={{ fontSize: 15, lineHeight: 1.75, margin: "0 0 10px", color: "var(--ink)" }}
+            style={{ fontSize: 16, lineHeight: 1.7, margin: "0 0 10px", color: "var(--ink)" }}
           >
             <MathText text={segment} />
           </p>
