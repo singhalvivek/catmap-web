@@ -1,9 +1,8 @@
-// nodeMetadata — slug helpers, SEO title/description builders, and shared schema.org schema factories
+// nodeMetadata — slug helpers and SEO title/description builders for syllabus nodes
 import data from "../data.json";
 import descriptions from "../description.json";
 import type { Node } from "../models/node";
 import type { Description } from "../models/description";
-import { ENV } from "@/config/env";
 
 const allNodes = data as Node[];
 const allDescs = descriptions as Description[];
@@ -56,21 +55,4 @@ export function buildNodePageMeta(nodeId: number): NodePageMeta | null {
     : `Study ${node.title} for CAT on StudyNaksha. Curated resources and structured learning path — free.`;
 
   return { title, description };
-}
-
-export function buildLearningResourceSchema(
-  name: string,
-  description: string,
-  url: string
-): Record<string, unknown> {
-  return {
-    "@context": "https://schema.org",
-    "@type": "LearningResource",
-    name,
-    description,
-    url,
-    isAccessibleForFree: true,
-    inLanguage: "en-IN",
-    provider: { "@type": "Organization", name: "StudyNaksha", url: ENV.SITE_URL },
-  };
 }

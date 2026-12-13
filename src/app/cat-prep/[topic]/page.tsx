@@ -6,7 +6,7 @@ import descriptions from "../description.json";
 import faqs from "../faq.json";
 import { buildTree } from "../lib/buildTree";
 import { ALL_RESOURCES } from "../lib/allResources";
-import { findTopicBySlug, buildNodePageMeta, toSlug, buildLearningResourceSchema } from "../lib/nodeMetadata";
+import { findTopicBySlug, buildNodePageMeta, toSlug } from "../lib/nodeMetadata";
 import { Node } from "../models/node";
 import { Description } from "../models/description";
 import type { Faq as FaqType } from "../models/faq";
@@ -16,6 +16,7 @@ import NodeContent from "../components/NodeContent";
 import { JsonLd } from "@/app/components/JsonLd";
 import CitationAnchor from "@/app/components/CitationAnchor";
 import { buildTopicAnchor } from "@/lib/citationAnchor";
+import { buildBreadcrumbSchema, buildLearningResourceSchema, catPrepCrumbs } from "@/lib/structuredData";
 import { ENV } from "@/config/env";
 
 type Props = { params: Promise<{ topic: string }> };
@@ -54,15 +55,21 @@ export default async function TopicPage({ params }: Props) {
   const canonical = `${ENV.SITE_URL}/cat-prep/${toSlug(node.title)}`;
 
   const jsonLd = [
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "CAT Prep", item: `${ENV.SITE_URL}/cat-prep` },
-        { "@type": "ListItem", position: 2, name: node.title, item: canonical },
-      ],
-    },
-    ...(meta ? [buildLearningResourceSchema(meta.title, meta.description, canonical)] : []),
+    buildBreadcrumbSchema(ENV.SITE_URL, [
+      ...catPrepCrumbs(ENV.SITE_URL),
+      { name: node.title, url: canonical },
+    ]),
+    ...(meta
+      ? [
+          buildLearningResourceSchema({
+            siteUrl: ENV.SITE_URL,
+            name: meta.title,
+            description: meta.description,
+            url: canonical,
+            teaches: node.title,
+          }),
+        ]
+      : []),
   ];
 
   // A topic page opens no DetailsPanel — nothing here passes initialNode — so this is the
