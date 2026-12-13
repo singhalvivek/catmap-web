@@ -62,10 +62,10 @@ export default function Header() {
   };
 
   return (
-    <header className="site-header">
+    <header className="site-header site-header--app">
       <style>{`
-.hdr-user{ position:relative; }
-.hdr-trigger{ display:flex; align-items:center; gap:4px; background:none; border:0; font:inherit; cursor:pointer; color:var(--ink-soft); font-size:13px; font-weight:600; }
+.hdr-user{ position:relative; min-width:0; }
+.hdr-trigger{ display:flex; align-items:center; gap:4px; max-width:100%; min-width:0; background:none; border:0; font:inherit; cursor:pointer; color:var(--ink-soft); font-size:13px; font-weight:600; }
 .hdr-name{ max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .hdr-menu{ display:none; position:absolute; right:0; top:100%; padding-top:8px; z-index:60; }
 .hdr-user:hover .hdr-menu, .hdr-user.open .hdr-menu{ display:block; }
@@ -77,7 +77,7 @@ export default function Header() {
       <div className="ed-shell site-header__bar">
         <Wordmark size="sm" />
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 site-header__tools">
           <SiteLinks />
           <SiteMenu />
           <ThemeToggle />
@@ -109,9 +109,10 @@ export default function Header() {
               type="button"
               onClick={handleGoogleSignIn}
               disabled={loading}
+              aria-busy={loading}
               className="site-header__auth"
             >
-              {loading ? "Checking…" : "Sign in"}
+              Sign in
             </button>
           )}
         </div>
