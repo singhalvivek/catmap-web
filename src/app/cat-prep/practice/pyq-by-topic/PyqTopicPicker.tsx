@@ -4,15 +4,14 @@
 import { useState } from "react";
 import Form from "next/form";
 import type { PyqSection, PyqTopicCounts } from "@/app/cat-prep/models/pyq";
-import {
-  PYQ_TOPICS,
-  PYQ_TOPIC_SECTIONS,
-  PYQ_TOPIC_YEARS,
-  getPyqTopic,
-  type PyqTopic,
-} from "@/constants/pyqTopics";
+import { PYQ_TOPIC_SECTIONS, PYQ_TOPIC_YEARS, getPyqTopic } from "@/constants/pyqTopics";
 import { PYQ_TOPIC_PRACTICE } from "@/constants/routes";
-import { listYears, questionCountLabel } from "@/lib/pyqTopicQuery";
+import {
+  listYears,
+  pyqTopicGroups,
+  questionCountLabel,
+  topicCountForYears,
+} from "@/lib/pyqTopicQuery";
 import { trackEvent } from "@/app/components/analytics";
 import LineBullet from "@/app/components/LineBullet";
 import { subjectIdForSection } from "@/app/cat-prep/lib/sectionSubject";
@@ -24,24 +23,9 @@ const QUICK_PICKS = [
   { label: "Clear", years: [] },
 ];
 
-// Catalog order is kept, both for the groups and for the topics inside each.
-function groupsOf(section: PyqSection): [string, PyqTopic[]][] {
-  const groups = new Map<string, PyqTopic[]>();
-  for (const topic of PYQ_TOPICS) {
-    if (topic.section !== section) continue;
-    groups.set(topic.group, [...(groups.get(topic.group) ?? []), topic]);
-  }
-  return [...groups];
-}
-
 // The tab a topic lives under, or the first tab when nothing is picked yet.
 function sectionOf(topicSlug: string | null): PyqSection {
   return getPyqTopic(topicSlug ?? "")?.section ?? PYQ_TOPIC_SECTIONS[0].section;
-}
-
-function countFor(counts: PyqTopicCounts, slug: string, years: number[]): number {
-  const byYear = counts[slug] ?? {};
-  return years.reduce((sum, year) => sum + (byYear[year] ?? 0), 0);
 }
 
 export default function PyqTopicPicker({
@@ -62,7 +46,7 @@ export default function PyqTopicPicker({
   const [section, setSection] = useState(sectionOf(initialTopic));
   const topic = topicSlug ? getPyqTopic(topicSlug) : undefined;
 
-  const total = topic ? countFor(counts, topic.slug, years) : 0;
+  const total = topic ? topicCountForYears(counts, topic.slug, years) : 0;
   // With no year picked yet, a topic's count is over every offered year, so the chips
   // still say which topics are worth choosing.
   const countYears = years.length > 0 ? years : PYQ_TOPIC_YEARS;
@@ -148,12 +132,12 @@ export default function PyqTopicPicker({
             Quant is still submitted after a look at VARC. */}
         {PYQ_TOPIC_SECTIONS.map((s) => (
           <div key={s.section} hidden={s.section !== section}>
-            {groupsOf(s.section).map(([group, topics]) => (
+            {pyqTopicGroups(s.section).map(({ group, topics }) => (
               <div key={group} className="pyq-picker__group">
                 <p className="pyq-picker__group-name">{group}</p>
                 <div className="pyq-picker__chips">
                   {topics.map((t) => {
-                    const count = countFor(counts, t.slug, countYears);
+                    const count = topicCountForYears(counts, t.slug, countYears);
                     const checked = t.slug === topicSlug;
                     return (
                       <label
