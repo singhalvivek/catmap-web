@@ -7,14 +7,12 @@ import type {
 import type { ProfileErrors } from "@/lib/userProfileInput";
 import type { ConsentSource } from "@/constants/userProfile";
 import { ME_PROFILE_API_PATH } from "@/constants/routes";
+import { bearerHeader } from "./authedFetch";
 
 const HTTP_CONFLICT = 409;
 
 async function authHeaders(user: User): Promise<HeadersInit> {
-  return {
-    Authorization: `Bearer ${await user.getIdToken()}`,
-    "Content-Type": "application/json",
-  };
+  return { ...(await bearerHeader(user)), "Content-Type": "application/json" };
 }
 
 export async function fetchMyProfile(user: User): Promise<ProfileView> {

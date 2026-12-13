@@ -1,12 +1,12 @@
-// trend — GET /api/pyq/mock/trend?uid= returns the user's mock history as a trend
+// trend — GET /api/pyq/mock/trend returns the signed-in user's mock history as a trend
 import { NextRequest, NextResponse } from "next/server";
+import { requireUser } from "@/lib/requireUser";
 import { fetchUserMockTrend } from "@/lib/pyqQueries";
 
 export async function GET(request: NextRequest) {
-  const uid = request.nextUrl.searchParams.get("uid");
-  if (!uid) {
-    return NextResponse.json({ error: "Missing required param: uid" }, { status: 400 });
-  }
+  const auth = await requireUser(request);
+  if ("response" in auth) return auth.response;
+  const { uid } = auth.user;
 
   try {
     return NextResponse.json(await fetchUserMockTrend(uid));

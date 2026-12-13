@@ -38,6 +38,13 @@ See [README.md](./README.md) for the workflow and [instructions.md](./instructio
 
 ---
 
+## Security
+| ID | Status | Spec | Notes |
+|----|--------|------|-------|
+| SEC001 | ✅ | [SEC001-authenticated-user-routes.md](./SEC001-authenticated-user-routes.md) | The nine user-scoped API routes (PYQ progress, mock trend, result, analysis and submit; daily-challenge result and submit; Daily Dose streak; profile activity) took the uid from the query string or body, so anyone who knew a uid could read or write that user's data. They now use the ID token through `requireUser`, the browser sends it through `authedFetch`, and `userRoutesAuth.test.ts` fails for any route that is neither authenticated nor on a public allowlist. Open follow-ups: Firestore security rules (in the Firebase console), a negative cache for failed Google key fetches, no token revocation check |
+
+---
+
 ## Content
 | ID | Status | Spec | Notes |
 |----|--------|------|-------|

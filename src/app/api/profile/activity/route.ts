@@ -1,12 +1,12 @@
-// activity — GET /api/profile/activity?uid= returns the user's Mongo-tracked activity for the dashboard
+// activity — GET /api/profile/activity returns the signed-in user's Mongo-tracked activity for the dashboard
 import { NextRequest, NextResponse } from "next/server";
+import { requireUser } from "@/lib/requireUser";
 import { fetchProfileActivity } from "@/lib/profileActivity";
 
 export async function GET(request: NextRequest) {
-  const uid = request.nextUrl.searchParams.get("uid");
-  if (!uid) {
-    return NextResponse.json({ error: "Missing required param: uid" }, { status: 400 });
-  }
+  const auth = await requireUser(request);
+  if ("response" in auth) return auth.response;
+  const { uid } = auth.user;
 
   try {
     return NextResponse.json(await fetchProfileActivity(uid));

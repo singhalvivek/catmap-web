@@ -3,18 +3,18 @@ import { timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { requiredServerEnv } from "@/config/requireEnv";
 import { getDb } from "@/lib/mongodb";
+import { BEARER_PREFIX } from "@/constants/auth";
 import { syncInactiveSegment } from "../../../../../../scripts/lib/inactiveSync.mjs";
 
 // A handful of paced Resend calls per changed member; enough for a list in the hundreds.
 export const maxDuration = 60;
 
-const BEARER = "Bearer ";
 const MIN_DAYS = 1;
 const MAX_DAYS = 365;
 
 function authorised(header: string | null): boolean {
-  if (!header?.startsWith(BEARER)) return false;
-  const given = Buffer.from(header.slice(BEARER.length));
+  if (!header?.startsWith(BEARER_PREFIX)) return false;
+  const given = Buffer.from(header.slice(BEARER_PREFIX.length));
   const expected = Buffer.from(requiredServerEnv("ADMIN_SYNC_SECRET"));
   return given.length === expected.length && timingSafeEqual(given, expected);
 }
