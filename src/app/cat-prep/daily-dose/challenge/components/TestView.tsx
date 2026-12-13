@@ -11,6 +11,8 @@ import type {
 } from "../../../models/dailyChallenge";
 import { useDailyChallengeTest, type TestHook } from "../lib/useDailyChallengeTest";
 import { saveDailyChallengeDraft, clearDailyChallengeDraft, saveResultLocally } from "../../../lib/dailyChallengeStore";
+import { authedFetch } from "../../../lib/authedFetch";
+import { DAILY_CHALLENGE_RESULT_API_PATH, SUBMIT_ATTEMPT_API_PATH } from "@/constants/routes";
 import { trackEvent } from "@/app/components/analytics";
 import SectionHeader from "./SectionHeader";
 import QuestionPalette from "./QuestionPalette";
@@ -118,16 +120,14 @@ export default function TestView({ test, date, uid, initialState }: Props) {
       setSaveError(false);
       try {
         const { timings, totalTimeSeconds } = collectTimingRef.current!();
-        const res = await fetch("/api/submit-attempt", {
+        const res = await authedFetch(SUBMIT_ATTEMPT_API_PATH, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ date, uid, responses: responsesRef.current, timings, totalTimeSeconds }),
+          body: JSON.stringify({ date, responses: responsesRef.current, timings, totalTimeSeconds }),
         });
 
         if (res.status === 409) {
-          const stored = await fetch(
-            `/api/daily-challenge-result?uid=${encodeURIComponent(uid)}&date=${encodeURIComponent(date)}`
-          );
+          const stored = await authedFetch(`${DAILY_CHALLENGE_RESULT_API_PATH}?date=${encodeURIComponent(date)}`);
           if (stored.ok) {
             const data = (await stored.json()) as SerializedDailyChallengeResult;
             const computed: DailyChallengeResult = { ...data, completedAt: new Date(data.completedAt) };

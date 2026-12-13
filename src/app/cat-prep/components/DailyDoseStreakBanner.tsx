@@ -4,6 +4,8 @@
 import { useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import { DAILY_DOSE_STREAK_API_PATH } from "@/constants/routes";
+import { authedFetch } from "@/app/cat-prep/lib/authedFetch";
 
 type StreakData = {
   streak: number;
@@ -50,7 +52,8 @@ export default function DailyDoseStreakBanner() {
         return;
       }
       try {
-        const res = await fetch(`/api/daily-dose/streak?uid=${encodeURIComponent(user.uid)}`);
+        const res = await authedFetch(DAILY_DOSE_STREAK_API_PATH);
+        if (!res.ok) throw new Error(`GET ${DAILY_DOSE_STREAK_API_PATH} ${res.status}`);
         const data = (await res.json()) as StreakData;
         setState({ status: "ready", data });
       } catch {

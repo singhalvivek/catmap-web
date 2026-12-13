@@ -30,3 +30,16 @@ export const PROFILE_PATH = "/cat-prep/profile";
 
 /** The signed-in user's profile details and consents (GET, PUT). */
 export const ME_PROFILE_API_PATH = "/api/me/profile";
+
+/** The signed-in user's own data. Each is called with their ID token, and none takes a uid. */
+const PYQ_API_BASE = "/api/pyq";
+export const PYQ_PROGRESS_API_PATH = `${PYQ_API_BASE}/progress`;
+export const PYQ_MOCK_TREND_API_PATH = `${PYQ_API_BASE}/mock/trend`;
+export const PROFILE_ACTIVITY_API_PATH = "/api/profile/activity";
+export const DAILY_DOSE_STREAK_API_PATH = "/api/daily-dose/streak";
+export const SUBMIT_ATTEMPT_API_PATH = "/api/submit-attempt";
+export const DAILY_CHALLENGE_RESULT_API_PATH = "/api/daily-challenge-result";
+
+/** The per-paper mock-test routes of one past paper. */
+export const pyqPaperApiPath = (paperSlug: string, action: "result" | "submit" | "analysis") =>
+  `${PYQ_API_BASE}/${encodeURIComponent(paperSlug)}/${action}`;

@@ -12,6 +12,8 @@ const FALLBACK_KEY_TTL_MS = 60 * 60 * 1000;
 const MIN_REFETCH_INTERVAL_MS = 60 * 1000;
 /** Firebase uids are at most 128 characters. */
 const MAX_UID_LENGTH = 128;
+/** Every user route waits on this fetch, so a hung Google response must not hold them all. */
+const JWKS_FETCH_TIMEOUT_MS = 5000;
 
 export type VerifiedUser = {
   uid: string;
@@ -48,7 +50,7 @@ function maxAgeMs(cacheControl: string | null): number {
 }
 
 async function fetchKeys(): Promise<KeyCache> {
-  const res = await fetch(JWKS_URL);
+  const res = await fetch(JWKS_URL, { signal: AbortSignal.timeout(JWKS_FETCH_TIMEOUT_MS) });
   if (!res.ok) throw new Error(`JWKS fetch failed: ${res.status}`);
   const { keys } = (await res.json()) as { keys: Jwk[] };
   const imported = new Map<string, CryptoKey>();

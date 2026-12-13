@@ -4,6 +4,7 @@ import type {
   DailyChallengeResult,
   SerializedDailyChallengeResult,
 } from "../models/dailyChallenge";
+import { authedFetch } from "./authedFetch";
 
 // Keys are scoped by uid: localStorage is per-browser, not per-account, so an
 // unscoped key hands the previous signed-in user's draft or result to the next
@@ -60,7 +61,7 @@ function readLocalResult(keyPrefix: string, uid: string, id: string): DailyChall
 
 /**
  * Returns the stored result for a given test id. Checks localStorage first;
- * falls back to `fetchUrl` (a fully-built API URL) for cross-device scenarios.
+ * falls back to `fetchUrl` (a fully-built API URL, called with the signed-in user's token) for cross-device scenarios.
  */
 export async function getStoredResult(
   keyPrefix: string,
@@ -73,7 +74,7 @@ export async function getStoredResult(
   if (local) return local;
 
   try {
-    const res = await fetch(fetchUrl);
+    const res = await authedFetch(fetchUrl);
     if (!res.ok) return null;
     const data = (await res.json()) as SerializedDailyChallengeResult | null;
     if (!data) return null;

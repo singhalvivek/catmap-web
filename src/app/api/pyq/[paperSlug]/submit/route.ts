@@ -1,9 +1,9 @@
-// submit — POST /api/pyq/[paperSlug]/submit grades mock-test answers server-side and saves the attempt
+// submit — POST /api/pyq/[paperSlug]/submit grades the signed-in user's mock-test answers server-side and saves the attempt
 import { NextRequest, NextResponse } from "next/server";
+import { requireUser } from "@/lib/requireUser";
 import { gradeAndSavePyqMockAttempt, DuplicatePyqAttemptError } from "@/lib/pyqQueries";
 
 type RequestBody = {
-  uid: string;
   responses: Record<string, number | null>;
   timings: Record<string, number>;
   totalTimeSeconds: number;
@@ -13,6 +13,9 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ paperSlug: string }> }
 ) {
+  const auth = await requireUser(request);
+  if ("response" in auth) return auth.response;
+  const { uid } = auth.user;
   const { paperSlug } = await params;
 
   let body: RequestBody;
@@ -22,8 +25,8 @@ export async function POST(
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
 
-  const { uid, responses, timings, totalTimeSeconds } = body;
-  if (!uid || typeof responses !== "object" || typeof totalTimeSeconds !== "number") {
+  const { responses, timings, totalTimeSeconds } = body;
+  if (typeof responses !== "object" || typeof totalTimeSeconds !== "number") {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
   }
 

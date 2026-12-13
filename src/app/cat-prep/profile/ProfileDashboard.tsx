@@ -8,6 +8,8 @@ import Link from "next/link";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { collection, getDocs } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
+import { PROFILE_ACTIVITY_API_PATH, PYQ_MOCK_TREND_API_PATH } from "@/constants/routes";
+import { authedFetch } from "@/app/cat-prep/lib/authedFetch";
 import { getAllProgressStatuses } from "@/app/cat-prep/lib/progressStore";
 import { ProgressStatus } from "@/app/cat-prep/models/progress";
 import Header from "@/app/cat-prep/components/Header";
@@ -48,8 +50,8 @@ export default function ProfileDashboard({ sections }: { sections: Node[] }) {
       setUser(u);
       try {
         const [actRes, trendRes, progressById, practiceSnap] = await Promise.all([
-          fetch(`/api/profile/activity?uid=${encodeURIComponent(u.uid)}`),
-          fetch(`/api/pyq/mock/trend?uid=${encodeURIComponent(u.uid)}`),
+          authedFetch(PROFILE_ACTIVITY_API_PATH),
+          authedFetch(PYQ_MOCK_TREND_API_PATH),
           getAllProgressStatuses(u.uid).catch(() => ({})),
           getDocs(collection(db, "users", u.uid, "practiceProgress")).catch(() => null),
         ]);

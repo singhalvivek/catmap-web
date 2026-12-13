@@ -1,5 +1,6 @@
 // dailyChallengeStore — Daily Challenge-specific wrapper around the shared sectionedTestStore (key prefix "dc")
 import type { DailyChallengeDraft, DailyChallengeResult } from "../models/dailyChallenge";
+import { DAILY_CHALLENGE_RESULT_API_PATH } from "@/constants/routes";
 import * as store from "./sectionedTestStore";
 
 const PREFIX = "dc";
@@ -20,7 +21,7 @@ export async function getDailyChallengeResult(
     PREFIX,
     uid,
     date,
-    `/api/daily-challenge-result?uid=${encodeURIComponent(uid)}&date=${encodeURIComponent(date)}`
+    `${DAILY_CHALLENGE_RESULT_API_PATH}?date=${encodeURIComponent(date)}`
   );
 }
 

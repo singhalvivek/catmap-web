@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { PYQ_PAPERS } from "@/constants/pyqPapers";
+import { PYQ_PROGRESS_API_PATH } from "@/constants/routes";
+import { authedFetch } from "./authedFetch";
 import { loadLocalProgress } from "./practiceProgressStore";
 
 // 20 official CAT questions is treated as sufficient hands-on exposure to the real format.
@@ -36,7 +38,7 @@ export function usePyqSolvedSummary(enabled = true): PyqSolvedSummary {
       let mockCounts: Record<string, number> = {};
       if (uid) {
         try {
-          const res = await fetch(`/api/pyq/progress?uid=${encodeURIComponent(uid)}`);
+          const res = await authedFetch(PYQ_PROGRESS_API_PATH);
           if (res.ok) mockCounts = await res.json();
         } catch {
           // network/API failure — fall back to the browse-only count

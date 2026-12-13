@@ -1,13 +1,16 @@
-// daily-challenge-result — GET /api/daily-challenge-result?uid=&date=; returns stored result or null
+// daily-challenge-result — GET /api/daily-challenge-result?date=; returns the signed-in user's stored result or null
 import { NextRequest, NextResponse } from "next/server";
+import { requireUser } from "@/lib/requireUser";
 import { getStoredResult } from "@/lib/dailyQuizQueries";
 
 export async function GET(request: NextRequest) {
-  const uid = request.nextUrl.searchParams.get("uid");
+  const auth = await requireUser(request);
+  if ("response" in auth) return auth.response;
+  const { uid } = auth.user;
   const date = request.nextUrl.searchParams.get("date");
 
-  if (!uid || !date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-    return NextResponse.json({ error: "Missing or invalid uid/date" }, { status: 400 });
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return NextResponse.json({ error: "Missing or invalid date" }, { status: 400 });
   }
 
   try {
