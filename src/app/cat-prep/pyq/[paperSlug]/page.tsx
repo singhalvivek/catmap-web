@@ -6,6 +6,8 @@ import { fetchPyqPaperSolutions } from "@/lib/pyqQueries";
 import { PYQ_PAPERS, pyqPaperLabel, pyqPaperSearchName } from "@/constants/pyqPapers";
 import { ENV } from "@/config/env";
 import Header from "@/app/cat-prep/components/Header";
+import CitationAnchor from "@/app/components/CitationAnchor";
+import { buildPyqAnchor } from "@/lib/citationAnchor";
 import PyqPaperReader from "./PyqPaperReader";
 
 type Props = { params: Promise<{ paperSlug: string }> };
@@ -68,6 +70,13 @@ export default async function PyqPaperPage({ params }: Props) {
           </div>
         </div>
       </header>
+
+      <CitationAnchor
+        content={buildPyqAnchor({
+          searchName: pyqPaperSearchName(paper),
+          sections: paper.sections.map((s) => ({ name: s.name, questionCount: s.questions.length })),
+        })}
+      />
 
       <div className="nk-pp-reader">
         <PyqPaperReader paper={paper} />
