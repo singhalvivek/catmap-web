@@ -12,6 +12,8 @@ import type { Faq as FaqType } from "../models/faq";
 
 import { ProgressProvider } from "../lib/ProgressContext";
 import RoadmapContent from "../components/RoadmapContent";
+import { ENV } from "@/config/env";
+import { DAILY_DOSE_PATH } from "@/constants/routes";
 
 const TITLE = "Daily Dose — Daily Challenge";
 const DESCRIPTION =
@@ -20,6 +22,7 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
+  alternates: { canonical: `${ENV.SITE_URL}${DAILY_DOSE_PATH}` },
   openGraph: { title: TITLE, description: DESCRIPTION },
   twitter: { title: TITLE, description: DESCRIPTION },
 };
