@@ -450,3 +450,140 @@
   border-radius: 4px;
   cursor: default;
 }
+
+/* =========================================== */
+/* Result screen (PYQ mock and daily challenge) */
+/* =========================================== */
+
+.nk-result {
+  flex: 1;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 40px 16px 96px;
+}
+@media (min-width: 768px) {
+  .nk-result {
+    padding: 48px 32px 96px;
+  }
+}
+.nk-result__score {
+  margin: 0;
+  line-height: 1;
+}
+.nk-result__net {
+  font-size: clamp(56px, 8vw, 88px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.nk-result__total {
+  font-size: 24px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.nk-result__meta {
+  margin: 16px 0 0;
+  font-size: 16px;
+  color: var(--ink-soft);
+}
+.nk-result__note {
+  margin: 8px 0 0;
+  max-width: 64ch;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-faint);
+}
+.nk-result .ed-notice {
+  margin-top: 24px;
+}
+.nk-result__h2 {
+  margin: 48px 0 0;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--ink);
+  font-size: 18px;
+  font-weight: 600;
+}
+.nk-result__sections {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nk-result__row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.nk-result__name {
+  font-size: 14px;
+  font-weight: 600;
+}
+.nk-result__counts {
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.nk-result__marks {
+  font-family: var(--nk-mono);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  color: var(--inert-text);
+}
+.nk-result__marks[data-tone="correct"] {
+  color: var(--correct-text);
+}
+.nk-result__marks[data-tone="wrong"] {
+  color: var(--wrong-text);
+}
+.nk-result__of {
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+.nk-result__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 40px;
+}
+.nk-result__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 24px 0 0;
+  font-size: 14px;
+}
+.nk-result__links a {
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule-hard);
+}
+.nk-result__links a:hover {
+  color: var(--ink);
+}
+@media (max-width: 599px) {
+  .nk-result__row {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "line marks"
+      "counts counts";
+    gap: 8px 16px;
+  }
+  .nk-result__line {
+    grid-area: line;
+  }
+  .nk-result__marks {
+    grid-area: marks;
+    text-align: right;
+  }
+  .nk-result__counts {
+    grid-area: counts;
+  }
+  .nk-result__actions .ed-btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
