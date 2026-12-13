@@ -76,6 +76,10 @@ export default function Header() {
 .hdr-item:hover{ background:var(--paper-sunk); }
 @media (max-width:480px){ .hdr-name{ max-width:92px; } }
 `}</style>
+      {/* The button keeps its "Sign in" label while auth is checked (so the bar never changes width); this says why it is unavailable. */}
+      <span role="status" className="ed-sr-only">
+        {loading ? "Checking sign-in…" : ""}
+      </span>
       <div className="ed-shell site-header__bar">
         <Wordmark size="sm" />
 
