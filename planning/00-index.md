@@ -27,6 +27,7 @@ See [README.md](./README.md) for the workflow and [instructions.md](./instructio
 | L1 | ✅ | [SEO-phase.md](./SEO-phase.md) | Per-page `generateMetadata` |
 | L2 | ✅ | [SEO-phase.md](./SEO-phase.md) | `robots.ts` + `sitemap.ts` |
 | L9 | ✅ | [SEO-phase.md](./SEO-phase.md) | `opengraph-image.tsx` per route |
+| SEO002 | 🔄 | [SEO002-llms-txt-robots.md](./SEO002-llms-txt-robots.md) | `robots.ts` names search and AI-citation bots (each group repeats the private-path disallows); static `public/llms.txt` maps the syllabus, 39 past papers and practice sets; test keeps its figures in step with the repo |
 
 ---
 
