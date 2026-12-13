@@ -13,7 +13,7 @@ Students ask answer engines things like "what comes before Quadratic Equations f
 
 ## Decisions
 
-1. **No invented numbers.** Overviews use only figures derived from repo data: position in the sequence, sibling titles, lesson-link count, paper and chapter totals. Weightage is measured, not estimated: `scripts/build-topic-weightage.mjs` counts, in the Mongo past-paper questions of the latest three exam years (2023–2025, 9 papers), how many carry each syllabus node's topic tags, and commits the result as `src/app/cat-prep/topicWeightage.json`. It covers 30 nodes (topics and subtopics with a clean one-to-one tag); Modern Maths, Critical Reasoning, Functions, Probability and the chart subtopics have no matching tag and get no figure. This adds a 5th FAQ ("How often does X appear in CAT?") to those nodes, so FAQs are 4, or 5 where a count exists. The answer states the count, the section total and that tags are a guide, not a forecast.
+1. **No invented numbers.** Overviews use only figures derived from repo data: position in the sequence, sibling titles, lesson-link count, paper and chapter totals. Weightage is measured, not estimated: a one-off count, run against the Mongo past-paper questions, of how many questions in the latest three exam years (2023–2025, 9 papers) carry each syllabus node's topic tags, kept as constants in `src/constants/topicWeightage.ts`; the counting script was not kept. A test fails when a newer exam year joins the archive, as the prompt to recount. It covers 30 nodes (topics and subtopics with a clean one-to-one tag); Modern Maths, Critical Reasoning, Functions, Probability and the chart subtopics have no matching tag and get no figure. This adds a 5th FAQ ("How often does X appear in CAT?") to those nodes, so FAQs are 4, or 5 where a count exists. The answer states the count, the section total and that tags are a guide, not a forecast.
 2. **Sign-in claims are corrected.** The suggested copy says the timed exam view works without an account and that lesson completion is saved by optional sign-in. In the code, the mock is gated behind sign-in (G001 kept that on purpose) and `updateProgress` returns `false` when signed out. Copy says: reading lessons, practice questions and past papers needs no account; saving subtopic completion and taking the timed mock need Google sign-in.
 3. **Prerequisite = the site's own order.** "Study it after X" is stated as "follows X in the StudyNaksha sequence" (from `order_index`), not as an academic prerequisite.
 4. **One builder, one renderer.** Visible text and JSON-LD come from the same object, so they cannot drift.
@@ -38,7 +38,7 @@ Students ask answer engines things like "what comes before Quadratic Equations f
 - `src/app/cat-prep/pyq/[paperSlug]/page.tsx`
 - `src/app/naksha-guide.css`
 - `src/__tests__/citationAnchor.test.ts` (new)
-- `scripts/build-topic-weightage.mjs` (new), `src/app/cat-prep/topicWeightage.json` (new, generated)
+- `src/constants/topicWeightage.ts` (new)
 - `planning/00-index.md`
 
 ## Acceptance criteria

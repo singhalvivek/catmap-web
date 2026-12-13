@@ -1,13 +1,13 @@
 // citationAnchor — answer-first overview and FAQ copy for topic, subtopic and past-paper pages, built only from repo data
 import data from "@/app/cat-prep/data.json";
 import descriptions from "@/app/cat-prep/description.json";
-import weightage from "@/app/cat-prep/topicWeightage.json";
 import type { Node } from "@/app/cat-prep/models/node";
 import type { Description } from "@/app/cat-prep/models/description";
 import { ALL_RESOURCES } from "@/app/cat-prep/lib/allResources";
 import { toSlug } from "@/app/cat-prep/lib/nodeMetadata";
 import { HOME_COUNTS, PYQ_YEAR_RANGE } from "@/app/lib/homeCounts";
 import { PYQ_YEARS_COVERED } from "@/constants/pyqPapers";
+import { NODE_WEIGHTAGE, SECTION_QUESTIONS, WEIGHTAGE_PAPERS, WEIGHTAGE_YEARS } from "@/constants/topicWeightage";
 import { LEARN_INDEX, PRACTICE_INDEX, PYQ_INDEX } from "@/constants/routes";
 
 export const OVERVIEW_MIN_WORDS = 40;
@@ -28,15 +28,6 @@ export type PyqAnchorInput = {
   sections: { name: string; questionCount: number }[];
 };
 
-type NodeWeightage = { section: string; label?: string; tags: string[]; questions: number };
-type WeightageSnapshot = {
-  years: number[];
-  papers: number;
-  sectionQuestions: Record<string, number>;
-  nodes: Record<string, NodeWeightage>;
-};
-
-const WEIGHTAGE = weightage as WeightageSnapshot;
 const SECTION_LABEL: Record<string, string> = { QA: "Quant", DILR: "DILR", VARC: "VARC" };
 
 const NODES = data as Node[];
@@ -86,13 +77,13 @@ function lessonLinkCount(nodeIds: number[]): number {
 // How many of the last three exam years' questions carried this node's topic tags, or null
 // where no tag lines up with the node.
 function weightageFaq(node: Node): AnchorFaq | null {
-  const w = WEIGHTAGE.nodes[node.id];
+  const w = NODE_WEIGHTAGE[node.id];
   if (!w) return null;
   const name = w.label ?? node.title;
-  const total = WEIGHTAGE.sectionQuestions[w.section];
+  const total = SECTION_QUESTIONS[w.section];
   const section = SECTION_LABEL[w.section];
-  const perPaper = w.questions / WEIGHTAGE.papers;
-  const range = `${WEIGHTAGE.years[0]} to ${WEIGHTAGE.years[WEIGHTAGE.years.length - 1]}`;
+  const perPaper = w.questions / WEIGHTAGE_PAPERS;
+  const range = `${WEIGHTAGE_YEARS[0]} to ${WEIGHTAGE_YEARS[WEIGHTAGE_YEARS.length - 1]}`;
   const rate = perPaper < 0.5 ? "fewer than one a paper" : `about ${Math.round(perPaper)} a paper`;
   const result =
     w.questions === 0
@@ -100,7 +91,7 @@ function weightageFaq(node: Node): AnchorFaq | null {
       : `${w.questions} of the ${total} ${section} questions were tagged ${name}, ${rate}`;
   return {
     question: `How often does ${node.title} appear in CAT?`,
-    answer: `Across the ${WEIGHTAGE.papers} CAT papers from ${range}, ${result}. Tags follow the topic labels on the source papers and each paper is a different question set, so read this as a guide, not a forecast.`,
+    answer: `Across the ${WEIGHTAGE_PAPERS} CAT papers from ${range}, ${result}. Tags follow the topic labels on the source papers and each paper is a different question set, so read this as a guide, not a forecast.`,
   };
 }
 
