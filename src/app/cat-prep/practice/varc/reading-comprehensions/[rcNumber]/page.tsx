@@ -7,7 +7,7 @@ import { fetchRcPassage } from "@/lib/practiceQueries";
 import { getDb } from "@/lib/mongodb";
 import { JsonLd } from "@/app/components/JsonLd";
 import { ENV } from "@/config/env";
-import { buildLearningResourceSchema } from "@/app/cat-prep/lib/nodeMetadata";
+import { buildBreadcrumbSchema, buildLearningResourceSchema, buildQuizSchema, practiceCrumbs } from "@/lib/structuredData";
 import RcPlayer from "./RcPlayer";
 import PracticeHead from "@/app/cat-prep/practice/PracticeHead";
 import { VARC_NODE_ID } from "@/app/cat-prep/practice/sectionNodes";
@@ -42,22 +42,20 @@ export default async function RcPage({ params }: Props) {
   if (!passage) notFound();
 
   const pageUrl = `${ENV.SITE_URL}/cat-prep/practice/varc/reading-comprehensions/${rcNumber}`;
+  const schemaPage = {
+    siteUrl: ENV.SITE_URL,
+    name: `Reading Comprehension ${rcNumber} — VARC Practice`,
+    description: `Practise CAT Reading Comprehension passage ${rcNumber}. Timed RC practice with detailed solutions — free on StudyNaksha.`,
+    url: pageUrl,
+    teaches: "Reading Comprehension",
+  };
   const jsonLd = [
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "CAT Prep", item: `${ENV.SITE_URL}/cat-prep` },
-        { "@type": "ListItem", position: 2, name: "VARC Practice", item: `${ENV.SITE_URL}/cat-prep/practice/varc` },
-        { "@type": "ListItem", position: 3, name: "Reading Comprehensions", item: `${ENV.SITE_URL}/cat-prep/practice/varc/reading-comprehensions` },
-        { "@type": "ListItem", position: 4, name: `Passage ${rcNumber}`, item: pageUrl },
-      ],
-    },
-    buildLearningResourceSchema(
-      `Reading Comprehension ${rcNumber} — VARC Practice`,
-      `Practise CAT Reading Comprehension passage ${rcNumber}. Timed RC practice with detailed solutions — free on StudyNaksha.`,
-      pageUrl
-    ),
+    buildBreadcrumbSchema(ENV.SITE_URL, [
+      ...practiceCrumbs(ENV.SITE_URL),
+      { name: `Reading Comprehension: Passage ${rcNumber}`, url: pageUrl },
+    ]),
+    buildLearningResourceSchema(schemaPage),
+    buildQuizSchema({ ...schemaPage, numberOfQuestions: passage.questions.length }),
   ];
 
   return (
