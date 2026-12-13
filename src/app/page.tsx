@@ -12,6 +12,7 @@ import Footer from "@/app/cat-prep/components/Footer";
 import { JsonLd } from "@/app/components/JsonLd";
 import { HOME_COUNTS, PYQ_YEAR_RANGE } from "@/app/lib/homeCounts";
 import { HOME_FAQS } from "@/constants/homeFaqs";
+import { ENV } from "@/config/env";
 
 /**
  * Carried over from the previous home page so the GA4 funnel stays continuous across the
@@ -32,6 +33,7 @@ const DESCRIPTION = `A free, self-paced route through the CAT: the full syllabus
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
+  alternates: { canonical: ENV.SITE_URL },
   openGraph: { title: { absolute: TITLE }, description: DESCRIPTION },
   twitter: { title: { absolute: TITLE }, description: DESCRIPTION },
 };
