@@ -48,3 +48,37 @@ export const NODE_WEIGHTAGE: Record<number, NodeWeightage> = {
   60: { section: "VARC", questions: 21 }, // Para Summary
   63: { section: "VARC", questions: 18 }, // Para Odd One Out
 };
+
+/**
+ * The syllabus node each PYQ topic stands for, by PYQ topic slug, for the topics whose tags line up with one
+ * node in NODE_WEIGHTAGE. Topics left out (Modern Math, Functions, the chart topics, Selection with Conditions,
+ * Quant-based sets) have no node of their own and are linked to their practice selection instead.
+ */
+export const PYQ_TOPIC_NODE: Record<string, number> = {
+  algebra: 5,
+  arithmetic: 6,
+  "number-system": 7,
+  geometry: 8,
+  "linear-equations": 10,
+  "quadratic-equations": 11,
+  logarithms: 13,
+  percentages: 16,
+  "ratio-and-proportion": 17,
+  "profit-and-loss": 18,
+  interest: 19,
+  "mixtures-and-alligations": 20,
+  "time-and-work": 21,
+  "time-speed-distance": 22,
+  "coordinate-geometry": 32,
+  progressions: 35,
+  puzzles: 45,
+  arrangements: 41,
+  "games-and-tournaments": 43,
+  "routes-and-networks": 44,
+  tables: 46,
+  averages: 52,
+  "verbal-ability": 54,
+  "reading-comprehension": 55,
+  "para-summary": 60,
+  "odd-one-out": 63,
+};

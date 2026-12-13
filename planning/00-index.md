@@ -34,7 +34,7 @@ See [README.md](./README.md) for the workflow and [instructions.md](./instructio
 | SEO006 | ✅ | [SEO006-crawl-smoke-test.md](./SEO006-crawl-smoke-test.md) | `npm run smoke:crawl <url>` after each deploy: robots, llms.txt and sitemap return 200 on the host; one page of each kind returns 200 with no noindex, a self canonical, parseable JSON-LD and no banned Quiz keys |
 | SEO007 | ✅ | [SEO007-indexnow.md](./SEO007-indexnow.md) | IndexNow key file in `public/` (its only copy) and `npm run indexnow <url> [--dry-run]`, which posts every sitemap URL after checking the live key file. Run once after each production deploy |
 | SEO008 | ✅ | [SEO008-pyq-topic-index.md](./SEO008-pyq-topic-index.md) | `/cat-prep/practice/pyq-by-topic` server-renders a topic × year question-count table when no set is picked, so crawlers see topic-level PYQ coverage; shared helpers in `pyqTopicQuery.ts` |
-| SEO009 | ⬜ | [SEO009-weightage-guide.md](./SEO009-weightage-guide.md) | CAT syllabus and topic-wise weightage guide built from the PYQ counts; after SEO008. The score-vs-percentile guide is deferred (no sourced data) |
+| SEO009 | ✅ | [SEO009-weightage-guide.md](./SEO009-weightage-guide.md) | CAT syllabus and topic-wise weightage guide built from the PYQ counts; after SEO008. The score-vs-percentile guide is deferred (no sourced data) |
 
 ---
 

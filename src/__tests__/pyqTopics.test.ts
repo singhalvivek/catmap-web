@@ -2,6 +2,8 @@
 import { describe, it, expect } from "vitest";
 import { PYQ_TOPICS, PYQ_TOPIC_SECTIONS, PYQ_TOPIC_YEARS } from "../constants/pyqTopics";
 import { PYQ_LATEST_YEAR, PYQ_YEARS_COVERED } from "../constants/pyqPapers";
+import { NODE_WEIGHTAGE, PYQ_TOPIC_NODE, SECTION_QUESTIONS, WEIGHTAGE_YEARS } from "../constants/topicWeightage";
+import { syllabusNodeHref } from "../app/cat-prep/lib/nodeMetadata";
 import {
   buildPyqTopicFilter,
   countsByYear,
@@ -11,7 +13,10 @@ import {
   parsePyqTopicSelection,
   pyqTopicGroups,
   pyqTopicHref,
+  pyqSectionWeightage,
   pyqTopicYearTable,
+  pyqWeightageSections,
+  formatShare,
   questionCountLabel,
   topicCountForYears,
   topicPaperSizes,
@@ -286,5 +291,95 @@ describe("buildPyqTopicFilter", () => {
     const filter = buildPyqTopicFilter(topic("sentence-placement"), [2025]);
     expect(filter["topics.slug"].$nin).toEqual(["cat-para-summary-questions"]);
     expect(filter.type).toBe("mcq");
+  });
+});
+
+describe("pyqSectionWeightage", () => {
+  const counts = {
+    arithmetic: { 2025: 10, 2024: 12, 2023: 8, 2022: 30 },
+    algebra: { 2025: 15, 2024: 12, 2023: 10 },
+    percentages: { 2025: 2 },
+    geometry: { 2025: 5, 2024: 5, 2023: 5 },
+    puzzles: { 2025: 99 },
+  };
+  const rows = pyqSectionWeightage(counts, "QA", [2025, 2024, 2023], 100);
+
+  it("counts only the recent years and ranks by them, keeping catalog order on ties", () => {
+    expect(rows.slice(0, 4).map((r) => [r.topic.slug, r.recent])).toEqual([
+      ["algebra", 37],
+      ["arithmetic", 30],
+      ["geometry", 15],
+      ["percentages", 2],
+    ]);
+  });
+
+  it("gives each row its share of the section and every year of the table", () => {
+    const algebra = rows.find((r) => r.topic.slug === "algebra");
+    expect(algebra?.share).toBeCloseTo(0.37);
+    expect(algebra?.byYear.map((y) => y.year)).toEqual(PYQ_TOPIC_YEARS);
+  });
+
+  it("lists only the section's own topics, including those with no recent question", () => {
+    expect(rows.map((r) => r.topic.slug)).toEqual(
+      expect.arrayContaining(PYQ_TOPICS.filter((t) => t.section === "QA").map((t) => t.slug))
+    );
+    expect(rows).toHaveLength(PYQ_TOPICS.filter((t) => t.section === "QA").length);
+    expect(rows[rows.length - 1].recent).toBe(0);
+  });
+
+  it("breaks a tie in catalog order", () => {
+    const tied = pyqSectionWeightage({ algebra: { 2025: 4 }, arithmetic: { 2025: 4 } }, "QA", [2025], 10);
+    expect(tied.slice(0, 2).map((r) => r.topic.slug)).toEqual(["arithmetic", "algebra"]);
+  });
+
+  it("shares nothing when the section has no questions", () => {
+    expect(pyqSectionWeightage(counts, "QA", [2025], 0)[0].share).toBe(0);
+  });
+});
+
+describe("formatShare", () => {
+  it("shows one decimal place", () => {
+    expect(formatShare(0.3737)).toBe("37.4%");
+    expect(formatShare(0)).toBe("0.0%");
+  });
+});
+
+describe("pyqWeightageSections", () => {
+  const sections = pyqWeightageSections({});
+
+  it("takes each section's total from SECTION_QUESTIONS, in catalog order", () => {
+    expect(sections.map((s) => [s.section, s.questions])).toEqual(
+      PYQ_TOPIC_SECTIONS.map(({ section }) => [section, SECTION_QUESTIONS[section]])
+    );
+  });
+});
+
+describe("weightage shares", () => {
+  it("never exceed the section's questions when computed from NODE_WEIGHTAGE", () => {
+    const counts: Record<string, Record<number, number>> = {};
+    for (const [slug, nodeId] of Object.entries(PYQ_TOPIC_NODE)) {
+      counts[slug] = { [WEIGHTAGE_YEARS[0]]: NODE_WEIGHTAGE[nodeId].questions };
+    }
+    for (const { section } of PYQ_TOPIC_SECTIONS) {
+      const rows = pyqSectionWeightage(counts, section, WEIGHTAGE_YEARS, SECTION_QUESTIONS[section]);
+      for (const row of rows) expect(row.share).toBeLessThanOrEqual(1);
+    }
+  });
+});
+
+describe("PYQ_TOPIC_NODE", () => {
+  it.each(Object.entries(PYQ_TOPIC_NODE))("%s maps to a weighted node in its own section with a page", (slug, nodeId) => {
+    const t = topic(slug);
+    expect(NODE_WEIGHTAGE[nodeId]?.section).toBe(t.section);
+    expect(syllabusNodeHref(nodeId)).toMatch(/^\/cat-prep\/[a-z0-9-]+(\/[a-z0-9-]+)?$/);
+  });
+
+  it("maps no two topics to one node", () => {
+    const ids = Object.values(PYQ_TOPIC_NODE);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("uses the same recent window as the weightage counts", () => {
+    expect(WEIGHTAGE_YEARS.every((y) => PYQ_TOPIC_YEARS.includes(y))).toBe(true);
   });
 });

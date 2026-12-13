@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { describe, it, expect } from "vitest";
 import { ALLOW_ALL, CITATION_CRAWLERS, CRAWLER_DISALLOW, buildRobotsRules } from "../constants/crawlers";
 import { PYQ_PAPERS } from "../constants/pyqPapers";
+import { SYLLABUS_WEIGHTAGE_PATH } from "../constants/routes";
+import { WEIGHTAGE_YEARS } from "../constants/topicWeightage";
 import { PRACTICE_SUBJECTS } from "../constants/practiceChapters";
 import data from "../app/cat-prep/data.json";
 import resources from "../app/cat-prep/resources.json";
@@ -42,6 +44,12 @@ describe("public/llms.txt", () => {
     const chapters = PRACTICE_SUBJECTS.flatMap((s) => s.topics.flatMap((t) => t.chapters));
     const questions = chapters.reduce((sum, c) => sum + c.questionCount, 0);
     expect(llms).toContain(`${questions} practice questions across ${chapters.length} chapters`);
+  });
+
+  it("links the topic-wise weightage guide", () => {
+    const line = llms.split("\n").find((l) => l.includes(`(https://studynaksha.com${SYLLABUS_WEIGHTAGE_PATH})`));
+    expect(line).toBeDefined();
+    expect(line).toContain(`${WEIGHTAGE_YEARS[0]} to ${WEIGHTAGE_YEARS[WEIGHTAGE_YEARS.length - 1]} CAT papers`);
   });
 
   it("lists a subtopic count per topic that matches the syllabus", () => {

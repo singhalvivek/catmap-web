@@ -9,7 +9,7 @@ import { NODE_WEIGHTAGE, SECTION_QUESTIONS, WEIGHTAGE_PAPERS, WEIGHTAGE_YEARS } 
 vi.mock("../app/cat-prep/lib/nodeMetadata", () => ({
   toSlug: (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
 }));
-const { OVERVIEW_MAX_WORDS, OVERVIEW_MIN_WORDS, buildPyqAnchor, buildSubtopicAnchor, buildTopicAnchor, wordCount } =
+const { OVERVIEW_MAX_WORDS, OVERVIEW_MIN_WORDS, buildPyqAnchor, buildSubtopicAnchor, buildTopicAnchor, buildWeightageAnchor, wordCount } =
   await import("../lib/citationAnchor");
 
 const nodes = data as Node[];
@@ -85,5 +85,32 @@ describe("past-paper anchor", () => {
 
   it("never says the timed mock needs no account", () => {
     expect(a.overview).toContain("after signing in");
+  });
+});
+
+describe("weightage anchor", () => {
+  const sections = [
+    { label: "Quant", questions: SECTION_QUESTIONS.QA, topics: [{ name: "All Algebra", questions: 79 }, { name: "All Arithmetic", questions: 70 }, { name: "All Geometry", questions: 25 }] },
+    { label: "DILR", questions: SECTION_QUESTIONS.DILR, topics: [{ name: "Puzzles", questions: 35 }, { name: "Tables", questions: 28 }, { name: "Arrangements", questions: 18 }] },
+    { label: "VARC", questions: SECTION_QUESTIONS.VARC, topics: [{ name: "Reading Comprehension", questions: 144 }, { name: "All Verbal Ability", questions: 72 }, { name: "Para Summary", questions: 21 }] },
+  ];
+  const a = buildWeightageAnchor({ years: WEIGHTAGE_YEARS, papers: WEIGHTAGE_PAPERS, sections });
+
+  it("is in word range and states each section total from SECTION_QUESTIONS", () => {
+    const words = wordCount(a.overview);
+    expect(words).toBeGreaterThanOrEqual(OVERVIEW_MIN_WORDS);
+    expect(words).toBeLessThanOrEqual(OVERVIEW_MAX_WORDS);
+    expect(a.overview).toContain(`Quant had ${SECTION_QUESTIONS.QA} questions, DILR ${SECTION_QUESTIONS.DILR} and VARC ${SECTION_QUESTIONS.VARC}`);
+    expect(a.overview).toContain(`${WEIGHTAGE_PAPERS} CAT papers from ${WEIGHTAGE_YEARS[0]} to ${WEIGHTAGE_YEARS[2]}`);
+  });
+
+  it("names the heaviest topic of each section with its count", () => {
+    expect(a.overview).toContain("All Algebra (79) in Quant, Puzzles (35) in DILR and Reading Comprehension (144) in VARC");
+  });
+
+  it("has four FAQs, derives the per-paper rate and makes no prediction", () => {
+    expect(a.faqs).toHaveLength(4);
+    expect(a.faqs[2].answer).toContain(`about ${Math.round(144 / WEIGHTAGE_PAPERS)} a paper`);
+    expect(a.faqs[3].answer.startsWith("No.")).toBe(true);
   });
 });

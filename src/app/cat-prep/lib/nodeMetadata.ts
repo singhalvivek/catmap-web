@@ -3,6 +3,7 @@ import data from "../data.json";
 import descriptions from "../description.json";
 import type { Node } from "../models/node";
 import type { Description } from "../models/description";
+import { LEARN_INDEX } from "@/constants/routes";
 
 const allNodes = data as Node[];
 const allDescs = descriptions as Description[];
@@ -13,6 +14,16 @@ export function toSlug(title: string): string {
 
 export function findNodeById(id: number): Node | undefined {
   return allNodes.find((n) => n.id === id);
+}
+
+/** The page of a topic or subtopic node, or undefined for an id that is neither. */
+export function syllabusNodeHref(id: number): string | undefined {
+  const node = findNodeById(id);
+  if (!node) return undefined;
+  if (node.type === "TOPIC") return `${LEARN_INDEX}/${toSlug(node.title)}`;
+  if (node.type !== "SUBTOPIC" || node.parent_id === null) return undefined;
+  const parent = findNodeById(node.parent_id);
+  return parent ? `${LEARN_INDEX}/${toSlug(parent.title)}/${toSlug(node.title)}` : undefined;
 }
 
 export function findTopicBySlug(slug: string): Node | undefined {

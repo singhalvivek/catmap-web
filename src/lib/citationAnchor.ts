@@ -1,4 +1,4 @@
-// citationAnchor — answer-first overview and FAQ copy for topic, subtopic and past-paper pages, built only from repo data
+// citationAnchor — answer-first overview and FAQ copy for topic, subtopic, past-paper and weightage pages, built only from repo data
 import data from "@/app/cat-prep/data.json";
 import descriptions from "@/app/cat-prep/description.json";
 import type { Node } from "@/app/cat-prep/models/node";
@@ -8,7 +8,7 @@ import { toSlug } from "@/app/cat-prep/lib/nodeMetadata";
 import { HOME_COUNTS, PYQ_YEAR_RANGE } from "@/app/lib/homeCounts";
 import { PYQ_YEARS_COVERED } from "@/constants/pyqPapers";
 import { NODE_WEIGHTAGE, SECTION_QUESTIONS, WEIGHTAGE_PAPERS, WEIGHTAGE_YEARS } from "@/constants/topicWeightage";
-import { LEARN_INDEX, PRACTICE_INDEX, PYQ_INDEX } from "@/constants/routes";
+import { LEARN_INDEX, PRACTICE_INDEX, PYQ_INDEX, PYQ_TOPIC_PRACTICE } from "@/constants/routes";
 
 export const OVERVIEW_MIN_WORDS = 40;
 export const OVERVIEW_MAX_WORDS = 60;
@@ -26,6 +26,14 @@ export type CitationAnchorContent = {
 export type PyqAnchorInput = {
   searchName: string;
   sections: { name: string; questionCount: number }[];
+};
+
+export type WeightageAnchorInput = {
+  /** The exam years counted, oldest first. */
+  years: readonly number[];
+  papers: number;
+  /** Each section's questions in those years and its topics, most questions first. */
+  sections: { label: string; questions: number; topics: { name: string; questions: number }[] }[];
 };
 
 const SECTION_LABEL: Record<string, string> = { QA: "Quant", DILR: "DILR", VARC: "VARC" };
@@ -252,6 +260,54 @@ export function buildPyqAnchor({ searchName, sections }: PyqAnchorInput): Citati
       {
         question: `How do I use the ${searchName} paper alongside the syllabus?`,
         answer: `Mark the questions you missed, then open the matching topic in the syllabus and video lessons and drill it on the chapter practice questions (${PRACTICE_TOTALS}).`,
+      },
+    ],
+  };
+}
+
+const WEIGHTAGE_RUNNERS_UP = 2;
+
+// An "All X" topic holds the subtopics under it, so a ranking that lists one beside its own subtopic double-counts.
+function overlapNote(topics: { name: string }[]): string {
+  return topics.some((t) => t.name.startsWith("All ")) ? 'An "All" entry includes the subtopics under it, so some counts overlap.' : "";
+}
+
+export function buildWeightageAnchor({ years, papers, sections }: WeightageAnchorInput): CitationAnchorContent {
+  const range = `${years[0]} to ${years[years.length - 1]}`;
+  const span = `the ${papers} CAT papers from ${range}`;
+  const leaders = sections.map((s) => ({ ...s, top: s.topics[0] }));
+  const sizes = joinTitles(leaders.map((s, i) => (i === 0 ? `${s.label} had ${s.questions} questions` : `${s.label} ${s.questions}`)));
+  const tops = joinTitles(leaders.map((s) => `${s.top.name} (${s.top.questions}) in ${s.label}`));
+
+  const overview = `Across ${span}, ${sizes}. The most-tagged entry in each table was ${tops}. An "All" entry includes its subtopics, so entries overlap. Counts are a record, not a forecast.`;
+
+  const mostTagged = (s: (typeof leaders)[number]): AnchorFaq => {
+    const next = s.topics.slice(1, 1 + WEIGHTAGE_RUNNERS_UP).map((t) => `${t.name} (${t.questions})`);
+    return {
+      question: `Which ${s.label} topic has the most questions in CAT?`,
+      answer: [
+        `Across ${span}, the most-tagged ${s.label} entry was ${s.top.name}, on ${s.top.questions} of the ${s.questions} ${s.label} questions, followed by ${joinTitles(next)}.`,
+        overlapNote(s.topics.slice(0, 1 + WEIGHTAGE_RUNNERS_UP)),
+      ]
+        .filter(Boolean)
+        .join(" "),
+    };
+  };
+
+  const last = leaders[leaders.length - 1];
+  return {
+    heading: "CAT topic-wise weightage at a glance",
+    overview,
+    links: [SYLLABUS_LINK, { href: PYQ_TOPIC_PRACTICE, label: "Past-paper questions by topic" }, PYQ_LINK],
+    faqs: [
+      ...leaders.slice(0, 2).map(mostTagged),
+      {
+        question: `How many ${last.top.name} questions appear in a CAT paper?`,
+        answer: `${last.top.name} had ${last.top.questions} questions across ${span}, about ${Math.round(last.top.questions / papers)} a paper. Each paper is a different question set, so the number moves from year to year.`,
+      },
+      {
+        question: "Can I use topic weightage to predict the next CAT?",
+        answer: `No. These counts only record what past papers contained: questions tagged by topic in ${span}, with each slot counted. They show where practice time has gone, not what the next paper will ask.`,
       },
     ],
   };

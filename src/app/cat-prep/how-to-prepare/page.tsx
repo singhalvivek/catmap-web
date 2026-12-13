@@ -10,6 +10,7 @@ import { JsonLd } from "@/app/components/JsonLd";
 import LineBullet from "@/app/components/LineBullet";
 import { ENV } from "@/config/env";
 import { PYQ_PAPERS, PYQ_EARLIEST_YEAR, PYQ_LATEST_YEAR } from "@/constants/pyqPapers";
+import { SYLLABUS_WEIGHTAGE_PATH } from "@/constants/routes";
 import {
   COACHING_HONEST,
   GUIDE_FAQS,
@@ -211,6 +212,11 @@ export default function HowToPreparePage() {
                 );
               })}
             </ul>
+            <p className="nk-guide__note">
+              Want the numbers behind each section? See{" "}
+              <Link href={SYLLABUS_WEIGHTAGE_PATH}>how many questions each topic has had</Link> in the
+              past papers.
+            </p>
           </Station>
 
           <Station id="studynaksha">

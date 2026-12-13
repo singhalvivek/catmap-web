@@ -8,6 +8,7 @@ import {
   PYQ_TOPIC_PRACTICE,
   QUIZ_FORBIDDEN_KEYS,
   SAMPLE_KINDS,
+  SYLLABUS_WEIGHTAGE_PATH,
   canonicalHrefs,
   checkCanonical,
   headerHasNoindex,
@@ -28,12 +29,13 @@ const HOST = "example.com";
 
 describe("route mirrors", () => {
   it("match src/constants/routes.ts", () => {
-    expect({ LEARN_INDEX, PRACTICE_INDEX, PYQ_INDEX, PYQ_TOPIC_PRACTICE, DAILY_DOSE_PATH }).toEqual({
+    expect({ LEARN_INDEX, PRACTICE_INDEX, PYQ_INDEX, PYQ_TOPIC_PRACTICE, DAILY_DOSE_PATH, SYLLABUS_WEIGHTAGE_PATH }).toEqual({
       LEARN_INDEX: routes.LEARN_INDEX,
       PRACTICE_INDEX: routes.PRACTICE_INDEX,
       PYQ_INDEX: routes.PYQ_INDEX,
       PYQ_TOPIC_PRACTICE: routes.PYQ_TOPIC_PRACTICE,
       DAILY_DOSE_PATH: routes.DAILY_DOSE_PATH,
+      SYLLABUS_WEIGHTAGE_PATH: routes.SYLLABUS_WEIGHTAGE_PATH,
     });
   });
 });
@@ -67,6 +69,7 @@ describe("pickSamples", () => {
     `${ORIGIN}${LEARN_INDEX}/algebra/linear`,
     `${ORIGIN}${PRACTICE_INDEX}/quant/arith/averages`,
     `${ORIGIN}${PRACTICE_INDEX}/dilr/sets/1`,
+    `${ORIGIN}${SYLLABUS_WEIGHTAGE_PATH}`,
     `${ORIGIN}${PYQ_TOPIC_PRACTICE}`,
   ];
 
@@ -79,6 +82,7 @@ describe("pickSamples", () => {
       "past paper": `${ORIGIN}${PYQ_INDEX}/paper-1`,
       "practice chapter": `${ORIGIN}${PRACTICE_INDEX}/quant/arith/averages`,
       "pyq by topic": `${ORIGIN}${PYQ_TOPIC_PRACTICE}`,
+      "weightage guide": `${ORIGIN}${SYLLABUS_WEIGHTAGE_PATH}`,
     });
   });
 
