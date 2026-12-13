@@ -1,0 +1,67 @@
+// PyqTopicIndex — every past-paper topic as a table of its question count per exam year, each topic linking to its questions
+import Link from "next/link";
+import type { PyqTopicCounts } from "@/app/cat-prep/models/pyq";
+import { pyqTopicHref, pyqTopicYearTable } from "@/lib/pyqTopicQuery";
+import { subjectIdForSection } from "@/app/cat-prep/lib/sectionSubject";
+import LineBullet from "@/app/components/LineBullet";
+
+export default function PyqTopicIndex({ counts }: { counts: PyqTopicCounts }) {
+  const { years, sections } = pyqTopicYearTable(counts);
+  return (
+    <>
+      {sections.map(({ section, label, groups }) => {
+        const subjectId = subjectIdForSection(section);
+        const headingId = `pyq-topic-index-${section.toLowerCase()}`;
+        return (
+          <div key={section} className="np-topic-index__section">
+            <h3 id={headingId} className="np-topic-index__title">
+              {subjectId != null && <LineBullet subjectId={subjectId} size="sm" labelled={false} />}
+              {label}
+            </h3>
+            {/* Focusable so a keyboard can scroll the table sideways on a phone. */}
+            <div className="np-topic-index__scroll" role="region" aria-labelledby={headingId} tabIndex={0}>
+              <table className="np-topic-index__table" aria-labelledby={headingId}>
+                <thead>
+                  <tr>
+                    <th scope="col">Topic</th>
+                    <th scope="col">Total</th>
+                    {years.map((year) => (
+                      <th key={year} scope="col">
+                        {year}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                {groups.map(({ group, rows }) => (
+                  <tbody key={group}>
+                    <tr>
+                      <th scope="rowgroup" colSpan={years.length + 2} className="np-topic-index__group">
+                        <span className="np-topic-index__group-name">{group}</span>
+                      </th>
+                    </tr>
+                    {rows.map(({ topic, byYear, total }) => (
+                      <tr key={topic.slug}>
+                        <th scope="row">
+                          {/* Every topic is on one page, so prefetching them would be a request per topic. */}
+                          <Link href={pyqTopicHref(topic.slug, years)} prefetch={false}>
+                            {topic.name}
+                          </Link>
+                        </th>
+                        <td className="np-topic-index__total">{total}</td>
+                        {byYear.map(({ year, count }) => (
+                          <td key={year} data-state={count === 0 ? "inert" : undefined}>
+                            {count}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                ))}
+              </table>
+            </div>
+          </div>
+        );
+      })}
+    </>
+  );
+}
