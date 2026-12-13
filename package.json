@@ -12,7 +12,8 @@
     "check:content": "node scripts/check-content-links.mjs",
     "shot": "node scripts/screenshot.mjs",
     "contrast": "node scripts/contrast.mjs",
-    "email:inactive": "node scripts/email-inactive-segment.mjs"
+    "email:inactive": "node scripts/email-inactive-segment.mjs",
+    "smoke:crawl": "node scripts/smoke-crawl.mjs"
   },
   "dependencies": {
     "firebase": "^12.11.0",
