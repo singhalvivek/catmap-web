@@ -26,6 +26,21 @@
   .nk-surface {
     padding: 24px 16px 0;
   }
+  .nk .roadmap-hero__inner,
+  .nk .roadmap-navbar__inner {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+/* On desktop the hero, the mode row and the content take the masthead's 32px side padding,
+   so the logo, the title and the first column share one left edge. */
+@media (min-width: 768px) {
+  .nk .roadmap-hero__inner,
+  .nk .roadmap-navbar__inner,
+  .nk-surface {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
 }
 
 /* ---- Signage header ---- */

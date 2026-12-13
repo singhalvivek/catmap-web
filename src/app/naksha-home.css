@@ -19,6 +19,7 @@
   padding: 0 16px;
 }
 @media (min-width: 768px) {
+  .nk-home .ed-shell,
   .nk-home .nk-wrap {
     padding: 0 32px;
   }

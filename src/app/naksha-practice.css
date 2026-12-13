@@ -205,9 +205,12 @@
     gap: 4px 16px;
     padding: 8px 0;
   }
+  /* Indent with padding, not margin: a 100% basis plus a margin ran 40px off the screen. */
   .np-topic__meta {
     flex-basis: 100%;
-    margin-left: 40px;
+    margin-left: 0;
+    padding-left: 40px;
+    box-sizing: border-box;
   }
   .np-stop {
     grid-template-columns: minmax(0, 1fr) auto;

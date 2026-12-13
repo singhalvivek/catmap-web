@@ -229,6 +229,13 @@
   font-size: 16px;
 }
 
+/* The masthead and footer share the page column (1040px, as .nk-head and .nk-surface use),
+   so the logo lines up with the title under it. The home page widens it again in
+   naksha-home.css. */
+.nk .ed-shell {
+  max-width: 1040px;
+}
+
 /* Masthead: white signage bar, one hairline. */
 .nk .site-header {
   background: var(--paper);
@@ -967,13 +974,10 @@ a.nk-board__row:hover,
   font-weight: 600;
 }
 
-/* Narrow phones (360px): wordmark, Menu, theme and Sign in overflowed the bar by about
-   30px, so the gaps and button padding tighten below 400px. */
+/* Narrow phones: wordmark, Menu, theme and Sign in overflowed the bar by about 30px at
+   360px and 1px at 390px. Below 400px the gaps and button padding tighten; only below
+   380px does the bar also give up 4px of its side padding. */
 @media (max-width: 399px) {
-  .nk .site-header__bar.ed-shell {
-    padding-left: 12px;
-    padding-right: 12px;
-  }
   .nk .site-header__bar > div {
     gap: 8px;
   }
@@ -983,5 +987,11 @@ a.nk-board__row:hover,
   .nk .site-header__auth {
     padding-left: 10px;
     padding-right: 10px;
+  }
+}
+@media (max-width: 379px) {
+  .nk .site-header__bar.ed-shell {
+    padding-left: 12px;
+    padding-right: 12px;
   }
 }
