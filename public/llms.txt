@@ -11,6 +11,7 @@ StudyNaksha organizes publicly available free lessons against the CAT syllabus a
 - [Past Exam Papers (PYQs)](https://studynaksha.com/cat-prep/pyq): 39 official CAT papers from 1990 to 2025 (1992-1995 and 2009-2016 not included; all three slots included for recent years) with answer keys, worked solutions, and a timed mock mode.
 - [Practice Questions](https://studynaksha.com/cat-prep/practice): 870 chapter-by-chapter practice questions across 28 chapters with worked explanations and local browser progress tracking.
 - [PYQs by Topic](https://studynaksha.com/cat-prep/practice/pyq-by-topic): Topic-grouped past CAT questions for targeted practice.
+- [CAT Syllabus and Topic-wise Weightage](https://studynaksha.com/cat-prep/syllabus-weightage): How many questions each Quant, DILR and VARC topic had in the 2023 to 2025 CAT papers, with a count for every year, counted from the topic tags on past-paper questions.
 - [How to Prepare for CAT](https://studynaksha.com/cat-prep/how-to-prepare): Written four-phase preparation guide covering target percentiles, coaching trade-offs, and a month-by-month study plan.
 - [Daily Dose](https://studynaksha.com/cat-prep/daily-dose): A new 15-minute challenge every day (one subject a day: VARC, DILR, QA) with streak tracking.
 - [Daily Dose Challenge](https://studynaksha.com/cat-prep/daily-dose/challenge): Direct entry to today's challenge.

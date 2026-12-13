@@ -746,6 +746,14 @@
   letter-spacing: -0.01em;
   color: var(--ink);
 }
+.np-topic-index__aside {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+  letter-spacing: 0;
+  color: var(--ink-faint);
+}
 /* Nine year columns do not fit a phone; the table scrolls inside its box, never the page. */
 .np-topic-index__scroll {
   overflow-x: auto;
@@ -809,6 +817,13 @@
 }
 .np-topic-index__table a:hover {
   text-decoration-color: currentColor;
+}
+/* The guide's rows link to a lesson first, so the practice link sits under the name. */
+.np-topic-index__table a.np-topic-index__practise {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-faint);
 }
 .np-topic-index__table td.np-topic-index__total {
   font-weight: 600;
