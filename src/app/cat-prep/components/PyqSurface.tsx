@@ -14,7 +14,7 @@ export default function PyqSurface({
       {/* The hero above already gives the count and the years, so this says only how a row works. */}
       <p className="nk-pp__intro">
         Read a paper at your own pace, with the answer and a worked explanation under every
-        question, or sit it timed, section by section, the way the exam runs.
+        question, or take it as a timed mock, section by section, the way the exam runs.
       </p>
 
       <PyqPapersList papers={papers} solvedByPaper={solvedByPaper} />

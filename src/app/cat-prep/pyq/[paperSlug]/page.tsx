@@ -63,7 +63,7 @@ export default async function PyqPaperPage({ params }: Props) {
           </p>
           <div className="nk-head__actions">
             <Link href={`/cat-prep/pyq/${paperSlug}/mock`} className="ed-btn" data-weight="primary">
-              Sit it timed
+              Take it as a timed mock
             </Link>
           </div>
         </div>

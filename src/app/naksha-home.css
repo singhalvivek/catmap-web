@@ -60,16 +60,19 @@
     padding-top: 32px;
   }
 }
-/* Padding, not margin: the element is also .nk-wrap, whose `margin: 0 auto` outranks a
-   margin here and left the first line label touching the buttons on phones. */
+/* The element is also .nk-wrap, whose `margin: 0 auto` and `padding: 0 16px` (two classes
+   deep) both erased a plain bottom margin or padding here, leaving the first line label
+   touching the buttons on phones. Three classes deep, the gap survives. */
 .nk-hero__text {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
+}
+.nk-home .nk-wrap.nk-hero__text {
   padding-bottom: 40px;
 }
 @media (max-width: 1079px) {
-  .nk-hero__text {
+  .nk-home .nk-wrap.nk-hero__text {
     padding-bottom: 48px;
   }
 }

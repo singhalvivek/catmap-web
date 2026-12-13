@@ -1,4 +1,4 @@
-// PyqPaperRow — one past paper on the timetable: its sections, size, progress, read it or sit it timed
+// PyqPaperRow — one past paper on the timetable: its sections, size, progress, read it or take it as a timed mock
 import Link from "next/link";
 import type { PyqPaperSummary } from "@/app/cat-prep/models/pyq";
 import { pyqPaperLabel } from "@/constants/pyqPapers";
@@ -76,7 +76,7 @@ export default function PyqPaperRow({
         data-weight="secondary"
         aria-label={`Sit ${label} as a timed mock test`}
       >
-        Sit timed
+        Timed mock
       </Link>
     </li>
   );

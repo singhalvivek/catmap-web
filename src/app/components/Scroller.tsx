@@ -12,12 +12,15 @@ export default function Scroller({
   children,
   className,
   activeSelector,
+  role,
 }: {
   children: ReactNode;
   /** Extra class for the scroll row itself (layout of its children). */
   className?: string;
   /** Scrolled into view on mount, so the current tab or station is never off screen. */
   activeSelector?: string;
+  /** ARIA role for the row itself, such as "tablist" when its children are tabs. */
+  role?: string;
 }) {
   const rowRef = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState<More>("none");
@@ -56,7 +59,7 @@ export default function Scroller({
 
   return (
     <div className="nk-scroll" data-more={more}>
-      <div ref={rowRef} className={`nk-scroller${className ? ` ${className}` : ""}`} data-more={more}>
+      <div ref={rowRef} className={`nk-scroller${className ? ` ${className}` : ""}`} data-more={more} role={role}>
         {children}
       </div>
       {/* Pointer conveniences only: keyboard and screen-reader users reach every item in the

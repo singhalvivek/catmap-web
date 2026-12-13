@@ -29,7 +29,7 @@ const MODE_COPY: Record<Mode, { title: string; subtitle: string }> = {
     // Was "Every official CAT paper from 1990 to 2025", which is not true: there are 39
     // papers covering 24 years, with 1992-95 and 2009-16 absent. The count is derived so
     // it cannot drift from the data the page lists.
-    subtitle: `${HOME_COUNTS.pyqPapers} official papers, ${PYQ_YEAR_RANGE}. Read one with full solutions, or sit it timed.`,
+    subtitle: `${HOME_COUNTS.pyqPapers} official papers, ${PYQ_YEAR_RANGE}. Read one with full solutions, or take it as a timed mock.`,
   },
 };
 

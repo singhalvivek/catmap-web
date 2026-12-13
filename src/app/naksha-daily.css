@@ -562,6 +562,42 @@
     gap: 0;
   }
 }
+/* Activity balance radar: hairline rings and spokes, the shape in ink. */
+.pf-radar-wrap {
+  display: flex;
+  justify-content: center;
+}
+.pf-radar {
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  overflow: visible;
+}
+.pf-ring,
+.pf-axis {
+  fill: none;
+  stroke: var(--rule-firm);
+  stroke-width: 1;
+}
+.pf-data {
+  fill: color-mix(in srgb, var(--ink) 14%, transparent);
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.pf-axis-lbl {
+  fill: var(--ink);
+  font-family: var(--nk-sans);
+  font-size: 12px;
+  font-weight: 500;
+}
+.pf-axis-n {
+  fill: var(--ink-soft);
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  font-weight: 400;
+}
+
 .pf-chart {
   display: block;
   width: 100%;

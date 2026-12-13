@@ -11,6 +11,7 @@ import { estimatePercentile } from "@/constants/catPercentiles";
 import { getPyqPaper, pyqPaperLabel } from "@/constants/pyqPapers";
 import QuestionReviewCard from "./QuestionReviewCard";
 import LineBullet from "@/app/components/LineBullet";
+import Scroller from "@/app/components/Scroller";
 import { subjectIdForSection } from "@/app/cat-prep/lib/sectionSubject";
 
 type Props = {
@@ -172,13 +173,13 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
           <span className="an-ctx-sub">Mock analysis</span>
           {isSample && <span className="an-chip">Sample · illustrative</span>}
         </div>
-        <div className="an-tabs" role="tablist">
+        <Scroller className="an-tabs" role="tablist" activeSelector='[aria-selected="true"]'>
           {TABS.map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={tab === id} className="an-tab" onClick={() => setTab(id)}>
               {label}
             </button>
           ))}
-        </div>
+        </Scroller>
 
         {tab === "overview" && (
           <>

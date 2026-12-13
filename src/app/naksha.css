@@ -966,3 +966,22 @@ a.nk-board__row:hover,
   background: var(--paper-sunk);
   font-weight: 600;
 }
+
+/* Narrow phones (360px): wordmark, Menu, theme and Sign in overflowed the bar by about
+   30px, so the gaps and button padding tighten below 400px. */
+@media (max-width: 399px) {
+  .nk .site-header__bar.ed-shell {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .nk .site-header__bar > div {
+    gap: 8px;
+  }
+  .nk .nk-menu__button {
+    padding: 0 8px;
+  }
+  .nk .site-header__auth {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}

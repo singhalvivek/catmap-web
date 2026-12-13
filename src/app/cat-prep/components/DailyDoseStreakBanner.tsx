@@ -1,11 +1,9 @@
-// DailyDoseStreakBanner — the streak as a short run of days on a line, or a way to start one
+// DailyDoseStreakBanner — the streak as a short run of days on a line, or how to start one
 "use client";
 
 import { useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase";
-import { signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
-import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 
 type StreakData = {
   streak: number;
@@ -44,7 +42,6 @@ function StreakRun({ streak, doneToday }: { streak: number; doneToday: boolean }
 
 export default function DailyDoseStreakBanner() {
   const [state, setState] = useState<BannerState>({ status: "loading" });
-  const [signInError, setSignInError] = useState(false);
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (user) => {
@@ -63,15 +60,6 @@ export default function DailyDoseStreakBanner() {
     return () => unsub();
   }, []);
 
-  const handleSignIn = async () => {
-    setSignInError(false);
-    try {
-      await signInWithGoogle(SIGN_IN_LOCATION.streakBanner);
-    } catch {
-      setSignInError(true);
-    }
-  };
-
   if (state.status === "loading") {
     return (
       <div className="nk-dd-streak" aria-hidden="true">
@@ -80,22 +68,12 @@ export default function DailyDoseStreakBanner() {
     );
   }
 
+  // One way in per page: today's set below carries the sign-in button, so the streak only
+  // says what signing in starts.
   if (state.status === "signed-out") {
     return (
       <div className="nk-dd-streak">
-        <p className="nk-dd-streak__prompt">
-          {signInError
-            ? "Could not sign in. Please try again."
-            : "Sign in and today counts as day one"}
-        </p>
-        <button
-          type="button"
-          onClick={handleSignIn}
-          className="ed-btn"
-          data-weight="secondary"
-        >
-          Sign in
-        </button>
+        <p className="nk-dd-streak__prompt">Sign in on today&apos;s set and today counts as day one</p>
       </div>
     );
   }

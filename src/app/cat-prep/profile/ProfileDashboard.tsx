@@ -1,4 +1,4 @@
-// ProfileDashboard — the learner profile: figures, progress on each line, activity, mock scores, your details
+// ProfileDashboard — the learner profile: figures, progress on each line, activity, balance, mock scores, your details
 // Server activity (mocks/daily/practice) comes from /api/profile/activity; syllabus progress and percentyl
 // practice are read from Firestore client-side.
 "use client";
@@ -136,6 +136,21 @@ export default function ProfileDashboard({ sections }: { sections: Node[] }) {
   // ---- syllabus progress on each line ----
   const lines = sections.map((section) => ({ section, progress: lineProgress(section, statuses) }));
 
+  // ---- activity balance: four kinds of effort, each against a reference amount ----
+  const axes = [
+    { label: "Mocks", angle: -90, raw: t.mocks, ref: 10 },
+    { label: "Questions", angle: 0, raw: questionsTotal, ref: 300 },
+    { label: "Daily Dose", angle: 90, raw: t.daily, ref: 30 },
+    { label: "Lectures", angle: 180, raw: extra.completed, ref: 30 },
+  ];
+  const rcx = 120, rcy = 120, R = 74;
+  const pt = (angle: number, frac: number) => {
+    const a = (angle * Math.PI) / 180;
+    return [rcx + R * frac * Math.cos(a), rcy + R * frac * Math.sin(a)] as const;
+  };
+  const poly = (frac: number) => axes.map((ax) => pt(ax.angle, frac).join(",")).join(" ");
+  const dataPoly = axes.map((ax) => pt(ax.angle, Math.min(1, ax.raw / ax.ref)).join(",")).join(" ");
+
   // ---- questions over time (cumulative) ----
   const active = act.days.filter((d) => d.questions > 0);
   let run = 0;
@@ -229,6 +244,23 @@ export default function ProfileDashboard({ sections }: { sections: Node[] }) {
           <div className="pf-legend"><span>Less</span><i className="lvl0" /><i className="lvl1" /><i className="lvl2" /><i className="lvl3" /><i className="lvl4" /><span>More</span></div>
         </section>
 
+        <div className="pf-cols2">
+        <section className="pf-sec" aria-labelledby="pf-balance">
+          <h2 id="pf-balance" className="pf-sec__title">Activity balance <span className="pf-hint">Where your effort goes</span></h2>
+          <div className="pf-radar-wrap">
+            <svg viewBox="0 0 240 240" className="pf-radar" role="img" aria-label={`Activity balance: ${axes.map((ax) => `${ax.label} ${ax.raw}`).join(", ")}`}>
+              {[1, 0.66, 0.33].map((f) => (<polygon key={f} points={poly(f)} className="pf-ring" />))}
+              {axes.map((ax) => { const [x, y] = pt(ax.angle, 1); return <line key={ax.label} x1={rcx} y1={rcy} x2={x} y2={y} className="pf-axis" />; })}
+              <polygon points={dataPoly} className="pf-data" />
+              {axes.map((ax) => {
+                const [lx, ly] = pt(ax.angle, 1.26);
+                const anchor = ax.angle === 0 ? "start" : ax.angle === 180 ? "end" : "middle";
+                return (<text key={ax.label} x={lx} y={ly} textAnchor={anchor} className="pf-axis-lbl">{ax.label}<tspan className="pf-axis-n" x={lx} dy="14">{ax.raw}</tspan></text>);
+              })}
+            </svg>
+          </div>
+        </section>
+
         <section className="pf-sec" aria-labelledby="pf-questions">
           <h2 id="pf-questions" className="pf-sec__title">Questions over time <span className="pf-hint">Cumulative, {questionsTotal} in all</span></h2>
           {cum.length ? (
@@ -240,6 +272,7 @@ export default function ProfileDashboard({ sections }: { sections: Node[] }) {
           )}
           <div className="pf-qscale"><span>{spanStart}</span><span>Today</span></div>
         </section>
+        </div>
 
         <section className="pf-sec" aria-labelledby="pf-mocks">
           <h2 id="pf-mocks" className="pf-sec__title">Mock scores <span className="pf-hint">{trend.length} with analysis</span></h2>

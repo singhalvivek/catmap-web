@@ -9,6 +9,7 @@ import { useMathJax } from "@/app/cat-prep/lib/useMathJax";
 import PyqQuestionList from "@/app/cat-prep/components/PyqQuestionList";
 import { PRACTICE_FEATURE } from "@/constants/analyticsEvents";
 import LineBullet from "@/app/components/LineBullet";
+import Scroller from "@/app/components/Scroller";
 import { PYQ_SECTION_SUBJECT_ID } from "../pyqSections";
 
 function sectionAnchor(name: string): string {
@@ -25,18 +26,17 @@ export default function PyqPaperReader({ paper }: { paper: PyqSolvedPaper }) {
   return (
     <div ref={containerRef}>
       <nav className="sticky-under-header nk-pp-switch" aria-label="Paper sections">
-        <div className="nk-pp-switch__inner">
+        <Scroller className="nk-pp-switch__inner">
           <Link href="/cat-prep/pyq" className="nk-pp-switch__back">
             ← All papers
           </Link>
           {sections.map((section) => (
             <a key={section.name} href={`#${sectionAnchor(section.name)}`} className="nk-pp-switch__link">
-              <LineBullet subjectId={PYQ_SECTION_SUBJECT_ID[section.name]} size="sm" labelled={false} />
-              <span>{section.name}</span>
+              <LineBullet subjectId={PYQ_SECTION_SUBJECT_ID[section.name]} size="sm" />
               <span className="nk-board__num">{section.questions.length}</span>
             </a>
           ))}
-        </div>
+        </Scroller>
       </nav>
 
       {sections.map((section) => (
