@@ -1,5 +1,5 @@
 // practiceProgressStore — localStorage + Firestore helpers for practice attempt persistence
-import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, serverTimestamp, setDoc, type DocumentData } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
 export type PracticeProgress = {
@@ -8,6 +8,16 @@ export type PracticeProgress = {
 };
 
 export const PROGRESS_PREFIX = "sn_practice__";
+
+export const EMPTY_PROGRESS: PracticeProgress = { answers: {}, correctAnswers: {} };
+
+// Newer answers win over older ones; nothing here ever deletes an answer.
+export function mergeProgress(base: PracticeProgress, incoming: PracticeProgress): PracticeProgress {
+  return {
+    answers: { ...base.answers, ...incoming.answers },
+    correctAnswers: { ...base.correctAnswers, ...incoming.correctAnswers },
+  };
+}
 
 // Recorded as the correct answer when a question's key is missing from the source data: it
 // locks the question as checked without matching any real option, number or sequence.
@@ -73,12 +83,16 @@ export function loadLocalProgress(storageKey: string): PracticeProgress | null {
   }
 }
 
-export function saveLocalProgress(storageKey: string, data: PracticeProgress): void {
+function writeLocalProgress(storageKey: string, data: PracticeProgress): void {
   try {
     localStorage.setItem(PROGRESS_PREFIX + storageKey, JSON.stringify(data));
   } catch {
     // storage quota exceeded — ignore
   }
+}
+
+export function saveLocalProgress(storageKey: string, data: PracticeProgress): void {
+  writeLocalProgress(storageKey, data);
   notifyPracticeProgress();
 }
 
@@ -88,18 +102,54 @@ function practiceDocRef(uid: string, storageKey: string) {
   return doc(db, "users", uid, "practiceProgress", storageKey);
 }
 
+function progressFromDoc(data: DocumentData): PracticeProgress {
+  return {
+    answers: (data.answers as Record<number, string>) ?? {},
+    correctAnswers: (data.correctAnswers as Record<number, string>) ?? {},
+  };
+}
+
 export async function loadFirestoreProgress(
   uid: string,
   storageKey: string
 ): Promise<PracticeProgress | null> {
   try {
     const snapshot = await getDoc(practiceDocRef(uid, storageKey));
-    if (!snapshot.exists()) return null;
-    const data = snapshot.data();
-    return {
-      answers: (data.answers as Record<number, string>) ?? {},
-      correctAnswers: (data.correctAnswers as Record<number, string>) ?? {},
-    };
+    return snapshot.exists() ? progressFromDoc(snapshot.data()) : null;
+  } catch {
+    return null;
+  }
+}
+
+function hasNewAnswers(remote: PracticeProgress, local: PracticeProgress): boolean {
+  const missing = (from: Record<number, string>, into: Record<number, string>) =>
+    Object.keys(from).some((q) => !(q in into));
+  return missing(remote.answers, local.answers) || missing(remote.correctAnswers, local.correctAnswers);
+}
+
+/*
+ * Copies this account's saved answers into localStorage. The Continue strip, the practice
+ * index and the PYQ summary read only localStorage, so on a device that has never opened a
+ * chapter (or whose site data was cleared) they stayed empty after sign-in while Firestore
+ * held everything. Local answers win where both exist, so this can never replace work done
+ * on this device with an older snapshot, and nothing is deleted.
+ *
+ * Resolves to how many chapters gained answers, or null when Firestore could not be read.
+ * Subscribers are told once however many chapters changed, and not at all if none did.
+ */
+export async function hydrateLocalFromFirestore(uid: string): Promise<number | null> {
+  try {
+    const snapshot = await getDocs(collection(db, "users", uid, "practiceProgress"));
+    let changed = 0;
+    snapshot.forEach((d) => {
+      const remote = progressFromDoc(d.data());
+      const local = loadLocalProgress(d.id) ?? EMPTY_PROGRESS;
+      if (!hasNewAnswers(remote, local)) return;
+      writeLocalProgress(d.id, mergeProgress(remote, local));
+      changed += 1;
+    });
+    if (changed > 0) notifyPracticeProgress();
+    return changed;
   } catch {
     return null;
   }

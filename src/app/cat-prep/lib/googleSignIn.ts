@@ -3,6 +3,7 @@ import { getAdditionalUserInfo, signInWithPopup, signOut } from "firebase/auth";
 import { FirebaseError } from "firebase/app";
 import { auth, googleProvider } from "@/lib/firebase";
 import { trackEvent } from "@/app/components/analytics";
+import { forgetPracticePull } from "./usePracticeProgressHydration";
 import { ANALYTICS_EVENT, SIGN_IN_METHOD, type SignInLocation } from "@/constants/analyticsEvents";
 
 // Rethrows on failure, so each caller keeps its own error message. signin_completed is sent
@@ -28,5 +29,6 @@ export async function signInWithGoogle(location: SignInLocation): Promise<void> 
 
 export async function signOutOfGoogle(): Promise<void> {
   await signOut(auth);
+  forgetPracticePull();
   trackEvent(ANALYTICS_EVENT.signedOut);
 }

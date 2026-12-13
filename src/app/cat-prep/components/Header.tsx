@@ -16,6 +16,7 @@ import { signInWithGoogle, signOutOfGoogle } from "@/app/cat-prep/lib/googleSign
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 import { PROFILE_PATH } from "@/constants/routes";
 import { useProfileSetupPrompt } from "@/app/cat-prep/lib/useProfileSetupPrompt";
+import { usePracticeProgressHydration } from "@/app/cat-prep/lib/usePracticeProgressHydration";
 import ProfileSetupModal from "./ProfileSetupModal";
 
 export default function Header() {
@@ -25,6 +26,7 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const { showPrompt, dismissPrompt } = useProfileSetupPrompt(user);
+  usePracticeProgressHydration(user);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {

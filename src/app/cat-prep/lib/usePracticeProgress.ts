@@ -10,6 +10,8 @@ import {
   saveLocalProgress,
   loadFirestoreProgress,
   saveFirestoreProgress,
+  mergeProgress,
+  EMPTY_PROGRESS,
   NO_ANSWER_SENTINEL,
   answersMatch,
   type PracticeProgress,
@@ -21,22 +23,12 @@ import {
   type PracticeFeature,
 } from "@/constants/analyticsEvents";
 
-const EMPTY: PracticeProgress = { answers: {}, correctAnswers: {} };
-
-// Newer answers win over older ones; nothing here ever deletes an answer.
-function merge(base: PracticeProgress, incoming: PracticeProgress): PracticeProgress {
-  return {
-    answers: { ...base.answers, ...incoming.answers },
-    correctAnswers: { ...base.correctAnswers, ...incoming.correctAnswers },
-  };
-}
-
 export function usePracticeProgress(storageKey: string, feature: PracticeFeature) {
   const [uid, setUid] = useState<string | null>(auth.currentUser?.uid ?? null);
   // Three layers, merged during render, most recent winning: what is in localStorage,
   // what Firestore returned for this account, and what the user has done since mount.
-  const [remote, setRemote] = useState<PracticeProgress>(EMPTY);
-  const [edits, setEdits] = useState<PracticeProgress>(EMPTY);
+  const [remote, setRemote] = useState<PracticeProgress>(EMPTY_PROGRESS);
+  const [edits, setEdits] = useState<PracticeProgress>(EMPTY_PROGRESS);
   const uidRef = useRef(uid);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -47,10 +39,10 @@ export function usePracticeProgress(storageKey: string, feature: PracticeFeature
   // render and true for every one after it.
   const isHydrated = useIsHydrated();
   const stored = useMemo(
-    () => (isHydrated ? loadLocalProgress(storageKey) ?? EMPTY : EMPTY),
+    () => (isHydrated ? loadLocalProgress(storageKey) ?? EMPTY_PROGRESS : EMPTY_PROGRESS),
     [isHydrated, storageKey]
   );
-  const progress = merge(merge(stored, remote), edits);
+  const progress = mergeProgress(mergeProgress(stored, remote), edits);
   // The players call setCorrectAnswer after awaiting the solution fetch, through the closure
   // of the render where Check was clicked. Reading this ref instead sees an answer changed
   // while the fetch was in flight, which is the one the player then grades.
@@ -79,7 +71,7 @@ export function usePracticeProgress(storageKey: string, feature: PracticeFeature
   // reaches storage on the next write that touches the same question.
   function persist(nextEdits: PracticeProgress) {
     const onDisk = loadLocalProgress(storageKey);
-    const merged = merge(onDisk ?? EMPTY, nextEdits);
+    const merged = mergeProgress(onDisk ?? EMPTY_PROGRESS, nextEdits);
     saveLocalProgress(storageKey, merged);
 
     const currentUid = uidRef.current;
