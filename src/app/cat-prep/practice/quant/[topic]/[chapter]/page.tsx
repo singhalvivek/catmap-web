@@ -70,7 +70,7 @@ export default async function QuantChapterPage({ params }: Props) {
       { name: `Quant: ${chapter.name}`, url: pageUrl },
     ]),
     buildLearningResourceSchema(schemaPage),
-    buildQuizSchema({ ...schemaPage, numberOfQuestions: questions.length }),
+    buildQuizSchema(schemaPage),
   ];
 
   return (

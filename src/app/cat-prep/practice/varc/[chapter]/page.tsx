@@ -73,7 +73,7 @@ export default async function VarcChapterPage({ params }: Props) {
       { name: `${chapter.name} Practice`, url: pageUrl },
     ]),
     buildLearningResourceSchema(schemaPage),
-    buildQuizSchema({ ...schemaPage, numberOfQuestions: questions.length }),
+    buildQuizSchema(schemaPage),
   ];
 
   return (

@@ -116,11 +116,11 @@ export function buildLearningResourceSchema(input: PageSchemaInput): JsonLdNode 
 }
 
 /**
- * One quiz per past paper or practice chapter. It states how many questions there are
- * and never lists them: answers and explanations stay in the page (past papers) or behind
- * the solution API (practice), and are not repeated here.
+ * One quiz per past paper or practice chapter. It never lists questions or answers: they stay
+ * in the page (past papers) or behind the solution API (practice). It carries no question
+ * count either: schema.org has no such property on Quiz, and the validator rejects one.
  */
-export function buildQuizSchema(input: PageSchemaInput & { numberOfQuestions: number }): JsonLdNode {
+export function buildQuizSchema(input: PageSchemaInput): JsonLdNode {
   return {
     "@context": SCHEMA_CONTEXT,
     "@type": "Quiz",
@@ -133,6 +133,5 @@ export function buildQuizSchema(input: PageSchemaInput & { numberOfQuestions: nu
     inLanguage: SCHEMA_LANGUAGE,
     isAccessibleForFree: true,
     provider: organizationRef(input.siteUrl),
-    numberOfQuestions: input.numberOfQuestions,
   };
 }
