@@ -18,7 +18,6 @@ export const SIGN_IN_LOCATION = {
   dailyChallengeCard: "daily_challenge_card",
   dailyChallengeGate: "daily_challenge_gate",
   dailyChallengeReview: "daily_challenge_review",
-  streakBanner: "streak_banner",
   profile: "profile",
   pyqMockGate: "pyq_mock_gate",
   pyqMockReview: "pyq_mock_review",

@@ -1,4 +1,4 @@
-// DetailsPanel — fixed side-panel orchestrator; composes NodeHeader, ProgressPicker, NodeDescription, ResourceList, FeedbackForm, ResourceViewer (read-only; suggestions go via WhatsApp/Telegram)
+// DetailsPanel — the lesson reader: a right drawer on desktop, a bottom sheet on phones, around one subtopic
 "use client";
 
 import { useMemo, useRef, useState } from "react";
@@ -9,6 +9,8 @@ import { Resource } from "../../models/resource";
 import { ProgressStatus } from "../../models/progress";
 import { useProgressContext } from "../../lib/ProgressContext";
 import { calculateNodeProgress } from "../../lib/progressCalculator";
+import { findNodeById } from "../../lib/nodeMetadata";
+import { SUBJECT_LINE } from "../../lib/subjectMeta";
 
 import NodeHeader from "./NodeHeader";
 import ProgressPicker from "./ProgressPicker";
@@ -72,6 +74,13 @@ export default function DetailsPanel({
   );
   const isLocked = selected.type === "TOPIC" && percent < 70;
 
+  // A subtopic sits under a topic, which sits under its section; a topic sits under it directly.
+  const topic =
+    selected.type === "SUBTOPIC" && selected.parent_id != null
+      ? findNodeById(selected.parent_id) ?? null
+      : null;
+  const sectionId = (topic ?? selected).parent_id;
+
   async function handleStatusChange(newStatus: ProgressStatus) {
     setProgressError(null);
     setSavingProgress(true);
@@ -116,7 +125,7 @@ export default function DetailsPanel({
   return (
     <>
       {/* Backdrop — click outside to close */}
-      <div className="fixed inset-0 z-[199] bg-black/40" onClick={onClose} aria-hidden />
+      <div className="fixed inset-0 z-[199] nk-reader__scrim" onClick={onClose} aria-hidden />
 
       {/* Panel
           Mobile + Tablet (< lg) : bottom sheet, full width, 82vh, slide from bottom
@@ -131,26 +140,18 @@ export default function DetailsPanel({
         aria-modal="true"
         aria-label={selected ? `${selected.title} details` : "Subtopic details"}
         tabIndex={-1}
-        className={[
-          "details-panel",
-          "fixed z-[200] flex flex-col",
-          // Mobile + Tablet: bottom sheet
-          "bottom-0 left-0 right-0 h-[82vh] rounded-t-3xl",
-          // Desktop: right panel from very top
-          "lg:top-0 lg:right-0 lg:left-auto lg:bottom-0 lg:w-1/3 lg:h-auto lg:rounded-none",
-        ].join(" ")}
-        style={{ background: "var(--paper)" }}
+        className="details-panel nk-reader fixed z-[200] flex flex-col"
+        data-line={sectionId != null ? SUBJECT_LINE[sectionId] : undefined}
       >
         {/* Drag handle — mobile + tablet only */}
         <div
-          className="flex justify-center items-center flex-shrink-0 lg:hidden"
-          style={{ paddingTop: 12, paddingBottom: 6, touchAction: "none", cursor: "grab" }}
+          className="nk-reader__handle"
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
           aria-hidden
         >
-          <div style={{ width: 40, height: 4, background: "var(--ink-faint)" }} />
+          <span />
         </div>
 
         {viewingResource ? (
@@ -160,9 +161,14 @@ export default function DetailsPanel({
           />
         ) : (
           <>
-            <NodeHeader selected={selected} onClose={onClose} />
+            <NodeHeader
+              selected={selected}
+              topicTitle={topic?.title ?? null}
+              sectionId={sectionId}
+              onClose={onClose}
+            />
 
-            <div className="flex-1 overflow-y-auto" style={{ padding: 20 }}>
+            <div className="nk-reader__body">
               <ProgressPicker
                 status={status}
                 isLoggedIn={isLoggedIn}
@@ -173,22 +179,11 @@ export default function DetailsPanel({
               />
 
               {isLocked ? (
-                <div
-                  style={{
-                    border: "1.5px solid var(--rule)",
-                    background: "var(--paper-sunk)",
-                    padding: "20px 16px",
-                    textAlign: "center",
-                  }}
-                >
-                  <p className="font-semibold mb-1" style={{ fontSize: 14 }}>
-                    Revision &amp; Sectional Test Locked
-                  </p>
-                  <p style={{ fontSize: 13, color: "var(--ink-soft)", marginBottom: 6 }}>
-                    Complete 70% of subtopics to unlock.
-                  </p>
-                  <p className="font-medium" style={{ fontSize: 13, color: "var(--accent)" }}>
-                    {percent}% complete
+                <div className="nk-reader__locked">
+                  <p className="nk-reader__locked-title">Revision and sectional test locked</p>
+                  <p className="nk-reader__prose">
+                    Mark 70% of this topic&apos;s subtopics done to open it.{" "}
+                    <span className="nk-reader__count">{percent}% done</span>
                   </p>
                 </div>
               ) : (

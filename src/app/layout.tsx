@@ -1,30 +1,36 @@
 // layout — root layout: fonts, site-wide metadata, analytics and MathJax
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Instrument_Serif } from "next/font/google";
+import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import Script from "next/script";
 import { ENV } from "@/config/env";
 import { GoogleAnalytics } from "@/app/components/GoogleAnalytics";
 import { JsonLd } from "@/app/components/JsonLd";
 import ThemeScript from "@/app/components/ThemeScript";
 import "./globals.css";
+import "./naksha.css";
+import "./naksha-home.css";
+import "./naksha-learn.css";
+import "./naksha-guide.css";
+import "./naksha-practice.css";
+import "./naksha-papers.css";
+import "./naksha-daily.css";
 
-const jakartaSans = Plus_Jakarta_Sans({
+// U006 transit faces, site-wide since U006-D: `.nk` sits on <body>, so every route reads them.
+// Archivo is the signage grotesk for all text and is on the critical path of every page, so it
+// is preloaded; the mono carries figures only and can arrive late.
+// Loaded as the variable font: listing static weights makes Turbopack's build fail on
+// this family ("next/font/google queries have exactly one entry").
+const archivo = Archivo({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-jakarta",
+  variable: "--font-nk-sans",
+  preload: true,
 });
 
-// Display face for editorial headings. Google serves this family at weight 400 only —
-// there is no bold cut, which suits large display setting and is why `.display` in
-// globals.css pins font-weight to 400.
-const instrumentSerif = Instrument_Serif({
+const plexMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-instrument",
-  // Preloaded: the home page paints display type above the fold, so the font is on the
-  // critical path for the site's most-linked route.
-  preload: true,
+  weight: ["400", "500"],
+  variable: "--font-nk-mono",
+  preload: false,
 });
 
 const websiteSchema = {
@@ -38,8 +44,8 @@ const websiteSchema = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fcf9f2" },
-    { media: "(prefers-color-scheme: dark)", color: "#111823" },
+    { media: "(prefers-color-scheme: light)", color: "#fafaf8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1012" },
   ],
 };
 
@@ -86,7 +92,7 @@ export default function RootLayout({
         <ThemeScript />
       </head>
       <body
-        className={`${jakartaSans.variable} ${instrumentSerif.variable} antialiased`}
+        className={`nk ${archivo.variable} ${plexMono.variable} antialiased`}
       >
         {children}
         <JsonLd data={websiteSchema} />

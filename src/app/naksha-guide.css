@@ -1,0 +1,808 @@
+/* naksha-guide.css — U006-D page styles for Learn topic pages, the lesson reader and How to prepare. Uses the shared primitives in naksha.css. */
+
+/* =========================================== */
+/* Topic notes under the route (NodeContent)    */
+/* =========================================== */
+
+.nk-node {
+  margin-top: 64px;
+  border-top: 1px solid var(--rule);
+}
+.nk-node__inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 48px 24px 80px;
+}
+@media (max-width: 699px) {
+  .nk-node__inner {
+    padding: 40px 16px 64px;
+  }
+}
+.nk-node__title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.nk-node__context {
+  margin: 8px 0 24px;
+  font-size: 14px;
+  color: var(--ink-faint);
+}
+.nk-node__desc {
+  max-width: 66ch;
+  margin: 0 0 40px;
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+.nk-node__heading {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.nk-node__resources {
+  max-width: 66ch;
+  margin: 0 0 40px;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+.nk-node__resources li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.nk-node__resources a {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-hard);
+  text-underline-offset: 3px;
+}
+.nk-node__resources a:hover {
+  text-decoration-color: currentColor;
+}
+.nk-node__meta {
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+.nk-node__related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* =========================================== */
+/* The lesson reader (DetailsPanel)             */
+/* =========================================== */
+
+.nk-reader__scrim {
+  background: var(--scrim);
+}
+
+/* Phones and tablets: a bottom sheet. Desktop: a drawer wide enough to read in. */
+.nk .details-panel.nk-reader {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 86vh;
+  border-radius: 12px 12px 0 0;
+  background: var(--paper);
+  box-shadow: 0 -8px 32px rgba(17, 18, 20, 0.16);
+}
+@media (min-width: 1024px) {
+  .nk .details-panel.nk-reader {
+    top: 0;
+    left: auto;
+    width: min(560px, 42vw);
+    height: auto;
+    border-radius: 0;
+    border-left: 1px solid var(--rule);
+    box-shadow: -8px 0 32px rgba(17, 18, 20, 0.12);
+  }
+}
+
+.nk-reader__handle {
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 12px 0 4px;
+  touch-action: none;
+  cursor: grab;
+}
+/* The rule above outranks Tailwind's lg:hidden, so the desktop drawer hides it here. */
+@media (min-width: 1024px) {
+  .nk-reader__handle {
+    display: none;
+  }
+}
+.nk-reader__handle span {
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--rule-hard);
+}
+
+.nk-reader__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "where close"
+    "title close";
+  gap: 8px 16px;
+  flex-shrink: 0;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--rule);
+}
+.nk-reader__where {
+  grid-area: where;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink-soft);
+}
+.nk-reader__title {
+  grid-area: title;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.nk-reader__close {
+  grid-area: close;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--rule-firm);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--nk-ease),
+    color 150ms var(--nk-ease);
+}
+.nk-reader__close:hover {
+  background: var(--paper-sunk);
+  color: var(--ink);
+}
+
+.nk-reader__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+.nk-reader__section {
+  margin-bottom: 32px;
+}
+.nk-reader__label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--ink-faint);
+}
+.nk-reader__count {
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.nk-reader__prose {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+.nk-reader__empty {
+  margin: 0;
+  padding: 16px 0;
+  border-top: 1px dashed var(--rule-firm);
+  border-bottom: 1px dashed var(--rule-firm);
+  font-size: 14px;
+  color: var(--ink-faint);
+}
+.nk-reader__locked {
+  padding: 20px 0;
+  border-top: 2px solid var(--ink);
+}
+.nk-reader__locked-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Status: three stops on a short line in the section colour, filled up to the current one. */
+.nk-status {
+  margin-bottom: 32px;
+}
+.nk-status__line {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.nk-status__line::before {
+  content: "";
+  position: absolute;
+  top: 17px;
+  left: calc(100% / 6);
+  right: calc(100% / 6);
+  height: 3px;
+  border-radius: 2px;
+  background: var(--rule-firm);
+}
+.nk-status__stop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 4px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.nk-status__stop:disabled {
+  cursor: progress;
+}
+/* The travelled leg into this stop, drawn from the previous stop's centre. */
+.nk-status__stop + .nk-status__stop[data-reached="true"]::before {
+  content: "";
+  position: absolute;
+  top: 17px;
+  right: 50%;
+  width: 100%;
+  height: 3px;
+  background: var(--nk-line, var(--ink));
+}
+.nk-status__dot {
+  position: relative;
+  z-index: 1;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--rule-hard);
+  border-radius: 50%;
+  background: var(--paper);
+  transition:
+    background-color 150ms var(--nk-ease),
+    border-color 150ms var(--nk-ease);
+}
+.nk-status__stop[data-reached="true"] .nk-status__dot {
+  border-color: var(--nk-line, var(--ink));
+}
+.nk-status__stop[aria-checked="true"] .nk-status__dot {
+  background: var(--nk-line, var(--ink));
+}
+.nk-status__name {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--ink-soft);
+}
+.nk-status__stop[aria-checked="true"] .nk-status__name {
+  color: var(--ink);
+  font-weight: 600;
+}
+.nk-status__stop:hover:not(:disabled) .nk-status__name {
+  color: var(--ink);
+}
+
+/* Lessons: numbered rows, one 16:9 thumbnail size, the title at reading size. */
+.nk-lessons {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+.nk-lesson {
+  display: grid;
+  grid-template-columns: 24px 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 8px;
+  border: none;
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms var(--nk-ease);
+}
+.nk-lesson:hover,
+.nk-lesson[aria-current="true"] {
+  background: var(--paper-sunk);
+}
+.nk-lesson__num {
+  font-family: var(--nk-mono);
+  font-size: 13px;
+  color: var(--ink-faint);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.nk-lesson[aria-current="true"] .nk-lesson__num {
+  color: var(--ink);
+}
+.nk-lesson__thumb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 54px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--paper-sunk);
+  color: var(--ink-soft);
+}
+.nk-lesson__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.nk-lesson__title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.nk-lesson__meta {
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+
+.nk-reader__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex-shrink: 0;
+  padding: 16px 24px 24px;
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+}
+.nk-reader__foot-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+/* The player view inside the reader. */
+.nk-viewer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.nk-viewer__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--rule);
+}
+.nk-viewer__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.nk-viewer__back:hover {
+  background: var(--paper-sunk);
+}
+.nk-viewer__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nk-viewer__out {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-hard);
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.nk-viewer__out:hover {
+  color: var(--ink);
+}
+.nk-viewer__player {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--ink);
+}
+.nk-viewer__frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+.nk-viewer__full {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.nk-viewer__list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 16px;
+}
+.nk-viewer__fallback {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 0 16px;
+}
+.nk-viewer__error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--wrong-text);
+}
+.nk-viewer__blocked {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  background: var(--paper);
+  text-align: center;
+}
+.nk-viewer__blocked .nk-reader__prose {
+  max-width: 36ch;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.nk-viewer__blocked-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* =========================================== */
+/* How to prepare                               */
+/* =========================================== */
+
+.nk-guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 40px 24px 96px;
+}
+@media (min-width: 1024px) {
+  .nk-guide {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 64px;
+    padding-top: 56px;
+  }
+}
+@media (max-width: 699px) {
+  .nk-guide {
+    padding: 32px 16px 80px;
+  }
+}
+
+/* Contents rail. Sticky beside the text on desktop, a short list above it on phones. */
+.nk-guide__rail {
+  align-self: start;
+}
+@media (min-width: 1024px) {
+  .nk-guide__rail {
+    position: sticky;
+    top: calc(var(--chrome-h) + 24px);
+  }
+}
+.nk-guide__rail-label {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-faint);
+}
+.nk-guide__rail-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+.nk-guide__rail-link {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color 150ms var(--nk-ease);
+}
+.nk-guide__rail-link:hover {
+  color: var(--ink);
+}
+.nk-guide__rail-num {
+  width: 16px;
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The line: every section is a station on one vertical rule, ending at the papers. */
+.nk-guide__line {
+  position: relative;
+  max-width: 720px;
+  padding-left: 48px;
+}
+.nk-guide__line::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  left: 15px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+@media (max-width: 699px) {
+  .nk-guide__line {
+    padding-left: 40px;
+  }
+  .nk-guide__line::before {
+    left: 11px;
+  }
+}
+.nk-guide__stop,
+.nk-guide__end {
+  position: relative;
+  padding-bottom: 64px;
+}
+.nk-guide__end {
+  padding-bottom: 0;
+}
+.nk-guide__stop [id],
+.nk-guide__end [id] {
+  scroll-margin-top: calc(var(--chrome-h) + 24px);
+}
+.nk-guide__roundel {
+  position: absolute;
+  top: 0;
+  left: -48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 33px;
+  height: 33px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  font-family: var(--nk-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.nk-guide__roundel[data-terminus="true"] {
+  border-width: 5px;
+}
+@media (max-width: 699px) {
+  .nk-guide__roundel {
+    left: -40px;
+    width: 25px;
+    height: 25px;
+    font-size: 12px;
+  }
+}
+.nk-guide__heading {
+  margin: 0 0 16px;
+  font-size: clamp(24px, 2.6vw, 30px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.nk-guide__lede {
+  margin: 0 0 24px;
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+.nk-guide__prose {
+  display: block;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+.nk-guide__row-title {
+  display: block;
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.nk-guide__figure {
+  margin: 0;
+  font-family: var(--nk-mono);
+  font-size: 14px;
+  line-height: 24px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.nk-guide__note {
+  margin: 16px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-faint);
+}
+.nk-guide__list {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+.nk-guide__list li + li {
+  margin-top: 4px;
+}
+
+.nk-guide__board[data-cols="figure"] {
+  --board-cols: minmax(0, 2fr) minmax(0, 7fr);
+}
+.nk-guide__board[data-cols="even"] {
+  --board-cols: minmax(0, 1fr) minmax(0, 1fr);
+}
+.nk-guide__board .nk-board__row {
+  align-items: start;
+}
+@media (max-width: 767px) {
+  .nk-guide__board .nk-board__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.nk-guide__debate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin-bottom: 24px;
+  padding-top: 20px;
+  border-top: 2px solid var(--ink);
+}
+@media (min-width: 700px) {
+  .nk-guide__debate {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px;
+  }
+  .nk-guide__debate > div + div {
+    padding-left: 32px;
+    border-left: 1px solid var(--rule);
+  }
+}
+.nk-guide__side {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-faint);
+}
+
+.nk-guide__sections {
+  border-top: 2px solid var(--ink);
+}
+.nk-guide__section {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.nk-guide__section-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.nk-guide__section-head .nk-guide__row-title {
+  margin: 0;
+}
+.nk-guide__section .nk-guide__figure {
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.nk-guide__facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  border-top: 2px solid var(--ink);
+}
+@media (min-width: 700px) {
+  .nk-guide__facts {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 32px;
+  }
+}
+.nk-guide__facts > div {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.nk-guide__facts dt {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.nk-guide__facts dd {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+.nk-guide__faqs {
+  border-top: 2px solid var(--ink);
+}
+.nk-guide__faqs .guide-faq__q {
+  font-weight: 500;
+}
+.nk-guide__faqs .guide-faq__q:hover {
+  color: var(--ink);
+}
+
+.nk-guide__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

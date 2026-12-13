@@ -1,8 +1,8 @@
 // SignInGate — the screen shown before a timed test, for a visitor who is not signed in
 "use client";
 
-import Link from "next/link";
 import Header from "./Header";
+import SignInPanel from "./SignInPanel";
 import Footer from "./Footer";
 import type { DailyTest } from "../models/dailyChallenge";
 
@@ -44,13 +44,14 @@ export default function SignInGate({
     <div className="min-h-screen flex flex-col" style={{ background: "var(--paper)" }}>
       <Header />
 
-      <div className="gate">
-        <p className="ed-kicker" style={{ margin: "0 0 12px" }}>
-          Before you start
-        </p>
-        <h1 className="display gate__title">{title}</h1>
-        <p className="gate__reason">{reason}</p>
-
+      <SignInPanel
+        title={title}
+        reason={reason}
+        error={error}
+        onSignIn={onSignIn}
+        backHref={backHref}
+        backLabel={backLabel}
+      >
         {test && test.sections.length > 0 && (
           <div className="gate__summary">
             <p className="gate__summary-head">
@@ -72,22 +73,7 @@ export default function SignInGate({
             </p>
           </div>
         )}
-
-        {error && (
-          <p className="ed-notice" data-state="wrong" role="alert">
-            {error}
-          </p>
-        )}
-
-        <div className="gate__actions">
-          <button type="button" onClick={onSignIn} className="ed-btn" data-weight="primary">
-            Sign in with Google
-          </button>
-          <Link href={backHref} className="ed-btn" data-weight="quiet">
-            {backLabel}
-          </Link>
-        </div>
-      </div>
+      </SignInPanel>
 
       <Footer />
     </div>

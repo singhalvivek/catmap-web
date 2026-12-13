@@ -7,6 +7,9 @@
  */
 export const PRACTICE_INDEX = "/cat-prep/practice";
 
+/** The Daily Dose surface: streak, history and the way into today's challenge. */
+export const DAILY_DOSE_PATH = "/cat-prep/daily-dose";
+
 /** Today's daily challenge. */
 export const DAILY_CHALLENGE_PATH = "/cat-prep/daily-dose/challenge";
 

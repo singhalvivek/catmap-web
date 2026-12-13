@@ -1,22 +1,32 @@
-// PracticePalette — question number palette for practice players; sidebar (desktop) or fixed bottom bar (mobile)
+// PracticePalette — question number palette for practice players; sticky column (desktop) or pinned scrolling bar (phone)
 "use client";
 
 import { useEffect, useRef } from "react";
+import Scroller from "@/app/components/Scroller";
 
 export type PillState = "unanswered" | "answered" | "correct" | "wrong" | "current";
 
-const PILL_STYLES: Record<PillState, { bg: string; color: string; border: string }> = {
-  unanswered: { bg: "var(--paper-sunk)", color: "var(--ink-faint)", border: "var(--rule)" },
-  answered:   { bg: "var(--paper-sunk)", color: "var(--ink)", border: "var(--ink)" },
-  correct:    { bg: "var(--correct-wash)", color: "var(--correct-text)", border: "var(--correct-text)" },
-  wrong:      { bg: "var(--wrong-wash)", color: "var(--wrong-text)", border: "var(--wrong-text)" },
-  current:    { bg: "var(--ink)", color: "var(--paper)",    border: "var(--ink)" },
+/** The cell's data-state, read by .ed-cell in naksha.css; the current cell carries aria-current instead. */
+const CELL_STATE: Record<PillState, string | undefined> = {
+  unanswered: undefined,
+  answered: "answered",
+  correct: "correct",
+  wrong: "wrong",
+  current: undefined,
+};
+
+const STATE_WORD: Record<PillState, string> = {
+  unanswered: "not attempted",
+  answered: "answered",
+  correct: "correct",
+  wrong: "wrong",
+  current: "current question",
 };
 
 const LEGEND: Array<{ state: PillState; label: string }> = [
-  { state: "correct",    label: "Correct" },
-  { state: "wrong",      label: "Wrong" },
-  { state: "answered",   label: "Answered" },
+  { state: "correct", label: "Correct" },
+  { state: "wrong", label: "Wrong" },
+  { state: "answered", label: "Answered, not checked" },
   { state: "unanswered", label: "Not attempted" },
 ];
 
@@ -29,34 +39,27 @@ type Props = {
 };
 
 export function PracticePalette({ total, getPillState, currentNum, onSelect, variant }: Props) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
 
-  // Keep the active pill centred in the mobile bottom bar on navigation
+  // Keep the current cell in view in the phone bar as the reader moves through the chapter.
   useEffect(() => {
-    if (variant !== "bottom-bar" || !containerRef.current) return;
-    const btn = containerRef.current.children[currentNum - 1] as HTMLElement | undefined;
-    btn?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    if (variant !== "bottom-bar") return;
+    const cell = barRef.current?.querySelector<HTMLElement>('[aria-current="true"]');
+    cell?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
   }, [currentNum, variant]);
 
-  const pills = Array.from({ length: total }, (_, i) => {
+  const cells = Array.from({ length: total }, (_, i) => {
     const qNum = i + 1;
-    const s = PILL_STYLES[getPillState(qNum)];
+    const state = getPillState(qNum);
     return (
       <button
         key={qNum}
+        type="button"
+        className="ed-cell"
+        data-state={CELL_STATE[state]}
+        aria-current={state === "current" ? "true" : undefined}
+        aria-label={`Question ${qNum}, ${STATE_WORD[state]}`}
         onClick={() => onSelect(qNum)}
-        style={{
-          width: variant === "bottom-bar" ? 36 : 32,
-          height: variant === "bottom-bar" ? 36 : 32,
-          background: s.bg,
-          color: s.color,
-          border: `1.5px solid ${s.border}`,
-          fontSize: variant === "bottom-bar" ? 12 : 11,
-          fontWeight: 700,
-          cursor: "pointer",
-          fontFamily: "inherit",
-          flexShrink: 0,
-        }}
       >
         {qNum}
       </button>
@@ -65,58 +68,26 @@ export function PracticePalette({ total, getPillState, currentNum, onSelect, var
 
   if (variant === "bottom-bar") {
     return (
-      <div
-        className="md:hidden"
-        style={{
-          position: "fixed",
-          bottom: 0,
-          left: 0,
-          right: 0,
-          background: "var(--paper)",
-          borderTop: "1.5px solid var(--rule)",
-          boxShadow: "0 -4px 20px rgba(30,58,95,0.08)",
-          zIndex: 50,
-          padding: "10px 16px",
-          paddingBottom: "calc(10px + env(safe-area-inset-bottom, 0px))",
-        }}
-      >
-        <div
-          ref={containerRef}
-          style={{ display: "flex", gap: 7, overflowX: "auto", scrollbarWidth: "none" }}
-        >
-          {pills}
-        </div>
+      <div ref={barRef} className="np-palette-bar">
+        <Scroller className="np-palette-bar__row" activeSelector='[aria-current="true"]'>
+          {cells}
+        </Scroller>
       </div>
     );
   }
 
   return (
     <div>
-      <p className="font-extrabold" style={{ fontSize: 12, marginBottom: 10 }}>
-        Questions
-      </p>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 16 }}>
-        {pills}
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-        {LEGEND.map(({ state, label }) => {
-          const s = PILL_STYLES[state];
-          return (
-            <div key={state} style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <div
-                style={{
-                  width: 10,
-                  height: 10,
-                  background: s.bg,
-                  border: `1.5px solid ${s.border}`,
-                  flexShrink: 0,
-                }}
-              />
-              <span style={{ fontSize: 11, color: "var(--ink-soft)" }}>{label}</span>
-            </div>
-          );
-        })}
-      </div>
+      <p className="np-palette__title">Questions</p>
+      <div className="np-palette__grid">{cells}</div>
+      <ul className="np-palette__legend">
+        {LEGEND.map(({ state, label }) => (
+          <li key={state}>
+            <span className="ed-cell np-palette__swatch" data-state={CELL_STATE[state]} aria-hidden="true" />
+            {label}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

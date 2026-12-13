@@ -13,8 +13,8 @@ import { HOME_COUNTS, PYQ_YEAR_RANGE } from "@/app/lib/homeCounts";
  */
 const MODE_COPY: Record<Mode, { title: string; subtitle: string }> = {
   learn: {
-    title: "CAT Preparation Roadmap",
-    subtitle: "Follow structured learning paths across all three sections",
+    title: "The CAT syllabus, in order",
+    subtitle: `${HOME_COUNTS.sections} sections, ${HOME_COUNTS.topics} topics and ${HOME_COUNTS.subtopics} subtopics, each laid out in the order to study it, with the lessons inside every subtopic`,
   },
   practice: {
     title: "CAT Practice",
@@ -22,14 +22,14 @@ const MODE_COPY: Record<Mode, { title: string; subtitle: string }> = {
   },
   "daily-dose": {
     title: "Your Daily Dose",
-    subtitle: "One timed challenge a day — a small habit that compounds.",
+    subtitle: "One short timed set a day, to keep your pacing warm between full mocks",
   },
   pyq: {
     title: "CAT Previous Year Papers",
     // Was "Every official CAT paper from 1990 to 2025", which is not true: there are 39
     // papers covering 24 years, with 1992-95 and 2009-16 absent. The count is derived so
     // it cannot drift from the data the page lists.
-    subtitle: `${HOME_COUNTS.pyqPapers} official papers, ${PYQ_YEAR_RANGE}. Read one with full solutions, or sit it timed.`,
+    subtitle: `${HOME_COUNTS.pyqPapers} official papers, ${PYQ_YEAR_RANGE}. Read one with full solutions, or take it as a timed mock.`,
   },
 };
 
@@ -60,26 +60,34 @@ export default function RoadmapHero({ mode, showNav, learn, practice, pyq }: Roa
         {mode === "daily-dose" ? (
           <DailyDoseStreakBanner />
         ) : mode === "learn" ? (
-          <ModeProgressBar
-            current={learn.done}
-            total={learn.total}
-            label="subtopics"
-            infoText="Counts subtopics you've marked complete in Learn mode."
-          />
+          // A 0/61 bar is the first data a new reader would meet, and it says nothing yet.
+          learn.done > 0 && (
+            <ModeProgressBar
+              current={learn.done}
+              total={learn.total}
+              label="subtopics"
+              infoText="Counts subtopics you've marked complete in Learn mode."
+            />
+          )
         ) : mode === "practice" ? (
+          // Same rule as Learn: a 0/95 bar says nothing to someone who has not started.
+          practice.done > 0 && (
           <ModeProgressBar
             current={practice.done}
             total={practice.total}
             label="sets practised"
             infoText="A set counts once you've attempted every question in it — a Quant chapter, a DILR set, or an RC passage."
           />
+          )
         ) : (
+          pyq.solved > 0 && (
           <ModeProgressBar
             current={pyq.solved}
             total={pyq.target}
             label="PYQ solved"
             infoText="~20 official questions gives solid hands-on exposure to the real CAT format. Both Practice and Mock Test answers count."
           />
+          )
         )}
           </div>
         </div>

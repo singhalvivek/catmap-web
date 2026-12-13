@@ -1,46 +1,32 @@
-// NodeHeader — panel header: node type badge, title, and close button
+// NodeHeader — lesson reader header: the section's line bullet and topic, the subtopic, and close
 "use client";
 
 import { Node } from "../../models/node";
+import LineBullet from "@/app/components/LineBullet";
 
-export default function NodeHeader({ selected, onClose }: { selected: Node; onClose: () => void }) {
+export default function NodeHeader({
+  selected,
+  topicTitle,
+  sectionId,
+  onClose,
+}: {
+  selected: Node;
+  /** The parent topic's title for a subtopic; null for a topic. */
+  topicTitle: string | null;
+  sectionId: number | null;
+  onClose: () => void;
+}) {
   return (
-    <div
-      className="flex items-start justify-between gap-3 shrink-0"
-      style={{ padding: "16px 20px", borderBottom: "1px solid var(--rule)", background: "var(--paper)" }}
-    >
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div
-          className="font-semibold uppercase mb-1"
-          style={{ fontSize: 11, color: "var(--ink-faint)", letterSpacing: "0.6px" }}
-        >
-          Subtopic
-        </div>
-        <h2
-          className="font-bold"
-          style={{ fontSize: 16, lineHeight: 1.3, margin: 0 }}
-        >
-          {selected.title}
-        </h2>
+    <div className="nk-reader__head">
+      <div className="nk-reader__where">
+        {sectionId != null && <LineBullet subjectId={sectionId} size="sm" />}
+        <span>{topicTitle ?? "Topic"}</span>
       </div>
-      <button
-        onClick={onClose}
-        aria-label="Close panel"
-        style={{
-          width: 30,
-          height: 30,
-          background: "var(--paper-sunk)",
-          border: "none",
-          cursor: "pointer",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          color: "var(--ink-soft)",
-          fontSize: 16,
-          flexShrink: 0,
-        }}
-      >
-        ✕
+      <h2 className="nk-reader__title">{selected.title}</h2>
+      <button type="button" onClick={onClose} aria-label="Close panel" className="nk-reader__close">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
       </button>
     </div>
   );

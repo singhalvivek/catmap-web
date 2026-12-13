@@ -1,6 +1,8 @@
-// SectionSummaryRow — static per-section score/stats row on the results screen
+// SectionSummaryRow — one section on the results screen: its line, counts, time and score
 import type { TestSection, SectionResult } from "../../../models/dailyChallenge";
 import { formatDuration } from "@/lib/dateIST";
+import LineBullet from "@/app/components/LineBullet";
+import { subjectIdForSection } from "@/app/cat-prep/lib/sectionSubject";
 
 type Props = {
   testSection: TestSection;
@@ -19,41 +21,25 @@ export default function SectionSummaryRow({ testSection, sectionResult }: Props)
   const unattempted = testSection.questions.length - correct - wrong;
   // A section scored exactly 0 is neither right nor wrong; only a real gain or loss
   // earns the correct/wrong scale.
-  const scoreColor =
-    sectionResult.score > 0
-      ? "var(--correct-text)"
-      : sectionResult.score < 0
-      ? "var(--wrong-text)"
-      : "var(--inert-text)";
+  const tone = sectionResult.score > 0 ? "correct" : sectionResult.score < 0 ? "wrong" : "inert";
+  const subjectId = subjectIdForSection(sectionResult.name);
 
   return (
-    <div
-      style={{
-        padding: "14px 16px",
-        border: "1.5px solid var(--rule)",
-        background: "var(--paper)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-      }}
-    >
-      <div>
-        <p className="font-extrabold" style={{ fontSize: 14, margin: 0, color: "var(--ink)" }}>
-          {sectionResult.name}
-        </p>
-        <p className="ed-muted" style={{ fontSize: 11, marginTop: 2 }}>
-          {correct} correct · {wrong} wrong · {unattempted} unattempted · {formatDuration(sectionTimeSpent)}
-        </p>
-      </div>
-      <span
-        className="font-bold"
-        style={{ fontSize: 16, color: scoreColor }}
-      >
-        {sectionResult.score > 0 ? `+${sectionResult.score}` : sectionResult.score}
-        <span className="font-normal ed-muted" style={{ fontSize: 13 }}>
-          {" "}/ {sectionResult.totalMarks}
-        </span>
+    <li className="nk-result__row">
+      <span className="nk-result__line">
+        {subjectId !== null ? (
+          <LineBullet subjectId={subjectId} />
+        ) : (
+          <span className="nk-result__name">{sectionResult.name}</span>
+        )}
       </span>
-    </div>
+      <span className="nk-result__counts">
+        {correct} correct, {wrong} wrong, {unattempted} left, {formatDuration(sectionTimeSpent)}
+      </span>
+      <span className="nk-result__marks" data-tone={tone}>
+        {sectionResult.score > 0 ? `+${sectionResult.score}` : sectionResult.score}
+        <span className="nk-result__of"> / {sectionResult.totalMarks}</span>
+      </span>
+    </li>
   );
 }

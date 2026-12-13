@@ -1,4 +1,4 @@
-// DailyChallengeReviewPageClient — auth gate; fetches the saved challenge result and renders ReviewTestView
+// DailyChallengeReviewPageClient — sign-in gate, then the saved challenge result in ReviewTestView
 "use client";
 
 import { useEffect, useState } from "react";
@@ -10,6 +10,8 @@ import { getDailyChallengeResult } from "@/app/cat-prep/lib/dailyChallengeStore"
 import ReviewTestView from "@/app/cat-prep/daily-dose/challenge/components/ReviewTestView";
 import { signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
+import SignInGate from "@/app/cat-prep/components/SignInGate";
+import ExamNotice from "@/app/cat-prep/components/ExamNotice";
 
 type Props = {
   test: DailyTest;
@@ -65,60 +67,31 @@ export default function DailyChallengeReviewPageClient({ test, date }: Props) {
 
   if (status === "unauthenticated") {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--paper)" }}>
-        <div style={{ maxWidth: 360, textAlign: "center", padding: "32px 24px" }}>
-          <h2 className="font-extrabold" style={{ fontSize: 22, marginBottom: 8, color: "var(--ink)" }}>
-            Sign in to view your review
-          </h2>
-          <button
-            type="button"
-            onClick={handleLogin}
-            className="font-bold w-full"
-            style={{
-              padding: "12px 24px",
-              background: "var(--ink)",
-              color: "var(--paper)",
-              border: "none",
-              fontSize: 15,
-              cursor: "pointer",
-              fontFamily: "inherit",
-              marginTop: 12,
-            }}
-          >
-            Login with Google
-          </button>
-          {authError && <p className="text-xs mt-3" style={{ color: "var(--wrong-text)" }}>{authError}</p>}
-        </div>
-      </div>
+      <SignInGate
+        title="Sign in to see your review"
+        reason="Your attempt is saved to your account, with every answer and its explanation."
+        test={null}
+        error={authError}
+        onSignIn={handleLogin}
+        backHref="/cat-prep/daily-dose"
+        backLabel="Back to Daily Dose"
+      />
     );
   }
 
   if (status === "no_result") {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--paper)" }}>
-        <div style={{ maxWidth: 360, textAlign: "center", padding: "32px 24px" }}>
-          <h2 className="font-extrabold" style={{ fontSize: 22, marginBottom: 8, color: "var(--ink)" }}>
-            No attempt found
-          </h2>
-          <p className="ed-muted" style={{ fontSize: 14, marginBottom: 24, lineHeight: 1.6 }}>
-            You need to complete this challenge before you can review it.
-          </p>
-          <Link
-            href="/cat-prep/daily-dose/challenge"
-            className="font-bold"
-            style={{
-              display: "inline-block",
-              padding: "12px 24px",
-              background: "var(--ink)",
-              color: "var(--paper)",
-              fontSize: 14,
-              textDecoration: "none",
-            }}
-          >
-            Take the Challenge →
-          </Link>
-        </div>
-      </div>
+      <ExamNotice
+        title="No attempt to review yet"
+        reason="Finish this challenge first, then every question opens here with its answer and explanation."
+      >
+        <Link href="/cat-prep/daily-dose/challenge" className="ed-btn" data-weight="primary">
+          Take the challenge
+        </Link>
+        <Link href="/cat-prep/daily-dose" className="ed-btn" data-weight="quiet">
+          Back to Daily Dose
+        </Link>
+      </ExamNotice>
     );
   }
 

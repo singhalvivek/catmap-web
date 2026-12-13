@@ -6,12 +6,12 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { fetchPracticeQuestions } from "@/lib/practiceQueries";
 import { PRACTICE_SUBJECTS } from "@/constants/practiceChapters";
+import { QA_NODE_ID } from "@/app/cat-prep/practice/sectionNodes";
 import { JsonLd } from "@/app/components/JsonLd";
 import { ENV } from "@/config/env";
 import { buildLearningResourceSchema } from "@/app/cat-prep/lib/nodeMetadata";
 import QuestionPlayer from "./QuestionPlayer";
-import Link from "next/link";
-import { PRACTICE_INDEX } from "@/constants/routes";
+import PracticeHead from "@/app/cat-prep/practice/PracticeHead";
 import { PRACTICE_FEATURE } from "@/constants/analyticsEvents";
 
 type Props = { params: Promise<{ topic: string; chapter: string }> };
@@ -89,44 +89,17 @@ export default async function QuantChapterPage({ params }: Props) {
       <JsonLd data={jsonLd} />
       <div style={{ minHeight: "100vh", background: "var(--paper)", display: "flex", flexDirection: "column" }}>
       <Header />
-      {/* Header breadcrumb */}
-      <div
-        style={{
-          background: "var(--paper)",
-          borderBottom: "1px solid var(--rule)",
-          padding: "24px 24px 28px",
-        }}
-      >
-        <div style={{ maxWidth: 960, margin: "0 auto" }}>
-          <div style={{ fontSize: 12, color: "var(--ink-faint)", marginBottom: 6 }}>
-            <Link href="/cat-prep" style={{ color: "var(--ink-faint)", textDecoration: "none" }}>
-              CAT Prep
-            </Link>
-            {" / "}
-            <span style={{ color: "var(--ink-soft)" }}>Practice</span>
-            {" / "}
-            <span style={{ color: "var(--ink-soft)" }}>{topic.name}</span>
-            {" / "}
-            <span style={{ color: "var(--ink)", fontWeight: 600 }}>{chapter.name}</span>
-          </div>
-          <h1
-            className="display"
-            style={{ fontSize: "clamp(26px,3.4vw,34px)", color: "var(--ink)", margin: 0 }}
-          >
-            {chapter.name}
-          </h1>
-          <p style={{ fontSize: 13, color: "var(--ink-soft)", marginTop: 4, marginBottom: 0 }}>
-            {topic.name} · {questions.length} questions
-          </p>
-        </div>
-      </div>
+      <PracticeHead
+        crumbs={[{ label: "QA" }, { label: topic.name }, { label: chapter.name }]}
+        title={chapter.name}
+        meta={`${topic.name}, ${questions.length} questions, each with a worked answer`}
+        subjectId={QA_NODE_ID}
+      />
 
       {/* Player — owns its own max-width and layout */}
       <Suspense>
         <QuestionPlayer
           questions={questions}
-          backHref={PRACTICE_INDEX}
-          backLabel="All practice chapters"
           storageKey={`quant-${topicSlug}-${chapterSlug}`}
           feature={PRACTICE_FEATURE.quant}
         />

@@ -1,4 +1,4 @@
-// ProgressPicker — 3-button progress status row; triggers sign-in modal when not logged in
+// ProgressPicker — the subtopic's status as three stops on a short line; asks for sign-in when signed out
 "use client";
 
 import { ProgressStatus } from "../../models/progress";
@@ -24,15 +24,17 @@ export default function ProgressPicker({
   onStatusChange: (s: ProgressStatus) => void;
   onNeedSignIn: () => void;
 }) {
+  const reached = STATUS_OPTIONS.findIndex((s) => s.value === status);
+
   return (
-    <div style={{ marginBottom: 22 }}>
-      <p className="ed-kicker" style={{ margin: "0 0 10px" }}>
+    <div className="nk-status">
+      <p className="nk-reader__label" id="nk-status-label">
         Your progress
       </p>
-      {/* A three-way choice, so radiogroup rather than three buttons whose selected state
-          existed only as a border colour. */}
-      <div className="status-picker" role="radiogroup" aria-label="Your progress">
-        {STATUS_OPTIONS.map((s) => (
+      {/* A three-way choice, so a radiogroup; drawn as stops on a line because the states
+          are an order, and the line fills up to the one you are at. */}
+      <div className="nk-status__line" role="radiogroup" aria-labelledby="nk-status-label">
+        {STATUS_OPTIONS.map((s, i) => (
           <button
             key={s.value}
             type="button"
@@ -47,15 +49,17 @@ export default function ProgressPicker({
             }}
             disabled={saving}
             aria-busy={saving}
-            className="status-picker__option"
+            className="nk-status__stop"
             data-state={s.state}
+            data-reached={i <= reached}
           >
-            {s.label}
+            <span className="nk-status__dot" aria-hidden="true" />
+            <span className="nk-status__name">{s.label}</span>
           </button>
         ))}
       </div>
       {error && (
-        <p className="ed-notice" data-state="wrong" role="alert" style={{ marginTop: 10 }}>
+        <p className="ed-notice" data-state="wrong" role="alert" style={{ marginTop: 12 }}>
           {error}
         </p>
       )}

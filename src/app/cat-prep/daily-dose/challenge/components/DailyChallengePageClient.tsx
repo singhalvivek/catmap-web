@@ -15,6 +15,7 @@ import NoChallengeTodayView from "./NoChallengeTodayView";
 import ResultView from "./ResultView";
 import { trackEvent } from "@/app/components/analytics";
 import SignInGate from "../../../components/SignInGate";
+import ExamNotice from "../../../components/ExamNotice";
 import { signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 
@@ -152,58 +153,17 @@ export default function DailyChallengePageClient({ test, date }: Props) {
 
   if (status === "resume_prompt" && draft && test) {
     return (
-      <div
-        className="min-h-screen flex items-center justify-center"
-        style={{ background: "var(--paper)" }}
+      <ExamNotice
+        title="Resume your attempt?"
+        reason="You have an unfinished attempt from earlier today. Pick up where you left off, or start again from the first question."
       >
-        <div style={{ maxWidth: 400, width: "100%", padding: "32px 24px", textAlign: "center" }}>
-          <div style={{ fontSize: 44, marginBottom: 16 }}>📋</div>
-          <h2
-            className="font-extrabold"
-            style={{ fontSize: 22, marginBottom: 8, color: "var(--ink)" }}
-          >
-            Resume your attempt?
-          </h2>
-          <p className="ed-muted" style={{ fontSize: 14, marginBottom: 28, lineHeight: 1.6 }}>
-            You have an unfinished attempt from earlier today. Pick up where you left off, or start
-            fresh from the beginning.
-          </p>
-          <div className="flex flex-col gap-3">
-            <button
-              type="button"
-              onClick={handleResume}
-              className="font-bold w-full"
-              style={{
-                padding: "12px 24px",
-                background: "var(--ink)",
-                color: "var(--paper)",
-                border: "none",
-                fontSize: 15,
-                cursor: "pointer",
-                fontFamily: "inherit",
-              }}
-            >
-              Continue where I left off →
-            </button>
-            <button
-              type="button"
-              onClick={handleFreshStart}
-              className="font-semibold w-full"
-              style={{
-                padding: "12px 24px",
-                background: "var(--paper-sunk)",
-                color: "var(--ink-faint)",
-                border: "1.5px solid var(--rule-firm)",
-                fontSize: 14,
-                cursor: "pointer",
-                fontFamily: "inherit",
-              }}
-            >
-              Start fresh
-            </button>
-          </div>
-        </div>
-      </div>
+        <button type="button" onClick={handleResume} className="ed-btn" data-weight="primary">
+          Continue where I left off
+        </button>
+        <button type="button" onClick={handleFreshStart} className="ed-btn" data-weight="secondary">
+          Start again
+        </button>
+      </ExamNotice>
     );
   }
 
