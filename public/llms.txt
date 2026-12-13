@@ -1,0 +1,44 @@
+# StudyNaksha
+
+> Free, self-paced CAT exam preparation with an ordered syllabus tree, 39 official past papers (1990 to 2025) with worked solutions, and 870 practice questions across 28 chapters. No sign-up required to read, browse, or practice.
+
+StudyNaksha organizes publicly available free lessons against the CAT syllabus and pairs them with solved past papers and chapter-wise practice sets. There are no paid tiers or advertisements. Google sign-in is only required for saving syllabus completion status, recording timed mock scores, and submitting Daily Dose answers.
+
+## Core Routes
+
+- [Home](https://studynaksha.com): Overview of the three-section syllabus roadmap (QA, DILR, VARC), past papers, and FAQs.
+- [Syllabus & Video Lessons](https://studynaksha.com/cat-prep): Ordered syllabus tree covering 61 subtopics and 329 free video and article links across QA, DILR, and VARC.
+- [Past Exam Papers (PYQs)](https://studynaksha.com/cat-prep/pyq): 39 official CAT papers from 1990 to 2025 (1992-1995 and 2009-2016 not included; all three slots included for recent years) with answer keys, worked solutions, and a timed mock mode.
+- [Practice Questions](https://studynaksha.com/cat-prep/practice): 870 chapter-by-chapter practice questions across 28 chapters with worked explanations and local browser progress tracking.
+- [PYQs by Topic](https://studynaksha.com/cat-prep/practice/pyq-by-topic): Topic-grouped past CAT questions for targeted practice.
+- [How to Prepare for CAT](https://studynaksha.com/cat-prep/how-to-prepare): Written four-phase preparation guide covering target percentiles, coaching trade-offs, and a month-by-month study plan.
+- [Daily Dose](https://studynaksha.com/cat-prep/daily-dose): A new 15-minute challenge every day (one subject a day: VARC, DILR, QA) with streak tracking.
+- [Daily Dose Challenge](https://studynaksha.com/cat-prep/daily-dose/challenge): Direct entry to today's challenge.
+
+## Syllabus Sections
+
+### Quantitative Aptitude (QA)
+- [Algebra](https://studynaksha.com/cat-prep/algebra): 8 subtopics.
+- [Arithmetic](https://studynaksha.com/cat-prep/arithmetic): 9 subtopics.
+- [Number System](https://studynaksha.com/cat-prep/number-system): 9 subtopics.
+- [Geometry](https://studynaksha.com/cat-prep/geometry): 7 subtopics.
+- [Modern Maths](https://studynaksha.com/cat-prep/modern-maths): 4 subtopics.
+
+### Data Interpretation & Logical Reasoning (DILR)
+- [Logical Reasoning](https://studynaksha.com/cat-prep/logical-reasoning): 5 subtopics.
+- [Data Interpretation](https://studynaksha.com/cat-prep/data-interpretation): 5 subtopics.
+- [Venn Diagrams](https://studynaksha.com/cat-prep/venn-diagrams): 1 subtopic.
+
+### Verbal Ability & Reading Comprehension (VARC)
+- [Critical Reasoning](https://studynaksha.com/cat-prep/critical-reasoning): 4 subtopics.
+- [Paragraphs](https://studynaksha.com/cat-prep/paragraphs): 4 subtopics.
+- [Reading Comprehension](https://studynaksha.com/cat-prep/reading-comprehension): 5 subtopics.
+
+## Project & Policies
+
+- [All Pages](https://studynaksha.com/sitemap-page): Human-readable directory of site routes.
+- [XML Sitemap](https://studynaksha.com/sitemap.xml): Search engine sitemap.
+- [Robots Policy](https://studynaksha.com/robots.txt): Crawler directives.
+- [Source Code](https://github.com/singhalvivek/catmap-web): Public GitHub repository for StudyNaksha.
+- [Privacy Policy](https://studynaksha.com/privacy): Privacy terms.
+- [Terms of Service](https://studynaksha.com/terms): Usage terms.
