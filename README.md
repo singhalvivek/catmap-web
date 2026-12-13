@@ -95,3 +95,7 @@ Every change starts as a spec in [`planning/`](planning/). [`planning/00-index.m
 ## Contributing
 
 Bug reports and content corrections (a wrong answer key, a broken lesson link, a missing past paper) are welcome as [GitHub issues](https://github.com/singhalvivek/catmap-web/issues). For code changes, open an issue first so the change can be planned in `planning/`. Pull requests from forks run lint, typecheck and tests; the build step needs repository secrets, so it runs only on branches in this repository.
+
+## License
+
+The source code in this repository is released under the [MIT License](LICENSE). That covers the code only: past-paper questions and any other third-party material the site reproduces or links to remain the property of their owners.
