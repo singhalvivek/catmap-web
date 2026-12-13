@@ -902,6 +902,40 @@ a.nk-board__row:hover,
 /* Masthead: the Menu button on small screens   */
 /* =========================================== */
 
+/* Masthead links on wide screens: Past papers, Practice, Syllabus. */
+.nk-site-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-right: 12px;
+}
+/* The home masthead's wrapper already spaces its items 24px apart. */
+.nk-nav .nk-site-links {
+  margin-right: 0;
+}
+.nk-site-link {
+  position: relative;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color 150ms var(--nk-ease);
+}
+.nk-site-link:hover,
+.nk-site-link[aria-current="page"] {
+  color: var(--ink);
+}
+.nk-site-link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 2px;
+  background: var(--ink);
+}
+
 .nk-menu {
   position: relative;
   display: none;
@@ -910,8 +944,8 @@ a.nk-board__row:hover,
   .nk-menu {
     display: block;
   }
-  /* The home masthead's inline links give way to the menu. */
-  .nk .site-header__bar .home-nav-link {
+  /* The masthead's inline links give way to the menu. */
+  .nk .nk-site-links {
     display: none;
   }
 }

@@ -11,6 +11,7 @@ import { auth } from "@/lib/firebase";
 import Wordmark from "@/app/components/Wordmark";
 import ThemeToggle from "@/app/components/ThemeToggle";
 import SiteMenu from "@/app/components/SiteMenu";
+import SiteLinks from "@/app/components/SiteLinks";
 import { signInWithGoogle, signOutOfGoogle } from "@/app/cat-prep/lib/googleSignIn";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 import { PROFILE_PATH } from "@/constants/routes";
@@ -77,6 +78,7 @@ export default function Header() {
         <Wordmark size="sm" />
 
         <div className="flex items-center gap-3">
+          <SiteLinks />
           <SiteMenu />
           <ThemeToggle />
           {user ? (

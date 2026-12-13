@@ -1,4 +1,4 @@
-// siteNav — the five study surfaces, in one list for the mode nav and the mobile menu
+// siteNav — the five study surfaces: the mode nav, the mobile menu and the masthead links
 
 export const SITE_SURFACES = [
   { key: "learn", label: "Learn", href: "/cat-prep" },
@@ -19,3 +19,16 @@ export function activeSurface(pathname: string): SiteSurfaceKey | null {
   if (pathname === "/cat-prep/how-to-prepare") return "how-to-prepare";
   return "learn";
 }
+
+/** The three surfaces the masthead links to on wide screens, in reading order; the Menu
+ *  lists all five. Learn is called by what it is to a stranger: the syllabus. */
+const MASTHEAD_KEYS: readonly SiteSurfaceKey[] = ["pyq", "practice", "learn"];
+const MASTHEAD_LABEL: Partial<Record<SiteSurfaceKey, string>> = { learn: "Syllabus" };
+
+export const MASTHEAD_LINKS = MASTHEAD_KEYS.flatMap((key) =>
+  SITE_SURFACES.filter((s) => s.key === key).map((s) => ({
+    key: s.key,
+    href: s.href,
+    label: MASTHEAD_LABEL[s.key] ?? s.label,
+  }))
+);

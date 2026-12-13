@@ -26,18 +26,6 @@
 }
 
 /* ---- Masthead links ---- */
-.nk .site-header__bar .home-nav-link {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--ink-soft);
-  text-decoration: none;
-  transition: color 150ms var(--nk-ease);
-}
-@media (hover: hover) {
-  .nk .site-header__bar .home-nav-link:hover {
-    color: var(--ink);
-  }
-}
 .nk-nav {
   display: flex;
   align-items: center;
