@@ -14,6 +14,8 @@ const MIN_REFETCH_INTERVAL_MS = 60 * 1000;
 const MAX_UID_LENGTH = 128;
 /** Every user route waits on this fetch, so a hung Google response must not hold them all. */
 const JWKS_FETCH_TIMEOUT_MS = 5000;
+/** After a failed key fetch, don't ask Google again for this long: every user route waits on it. */
+const FAILED_FETCH_BACKOFF_MS = 30 * 1000;
 
 export type VerifiedUser = {
   uid: string;
@@ -43,6 +45,7 @@ type JwtClaims = {
 type KeyCache = { keys: Map<string, CryptoKey>; expiresAt: number; fetchedAt: number };
 let keyCache: KeyCache | null = null;
 let inFlight: Promise<KeyCache> | null = null;
+let lastFailedFetchAt: number | null = null;
 
 function maxAgeMs(cacheControl: string | null): number {
   const match = cacheControl?.match(/max-age=(\d+)/);
@@ -73,7 +76,14 @@ async function fetchKeys(): Promise<KeyCache> {
 /** One fetch at a time, however many requests are waiting on it. */
 function refreshKeys(): Promise<KeyCache> {
   inFlight ??= fetchKeys()
-    .then((fresh) => (keyCache = fresh))
+    .then((fresh) => {
+      lastFailedFetchAt = null;
+      return (keyCache = fresh);
+    })
+    .catch((err: unknown) => {
+      lastFailedFetchAt = Date.now();
+      throw err;
+    })
     .finally(() => {
       inFlight = null;
     });
@@ -85,7 +95,10 @@ function refreshKeys(): Promise<KeyCache> {
  * Cache-Control. A kid we haven't seen forces a refetch, so a rotation mid-cache still
  * works, but at most once a minute, so junk tokens can't turn into a stream of calls to
  * Google. If a refetch fails, keys we already hold keep working: a key Google has just
- * rotated out still verifies the tokens it signed.
+ * rotated out still verifies the tokens it signed. A failed fetch is also remembered for
+ * FAILED_FETCH_BACKOFF_MS, so an outage is not a stream of calls to Google (the one-minute
+ * rule above is what limits junk key ids while Google is up); with no key held, requests
+ * fail fast as "unavailable" until it passes.
  */
 async function signingKey(kid: string): Promise<CryptoKey> {
   const now = Date.now();
@@ -94,6 +107,12 @@ async function signingKey(kid: string): Promise<CryptoKey> {
   if (cached && fresh) return cached;
   if (!cached && keyCache && fresh && now - keyCache.fetchedAt < MIN_REFETCH_INTERVAL_MS) {
     throw new InvalidTokenError("Unknown signing key");
+  }
+  // A negative gap means the clock stepped back since the failure; treat that as over.
+  const sinceFailure = lastFailedFetchAt === null ? Infinity : now - lastFailedFetchAt;
+  if (sinceFailure >= 0 && sinceFailure < FAILED_FETCH_BACKOFF_MS) {
+    if (cached) return cached;
+    throw new KeysUnavailableError("Google's signing keys could not be fetched recently");
   }
 
   try {
