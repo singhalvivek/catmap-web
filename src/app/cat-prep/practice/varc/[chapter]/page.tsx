@@ -10,7 +10,7 @@ import { fetchPracticeQuestions } from "@/lib/practiceQueries";
 import { PRACTICE_SUBJECTS, RC_CHAPTER_SLUG } from "@/constants/practiceChapters";
 import { JsonLd } from "@/app/components/JsonLd";
 import { ENV } from "@/config/env";
-import { buildLearningResourceSchema } from "@/app/cat-prep/lib/nodeMetadata";
+import { buildBreadcrumbSchema, buildLearningResourceSchema, buildQuizSchema, practiceCrumbs } from "@/lib/structuredData";
 import QuestionPlayer from "@/app/cat-prep/practice/quant/[topic]/[chapter]/QuestionPlayer";
 import { PRACTICE_FEATURE } from "@/constants/analyticsEvents";
 
@@ -60,30 +60,20 @@ export default async function VarcChapterPage({ params }: Props) {
   if (!questions.length) notFound();
 
   const pageUrl = `${ENV.SITE_URL}/cat-prep/practice/varc/${slug}`;
+  const schemaPage = {
+    siteUrl: ENV.SITE_URL,
+    name: `CAT ${chapter.name} Practice`,
+    description: `Practise ${chapter.questionCount} CAT-level ${chapter.name.toLowerCase()} questions for VARC, each with a detailed explanation.`,
+    url: pageUrl,
+    teaches: chapter.name,
+  };
   const jsonLd = [
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "CAT Prep", item: `${ENV.SITE_URL}/cat-prep` },
-        { "@type": "ListItem", position: 2, name: "Practice", item: `${ENV.SITE_URL}/cat-prep/practice` },
-        { "@type": "ListItem", position: 3, name: `${chapter.name} Practice`, item: pageUrl },
-      ],
-    },
-    buildLearningResourceSchema(
-      `CAT ${chapter.name} Practice`,
-      `Practise ${chapter.questionCount} CAT-level ${chapter.name.toLowerCase()} questions for VARC, each with a detailed explanation.`,
-      pageUrl
-    ),
-    {
-      "@context": "https://schema.org",
-      "@type": "Quiz",
-      name: `CAT ${chapter.name} Practice`,
-      educationalLevel: "graduate",
-      about: { "@type": "Thing", name: "CAT Exam" },
-      provider: { "@type": "Organization", name: "StudyNaksha", url: ENV.SITE_URL },
-      numberOfQuestions: questions.length,
-    },
+    buildBreadcrumbSchema(ENV.SITE_URL, [
+      ...practiceCrumbs(ENV.SITE_URL),
+      { name: `${chapter.name} Practice`, url: pageUrl },
+    ]),
+    buildLearningResourceSchema(schemaPage),
+    buildQuizSchema({ ...schemaPage, numberOfQuestions: questions.length }),
   ];
 
   return (

@@ -6,6 +6,7 @@ import { ENV } from "@/config/env";
 import { GoogleAnalytics } from "@/app/components/GoogleAnalytics";
 import { JsonLd } from "@/app/components/JsonLd";
 import ThemeScript from "@/app/components/ThemeScript";
+import { buildSiteSchema } from "@/lib/structuredData";
 import "./globals.css";
 import "./naksha.css";
 import "./naksha-home.css";
@@ -33,14 +34,10 @@ const plexMono = IBM_Plex_Mono({
   preload: false,
 });
 
-const websiteSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: "StudyNaksha",
-  url: ENV.SITE_URL,
-  description:
-    "A free, structured route through the CAT: the whole syllabus in order, official past papers with solutions, and practice questions for every chapter. No sign-up needed.",
-};
+const SITE_DESCRIPTION =
+  "A free, structured route through the CAT: the whole syllabus in order, official past papers with solutions, and practice questions for every chapter. No sign-up needed.";
+
+const siteSchema = buildSiteSchema(ENV.SITE_URL, SITE_DESCRIPTION);
 
 export const viewport: Viewport = {
   themeColor: [
@@ -54,8 +51,7 @@ export const metadata: Metadata = {
     default: "StudyNaksha — Free CAT Preparation",
     template: "%s | StudyNaksha",
   },
-  description:
-    "A free, structured route through the CAT: the whole syllabus in order, official past papers with solutions, and practice questions for every chapter. No sign-up needed.",
+  description: SITE_DESCRIPTION,
   metadataBase: new URL(ENV.SITE_URL),
   openGraph: {
     type: "website",
@@ -65,8 +61,7 @@ export const metadata: Metadata = {
       default: "StudyNaksha — Free CAT Preparation",
       template: "%s | StudyNaksha",
     },
-    description:
-      "A free, structured route through the CAT: the whole syllabus in order, official past papers with solutions, and practice questions for every chapter. No sign-up needed.",
+    description: SITE_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
@@ -74,8 +69,7 @@ export const metadata: Metadata = {
       default: "StudyNaksha — Free CAT Preparation",
       template: "%s | StudyNaksha",
     },
-    description:
-      "A free, structured route through the CAT: the whole syllabus in order, official past papers with solutions, and practice questions for every chapter. No sign-up needed.",
+    description: SITE_DESCRIPTION,
   },
 };
 
@@ -95,7 +89,7 @@ export default function RootLayout({
         className={`nk ${archivo.variable} ${plexMono.variable} antialiased`}
       >
         {children}
-        <JsonLd data={websiteSchema} />
+        <JsonLd data={siteSchema} />
         <GoogleAnalytics />
         {/* MathJax config must be set before the lib loads. $$ listed before $ so
             cracku's PYQ content (which uses $$..$$ inline, not display math) matches

@@ -7,7 +7,7 @@ import { fetchDilrSet, fetchDilrSetNumbersByChapter } from "@/lib/practiceQuerie
 import { PRACTICE_SUBJECTS } from "@/constants/practiceChapters";
 import { JsonLd } from "@/app/components/JsonLd";
 import { ENV } from "@/config/env";
-import { buildLearningResourceSchema } from "@/app/cat-prep/lib/nodeMetadata";
+import { buildBreadcrumbSchema, buildLearningResourceSchema, buildQuizSchema, practiceCrumbs } from "@/lib/structuredData";
 import DilrPlayer from "./DilrPlayer";
 import PracticeHead from "@/app/cat-prep/practice/PracticeHead";
 import { DILR_NODE_ID } from "@/app/cat-prep/practice/sectionNodes";
@@ -72,21 +72,20 @@ export default async function DilrSetPage({ params }: Props) {
   if (!set) notFound();
 
   const pageUrl = `${ENV.SITE_URL}/cat-prep/practice/dilr/${chapterSlug}/${num}`;
+  const schemaPage = {
+    siteUrl: ENV.SITE_URL,
+    name: `${chapterName} Set ${num} — DILR Practice`,
+    description: `Solve ${chapterName} Set ${num} for CAT DILR prep. Free practice sets with detailed solutions on StudyNaksha.`,
+    url: pageUrl,
+    teaches: chapterName,
+  };
   const jsonLd = [
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "CAT Prep", item: `${ENV.SITE_URL}/cat-prep` },
-        { "@type": "ListItem", position: 2, name: "DILR Practice", item: `${ENV.SITE_URL}/cat-prep/practice/dilr` },
-        { "@type": "ListItem", position: 3, name: `${chapterName} Set ${num}`, item: pageUrl },
-      ],
-    },
-    buildLearningResourceSchema(
-      `${chapterName} Set ${num} — DILR Practice`,
-      `Solve ${chapterName} Set ${num} for CAT DILR prep. Free practice sets with detailed solutions on StudyNaksha.`,
-      pageUrl
-    ),
+    buildBreadcrumbSchema(ENV.SITE_URL, [
+      ...practiceCrumbs(ENV.SITE_URL),
+      { name: `DILR: ${chapterName} Set ${num}`, url: pageUrl },
+    ]),
+    buildLearningResourceSchema(schemaPage),
+    buildQuizSchema({ ...schemaPage, numberOfQuestions: set.questions.length }),
   ];
 
   return (

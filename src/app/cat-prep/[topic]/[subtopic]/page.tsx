@@ -6,7 +6,7 @@ import descriptions from "../../description.json";
 import faqs from "../../faq.json";
 import { buildTree } from "../../lib/buildTree";
 import { ALL_RESOURCES } from "../../lib/allResources";
-import { findTopicBySlug, findSubtopicBySlug, buildNodePageMeta, toSlug, buildLearningResourceSchema } from "../../lib/nodeMetadata";
+import { findTopicBySlug, findSubtopicBySlug, buildNodePageMeta, toSlug } from "../../lib/nodeMetadata";
 import { Node } from "../../models/node";
 import { Description } from "../../models/description";
 import type { Faq as FaqType } from "../../models/faq";
@@ -16,6 +16,7 @@ import NodeContent from "../../components/NodeContent";
 import { JsonLd } from "@/app/components/JsonLd";
 import CitationAnchor from "@/app/components/CitationAnchor";
 import { buildSubtopicAnchor } from "@/lib/citationAnchor";
+import { buildBreadcrumbSchema, buildLearningResourceSchema, catPrepCrumbs } from "@/lib/structuredData";
 import { ENV } from "@/config/env";
 
 type Props = { params: Promise<{ topic: string; subtopic: string }> };
@@ -64,16 +65,22 @@ export default async function SubtopicPage({ params }: Props) {
   const canonical = `${ENV.SITE_URL}/cat-prep/${topicSlug}/${toSlug(subtopicNode.title)}`;
 
   const jsonLd = [
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "CAT Prep", item: `${ENV.SITE_URL}/cat-prep` },
-        { "@type": "ListItem", position: 2, name: topicNode.title, item: `${ENV.SITE_URL}/cat-prep/${topicSlug}` },
-        { "@type": "ListItem", position: 3, name: subtopicNode.title, item: canonical },
-      ],
-    },
-    ...(meta ? [buildLearningResourceSchema(meta.title, meta.description, canonical)] : []),
+    buildBreadcrumbSchema(ENV.SITE_URL, [
+      ...catPrepCrumbs(ENV.SITE_URL),
+      { name: topicNode.title, url: `${ENV.SITE_URL}/cat-prep/${topicSlug}` },
+      { name: subtopicNode.title, url: canonical },
+    ]),
+    ...(meta
+      ? [
+          buildLearningResourceSchema({
+            siteUrl: ENV.SITE_URL,
+            name: meta.title,
+            description: meta.description,
+            url: canonical,
+            teaches: subtopicNode.title,
+          }),
+        ]
+      : []),
   ];
 
   // Passing initialNode makes RoadmapContent render DetailsPanel during prerender, which
