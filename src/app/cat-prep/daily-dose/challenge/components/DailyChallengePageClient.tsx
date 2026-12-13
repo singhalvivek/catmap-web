@@ -15,7 +15,7 @@ import NoChallengeTodayView from "./NoChallengeTodayView";
 import ResultView from "./ResultView";
 import { trackEvent } from "@/app/components/analytics";
 import SignInGate from "../../../components/SignInGate";
-import ChallengeNotice from "../../ChallengeNotice";
+import ExamNotice from "../../../components/ExamNotice";
 import { signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 
@@ -153,7 +153,7 @@ export default function DailyChallengePageClient({ test, date }: Props) {
 
   if (status === "resume_prompt" && draft && test) {
     return (
-      <ChallengeNotice
+      <ExamNotice
         title="Resume your attempt?"
         reason="You have an unfinished attempt from earlier today. Pick up where you left off, or start again from the first question."
       >
@@ -163,7 +163,7 @@ export default function DailyChallengePageClient({ test, date }: Props) {
         <button type="button" onClick={handleFreshStart} className="ed-btn" data-weight="secondary">
           Start again
         </button>
-      </ChallengeNotice>
+      </ExamNotice>
     );
   }
 

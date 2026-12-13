@@ -1,10 +1,11 @@
-// ChallengeNotice — a one-message page around the daily challenge: masthead, title, reason, actions
+// ExamNotice — a one-message page around a timed test: masthead, title, reason, actions
 import type { ReactNode } from "react";
-import Header from "../components/Header";
-import Footer from "../components/Footer";
+import Header from "./Header";
+import Footer from "./Footer";
 
-/** No challenge today, resume a draft, nothing to review yet: the same gate shape as sign-in. */
-export default function ChallengeNotice({
+/** No challenge today, resume a draft, nothing to review yet, for the daily challenge and the
+ *  PYQ mock: the same gate shape as sign-in. */
+export default function ExamNotice({
   title,
   reason,
   children,

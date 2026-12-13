@@ -1,12 +1,12 @@
 // NoChallengeTodayView — empty state when no test exists for today's date
 import Link from "next/link";
-import ChallengeNotice from "../../ChallengeNotice";
+import ExamNotice from "../../../components/ExamNotice";
 import { PRACTICE_INDEX } from "@/constants/routes";
 import { formatISTDateLong } from "@/lib/dateIST";
 
 export default function NoChallengeTodayView({ date }: { date: string }) {
   return (
-    <ChallengeNotice
+    <ExamNotice
       title="No challenge today"
       reason={`There is no set for ${formatISTDateLong(date)}. A new one is published every day, so check back tomorrow. A practice set keeps the habit going until then.`}
     >
@@ -16,6 +16,6 @@ export default function NoChallengeTodayView({ date }: { date: string }) {
       <Link href="/cat-prep" className="ed-btn" data-weight="quiet">
         Back to the syllabus
       </Link>
-    </ChallengeNotice>
+    </ExamNotice>
   );
 }

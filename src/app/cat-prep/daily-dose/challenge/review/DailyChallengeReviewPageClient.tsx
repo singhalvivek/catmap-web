@@ -11,7 +11,7 @@ import ReviewTestView from "@/app/cat-prep/daily-dose/challenge/components/Revie
 import { signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 import SignInGate from "@/app/cat-prep/components/SignInGate";
-import ChallengeNotice from "@/app/cat-prep/daily-dose/ChallengeNotice";
+import ExamNotice from "@/app/cat-prep/components/ExamNotice";
 
 type Props = {
   test: DailyTest;
@@ -81,7 +81,7 @@ export default function DailyChallengeReviewPageClient({ test, date }: Props) {
 
   if (status === "no_result") {
     return (
-      <ChallengeNotice
+      <ExamNotice
         title="No attempt to review yet"
         reason="Finish this challenge first, then every question opens here with its answer and explanation."
       >
@@ -91,7 +91,7 @@ export default function DailyChallengeReviewPageClient({ test, date }: Props) {
         <Link href="/cat-prep/daily-dose" className="ed-btn" data-weight="quiet">
           Back to Daily Dose
         </Link>
-      </ChallengeNotice>
+      </ExamNotice>
     );
   }
 
