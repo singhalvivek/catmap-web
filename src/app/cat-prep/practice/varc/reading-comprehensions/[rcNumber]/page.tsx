@@ -55,7 +55,7 @@ export default async function RcPage({ params }: Props) {
       { name: `Reading Comprehension: Passage ${rcNumber}`, url: pageUrl },
     ]),
     buildLearningResourceSchema(schemaPage),
-    buildQuizSchema({ ...schemaPage, numberOfQuestions: passage.questions.length }),
+    buildQuizSchema(schemaPage),
   ];
 
   return (

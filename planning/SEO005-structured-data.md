@@ -21,7 +21,7 @@ Practice solutions stay client-fetched from `/api/practice/.../solution`. This s
    **Every crumb URL must be a page that exists.** The live check found the existing practice crumbs pointing at `/cat-prep/practice/quant`, `/practice/quant/<topic>`, `/practice/varc` and `/practice/dilr` (all 404) and `/practice/varc/reading-comprehensions` (307). There are no such pages, so practice pages now crumb through the practice index only: Home > CAT Prep > Practice > the chapter or passage (named with its subject, e.g. "Quant: Averages", "DILR: Arrangements Set 2"). Trails come from three shared helpers (`catPrepCrumbs`, `practiceCrumbs`, `pyqCrumbs`) that read the paths from `src/constants/routes.ts`.
 4. **Shared constants.** `educationalLevel` is `"Postgraduate Entrance Exam"`, defined once in `src/constants/structuredData.ts` and used by `LearningResource` and every `Quiz` (it replaces `"graduate"`). The organization name, the `@id` fragments, the language (`en-IN`) and the exam name `"CAT Exam"` live there too.
 5. **`teaches`** is the page's own subject: the node title (topic/subtopic), the chapter name (Quant, verbal chapters, DILR), `"Reading Comprehension"` (RC), and, for a past paper, the full names of the sections the paper actually has questions in (not a fixed three).
-6. **One `Quiz` builder, paper/chapter level everywhere.** `buildQuizSchema` emits `name`, `description`, `url`, `about` (the exam), `educationalLevel`, `teaches`, `inLanguage`, `isAccessibleForFree`, `provider` and `numberOfQuestions`. It is used by all 95 practice pages and all 39 PYQ pages. It never emits `hasPart`, `Question`, `acceptedAnswer`, `suggestedAnswer` or `answerExplanation`; a test asserts that.
+6. **One `Quiz` builder, paper/chapter level everywhere.** `buildQuizSchema` emits `name`, `description`, `url`, `about` (the exam), `educationalLevel`, `teaches`, `inLanguage`, `isAccessibleForFree`, and `provider`. It is used by all 95 practice pages and all 39 PYQ pages. It never emits `hasPart`, `Question`, `acceptedAnswer`, `suggestedAnswer` or `answerExplanation`; a test asserts that.
 7. **Why PYQ pages get no per-question markup.** Per-question `Quiz` markup was considered and dropped. The explanation text would be duplicated in the JSON-LD on pages that are already about 570 KB (the largest paper has 185 questions); RC and DILR questions would need their passage linked or repeated; and with Google's Quiz rich results retired there is nothing to gain for it. The solutions are in the page's `<details>` HTML, where crawlers already read them. The PYQ pages keep the paper-level `FAQPage` from SEO003 and gain a `BreadcrumbList` and the paper-level `Quiz`.
 8. **PYQ description is shared.** The paper page's meta description is built in one place and used by both `generateMetadata` and the `Quiz`, so they cannot drift.
 
@@ -40,8 +40,8 @@ Practice solutions stay client-fetched from `/api/practice/.../solution`. This s
 - [ ] Every page's HTML has one `Organization` node with `@id` `<SITE_URL>/#organization`, `url` and `sameAs` (the GitHub repo), in the same block as `WebSite` (which names it as `publisher`). No page has a second standalone `Organization`.
 - [ ] Every `BreadcrumbList` on topic, subtopic, practice and PYQ pages starts with `Home` at position 1, with positions consecutive.
 - [ ] Every `LearningResource` has `educationalLevel: "Postgraduate Entrance Exam"`, a non-empty `teaches`, `isAccessibleForFree: true`, and `provider` carrying the organization `@id`.
-- [ ] All 39 PYQ pages carry the existing `FAQPage`, a `BreadcrumbList`, and a paper-level `Quiz` whose `numberOfQuestions` equals the paper's question count.
-- [ ] All 95 practice pages carry `BreadcrumbList`, `LearningResource` and a chapter-level `Quiz` (`numberOfQuestions` equal to the questions on the page).
+- [ ] All 39 PYQ pages carry the existing `FAQPage`, a `BreadcrumbList`, and a paper-level `Quiz` that the Schema.org validator accepts with no errors.
+- [ ] All 95 practice pages carry `BreadcrumbList`, `LearningResource` and a chapter-level `Quiz`.
 - [ ] No `Quiz` anywhere contains `hasPart`, `acceptedAnswer`, `suggestedAnswer` or `answerExplanation`.
 - [ ] No `"graduate"` `educationalLevel` and no inline `{ "@type": "Organization", name: "StudyNaksha", url }` object remains in `src`.
 - [ ] The visible UI is unchanged, and CI (lint, types, tests, build) passes.
@@ -49,9 +49,11 @@ Practice solutions stay client-fetched from `/api/practice/.../solution`. This s
 ## Test plan
 - **Unit (`structuredData.test.ts`):** `buildSiteSchema` has one Organization with `url` and `sameAs`, whose `@id` the WebSite `publisher` references; `buildBreadcrumbSchema` puts Home first and renumbers; `buildLearningResourceSchema` has `educationalLevel`, `teaches`, `isAccessibleForFree` and a `provider` `@id`; `buildQuizSchema` has every listed property and none of the answer keys above.
 - **Local:** `npm run build`, `npm run start`, then for one page of each kind (home, topic, subtopic, Quant, verbal chapter, RC, DILR, PYQ) `curl -s <url>` and extract the `application/ld+json` blocks. Check types and counts against the criteria above, and that `grep -c acceptedAnswer` is `0` on every page.
-- **PYQ count:** on `cat-2025-slot-1-question-paper-solved`, `numberOfQuestions` is 68, the same as the count of `nk-pq__solution` blocks in the HTML.
 - **Validators (after deploy to staging, pasting the page source):** Schema.org validator on one page per type, checking that the JSON-LD parses and every property exists on its type. The Rich Results Test is not part of this plan for `Quiz` (see Goal); it is still useful for `BreadcrumbList` and `FAQPage`, so run it on one subtopic page.
 - **Edge cases:** a topic with no description in `description.json`; the home page, which gets the site graph but no breadcrumb.
+
+## Correction after release
+The first release put `numberOfQuestions` on every `Quiz`. The Schema.org validator rejected it ("not recognized … for an object of type Quiz"), so it was removed from all 134 pages; past-paper, Quant and verbal-chapter descriptions still state the count in text.
 
 ## Out of scope
 - Per-question `Quiz` markup on PYQ pages, and linking RC/DILR passages to their questions (see decision 7).

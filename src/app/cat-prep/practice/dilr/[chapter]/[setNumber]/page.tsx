@@ -85,7 +85,7 @@ export default async function DilrSetPage({ params }: Props) {
       { name: `DILR: ${chapterName} Set ${num}`, url: pageUrl },
     ]),
     buildLearningResourceSchema(schemaPage),
-    buildQuizSchema({ ...schemaPage, numberOfQuestions: set.questions.length }),
+    buildQuizSchema(schemaPage),
   ];
 
   return (
