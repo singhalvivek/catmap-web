@@ -67,7 +67,6 @@ export default async function PyqPaperPage({ params }: Props) {
       description,
       url: pageUrl,
       teaches,
-      numberOfQuestions: totalQuestions,
     }),
   ];
 

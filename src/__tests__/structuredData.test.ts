@@ -87,12 +87,11 @@ describe("buildLearningResourceSchema", () => {
 });
 
 describe("buildQuizSchema", () => {
-  const schema = buildQuizSchema({ ...page, teaches: ["VARC", "QA"], numberOfQuestions: 68 });
+  const schema = buildQuizSchema({ ...page, teaches: ["VARC", "QA"] });
   const serialised = JSON.stringify(schema);
 
-  it("states the question count, level and provider", () => {
+  it("states the level, subject and provider", () => {
     expect(schema["@type"]).toBe("Quiz");
-    expect(schema.numberOfQuestions).toBe(68);
     expect(schema.educationalLevel).toBe(EDUCATIONAL_LEVEL);
     expect(schema.teaches).toEqual(["VARC", "QA"]);
     expect(schema.provider).toMatchObject({ "@id": ORG_ID });
