@@ -1,0 +1,2 @@
+# Keep line endings LF in every checkout, whatever core.autocrlf says, so tests that read files (llms.txt) behave the same on Windows and CI.
+* text=auto eol=lf
