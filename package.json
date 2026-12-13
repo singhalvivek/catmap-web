@@ -13,7 +13,8 @@
     "shot": "node scripts/screenshot.mjs",
     "contrast": "node scripts/contrast.mjs",
     "email:inactive": "node scripts/email-inactive-segment.mjs",
-    "indexnow": "node scripts/indexnow.mjs"
+    "indexnow": "node scripts/indexnow.mjs",
+    "smoke:crawl": "node scripts/smoke-crawl.mjs"
   },
   "dependencies": {
     "firebase": "^12.11.0",
