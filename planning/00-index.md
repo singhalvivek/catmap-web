@@ -50,6 +50,7 @@ See [README.md](./README.md) for the workflow and [instructions.md](./instructio
 |----|--------|------|-------|
 | M10 | ⬜ | — | Expand FAQ with platform-specific questions |
 | DOC001 | ✅ | [DOC001-readme.md](./DOC001-readme.md) | README rewritten for StudyNaksha: what it is, real figures, routes, stack, architecture, setup. No LICENSE yet |
+| DOC002 | ✅ | [DOC002-license.md](./DOC002-license.md) | MIT `LICENSE` for the source code, with a README line saying it does not cover exam questions or other third-party material |
 
 ---
 
