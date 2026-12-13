@@ -52,7 +52,7 @@ export default function ReviewQuestionPalette({
             <button
               key={name}
               onClick={() => onSelectSection(idx)}
-              className="font-bold"
+              className="font-medium"
               style={{
                 flex: 1,
                 padding: "6px 0",
@@ -71,7 +71,7 @@ export default function ReviewQuestionPalette({
       </div>
       <p
         className="font-semibold ed-muted"
-        style={{ fontSize: 10, letterSpacing: "0.4px", textTransform: "uppercase", marginBottom: 10 }}
+        style={{ fontSize: 12, marginBottom: 10 }}
       >
         Questions
       </p>
@@ -92,7 +92,7 @@ export default function ReviewQuestionPalette({
                 color: s.color,
                 border: `1.5px solid ${s.border}`,
                 fontSize: 11,
-                fontWeight: 700,
+                fontWeight: 600,
                 cursor: "pointer",
                 fontFamily: "inherit",
               }}

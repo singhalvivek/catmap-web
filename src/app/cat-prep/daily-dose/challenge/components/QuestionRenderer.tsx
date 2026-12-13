@@ -38,11 +38,9 @@ export default function QuestionRenderer({
       {/* Question label + text */}
       <div className="mb-4">
         <span
-          className="font-bold ed-muted"
+          className="font-medium ed-muted"
           style={{
             fontSize: 11,
-            letterSpacing: "0.4px",
-            textTransform: "uppercase",
             display: "block",
             marginBottom: 6,
           }}

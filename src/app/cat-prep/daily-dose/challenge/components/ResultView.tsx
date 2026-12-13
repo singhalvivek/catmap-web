@@ -63,7 +63,7 @@ export default function ResultView({
           zIndex: 40,
         }}
       >
-        <span className="font-extrabold" style={{ fontSize: 15, color: "var(--invert-ink)" }}>
+        <span className="font-semibold" style={{ fontSize: 15, color: "var(--invert-ink)" }}>
           {title}
         </span>
       </div>
@@ -79,11 +79,11 @@ export default function ResultView({
             marginBottom: 20,
           }}
         >
-          <p className="ed-muted" style={{ fontSize: 12, letterSpacing: "0.5px", textTransform: "uppercase", marginBottom: 8 }}>
+          <p className="ed-muted" style={{ fontSize: 12, marginBottom: 8 }}>
             Total Score
           </p>
           <p
-            className="font-extrabold"
+            className="font-semibold"
             style={{ fontSize: 44, lineHeight: 1, marginBottom: 4, color: "var(--ink)" }}
           >
             {result.score}
@@ -128,8 +128,8 @@ export default function ResultView({
 
         {/* Per-section breakdown */}
         <p
-          className="font-extrabold"
-          style={{ fontSize: 13, letterSpacing: "0.4px", textTransform: "uppercase", marginBottom: 10, color: "var(--ink)" }}
+          className="font-semibold"
+          style={{ fontSize: 13, marginBottom: 10, color: "var(--ink)" }}
         >
           Section Breakdown
         </p>
@@ -152,7 +152,7 @@ export default function ResultView({
           <div style={{ textAlign: "center", marginBottom: 12 }}>
             <Link
               href={analysisHref}
-              className="font-bold w-full"
+              className="font-medium w-full"
               style={{
                 display: "block",
                 padding: "13px 32px",
@@ -171,7 +171,7 @@ export default function ResultView({
           <div style={{ textAlign: "center", marginBottom: 28 }}>
             <Link
               href={reviewHref}
-              className="font-bold w-full"
+              className="font-medium w-full"
               style={{
                 display: "block",
                 padding: "13px 32px",
@@ -198,7 +198,7 @@ export default function ResultView({
         >
           <Link
             href="/cat-prep/profile"
-            className="font-bold"
+            className="font-medium"
             style={{ color: "var(--accent-text)", fontSize: 13.5, textDecoration: "none" }}
           >
             See this in your progress — open your profile →
@@ -208,7 +208,7 @@ export default function ResultView({
         <div style={{ textAlign: "center" }}>
           <Link
             href={backHref}
-            className="font-bold"
+            className="font-medium"
             style={{
               display: "inline-block",
               padding: "12px 32px",

@@ -22,7 +22,7 @@ const MODE_COPY: Record<Mode, { title: string; subtitle: string }> = {
   },
   "daily-dose": {
     title: "Your Daily Dose",
-    subtitle: "One timed challenge a day — a small habit that compounds.",
+    subtitle: "One short timed set a day, to keep your pacing warm between full mocks",
   },
   pyq: {
     title: "CAT Previous Year Papers",
@@ -70,19 +70,24 @@ export default function RoadmapHero({ mode, showNav, learn, practice, pyq }: Roa
             />
           )
         ) : mode === "practice" ? (
+          // Same rule as Learn: a 0/95 bar says nothing to someone who has not started.
+          practice.done > 0 && (
           <ModeProgressBar
             current={practice.done}
             total={practice.total}
             label="sets practised"
             infoText="A set counts once you've attempted every question in it — a Quant chapter, a DILR set, or an RC passage."
           />
+          )
         ) : (
+          pyq.solved > 0 && (
           <ModeProgressBar
             current={pyq.solved}
             total={pyq.target}
             label="PYQ solved"
             infoText="~20 official questions gives solid hands-on exposure to the real CAT format. Both Practice and Mock Test answers count."
           />
+          )
         )}
           </div>
         </div>

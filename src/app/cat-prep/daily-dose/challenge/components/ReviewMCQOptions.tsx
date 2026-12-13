@@ -53,7 +53,7 @@ export default function ReviewMCQOptions({ options, selectedIndex, correctIndex 
                 alignItems: "center",
                 justifyContent: "center",
                 fontSize: 11,
-                fontWeight: 800,
+                fontWeight: 600,
                 flexShrink: 0,
                 opacity: isCorrect || isSelected ? 1 : 0.5,
               }}
@@ -85,10 +85,8 @@ export default function ReviewMCQOptions({ options, selectedIndex, correctIndex 
                 {isSelected && (
                   <span
                     style={{
-                      fontSize: 9,
-                      fontWeight: 700,
-                      letterSpacing: "0.3px",
-                      textTransform: "uppercase",
+                      fontSize: 11,
+                      fontWeight: 600,
                       padding: "2px 6px",
                       borderRadius: 4,
                       background: "rgba(0,0,0,0.06)",
@@ -101,10 +99,8 @@ export default function ReviewMCQOptions({ options, selectedIndex, correctIndex 
                 {isCorrect && (
                   <span
                     style={{
-                      fontSize: 9,
-                      fontWeight: 700,
-                      letterSpacing: "0.3px",
-                      textTransform: "uppercase",
+                      fontSize: 11,
+                      fontWeight: 600,
                       padding: "2px 6px",
                       borderRadius: 4,
                       background: "rgba(0,0,0,0.06)",

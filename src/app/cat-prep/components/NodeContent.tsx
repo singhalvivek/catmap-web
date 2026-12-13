@@ -39,64 +39,52 @@ export default function NodeContent({
   relatedTopicSlug,
   relatedHeading,
 }: Props) {
-  const context = parent ? `${parent.title} · CAT` : "CAT";
+  const context = parent ? `${parent.title}, CAT syllabus` : "CAT syllabus";
   if (!showDetails && related.length === 0) return null;
 
   return (
-    <section className="mx-auto w-full max-w-[1120px] border-t border-slate-200 px-6 pb-16 pt-10">
-      <h2 className="m-0 mb-1 text-xl font-extrabold tracking-tight text-trust-navy">
-        {node.title} for CAT
-      </h2>
-      <p className="m-0 mb-5 text-[13px] font-semibold uppercase tracking-wide ed-muted">{context}</p>
+    <section className="nk-node">
+      <div className="nk-node__inner">
+        <h2 className="nk-node__title">{node.title} for CAT</h2>
+        <p className="nk-node__context">{context}</p>
 
-      {showDetails && description && (
-        <p className="m-0 mb-8 max-w-[70ch] text-[15px] leading-[1.8] text-slate-700">{description}</p>
-      )}
+        {showDetails && description && <p className="nk-node__desc">{description}</p>}
 
-      {showDetails && resources.length > 0 && (
-        <>
-          <h3 className="m-0 mb-3 text-[15px] font-bold text-trust-navy">
-            Free resources for {node.title}
-          </h3>
-          <ul className="m-0 mb-9 list-none p-0">
-            {resources.map((r) => (
-              <li key={r.id} className="mb-2">
-                <a
-                  href={r.link}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  className="text-[14px] font-semibold text-teal-700 no-underline hover:underline"
-                >
-                  {r.title}
-                </a>
-                <span className="ml-2 text-[12px] ed-muted">
-                  {RESOURCE_LABEL[r.type]}
-                  {r.instructor ? ` · ${r.instructor}` : ""}
-                  {r.items?.length ? ` · ${r.items.length} videos` : ""}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+        {showDetails && resources.length > 0 && (
+          <>
+            <h3 className="nk-node__heading">Free resources for {node.title}</h3>
+            <ul className="nk-node__resources">
+              {resources.map((r) => (
+                <li key={r.id}>
+                  <a href={r.link} target="_blank" rel="noopener noreferrer nofollow">
+                    {r.title}
+                  </a>
+                  <span className="nk-node__meta">
+                    {RESOURCE_LABEL[r.type]}
+                    {r.instructor ? `, ${r.instructor}` : ""}
+                    {r.items?.length ? `, ${r.items.length} videos` : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
 
-      {related.length > 0 && (
-        <>
-          <h3 className="m-0 mb-3 text-[15px] font-bold text-trust-navy">{relatedHeading}</h3>
-          <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-            {related.map((n) => (
-              <li key={n.id}>
-                <Link
-                  href={`/cat-prep/${relatedTopicSlug}/${toSlug(n.title)}`}
-                  className="inline-block rounded-lg border-[1.5px] border-slate-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-trust-navy no-underline"
-                >
-                  {n.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+        {related.length > 0 && (
+          <>
+            <h3 className="nk-node__heading">{relatedHeading}</h3>
+            <ul className="nk-node__related">
+              {related.map((n) => (
+                <li key={n.id}>
+                  <Link href={`/cat-prep/${relatedTopicSlug}/${toSlug(n.title)}`} className="ed-chip">
+                    {n.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
     </section>
   );
 }

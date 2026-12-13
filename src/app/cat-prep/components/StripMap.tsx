@@ -5,6 +5,7 @@ import { SUBJECT_LINE } from "../lib/subjectMeta";
 import { stationState, type LineProgress } from "../lib/lineProgress";
 import { HOME_COUNTS } from "@/app/lib/homeCounts";
 import { DAILY_DOSE_PATH, PYQ_INDEX } from "@/constants/routes";
+import Scroller from "@/app/components/Scroller";
 
 export default function StripMap({
   subjectId,
@@ -57,39 +58,41 @@ export default function StripMap({
         </Link>
       </div>
 
-      <ol className="nk-strip__line">
-        {stations.map((station, i) => (
-          <li
-            key={station.topic.id}
-            className="nk-strip__stop"
-            data-travelled={i < reached}
-            data-next={i === next?.station}
-          >
-            <button
-              type="button"
-              className="nk-strip__station"
-              onClick={() => onStation(station.topic)}
-              aria-label={`${station.topic.title}, ${station.done} of ${station.subtopics.length} subtopics read`}
+      <Scroller activeSelector='[data-next="true"]'>
+        <ol className="nk-strip__line">
+          {stations.map((station, i) => (
+            <li
+              key={station.topic.id}
+              className="nk-strip__stop"
+              data-travelled={i < reached}
+              data-next={i === next?.station}
             >
-              <span className="nk-strip__flag" aria-hidden="true">
-                {i === next?.station ? "Next" : ""}
-              </span>
-              <span className="nk-roundel" data-state={stationState(station)} aria-hidden="true" />
-              <span className="nk-strip__name">{station.topic.title}</span>
-              <span className="nk-strip__count">{station.subtopics.length} subtopics</span>
-            </button>
+              <button
+                type="button"
+                className="nk-strip__station"
+                onClick={() => onStation(station.topic)}
+                aria-label={`${station.topic.title}, ${station.done} of ${station.subtopics.length} subtopics read`}
+              >
+                <span className="nk-strip__flag" aria-hidden="true">
+                  {i === next?.station ? "Next" : ""}
+                </span>
+                <span className="nk-roundel" data-state={stationState(station)} aria-hidden="true" />
+                <span className="nk-strip__name">{station.topic.title}</span>
+                <span className="nk-strip__count">{station.subtopics.length} subtopics</span>
+              </button>
+            </li>
+          ))}
+          {/* Every line ends at the same interchange: the official papers. */}
+          <li className="nk-strip__stop" data-terminus="true">
+            <Link href={PYQ_INDEX} className="nk-strip__station">
+              <span className="nk-strip__flag" aria-hidden="true" />
+              <span className="nk-roundel" data-state="interchange" aria-hidden="true" />
+              <span className="nk-strip__name">Past papers</span>
+              <span className="nk-strip__count">{HOME_COUNTS.pyqPapers} papers</span>
+            </Link>
           </li>
-        ))}
-        {/* Every line ends at the same interchange: the official papers. */}
-        <li className="nk-strip__stop" data-terminus="true">
-          <Link href={PYQ_INDEX} className="nk-strip__station">
-            <span className="nk-strip__flag" aria-hidden="true" />
-            <span className="nk-roundel" data-state="interchange" aria-hidden="true" />
-            <span className="nk-strip__name">Past papers</span>
-            <span className="nk-strip__count">{HOME_COUNTS.pyqPapers} papers</span>
-          </Link>
-        </li>
-      </ol>
+        </ol>
+      </Scroller>
     </section>
   );
 }

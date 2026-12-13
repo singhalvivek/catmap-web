@@ -14,6 +14,8 @@ import {
 import { PYQ_TOPIC_PRACTICE } from "@/constants/routes";
 import { listYears, questionCountLabel } from "@/lib/pyqTopicQuery";
 import { trackEvent } from "@/app/components/analytics";
+import LineBullet from "@/app/components/LineBullet";
+import { subjectIdForSection } from "@/app/cat-prep/lib/sectionSubject";
 
 const QUICK_PICKS = [
   { label: "Last 3", years: PYQ_TOPIC_YEARS.slice(0, 3) },
@@ -116,22 +118,27 @@ export default function PyqTopicPicker({
       }}
     >
       <fieldset className="pyq-picker__field">
-        <legend className="pyq-picker__legend">
-          <span className="ed-kicker">Topic</span>
+        <legend className="pyq-picker__legend np-step">
+          <span className="np-step__num" aria-hidden="true">1</span>
+          Choose a topic
         </legend>
         <div className="pyq-picker__chips" role="group" aria-label="Section">
-          {PYQ_TOPIC_SECTIONS.map((s) => (
-            <button
-              key={s.section}
-              type="button"
-              className="ed-chip"
-              data-selected={section === s.section}
-              aria-pressed={section === s.section}
-              onClick={() => setSection(s.section)}
-            >
-              {s.label}
-            </button>
-          ))}
+          {PYQ_TOPIC_SECTIONS.map((s) => {
+            const subjectId = subjectIdForSection(s.section);
+            return (
+              <button
+                key={s.section}
+                type="button"
+                className="ed-chip np-section-chip"
+                data-selected={section === s.section}
+                aria-pressed={section === s.section}
+                onClick={() => setSection(s.section)}
+              >
+                {subjectId != null && <LineBullet subjectId={subjectId} size="sm" labelled={false} />}
+                {s.label}
+              </button>
+            );
+          })}
         </div>
         <p className="pyq-picker__hint">
           Counts are for {years.length > 0 ? "the years you picked" : `all ${PYQ_TOPIC_YEARS.length} years`}.
@@ -176,8 +183,9 @@ export default function PyqTopicPicker({
       </fieldset>
 
       <fieldset className="pyq-picker__field">
-        <legend className="pyq-picker__legend">
-          <span className="ed-kicker">Years</span>
+        <legend className="pyq-picker__legend np-step">
+          <span className="np-step__num" aria-hidden="true">2</span>
+          Choose the years
         </legend>
         <div className="pyq-picker__chips">
           {PYQ_TOPIC_YEARS.map((year) => {

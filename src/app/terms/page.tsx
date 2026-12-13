@@ -1,7 +1,7 @@
 // page — /terms: the terms that govern use of StudyNaksha
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LegalPage, LegalSection, linkStyle } from "@/app/components/LegalPage";
+import { LegalPage, LegalSection } from "@/app/components/LegalPage";
 import { ENV } from "@/config/env";
 import { PRIVACY_PATH, TERMS_PATH } from "@/constants/routes";
 
@@ -19,7 +19,7 @@ export default function TermsPage() {
       summary="These terms govern your use of StudyNaksha. By using the site you agree to them. If you do not agree, please do not use the site."
     >
       <LegalSection heading="The service">
-        <p className="guide-prose">
+        <p>
           StudyNaksha provides free study material for the Common Admission Test (CAT): a
           syllabus roadmap, lessons, past papers, practice questions and daily exercises. It is
           provided for personal, non-commercial study. StudyNaksha is not affiliated with the
@@ -28,7 +28,7 @@ export default function TermsPage() {
       </LegalSection>
 
       <LegalSection heading="Your account">
-        <p className="guide-prose">
+        <p>
           Some features need you to sign in with a Google account. You are responsible for
           activity under your account and for keeping your Google account secure. Use your own
           account only, and do not share it or sign in as someone else.
@@ -36,8 +36,8 @@ export default function TermsPage() {
       </LegalSection>
 
       <LegalSection heading="Acceptable use">
-        <p className="guide-prose">You agree not to:</p>
-        <ul className="guide-list">
+        <p>You agree not to:</p>
+        <ul>
           <li>copy, republish or sell the site&rsquo;s questions, explanations or lessons in bulk;</li>
           <li>scrape the site or send automated traffic that degrades it for others;</li>
           <li>try to break, probe or bypass the site&rsquo;s security, or access data that is not yours;</li>
@@ -47,7 +47,7 @@ export default function TermsPage() {
       </LegalSection>
 
       <LegalSection heading="Our content and third-party material">
-        <p className="guide-prose">
+        <p>
           The site&rsquo;s design, lessons, explanations and original questions belong to
           StudyNaksha. Past CAT papers and linked articles remain the property of their
           respective owners and are referenced for educational purposes. Links to other
@@ -57,7 +57,7 @@ export default function TermsPage() {
       </LegalSection>
 
       <LegalSection heading="No guarantees">
-        <p className="guide-prose">
+        <p>
           The service is provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo;. We work to
           keep questions, answers and explanations accurate, but they may contain errors, and
           we do not promise any particular score, percentile or admission outcome. The site may
@@ -66,7 +66,7 @@ export default function TermsPage() {
       </LegalSection>
 
       <LegalSection heading="Limitation of liability">
-        <p className="guide-prose">
+        <p>
           To the fullest extent the law allows, StudyNaksha is not liable for any indirect,
           incidental or consequential loss arising from your use of the site, including lost
           data, lost opportunities or exam results.
@@ -74,16 +74,16 @@ export default function TermsPage() {
       </LegalSection>
 
       <LegalSection heading="Ending your use">
-        <p className="guide-prose">
+        <p>
           You can stop using StudyNaksha at any time and ask us to delete your account. We may
           suspend or end access for anyone who breaks these terms or misuses the service.
         </p>
       </LegalSection>
 
       <LegalSection heading="Privacy">
-        <p className="guide-prose">
+        <p>
           How we handle your data is described in our{" "}
-          <Link href={PRIVACY_PATH} style={linkStyle}>
+          <Link href={PRIVACY_PATH}>
             Privacy Policy
           </Link>
           .
@@ -91,7 +91,7 @@ export default function TermsPage() {
       </LegalSection>
 
       <LegalSection heading="Changes and governing law">
-        <p className="guide-prose">
+        <p>
           We may update these terms. When we do, we will change the date at the top of this
           page; continuing to use the site after that means you accept the updated terms. These
           terms are governed by the laws of India, and disputes are subject to the jurisdiction

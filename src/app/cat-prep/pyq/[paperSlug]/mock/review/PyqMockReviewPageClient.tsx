@@ -2,12 +2,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import type { DailyTest, DailyChallengeResult } from "@/app/cat-prep/models/dailyChallenge";
 import { getPyqMockResult } from "@/app/cat-prep/lib/pyqMockStore";
 import ReviewTestView from "@/app/cat-prep/daily-dose/challenge/components/ReviewTestView";
+import Header from "@/app/cat-prep/components/Header";
+import SignInPanel from "@/app/cat-prep/components/SignInPanel";
+import MockNoAttempt from "../../../MockNoAttempt";
 import { signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 
@@ -66,58 +68,29 @@ export default function PyqMockReviewPageClient({ test, paperSlug, paperLabel }:
 
   if (status === "unauthenticated") {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--paper)" }}>
-        <div style={{ maxWidth: 360, textAlign: "center", padding: "32px 24px" }}>
-          <h2 className="font-extrabold text-ink" style={{ fontSize: 22, marginBottom: 8 }}>
-            Sign in to view your review
-          </h2>
-          <button
-            type="button"
-            onClick={handleLogin}
-            className="font-bold text-paper w-full"
-            style={{
-              padding: "12px 24px",
-              background: "var(--ink)",
-              border: "none",
-              fontSize: 15,
-              cursor: "pointer",
-              fontFamily: "inherit",
-              marginTop: 12,
-            }}
-          >
-            Login with Google
-          </button>
-          {authError && <p className="text-wrong-text text-xs mt-3">{authError}</p>}
-        </div>
-      </div>
+      <>
+        <Header />
+        <SignInPanel
+          title="Sign in to review your mock"
+          reason="Your answers from this paper's mock are saved to your account, so you can go back through every question with its solution."
+          error={authError}
+          onSignIn={handleLogin}
+          backHref={`/cat-prep/pyq/${paperSlug}`}
+          backLabel="Read the paper instead"
+        />
+      </>
     );
   }
 
   if (status === "no_result") {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--paper)" }}>
-        <div style={{ maxWidth: 360, textAlign: "center", padding: "32px 24px" }}>
-          <h2 className="font-extrabold text-ink" style={{ fontSize: 22, marginBottom: 8 }}>
-            No attempt found
-          </h2>
-          <p className="text-ink-faint" style={{ fontSize: 14, marginBottom: 24, lineHeight: 1.6 }}>
-            You need to complete this mock test before you can review it.
-          </p>
-          <Link
-            href={`/cat-prep/pyq/${paperSlug}/mock`}
-            className="font-bold text-paper"
-            style={{
-              display: "inline-block",
-              padding: "12px 24px",
-              background: "var(--ink)",
-              fontSize: 14,
-              textDecoration: "none",
-            }}
-          >
-            Take the Mock Test →
-          </Link>
-        </div>
-      </div>
+      <>
+        <Header />
+        <MockNoAttempt
+          paperSlug={paperSlug}
+          reason="Finish this paper as a timed mock and you can review every answer here."
+        />
+      </>
     );
   }
 

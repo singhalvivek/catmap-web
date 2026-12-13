@@ -48,7 +48,7 @@ const faqSchema = {
 
 export default function Page() {
   return (
-    <div className="nk nk-home">
+    <div className="nk-home">
       <JsonLd data={faqSchema} />
       <SectionTracker page={PAGE_ID} />
       <HomeHeader />

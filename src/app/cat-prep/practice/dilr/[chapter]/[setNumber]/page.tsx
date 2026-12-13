@@ -9,7 +9,8 @@ import { JsonLd } from "@/app/components/JsonLd";
 import { ENV } from "@/config/env";
 import { buildLearningResourceSchema } from "@/app/cat-prep/lib/nodeMetadata";
 import DilrPlayer from "./DilrPlayer";
-import Link from "next/link";
+import PracticeHead from "@/app/cat-prep/practice/PracticeHead";
+import { DILR_NODE_ID } from "@/app/cat-prep/practice/sectionNodes";
 
 type Props = { params: Promise<{ chapter: string; setNumber: string }> };
 
@@ -93,38 +94,14 @@ export default async function DilrSetPage({ params }: Props) {
       <JsonLd data={jsonLd} />
       <div style={{ minHeight: "100vh", background: "var(--paper)", display: "flex", flexDirection: "column" }}>
       <Header />
-      <div
-        style={{
-          background: "var(--paper)",
-          borderBottom: "1px solid var(--rule)",
-          padding: "24px 24px 28px",
-        }}
-      >
-        <div style={{ maxWidth: 1000, margin: "0 auto" }}>
-          <div style={{ fontSize: 12, color: "var(--ink-faint)", marginBottom: 6 }}>
-            <Link href="/cat-prep" style={{ color: "var(--ink-faint)", textDecoration: "none" }}>
-              CAT Prep
-            </Link>
-            {" / "}
-            <span style={{ color: "var(--ink-soft)" }}>Practice</span>
-            {" / "}
-            <span style={{ color: "var(--ink-soft)" }}>DILR</span>
-            {" / "}
-            <span style={{ color: "var(--accent-text)", fontWeight: 600 }}>{chapterName}</span>
-          </div>
-          <h1
-            className="display"
-            style={{ fontSize: "clamp(26px,3.4vw,34px)", margin: 0, color: "var(--ink)" }}
-          >
-            {chapterName}
-          </h1>
-          <p style={{ fontSize: 13, color: "var(--ink-soft)", marginTop: 4, marginBottom: 0 }}>
-            Set {num} of {totalSets}
-          </p>
-        </div>
-      </div>
+      <PracticeHead
+        crumbs={[{ label: "DILR" }, { label: chapterName }, { label: `Set ${num}` }]}
+        title={chapterName}
+        meta={`Set ${num} of ${totalSets}, ${set.questions.length} questions on one set, ${set.level.toLowerCase()} difficulty`}
+        subjectId={DILR_NODE_ID}
+      />
 
-      <div style={{ maxWidth: 1000, margin: "0 auto", padding: "32px 24px" }}>
+      <div className="np-shell">
         <DilrPlayer
           set={set}
           chapterSlug={chapterSlug}

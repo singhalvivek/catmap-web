@@ -2,7 +2,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import Link from "next/link";
 import { Node } from "../models/node";
 import { Description } from "../models/description";
 import { Resource } from "../models/resource";
@@ -16,66 +15,25 @@ import Footer from "./Footer";
 import { trackEvent } from "@/app/components/analytics";
 import { auth } from "@/lib/firebase";
 import ErrorBoundary from "./ErrorBoundary";
-import SubjectTab from "./SubjectTab";
 import TopicRow from "./TopicRow";
 import LineSelector from "./LineSelector";
 import StripMap from "./StripMap";
 import DailyDoseSection from "./DailyDoseSection";
+import PracticeSurface from "./PracticeSurface";
+import PyqSurface from "./PyqSurface";
 import ContinueLearning from "./ContinueLearning";
-import ContinuePractice from "./ContinuePractice";
 import DetailsPanel from "./details/DetailsPanel";
-import PracticeTopicRow from "./PracticeTopicRow";
-import PyqTopicCard from "./PyqTopicCard";
 
-import PyqPapersList from "./PyqPapersList";
 import { useProgressContext } from "../lib/ProgressContext";
 import { useTopicExpandState } from "../lib/useTopicExpandState";
 import { usePracticeMasterySummary } from "../lib/usePracticeMasterySummary";
 import { usePyqSolvedSummary } from "../lib/usePyqSolvedSummary";
-import {
-  getPracticeSubject,
-  RC_CHAPTER_SLUG,
-  type PracticeSubject,
-} from "@/constants/practiceChapters";
-import type { TreeLayout } from "../lib/treeLayout";
 import { lineProgress, topicAnchorId } from "../lib/lineProgress";
-import { useScrollReveal } from "@/app/lib/useScrollReveal";
-import { PYQ_YEARS_COVERED } from "@/constants/pyqPapers";
 import type { PyqPaperSummary } from "../models/pyq";
 import type { Mode } from "../models/mode";
 import RoadmapHero from "./RoadmapHero";
 
 export type { Mode };
-
-/** Both layouts arrive as they are scrolled to; each has its own motion in globals.css. */
-const ROW_SELECTOR = ".topic-list > .topic-row";
-
-/**
- * Practice is a catalogue — a topic holds chapters you can drill in any order — so it reads
- * as containment and is fixed to the nested layout, whatever Learn happens to be set to.
- * A route would be a lie about it, and the route layout also reserves a gutter and a station
- * disc that these rows never fill.
- */
-const PRACTICE_LAYOUT: TreeLayout = "tree";
-
-/** The first chapter of a practice subject, with the route that opens it. */
-function firstChapterOf(subject: PracticeSubject | undefined) {
-  if (!subject) return null;
-  for (const topic of subject.topics) {
-    const chapter = topic.chapters[0];
-    if (!chapter) continue;
-    const href =
-      subject.section === "Quant"
-        ? `/cat-prep/practice/quant/${topic.slug}/${chapter.slug}`
-        : subject.section === "DILR"
-          ? `/cat-prep/practice/dilr/${chapter.slug}/1`
-          : chapter.slug === RC_CHAPTER_SLUG
-            ? `/cat-prep/practice/varc/${RC_CHAPTER_SLUG}/1`
-            : `/cat-prep/practice/varc/${chapter.slug}`;
-    return { name: chapter.name, questionCount: chapter.questionCount, href };
-  }
-  return null;
-}
 
 // Module scope, not a ref: every roadmap route mounts its own RoadmapContent, so a ref
 // sent "landed" again on each client navigation. This sends it once per page load.
@@ -123,9 +81,8 @@ export default function RoadmapContent({
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   // Never setState-d: this is a per-route constant, not state.
   const mode = initialMode;
-  /** Learn is the surface the U006 naksha direction covers; the others keep U002. */
+  /** Learn has its own line selector, strip map and route; the other modes render a surface. */
   const isLearn = mode === "learn";
-  const [openPracticeTopics, setOpenPracticeTopics] = useState<Record<string, boolean>>({});
   /*
    * Papers are server-rendered. There used to be a client fetch of /api/pyq/papers behind a
    * ref guard, but the only route that renders this mode awaits the papers and passes them,
@@ -226,39 +183,6 @@ export default function RoadmapContent({
     window.history.replaceState(null, "", url + query);
   }, [mode, selected, activeTopicId, allTopics]);
 
-  /*
-   * The route builds itself as it is scrolled into view. The reset key re-observes when
-   * the list remounts under a new subject, which it does on every tab switch — without
-   * it the new subject would inherit the previous one as a set of unobserved rows and
-   * never animate.
-   */
-  useScrollReveal({
-    selector: ROW_SELECTOR,
-    resetKey: mode + ":" + activeSubjectId,
-    // Learn wears the naksha styles, which keep motion to the one route-line draw on the
-    // home page: the route here is simply there, not built row by row as it scrolls.
-    enabled: !isLearn,
-  });
-
-  /*
-   * Practice's tabs count units — a Quant chapter, a DILR set, an RC passage — fully
-   * attempted. Learn measures its sections through lineProgress instead.
-   */
-  const subjectPercent = useCallback(
-    (subject: Node): number => {
-      const section = getPracticeSubject(subject.id)?.section;
-      const tally = section ? practiceMastery.bySection[section] : undefined;
-      if (!tally || tally.total === 0) return 0;
-      return Math.round((tally.done / tally.total) * 100);
-    },
-    [practiceMastery]
-  );
-
-  const practiceSubject = getPracticeSubject(activeSubjectId);
-
-  /** The first chapter of the active practice subject, for the first-run prompt. */
-  const firstPracticeChapter = firstChapterOf(practiceSubject);
-
   const activeSubject = subjects.find((s) => s.id === activeSubjectId);
   const meta = SUBJECT_META[activeSubjectId];
 
@@ -289,7 +213,7 @@ export default function RoadmapContent({
 
   return (
     <div
-      className={`min-h-screen flex flex-col${isLearn ? " nk" : ""}`}
+      className="min-h-screen flex flex-col"
       style={{ background: "var(--paper)" }}
     >
       <Header />
@@ -303,12 +227,7 @@ export default function RoadmapContent({
       />
 
       {/* Main content */}
-      <div
-        className={isLearn ? "flex-1 nk-learn" : "flex-1"}
-        style={
-          isLearn ? undefined : { maxWidth: 900, margin: "0 auto", width: "100%", padding: "32px 24px" }
-        }
-      >
+      <div className="flex-1 nk-surface">
         {/* Continue Learning strip */}
         {mode === "learn" && (
           <ContinueLearning subjects={subjects} progress={progress} onSelectNode={handleSelectNode} />
@@ -333,158 +252,12 @@ export default function RoadmapContent({
           />
         )}
 
-        {/*
-          The same first-run guidance Learn gets, on the same condition. Practice had none:
-          a visitor arriving with nothing attempted met collapsed rows and a 0/95 bar, and
-          on DILR and VARC the whole surface is a single collapsed row whose label repeats
-          the tab they just pressed.
-        */}
-        {mode === "practice" && practiceMastery.done === 0 && firstPracticeChapter && (
-          <div className="start-here">
-            <div>
-              <p className="ed-kicker" style={{ margin: "0 0 8px" }}>
-                New here
-              </p>
-              <p className="display start-here__title">
-                Start with {firstPracticeChapter.name}
-              </p>
-              <p className="start-here__sub">
-                {firstPracticeChapter.questionCount} questions, with the answer and a worked
-                explanation after each one. Nothing here needs an account.
-              </p>
-            </div>
-            <Link className="ed-btn" data-weight="primary" href={firstPracticeChapter.href}>
-              Open it
-            </Link>
-          </div>
-        )}
-
-        {/* Continue Practice strip */}
-        {mode === "practice" && <ContinuePractice />}
-
-        {mode === "practice" && <PyqTopicCard />}
-
-        {/* Subject tabs — hidden in PYQ & Daily Dose (not organized by subject) */}
-        {mode === "practice" && (
-          <div className="subject-tabs">
-            {subjects.map((subject) => {
-              const subMeta = SUBJECT_META[subject.id];
-              if (!subMeta) return null;
-              return (
-                <SubjectTab
-                  key={subject.id}
-                  isActive={activeSubjectId === subject.id}
-                  onClick={() => selectSubject(subject)}
-                  percent={subjectPercent(subject)}
-                  measure="practised"
-                  meta={subMeta}
-                />
-              );
-            })}
-          </div>
-        )}
-
         {/* Main content area — switches on mode */}
         <ErrorBoundary>
           {mode === "daily-dose" ? (
             <DailyDoseSection />
           ) : mode === "pyq" ? (
-            (
-              <>
-                {/* Stat strip */}
-                <div
-                  className="flex gap-8 flex-wrap"
-                  style={{
-                    marginBottom: 24,
-                    paddingBottom: 20,
-                    borderBottom: "1px solid var(--rule)",
-                  }}
-                >
-                  {[
-                    { value: pyqPapers.length, label: "past papers" },
-                    // Was the literal "1990–2025" labelled "years covered", which claimed 36
-                    // years for a set holding 24 — 1992–1995 and 2009–2016 have no paper. Derived
-                    // now, so it also cannot go stale the day a 2026 paper lands.
-                    { value: PYQ_YEARS_COVERED.length, label: "exam years" },
-                  ].map((s) => (
-                    <div key={s.label}>
-                      <div className="font-extrabold" style={{ fontSize: 22, lineHeight: 1 }}>
-                        {s.value}
-                      </div>
-                      <div style={{ fontSize: 12, color: "var(--ink-faint)", marginTop: 3 }}>{s.label}</div>
-                    </div>
-                  ))}
-                </div>
-
-                {/*
-                  Two cards used to sit here explaining, in two four-line paragraphs, exactly
-                  what the two controls on every row already say. One line does it, and the
-                  list starts higher up the page for it.
-                */}
-                <p className="pyq-modes">
-                  Open a paper to work through it at your own pace with answers and
-                  explanations, or sit it as a timed mock under exam conditions.
-                </p>
-
-                {/* Paper list */}
-                <PyqPapersList papers={pyqPapers} solvedByPaper={pyqSolved.byPaper} />
-
-                {/* Why solve section */}
-                <div style={{ marginTop: 56, paddingTop: 40, borderTop: "1px solid var(--rule)" }}>
-                  <h2
-                    className="font-extrabold"
-                    style={{ fontSize: 20, margin: "0 0 8px", letterSpacing: "-0.3px" }}
-                  >
-                    Why solve CAT previous year papers?
-                  </h2>
-                  <p style={{ fontSize: 14, color: "var(--ink-soft)", margin: "0 0 24px", lineHeight: 1.6 }}>
-                    Coaching material prepares you for the syllabus. PYQs prepare you for the exam. There is a
-                    difference — and most toppers credit solving past papers as the single highest-leverage activity
-                    in their preparation.
-                  </p>
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))",
-                      gap: 14,
-                    }}
-                  >
-                    {[
-                      {
-                        title: "See the real difficulty",
-                        body: "The CAT question style is distinctly different from coaching material. Only official papers show you what the exam makers actually value.",
-                      },
-                      {
-                        title: "Spot year-to-year patterns",
-                        body: "Topic weightage, question types, and difficulty shift across years. Solving a range of papers reveals the trends worth betting on.",
-                      },
-                      {
-                        title: "Build exam stamina",
-                        body: "Sitting a timed 2-hour paper trains focus and pacing in a way topic drills cannot. Stamina is a skill — it needs practice.",
-                      },
-                      {
-                        title: "Benchmark yourself",
-                        body: "A mock test score maps to a real percentile band. Know where you stand months before the exam, while there is still time to course-correct.",
-                      },
-                    ].map((item) => (
-                      <div
-                        key={item.title}
-                        style={{
-                          background: "var(--paper-sunk)",
-                          padding: "16px 16px",
-                          borderLeft: "3px solid var(--accent)",
-                        }}
-                      >
-                        <div className="font-bold" style={{ fontSize: 13, marginBottom: 6 }}>
-                          {item.title}
-                        </div>
-                        <p style={{ fontSize: 13, color: "var(--ink-soft)", margin: 0, lineHeight: 1.55 }}>{item.body}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </>
-            )
+            <PyqSurface papers={pyqPapers} solvedByPaper={pyqSolved.byPaper} />
           ) : mode === "learn" ? (
             activeLine && (
               <div
@@ -520,32 +293,13 @@ export default function RoadmapContent({
                 })}
               </div>
             )
-          ) : !practiceSubject ? (
-            <p className="ed-empty">No practice sets for this subject yet.</p>
           ) : (
-            <div className="topic-list" data-layout={PRACTICE_LAYOUT} key={activeSubjectId}>
-              {practiceSubject.topics.map((topic, ti) => (
-                <PracticeTopicRow
-                  key={topic.slug}
-                  index={ti}
-                  topic={topic}
-                  summary={practiceMastery}
-                  section={practiceSubject.section}
-                  isOpen={openPracticeTopics[topic.slug] ?? false}
-                  onToggle={() =>
-                    setOpenPracticeTopics((prev) => ({
-                      ...prev,
-                      [topic.slug]: !prev[topic.slug],
-                    }))
-                  }
-                />
-              ))}
-              {!getPracticeSubject(activeSubjectId) && (
-                <p style={{ color: "var(--ink-faint)", fontSize: 14, marginTop: 8 }}>
-                  Practice questions coming soon for this section.
-                </p>
-              )}
-            </div>
+            <PracticeSurface
+              subjects={subjects}
+              activeSubjectId={activeSubjectId}
+              onSelectSubject={selectSubject}
+              mastery={practiceMastery}
+            />
           )}
         </ErrorBoundary>
 
@@ -569,13 +323,7 @@ export default function RoadmapContent({
 
         {/* FAQ */}
         <div className="roadmap-faq">
-          {/* Learn's heading stands alone: the kicker only restated it. */}
-          {!isLearn && (
-            <p className="ed-kicker" style={{ margin: "0 0 10px" }}>
-              Before you ask
-            </p>
-          )}
-          <h3 className="display" style={{ fontSize: isLearn ? 24 : 28, color: "var(--ink)", margin: "0 0 20px" }}>
+          <h3 className="display" style={{ fontSize: 24, color: "var(--ink)", margin: "0 0 20px" }}>
             Questions about CAT preparation
           </h3>
           <div>
@@ -601,7 +349,7 @@ export default function RoadmapContent({
                         fontFamily: "inherit",
                         textAlign: "left",
                         fontSize: 16,
-                        fontWeight: isLearn ? 500 : 600,
+                        fontWeight: 500,
                         color: "var(--ink)",
                       }}
                     >

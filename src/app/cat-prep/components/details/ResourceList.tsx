@@ -1,4 +1,4 @@
-// ResourceList — resources section: read-only thumbnail cards for curated videos and articles
+// ResourceList — the subtopic's lessons as a numbered list, one thumbnail size, opened in the reader
 "use client";
 
 import { useState } from "react";
@@ -6,69 +6,44 @@ import Image from "next/image";
 import type { Resource } from "../../models/resource";
 import { getYouTubeThumbnail } from "../../lib/youtubeUtils";
 
+const KIND_LABEL: Record<Resource["type"], string> = {
+  VIDEO: "Video",
+  ARTICLE: "Article",
+  SERIES: "Series",
+};
+
 function ResourceThumbnail({ resource }: { resource: Resource }) {
   const [imgError, setImgError] = useState(false);
-  const hasVideoThumb = resource.type === "VIDEO" || resource.type === "SERIES";
-  const ytThumbnail =
-    hasVideoThumb && !imgError ? getYouTubeThumbnail(resource.link) : null;
+  const isVideo = resource.type === "VIDEO" || resource.type === "SERIES";
+  const ytThumbnail = isVideo && !imgError ? getYouTubeThumbnail(resource.link) : null;
 
-  const containerClass =
-    "relative w-full aspect-video flex-shrink-0 md:w-28 md:aspect-auto md:self-stretch md:min-h-[72px] overflow-hidden";
-
-  if (ytThumbnail) {
-    return (
-      <div className={containerClass}>
+  return (
+    <span className="nk-lesson__thumb" aria-hidden="true">
+      {ytThumbnail ? (
         <Image
           src={ytThumbnail}
-          alt={resource.title}
+          alt=""
           fill
-          sizes="(max-width: 768px) 100vw, 112px"
+          sizes="96px"
           style={{ objectFit: "cover" }}
           onError={() => setImgError(true)}
         />
-        <div
-          aria-hidden
-          style={{
-            position: "absolute",
-            inset: 0,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <div
-            style={{
-              width: 32,
-              height: 32,
-              background: "rgba(220,38,38,0.9)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 12,
-              color: "var(--paper)",
-              paddingLeft: 2,
-            }}
-          >
-            ▶
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  const isVideo = resource.type === "VIDEO" || resource.type === "SERIES";
-  return (
-    <div
-      aria-hidden
-      className={`${containerClass} flex items-center justify-center text-2xl`}
-      style={{
-        background: "var(--paper-sunk)",
-        color: "var(--ink-soft)",
-        border: "1px solid var(--rule)",
-      }}
-    >
-      {isVideo ? "▶" : "☰"}
-    </div>
+      ) : (
+        <svg width="20" height="20" viewBox="0 0 20 20" focusable="false">
+          {isVideo ? (
+            <path d="M7 5.5v9l7-4.5-7-4.5z" fill="currentColor" />
+          ) : (
+            <path
+              d="M6 3.5h5.5L15 7v9.5H6v-13zM11 3.5V7h4M8.5 10.5h4M8.5 13h4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+            />
+          )}
+        </svg>
+      )}
+    </span>
   );
 }
 
@@ -80,87 +55,37 @@ export default function ResourceList({
   onOpen: (resource: Resource) => void;
 }) {
   return (
-    <section style={{ marginBottom: 20 }}>
-      <div
-        className="font-bold uppercase mb-2.5"
-        style={{ fontSize: 12, color: "var(--ink)", letterSpacing: "0.5px" }}
-      >
-        Resources
-      </div>
+    <section className="nk-reader__section">
+      <h3 className="nk-reader__label">
+        Lessons
+        {originalResources.length > 0 && (
+          <span className="nk-reader__count">{originalResources.length}</span>
+        )}
+      </h3>
 
       {originalResources.length === 0 ? (
-        <div
-          style={{
-            padding: 16,
-            background: "var(--paper-sunk)",
-            border: "1.5px dashed var(--ink-faint)",
-            textAlign: "center",
-            color: "var(--ink-faint)",
-            fontSize: 13,
-          }}
-        >
-          No resources yet — message us to suggest one!
-        </div>
+        <p className="nk-reader__empty">No lessons yet. Suggest one below</p>
       ) : (
-        <div className="flex flex-col gap-3">
-          {originalResources.map((r) => (
-            <button
-              key={r.id}
-              onClick={() => onOpen(r)}
-              className="flex flex-col md:flex-row text-left w-full"
-              style={{
-                padding: 0,
-                border: "1.5px solid var(--rule)",
-                background: "var(--paper)",
-                cursor: "pointer",
-                overflow: "hidden",
-                transition: "all 0.15s",
-                fontFamily: "inherit",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.border = "1.5px solid var(--accent)";
-                e.currentTarget.style.background = "var(--paper-sunk)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.border = "1.5px solid var(--rule)";
-                e.currentTarget.style.background = "var(--paper)";
-              }}
-            >
-              <ResourceThumbnail resource={r} />
-              <div
-                className="flex items-center gap-3 flex-1"
-                style={{ padding: "10px 14px", minWidth: 0 }}
-              >
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div
-                    className="font-semibold"
-                    style={{
-                      fontSize: 13,
-                      marginBottom: 1,
-                      whiteSpace: "nowrap",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                    }}
-                  >
+        <ol className="nk-lessons">
+          {originalResources.map((r, i) => (
+            <li key={r.id}>
+              <button type="button" onClick={() => onOpen(r)} className="nk-lesson">
+                <span className="nk-lesson__num">{i + 1}</span>
+                <ResourceThumbnail resource={r} />
+                <span className="nk-lesson__text">
+                  <span className="nk-lesson__title">
                     {r.type === "SERIES" ? r.instructor ?? "Video series" : r.title}
-                  </div>
-                  <div style={{ fontSize: 11, color: "var(--ink-faint)" }}>
+                  </span>
+                  <span className="nk-lesson__meta">
                     {r.type === "SERIES"
-                      ? `Series · ${r.items?.length ?? 0} videos`
-                      : r.type}
-                  </div>
-                </div>
-                <span
-                  aria-hidden
-                  className="font-bold"
-                  style={{ color: "var(--accent)", fontSize: 13, flexShrink: 0 }}
-                >
-                  ▶
+                      ? `${KIND_LABEL.SERIES}, ${r.items?.length ?? 0} videos`
+                      : KIND_LABEL[r.type]}
+                  </span>
                 </span>
-              </div>
-            </button>
+              </button>
+            </li>
           ))}
-        </div>
+        </ol>
       )}
     </section>
   );

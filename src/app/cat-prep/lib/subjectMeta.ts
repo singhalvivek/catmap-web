@@ -7,8 +7,7 @@
 //
 // IDENTITY_MODE below selects how a subject is distinguished. The options are rendered and
 // compared as pixels rather than argued as hex values; whichever is chosen applies to every
-// consumer at once, so the identity cannot drift between SubjectTab, ProgressRing,
-// SubtopicChip and the home page's roadmap plate.
+// consumer at once, so the identity cannot drift between its consumers.
 
 export type SubjectIdentityMode = "retoned" | "ink" | "ring-only";
 

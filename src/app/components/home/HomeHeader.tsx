@@ -2,6 +2,7 @@
 import Link from "next/link";
 import Wordmark from "@/app/components/Wordmark";
 import ThemeToggle from "@/app/components/ThemeToggle";
+import SiteMenu from "@/app/components/SiteMenu";
 
 const NAV = [
   { label: "Past papers", href: "/cat-prep/pyq" },
@@ -21,6 +22,7 @@ export default function HomeHeader() {
               {item.label}
             </Link>
           ))}
+          <SiteMenu />
           <ThemeToggle />
         </nav>
       </div>

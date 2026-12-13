@@ -1,7 +1,9 @@
-// PyqPaperRow — one past paper: open it to read with solutions, or sit it as a timed mock
+// PyqPaperRow — one past paper on the timetable: its sections, size, progress, read it or sit it timed
 import Link from "next/link";
 import type { PyqPaperSummary } from "@/app/cat-prep/models/pyq";
 import { pyqPaperLabel } from "@/constants/pyqPapers";
+import LineBullet from "@/app/components/LineBullet";
+import { PYQ_SECTION_ORDER, PYQ_SECTION_SUBJECT_ID } from "../pyq/pyqSections";
 
 export default function PyqPaperRow({
   paper,
@@ -13,46 +15,45 @@ export default function PyqPaperRow({
 }) {
   const browseHref = `/cat-prep/pyq/${paper.paperSlug}`;
   const mockHref = `/cat-prep/pyq/${paper.paperSlug}/mock`;
+  const label = pyqPaperLabel(paper);
 
-  const varc = paper.sectionCounts.VARC ?? 0;
-  const dilr = paper.sectionCounts.DILR ?? 0;
-  const qa = paper.sectionCounts.QA ?? 0;
-  const total = varc + dilr + qa;
+  const sections = PYQ_SECTION_ORDER.map((name) => ({
+    name,
+    count: paper.sectionCounts[name] ?? 0,
+  })).filter((s) => s.count > 0);
+  const total = sections.reduce((n, s) => n + s.count, 0);
 
   const pct = total > 0 ? Math.min(100, Math.round((solved / total) * 100)) : 0;
   const isDone = total > 0 && solved >= total;
 
   return (
     /*
-     * The row was a <div> whose title was inert text, on a 39-item navigational list — the
-     * obvious click target did nothing, and the two buttons beside it were equal weight, so
-     * every row asked the reader to choose between two things before they could open one.
-     *
      * The title carries the primary link and stretches over the whole row through its
-     * ::after. The mock sits above that overlay, which is why it cannot simply be nested:
+     * ::after. The timed mock sits above that overlay, which is why it cannot be nested:
      * an anchor inside an anchor is invalid.
      */
-    <article className="ed-row pyq-row" data-state={isDone ? "correct" : undefined}>
-      <div className="pyq-row__main">
-        <h3 className="pyq-row__title">
-          <Link href={browseHref} className="pyq-row__link">
-            {pyqPaperLabel(paper)}
-          </Link>
-        </h3>
-        <p className="pyq-row__meta">
-          <span className="pyq-row__total">{total} questions</span>
-          {/* The breakdown was computed and summed away. It is the one thing that
-              distinguishes one row from the next. */}
-          <span aria-hidden="true" className="pyq-row__split">
-            VARC {varc} &middot; DILR {dilr} &middot; QA {qa}
-          </span>
-        </p>
+    <li className="nk-board__row nk-pp-row" data-state={isDone ? "correct" : undefined}>
+      <h3 className="nk-pp-row__title">
+        <Link href={browseHref} className="nk-pp-row__link">
+          {label}
+        </Link>
+      </h3>
 
+      <p className="nk-pp-row__sections">
+        {sections.map((s) => (
+          <span key={s.name} className="nk-pp-row__section">
+            <LineBullet subjectId={PYQ_SECTION_SUBJECT_ID[s.name]} size="sm" />
+            <span className="nk-board__num">{s.count}</span>
+          </span>
+        ))}
+      </p>
+
+      <p className="nk-pp-row__size">
+        <span className="nk-board__num">{total}</span> questions
         {solved > 0 && (
-          <p className="pyq-row__progress">
+          <span className="nk-pp-row__progress">
             <span
-              className="ed-meter pyq-row__meter"
-              data-state={isDone ? "correct" : "caution"}
+              className="ed-meter nk-pp-row__meter"
               role="progressbar"
               aria-valuenow={solved}
               aria-valuemin={0}
@@ -62,23 +63,21 @@ export default function PyqPaperRow({
             >
               <span className="ed-meter__fill" />
             </span>
-            <span className="pyq-row__solved">
-              {isDone ? "Finished" : `${solved} of ${total} answered`}
+            <span className="nk-pp-row__solved">
+              {isDone ? "Finished" : `${solved} answered`}
             </span>
-          </p>
+          </span>
         )}
-      </div>
+      </p>
 
-      {/* "Practice" was this button's label while the sticky nav on the same screen pins
-          "Practice" to a different surface entirely. */}
       <Link
         href={mockHref}
-        className="ed-btn pyq-row__mock"
+        className="ed-btn nk-pp-row__mock"
         data-weight="secondary"
-        aria-label={`Sit ${pyqPaperLabel(paper)} as a timed mock test`}
+        aria-label={`Sit ${label} as a timed mock test`}
       >
-        Timed mock
+        Sit timed
       </Link>
-    </article>
+    </li>
   );
 }

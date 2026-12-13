@@ -1,41 +1,21 @@
-// NoChallengeTodayView — empty state when no test JSON exists for today's date
+// NoChallengeTodayView — empty state when no test exists for today's date
 import Link from "next/link";
+import ChallengeNotice from "../../ChallengeNotice";
+import { PRACTICE_INDEX } from "@/constants/routes";
+import { formatISTDateLong } from "@/lib/dateIST";
 
 export default function NoChallengeTodayView({ date }: { date: string }) {
   return (
-    <div
-      className="min-h-screen flex items-center justify-center"
-      style={{ background: "var(--paper)" }}
+    <ChallengeNotice
+      title="No challenge today"
+      reason={`There is no set for ${formatISTDateLong(date)}. A new one is published every day, so check back tomorrow. A practice set keeps the habit going until then.`}
     >
-      <div style={{ maxWidth: 360, textAlign: "center", padding: "32px 24px" }}>
-        <div style={{ fontSize: 48, marginBottom: 16 }}>📅</div>
-        <h2
-          className="font-extrabold"
-          style={{ fontSize: 22, marginBottom: 8, color: "var(--ink)" }}
-        >
-          No challenge today
-        </h2>
-        <p className="ed-muted" style={{ fontSize: 14, marginBottom: 6, lineHeight: 1.6 }}>
-          There is no daily challenge for <strong>{date}</strong>.
-        </p>
-        <p className="ed-muted" style={{ fontSize: 13, marginBottom: 28 }}>
-          Challenges are published daily — check back tomorrow.
-        </p>
-        <Link
-          href="/cat-prep"
-          className="font-bold"
-          style={{
-            display: "inline-block",
-            padding: "11px 28px",
-            background: "var(--ink)",
-            color: "var(--paper)",
-            fontSize: 14,
-            textDecoration: "none",
-          }}
-        >
-          Back to Roadmap
-        </Link>
-      </div>
-    </div>
+      <Link href={PRACTICE_INDEX} className="ed-btn" data-weight="primary">
+        Practise instead
+      </Link>
+      <Link href="/cat-prep" className="ed-btn" data-weight="quiet">
+        Back to the syllabus
+      </Link>
+    </ChallengeNotice>
   );
 }

@@ -14,16 +14,16 @@
 
 .nk .roadmap-hero__inner,
 .nk .roadmap-navbar__inner,
-.nk-learn {
+.nk-surface {
   max-width: 1040px;
 }
-.nk-learn {
+.nk-surface {
   width: 100%;
   margin: 0 auto;
   padding: 32px 24px 0;
 }
 @media (max-width: 699px) {
-  .nk-learn {
+  .nk-surface {
     padding: 24px 16px 0;
   }
 }
@@ -69,8 +69,11 @@
   border-bottom: 1px solid var(--rule);
   animation: none;
 }
+/* The row is a Scroller (components/Scroller.tsx): it never wraps, it scrolls with a cue. */
 .nk .roadmap-nav {
+  flex-wrap: nowrap;
   gap: 24px;
+  white-space: nowrap;
 }
 .nk .roadmap-nav__item {
   padding: 12px 0;
@@ -93,8 +96,6 @@
 @media (max-width: 699px) {
   .nk .roadmap-nav {
     gap: 20px;
-    /* Say that the row scrolls instead of cutting a label in half. */
-    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
   }
   .nk .roadmap-nav__item {
     padding: 12px 0;
@@ -429,14 +430,10 @@
     line-height: 28px;
   }
   /* Five stations do not fit across a phone; the line scrolls sideways like the real one. */
+  /* The line sits in a Scroller, which fades and arrows the edge that has more stations. */
   .nk-strip__line {
-    overflow-x: auto;
-    scrollbar-width: none;
-    margin: 0 -16px;
+    width: max-content;
     padding: 0 8px 4px;
-  }
-  .nk-strip__line::-webkit-scrollbar {
-    display: none;
   }
   .nk-strip__stop {
     flex: 0 0 104px;
@@ -701,7 +698,3 @@
   border-top: none;
 }
 
-/* The topic notes are Tailwind-coloured; inside .nk their teal links take ink. */
-.nk .text-teal-700 {
-  color: var(--ink);
-}

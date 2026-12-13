@@ -12,6 +12,7 @@ import { usePracticeProgress } from "@/app/cat-prep/lib/usePracticeProgress";
 import { useMathJax } from "@/app/cat-prep/lib/useMathJax";
 import PyqQuestionList from "@/app/cat-prep/components/PyqQuestionList";
 import { PRACTICE_FEATURE } from "@/constants/analyticsEvents";
+import Scroller from "@/app/components/Scroller";
 
 type PageInfo = {
   index: number;
@@ -35,14 +36,15 @@ function PaperBlock({ paper }: { paper: PyqTopicPaper }) {
   const checked = paper.questions.filter((q) => progress.correctAnswers[q.questionNumber]).length;
 
   return (
-    <section ref={ref} className="mb-10">
-      <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="m-0 text-[17px] font-extrabold tracking-tight text-ink">
-          {pyqPaperLabel(paper)} — {questionCountLabel(paper.questions.length)}
+    <section ref={ref} className="np-paper">
+      <div className="np-paper__head">
+        <h2 className="np-paper__title">
+          {pyqPaperLabel(paper)}
+          <span className="nk-tag">{questionCountLabel(paper.questions.length)}</span>
         </h2>
-        <p className="m-0 text-[13px] text-ink-soft">
-          {checked > 0 && `${checked} checked · `}
-          <Link href={`${PYQ_INDEX}/${paper.paperSlug}`} className="font-semibold text-ink">
+        <p className="np-paper__meta">
+          {checked > 0 && <span className="np-paper__checked">{checked} checked</span>}
+          <Link href={`${PYQ_INDEX}/${paper.paperSlug}`} className="np-paper__link">
             Full paper →
           </Link>
         </p>
@@ -90,24 +92,19 @@ export default function PyqTopicSet({
       )}
 
       {yearsWithPapers.length > 1 && (
-        <nav
-          aria-label="Jump to year"
-          className="sticky-under-header -mx-6 mb-6 flex flex-wrap gap-2 border-b border-rule-firm px-6 py-3"
-        >
-          {yearsWithPapers.map((year) => (
-            <a
-              key={year}
-              href={`#${yearAnchor(year)}`}
-              className="border-[1.5px] border-ink bg-paper px-4 py-2 text-[13px] font-bold text-ink no-underline"
-            >
-              {year}
-            </a>
-          ))}
+        <nav aria-label="Jump to year" className="sticky-under-header np-years">
+          <Scroller className="np-years__row">
+            {yearsWithPapers.map((year) => (
+              <a key={year} href={`#${yearAnchor(year)}`} className="ed-chip np-years__chip">
+                {year}
+              </a>
+            ))}
+          </Scroller>
         </nav>
       )}
 
       {yearsWithPapers.map((year) => (
-        <div key={year} id={yearAnchor(year)} className="scroll-mt-32">
+        <div key={year} id={yearAnchor(year)} className="np-year">
           {papers
             .filter((p) => p.examYear === year)
             .map((paper) => (

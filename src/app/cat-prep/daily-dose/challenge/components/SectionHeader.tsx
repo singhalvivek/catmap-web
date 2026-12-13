@@ -60,15 +60,14 @@ export default function SectionHeader({
               fontSize: 12,
               color: "var(--invert-ink-soft)",
               textDecoration: "none",
-              letterSpacing: "0.2px",
-            }}
+              }}
           >
             ← Back
           </Link>
           <span style={{ color: "var(--invert-rule)", fontSize: 14 }}>|</span>
           {/* Truncated, so a long name (the daily challenge adds its source papers) never pushes the timer off a phone. */}
           <span
-            className="font-extrabold"
+            className="font-semibold"
             title={sectionName}
             style={{ fontSize: 15, color: "var(--invert-ink)", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
           >
@@ -91,7 +90,7 @@ export default function SectionHeader({
           )}
 
           <span
-            className="font-bold"
+            className="font-medium"
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -102,7 +101,6 @@ export default function SectionHeader({
               border: `1.5px solid ${timerChip.border}`,
               padding: "5px 10px",
               fontVariantNumeric: "tabular-nums",
-              letterSpacing: "0.5px",
               transition: "background 0.3s, border-color 0.3s, color 0.3s",
             }}
           >
@@ -117,7 +115,7 @@ export default function SectionHeader({
           <button
             type="button"
             onClick={onSubmitChallenge}
-            className="font-bold"
+            className="font-medium"
             style={{
               padding: "5px 14px",
               background: "rgba(255,255,255,0.12)",

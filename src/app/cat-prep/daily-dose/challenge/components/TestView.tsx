@@ -339,7 +339,7 @@ export default function TestView({ test, date, uid, initialState }: Props) {
                 </span>
                 <button
                   onClick={goToNextSection}
-                  className="font-bold"
+                  className="font-medium"
                   style={{
                     padding: "8px 18px",
                     background: "var(--ink)",
@@ -423,7 +423,7 @@ export default function TestView({ test, date, uid, initialState }: Props) {
                   color: s.color,
                   border: `1.5px solid ${s.border}`,
                   fontSize: 12,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: "pointer",
                   fontFamily: "inherit",
                   flexShrink: 0,
@@ -461,7 +461,7 @@ export default function TestView({ test, date, uid, initialState }: Props) {
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="font-extrabold" style={{ fontSize: 18, marginBottom: 16, color: "var(--ink)" }}>
+            <p className="font-semibold" style={{ fontSize: 18, marginBottom: 16, color: "var(--ink)" }}>
               Submit Challenge?
             </p>
 
@@ -490,10 +490,10 @@ export default function TestView({ test, date, uid, initialState }: Props) {
                     border: `1.5px solid ${border}`,
                   }}
                 >
-                  <p className="font-extrabold" style={{ fontSize: 20, color, lineHeight: 1 }}>
+                  <p className="font-semibold" style={{ fontSize: 20, color, lineHeight: 1 }}>
                     {value}
                   </p>
-                  <p style={{ fontSize: 10, color, marginTop: 4, fontWeight: 600, opacity: 0.8 }}>
+                  <p style={{ fontSize: 12, color, marginTop: 4, fontWeight: 600, opacity: 0.8 }}>
                     {label}
                   </p>
                 </div>
@@ -523,7 +523,7 @@ export default function TestView({ test, date, uid, initialState }: Props) {
               </button>
               <button
                 onClick={() => { setShowConfirmModal(false); submitChallenge(); }}
-                className="font-bold"
+                className="font-medium"
                 style={{
                   flex: 1,
                   padding: "11px 0",

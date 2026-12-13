@@ -52,8 +52,8 @@ export default function QuestionReviewCard({ question, response, questionNumber 
       <div className="flex items-center justify-between" style={{ marginBottom: 16 }}>
         <div className="flex items-center gap-2">
           <span
-            className="font-bold ed-muted"
-            style={{ fontSize: 11, letterSpacing: "0.4px", textTransform: "uppercase" }}
+            className="font-medium ed-muted"
+            style={{ fontSize: 11 }}
           >
             Q{questionNumber} · {question.type === "mcq" ? "MCQ" : "TITA"}
           </span>
@@ -62,8 +62,8 @@ export default function QuestionReviewCard({ question, response, questionNumber 
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <span style={{ fontSize: 12, fontWeight: 700, color: statusColor }}>{statusLabel}</span>
-          <span style={{ fontSize: 12, fontWeight: 700, color: statusColor, minWidth: 28, textAlign: "right" }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: statusColor }}>{statusLabel}</span>
+          <span style={{ fontSize: 12, fontWeight: 600, color: statusColor, minWidth: 28, textAlign: "right" }}>
             {marks > 0 ? `+${marks}` : marks}
           </span>
         </div>
@@ -104,11 +104,9 @@ export default function QuestionReviewCard({ question, response, questionNumber 
           }}
         >
           <span
-            className="font-bold ed-muted"
+            className="font-medium ed-muted"
             style={{
-              fontSize: 10,
-              letterSpacing: "0.5px",
-              textTransform: "uppercase",
+              fontSize: 12,
               display: "block",
               marginBottom: 8,
             }}

@@ -1,4 +1,4 @@
-// PyqQuestionList — past-paper questions under their shared passages, each answerable inline with its explanation
+// PyqQuestionList — past-paper questions on one ruled column under their passages, each answerable with its solution
 "use client";
 
 import type { PyqSolvedQuestion } from "@/app/cat-prep/models/pyq";
@@ -37,7 +37,7 @@ function InlineContent({
           // image origin is scraper-supplied and unknown at build time — next/image
           // needs pre-configured remotePatterns, so a plain img is used here
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={item.key} src={item.url} alt="" loading="lazy" className="my-2 max-w-full rounded-lg" />
+          <img key={item.key} src={item.url} alt="" loading="lazy" className="nk-pq__img" />
         )
       )}
     </>
@@ -83,19 +83,20 @@ function QuestionBlock({
   const titaIsRight =
     isChecked && !!correctKey && !!given && correctKey !== NO_ANSWER_SENTINEL && answersMatch(given, correctKey);
   const mcqIsRight = isChecked && given === correctKey;
+  const isRight = question.type === "mcq" ? mcqIsRight : titaIsRight;
 
   return (
-    <article id={anchorId} className="scroll-mt-20 border-[1.5px] border-rule-firm bg-paper px-5 py-4">
-      <h4 className="mb-2.5 text-sm font-bold text-ink">Question {question.questionNumber}</h4>
+    <article id={anchorId} className="nk-pq">
+      <h4 className="nk-pq__num">Question {question.questionNumber}</h4>
 
       <InlineContent
         text={question.text}
         imageUrls={question.imageUrls}
         imagePositions={question.imagePositions}
-        textClass="mb-2 whitespace-pre-line text-[15px] leading-[1.7] text-ink"
+        textClass="nk-pq__text"
       />
 
-      <div className="mt-4">
+      <div className="nk-pq__answers">
         {question.type === "mcq" && question.options ? (
           question.options.map((opt) => {
             const key = letterFromIndex(opt.index);
@@ -111,7 +112,7 @@ function QuestionBlock({
                   {opt.text}
                   {opt.imageUrls.map((url) => (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img key={url} src={url} alt="" loading="lazy" className="mt-1.5 block max-w-full rounded-md" />
+                    <img key={url} src={url} alt="" loading="lazy" className="nk-pq__opt-img" />
                   ))}
                 </div>
               </PracticeOptionButton>
@@ -128,53 +129,36 @@ function QuestionBlock({
 
       {!isChecked ? (
         <button
+          type="button"
           onClick={onCheck}
           disabled={!given}
-          className={`mt-3 border-none px-6 py-2.5 text-sm font-bold ${
-            given ? "cursor-pointer bg-ink text-paper" : "cursor-not-allowed bg-paper-sunk ed-muted"
-          }`}
+          className="ed-btn nk-pq__check"
+          data-weight="primary"
         >
-          Check Answer
+          Check answer
         </button>
       ) : (
-        <p
-          className={`mt-3 mb-0 text-[13px] font-bold ${
-            question.type === "mcq"
-              ? mcqIsRight
-                ? "text-correct-text"
-                : "text-wrong-text"
-              : titaIsRight
-                ? "text-correct-text"
-                : "text-wrong-text"
-          }`}
-        >
-          {question.type === "mcq"
-            ? mcqIsRight
-              ? "Correct"
-              : `Incorrect — correct answer: ${correctKey}`
-            : titaIsRight
-              ? "Correct"
-              : `Incorrect — correct answer: ${correctKey}`}
+        <p className="nk-pq__verdict" data-state={isRight ? "correct" : "wrong"}>
+          <span aria-hidden="true">{isRight ? "✓" : "✗"}</span>{" "}
+          {isRight ? "Correct" : `Not quite. The answer is ${correctKey}`}
         </p>
       )}
 
-      <details className="mt-3" open={isChecked}>
-        <summary className="cursor-pointer py-1.5 text-[13px] font-bold text-ink">
-          Answer &amp; explanation
-        </summary>
-        <div className="mt-2 border-[1.5px] border-rule-firm bg-paper-sunk px-4 py-3.5">
-          <p className="mb-2 text-[13px] font-bold text-ink">
-            Correct answer: {resolveCorrectKey(question)}
+      <details className="nk-pq__solution" open={isChecked}>
+        <summary className="nk-pq__summary">Answer and explanation</summary>
+        <div className="nk-read nk-pq__explain">
+          <p className="nk-pq__answer">
+            Answer: <span className="nk-pq__key">{resolveCorrectKey(question)}</span>
           </p>
           {question.explanation.text || question.explanation.imageUrls.length > 0 ? (
             <InlineContent
               text={question.explanation.text}
               imageUrls={question.explanation.imageUrls}
               imagePositions={question.explanation.imagePositions}
-              textClass="mb-2 whitespace-pre-line text-sm leading-[1.7] text-ink-soft"
+              textClass="nk-pq__para"
             />
           ) : (
-            <p className="m-0 text-sm ed-muted">No explanation available.</p>
+            <p className="nk-pq__para">No explanation is available for this question.</p>
           )}
         </div>
       </details>
@@ -199,12 +183,12 @@ export default function PyqQuestionList({
   const { answers, correctAnswers, setAnswer, setCorrectAnswer } = progress;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="nk-pq-list">
       {buildComprehensionGroups(questions).map((group) => (
-        <div key={group.questions[0].id} className="flex flex-col gap-4">
+        <div key={group.questions[0].id} className="nk-pq-group">
           {group.comprehensionText && (
-            <div className="border-[1.5px] border-rule-firm bg-paper-sunk px-5 py-4">
-              <h3 className="mb-2 text-[13px] font-bold text-ink">
+            <div className="nk-pq-passage">
+              <h3 className="nk-pq-passage__title">
                 Passage for questions {group.questions[0].questionNumber}–
                 {group.questions[group.questions.length - 1].questionNumber}
               </h3>
@@ -212,7 +196,7 @@ export default function PyqQuestionList({
                 text={group.comprehensionText}
                 imageUrls={group.comprehensionImages}
                 imagePositions={group.comprehensionImagePositions}
-                textClass="mb-2.5 whitespace-pre-line text-sm leading-[1.8] text-ink-soft"
+                textClass="nk-pq-passage__text"
               />
             </div>
           )}
