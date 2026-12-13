@@ -98,6 +98,13 @@ See [README.md](./README.md) for the workflow and [instructions.md](./instructio
 
 ---
 
+## CI — December 2026
+| ID | Status | Spec | Notes |
+|----|--------|------|-------|
+| CI001 | 🔄 | [CI001-pr-checks.md](./CI001-pr-checks.md) | GitHub Actions on every PR push: lint, typecheck, tests (`verify`) and `next build` (`build`, needs repo secrets, skipped for fork PRs) |
+
+---
+
 ## Deferred
 | ID | Status | Blocker |
 |----|--------|---------|
