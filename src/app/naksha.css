@@ -1029,3 +1029,26 @@ a.nk-board__row:hover,
     padding-right: 12px;
   }
 }
+/* Below 360px the four controls still needed about 350px of a 296px bar at 320px, so the
+   wordmark shrinks too (its name size is a variable for exactly this; its own gap is inline
+   and cannot be overridden). Scoped to the app header: the home masthead has no sign-in
+   button and already fits. */
+@media (max-width: 359px) {
+  .nk .site-header--app {
+    --wordmark-name-size: 17px;
+  }
+  .nk .site-header--app .wordmark svg {
+    width: 24px;
+    height: 24px;
+  }
+  .nk .site-header--app .site-header__bar {
+    gap: 8px;
+  }
+  .nk .site-header--app .site-header__tools {
+    gap: 4px;
+  }
+  .nk .site-header--app .site-header__auth {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
