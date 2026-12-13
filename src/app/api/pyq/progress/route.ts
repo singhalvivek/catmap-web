@@ -1,12 +1,12 @@
-// progress — GET /api/pyq/progress?uid= returns per-paper mock-answered-question counts for a user
+// progress — GET /api/pyq/progress returns the signed-in user's per-paper mock-answered-question counts
 import { NextRequest, NextResponse } from "next/server";
+import { requireUser } from "@/lib/requireUser";
 import { getPyqMockAnsweredCounts } from "@/lib/pyqQueries";
 
 export async function GET(request: NextRequest) {
-  const uid = request.nextUrl.searchParams.get("uid");
-  if (!uid) {
-    return NextResponse.json({ error: "Missing required param: uid" }, { status: 400 });
-  }
+  const auth = await requireUser(request);
+  if ("response" in auth) return auth.response;
+  const { uid } = auth.user;
 
   try {
     const counts = await getPyqMockAnsweredCounts(uid);

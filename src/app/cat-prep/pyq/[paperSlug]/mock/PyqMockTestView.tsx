@@ -11,6 +11,8 @@ import type {
 } from "@/app/cat-prep/models/dailyChallenge";
 import { useSectionedTest, type TestHook } from "@/app/cat-prep/lib/useSectionedTest";
 import { savePyqMockDraft, clearPyqMockDraft, saveResultLocally } from "@/app/cat-prep/lib/pyqMockStore";
+import { authedFetch } from "@/app/cat-prep/lib/authedFetch";
+import { pyqPaperApiPath } from "@/constants/routes";
 import { trackEvent } from "@/app/components/analytics";
 import SectionHeader from "@/app/cat-prep/daily-dose/challenge/components/SectionHeader";
 import QuestionPalette from "@/app/cat-prep/daily-dose/challenge/components/QuestionPalette";
@@ -120,14 +122,14 @@ export default function PyqMockTestView({ test, paperSlug, paperLabel, uid, init
       setSaveError(false);
       try {
         const { timings, totalTimeSeconds } = collectTimingRef.current!();
-        const res = await fetch(`/api/pyq/${paperSlug}/submit`, {
+        const res = await authedFetch(pyqPaperApiPath(paperSlug, "submit"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ uid, responses: responsesRef.current, timings, totalTimeSeconds }),
+          body: JSON.stringify({ responses: responsesRef.current, timings, totalTimeSeconds }),
         });
 
         if (res.status === 409) {
-          const stored = await fetch(`/api/pyq/${paperSlug}/result?uid=${encodeURIComponent(uid)}`);
+          const stored = await authedFetch(pyqPaperApiPath(paperSlug, "result"));
           if (stored.ok) {
             const data = (await stored.json()) as SerializedDailyChallengeResult;
             const computed: DailyChallengeResult = { ...data, completedAt: new Date(data.completedAt) };

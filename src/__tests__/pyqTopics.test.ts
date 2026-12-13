@@ -9,8 +9,11 @@ import {
   paginatePyqTopicPapers,
   parsePageIndex,
   parsePyqTopicSelection,
+  pyqTopicGroups,
   pyqTopicHref,
+  pyqTopicYearTable,
   questionCountLabel,
+  topicCountForYears,
   topicPaperSizes,
   type PyqTopicPaperSize,
 } from "../lib/pyqTopicQuery";
@@ -105,6 +108,69 @@ describe("countsByYear", () => {
 
   it("ignores a paper it has no entry for", () => {
     expect(countsByYear({ arithmetic: { "cat-2030-slot-9": 5 } })).toEqual({ arithmetic: {} });
+  });
+});
+
+describe("topicCountForYears", () => {
+  const counts = { arithmetic: { 2024: 17, 2023: 7 } };
+
+  it("adds a topic's counts over the years given", () => {
+    expect(topicCountForYears(counts, "arithmetic", [2024, 2023])).toBe(24);
+    expect(topicCountForYears(counts, "arithmetic", [2023, 2019])).toBe(7);
+  });
+
+  it("counts an unknown topic or no years as none", () => {
+    expect(topicCountForYears(counts, "nope", [2024])).toBe(0);
+    expect(topicCountForYears(counts, "arithmetic", [])).toBe(0);
+  });
+});
+
+describe("pyqTopicGroups", () => {
+  it("lists a section's topics under their groups, in catalog order", () => {
+    const groups = pyqTopicGroups("QA");
+    expect(groups.map((g) => g.group)).toEqual([
+      "Arithmetic",
+      "Algebra",
+      "Geometry",
+      "Number System",
+      "Modern Math",
+    ]);
+    expect(groups.flatMap((g) => g.topics)).toEqual(PYQ_TOPICS.filter((t) => t.section === "QA"));
+  });
+});
+
+describe("pyqTopicYearTable", () => {
+  const counts = { arithmetic: { 2024: 17, 2023: 7 }, "para-summary": { 2023: 4 } };
+
+  it("has every catalog topic once, in section and catalog order", () => {
+    const { sections } = pyqTopicYearTable(counts);
+    expect(sections.map((s) => s.section)).toEqual(PYQ_TOPIC_SECTIONS.map((s) => s.section));
+    const slugs = sections.flatMap((s) => s.groups.flatMap((g) => g.rows.map((r) => r.topic.slug)));
+    const catalog = PYQ_TOPIC_SECTIONS.flatMap((s) =>
+      PYQ_TOPICS.filter((t) => t.section === s.section).map((t) => t.slug)
+    );
+    expect(slugs).toEqual(catalog);
+  });
+
+  it("gives one count per year asked for, in that order, and their total", () => {
+    const table = pyqTopicYearTable(counts, [2024, 2023, 2022]);
+    const row = table.sections[0].groups[0].rows[0];
+    expect(table.years).toEqual([2024, 2023, 2022]);
+    expect(row.topic.slug).toBe("arithmetic");
+    expect(row.byYear).toEqual([
+      { year: 2024, count: 17 },
+      { year: 2023, count: 7 },
+      { year: 2022, count: 0 },
+    ]);
+    expect(row.total).toBe(24);
+  });
+
+  it("defaults to every offered year and shows a topic with no counts as zeros", () => {
+    const table = pyqTopicYearTable({});
+    const row = table.sections[0].groups[0].rows[0];
+    expect(table.years).toEqual(PYQ_TOPIC_YEARS);
+    expect(row.byYear).toEqual(PYQ_TOPIC_YEARS.map((year) => ({ year, count: 0 })));
+    expect(row.total).toBe(0);
   });
 });
 

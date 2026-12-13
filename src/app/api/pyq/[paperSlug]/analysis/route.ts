@@ -1,17 +1,16 @@
-// analysis — GET /api/pyq/[paperSlug]/analysis?uid= returns the stored/derived attempt analysis
+// analysis — GET /api/pyq/[paperSlug]/analysis returns the signed-in user's stored/derived attempt analysis
 import { NextRequest, NextResponse } from "next/server";
+import { requireUser } from "@/lib/requireUser";
 import { fetchOrComputePyqMockAnalysis } from "@/lib/pyqQueries";
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ paperSlug: string }> }
 ) {
+  const auth = await requireUser(request);
+  if ("response" in auth) return auth.response;
+  const { uid } = auth.user;
   const { paperSlug } = await params;
-  const uid = request.nextUrl.searchParams.get("uid");
-
-  if (!uid) {
-    return NextResponse.json({ error: "Missing required param: uid" }, { status: 400 });
-  }
 
   try {
     const analysis = await fetchOrComputePyqMockAnalysis(uid, paperSlug);

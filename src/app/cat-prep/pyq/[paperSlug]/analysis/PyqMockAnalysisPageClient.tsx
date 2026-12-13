@@ -4,6 +4,8 @@
 import { useEffect, useState } from "react";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import { PYQ_MOCK_TREND_API_PATH, pyqPaperApiPath } from "@/constants/routes";
+import { authedFetch } from "@/app/cat-prep/lib/authedFetch";
 import type { AttemptAnalysis, MockTrendPoint } from "@/app/cat-prep/models/analysis";
 import type { DailyTest, DailyChallengeResult } from "@/app/cat-prep/models/dailyChallenge";
 import { getPyqMockResult } from "@/app/cat-prep/lib/pyqMockStore";
@@ -38,9 +40,9 @@ export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel, revie
       setStatus("checking");
       try {
         const [res, storedResult, trendRes] = await Promise.all([
-          fetch(`/api/pyq/${encodeURIComponent(paperSlug)}/analysis?uid=${encodeURIComponent(nextUser.uid)}`),
+          authedFetch(pyqPaperApiPath(paperSlug, "analysis")),
           getPyqMockResult(nextUser.uid, paperSlug),
-          fetch(`/api/pyq/mock/trend?uid=${encodeURIComponent(nextUser.uid)}`),
+          authedFetch(PYQ_MOCK_TREND_API_PATH),
         ]);
         const data: AttemptAnalysis | null = res.ok ? await res.json() : null;
         setResult(storedResult);

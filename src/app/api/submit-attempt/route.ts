@@ -1,16 +1,20 @@
-// submit-attempt — POST /api/submit-attempt; grades answers server-side and saves to MongoDB
+// submit-attempt — POST /api/submit-attempt; grades the signed-in user's answers server-side and saves to MongoDB
 import { NextRequest, NextResponse } from "next/server";
+import { requireUser } from "@/lib/requireUser";
 import { gradeAndSaveAttempt, DuplicateAttemptError } from "@/lib/dailyQuizQueries";
 
 type RequestBody = {
   date: string;
-  uid: string;
   responses: Record<string, number | null>;
   timings: Record<string, number>;
   totalTimeSeconds: number;
 };
 
 export async function POST(request: NextRequest) {
+  const auth = await requireUser(request);
+  if ("response" in auth) return auth.response;
+  const { uid } = auth.user;
+
   let body: RequestBody;
   try {
     body = (await request.json()) as RequestBody;
@@ -18,9 +22,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
 
-  const { date, uid, responses, timings, totalTimeSeconds } = body;
+  const { date, responses, timings, totalTimeSeconds } = body;
 
-  if (!date || !uid || typeof responses !== "object" || typeof totalTimeSeconds !== "number") {
+  if (!date || typeof responses !== "object" || typeof totalTimeSeconds !== "number") {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
   }
 

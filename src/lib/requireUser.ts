@@ -6,8 +6,7 @@ import {
   verifyIdToken,
   type VerifiedUser,
 } from "@/lib/verifyIdToken";
-
-const BEARER = "Bearer ";
+import { BEARER_PREFIX } from "@/constants/auth";
 
 const signInRequired = () => NextResponse.json({ error: "Sign in required" }, { status: 401 });
 
@@ -20,9 +19,9 @@ export async function requireUser(
   request: NextRequest,
 ): Promise<{ user: VerifiedUser } | { response: NextResponse }> {
   const header = request.headers.get("authorization");
-  if (!header?.startsWith(BEARER)) return { response: signInRequired() };
+  if (!header?.startsWith(BEARER_PREFIX)) return { response: signInRequired() };
   try {
-    return { user: await verifyIdToken(header.slice(BEARER.length)) };
+    return { user: await verifyIdToken(header.slice(BEARER_PREFIX.length)) };
   } catch (err) {
     if (err instanceof InvalidTokenError) return { response: signInRequired() };
     console.error("[requireUser]", err);

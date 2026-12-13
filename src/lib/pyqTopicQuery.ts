@@ -1,4 +1,4 @@
-// pyqTopicQuery — pure helpers for PYQs by topic: the URL selection, its Mongo filter, its pages and its wording
+// pyqTopicQuery — pure helpers for PYQs by topic: the URL selection, its Mongo filter, its pages, its wording and the topic-by-year counts
 import type {
   PyqQuestionType,
   PyqSection,
@@ -6,7 +6,13 @@ import type {
   PyqTopicPaperCounts,
 } from "@/app/cat-prep/models/pyq";
 import { PYQ_PAPERS } from "@/constants/pyqPapers";
-import { PYQ_TOPIC_YEARS, getPyqTopic, type PyqTopic } from "@/constants/pyqTopics";
+import {
+  PYQ_TOPICS,
+  PYQ_TOPIC_SECTIONS,
+  PYQ_TOPIC_YEARS,
+  getPyqTopic,
+  type PyqTopic,
+} from "@/constants/pyqTopics";
 import { PYQ_TOPIC_PRACTICE } from "@/constants/routes";
 
 type SearchParamValue = string | string[] | undefined;
@@ -64,6 +70,69 @@ export function countsByYear(paperCounts: PyqTopicPaperCounts): PyqTopicCounts {
       return [topicSlug, byYear];
     })
   );
+}
+
+/** How many of a topic's questions fall in the given years. */
+export function topicCountForYears(counts: PyqTopicCounts, topicSlug: string, years: number[]): number {
+  const byYear = counts[topicSlug] ?? {};
+  return years.reduce((sum, year) => sum + (byYear[year] ?? 0), 0);
+}
+
+export type PyqTopicGroup = { group: string; topics: PyqTopic[] };
+
+/** A section's topics under their group headings, keeping catalog order for both. */
+export function pyqTopicGroups(section: PyqSection): PyqTopicGroup[] {
+  const groups = new Map<string, PyqTopic[]>();
+  for (const topic of PYQ_TOPICS) {
+    if (topic.section !== section) continue;
+    groups.set(topic.group, [...(groups.get(topic.group) ?? []), topic]);
+  }
+  return [...groups].map(([group, topics]) => ({ group, topics }));
+}
+
+export type PyqTopicYearRow = {
+  topic: PyqTopic;
+  /** One entry per year of the table, in its order. */
+  byYear: { year: number; count: number }[];
+  total: number;
+};
+
+export type PyqTopicYearSection = {
+  section: PyqSection;
+  label: string;
+  groups: { group: string; rows: PyqTopicYearRow[] }[];
+};
+
+export type PyqTopicYearTable = {
+  /** The columns every row's `byYear` follows. */
+  years: number[];
+  sections: PyqTopicYearSection[];
+};
+
+/**
+ * Every catalog topic's question count in each of the given years, by section and group.
+ * An "All …" topic counts the same questions as the subtopics under it, so rows must not be
+ * added up into a section or group total.
+ */
+export function pyqTopicYearTable(
+  counts: PyqTopicCounts,
+  years: number[] = PYQ_TOPIC_YEARS
+): PyqTopicYearTable {
+  return {
+    years,
+    sections: PYQ_TOPIC_SECTIONS.map(({ section, label }) => ({
+      section,
+      label,
+      groups: pyqTopicGroups(section).map(({ group, topics }) => ({
+        group,
+        rows: topics.map((topic) => ({
+          topic,
+          byYear: years.map((year) => ({ year, count: counts[topic.slug]?.[year] ?? 0 })),
+          total: topicCountForYears(counts, topic.slug, years),
+        })),
+      })),
+    })),
+  };
 }
 
 /** The papers a topic's selection draws on, in PYQ_PAPERS order (newest first). */

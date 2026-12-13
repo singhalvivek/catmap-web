@@ -1,5 +1,6 @@
 // pyqMockStore — PYQ mock-test wrapper around the shared sectionedTestStore (key prefix "pyq_mock")
 import type { DailyChallengeDraft, DailyChallengeResult } from "../models/dailyChallenge";
+import { pyqPaperApiPath } from "@/constants/routes";
 import * as store from "./sectionedTestStore";
 
 const PREFIX = "pyq_mock";
@@ -24,7 +25,7 @@ export async function getPyqMockResult(
     PREFIX,
     uid,
     paperSlug,
-    `/api/pyq/${encodeURIComponent(paperSlug)}/result?uid=${encodeURIComponent(uid)}`
+    pyqPaperApiPath(paperSlug, "result")
   );
 }
 
