@@ -337,6 +337,14 @@ body {
   background: var(--paper);
 }
 
+/* min-width: 0 lets the account name give way (ellipsis) instead of widening the page. */
+.site-header__tools {
+  min-width: 0;
+}
+.wordmark {
+  flex-shrink: 0;
+}
+
 .site-header__auth {
   font-size: 13px;
   font-weight: 600;

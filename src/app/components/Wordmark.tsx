@@ -24,6 +24,7 @@ export default function Wordmark({
   return (
     <Link
       href={href}
+      className="wordmark"
       style={{
         display: "inline-flex",
         alignItems: "center",
@@ -37,7 +38,7 @@ export default function Wordmark({
           className="display"
           style={{
             display: "block",
-            fontSize: nameSize,
+            fontSize: `var(--wordmark-name-size, ${nameSize}px)`,
             lineHeight: 1,
             color: onDark ? "var(--invert-ink)" : "var(--ink)",
           }}
