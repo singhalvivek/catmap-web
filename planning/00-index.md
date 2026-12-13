@@ -29,7 +29,7 @@ See [README.md](./README.md) for the workflow and [instructions.md](./instructio
 | L9 | ✅ | [SEO-phase.md](./SEO-phase.md) | `opengraph-image.tsx` per route |
 | SEO002 | ✅ | [SEO002-llms-txt-robots.md](./SEO002-llms-txt-robots.md) | `robots.ts` names search and AI-citation bots (each group repeats the private-path disallows); static `public/llms.txt` maps the syllabus, 39 past papers and practice sets; test keeps its figures in step with the repo |
 | SEO003 | ✅ | [SEO003-citation-anchors.md](./SEO003-citation-anchors.md) | Answer-first 40–60 word overview plus a 4-question `<details>` FAQ and matching `FAQPage` JSON-LD on all 11 topic, 61 subtopic and 39 past-paper pages, built from repo data only (no invented weightage); sign-in wording corrected (mock and completion tracking need sign-in); 30 nodes also get a measured "How often does X appear" FAQ from CAT 2023–2025 tag counts (`src/constants/topicWeightage.ts`) |
-| SEO004 | 🔄 | [SEO004-generic-faq-details.md](./SEO004-generic-faq-details.md) | Site-wide roadmap FAQ becomes `<details>` under an `h2`: fixes the outline (it sat as an `h3` under the topic's "at a glance" block) and removes the typed `+` from question text |
+| SEO004 | ✅ | [SEO004-generic-faq-details.md](./SEO004-generic-faq-details.md) | Site-wide roadmap FAQ becomes `<details>` under an `h2`: fixes the outline (it sat as an `h3` under the topic's "at a glance" block) and removes the typed `+` from question text |
 
 ---
 
