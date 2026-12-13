@@ -3,13 +3,14 @@
 // No network here, so the rules can be tested without a deployed site. scripts/smoke-crawl.mjs fetches the pages and
 // applies them.
 
-// Must match LEARN_INDEX, PRACTICE_INDEX, PYQ_INDEX, PYQ_TOPIC_PRACTICE, DAILY_DOSE_PATH in src/constants/routes.ts;
+// Must match LEARN_INDEX, PRACTICE_INDEX, PYQ_INDEX, PYQ_TOPIC_PRACTICE, DAILY_DOSE_PATH, SYLLABUS_WEIGHTAGE_PATH in src/constants/routes.ts;
 // a .mjs script cannot import the TypeScript constants.
 export const LEARN_INDEX = "/cat-prep";
 export const PRACTICE_INDEX = `${LEARN_INDEX}/practice`;
 export const PYQ_INDEX = `${LEARN_INDEX}/pyq`;
 export const PYQ_TOPIC_PRACTICE = `${PRACTICE_INDEX}/pyq-by-topic`;
 export const DAILY_DOSE_PATH = `${LEARN_INDEX}/daily-dose`;
+export const SYLLABUS_WEIGHTAGE_PATH = `${LEARN_INDEX}/syllabus-weightage`;
 const HOW_TO_PREPARE_PATH = `${LEARN_INDEX}/how-to-prepare`;
 const QUANT_PRACTICE_PATH = `${PRACTICE_INDEX}/quant`;
 
@@ -41,7 +42,7 @@ export const QUIZ_FORBIDDEN_KEYS = [
 ];
 
 /** First-level /cat-prep/<segment> paths that are app sections, not syllabus topics. */
-const NON_TOPIC_PATHS = new Set([PRACTICE_INDEX, PYQ_INDEX, DAILY_DOSE_PATH, HOW_TO_PREPARE_PATH]);
+const NON_TOPIC_PATHS = new Set([PRACTICE_INDEX, PYQ_INDEX, DAILY_DOSE_PATH, HOW_TO_PREPARE_PATH, SYLLABUS_WEIGHTAGE_PATH]);
 
 const segmentsUnder = (path, prefix) =>
   path.startsWith(`${prefix}/`) ? path.slice(prefix.length + 1).split("/").filter(Boolean) : null;
@@ -60,6 +61,7 @@ export const SAMPLE_KINDS = [
   { kind: "past paper", matches: (path) => segmentsUnder(path, PYQ_INDEX)?.length === 1 },
   { kind: "practice chapter", matches: (path) => segmentsUnder(path, QUANT_PRACTICE_PATH)?.length === 2 },
   { kind: "pyq by topic", matches: (path) => path === PYQ_TOPIC_PRACTICE },
+  { kind: "weightage guide", matches: (path) => path === SYLLABUS_WEIGHTAGE_PATH },
 ];
 
 const decodeEntities = (s) =>

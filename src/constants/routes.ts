@@ -19,6 +19,9 @@ export const PYQ_INDEX = "/cat-prep/pyq";
 /** Past-paper questions on one topic, across the years you pick. */
 export const PYQ_TOPIC_PRACTICE = "/cat-prep/practice/pyq-by-topic";
 
+/** The guide to how often each CAT topic comes up, counted from the past papers. */
+export const SYLLABUS_WEIGHTAGE_PATH = "/cat-prep/syllabus-weightage";
+
 /** The syllabus itself. */
 export const LEARN_INDEX = "/cat-prep";
 

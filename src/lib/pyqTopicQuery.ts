@@ -14,6 +14,7 @@ import {
   type PyqTopic,
 } from "@/constants/pyqTopics";
 import { PYQ_TOPIC_PRACTICE } from "@/constants/routes";
+import { SECTION_QUESTIONS, WEIGHTAGE_YEARS } from "@/constants/topicWeightage";
 
 type SearchParamValue = string | string[] | undefined;
 
@@ -133,6 +134,63 @@ export function pyqTopicYearTable(
       })),
     })),
   };
+}
+
+export type PyqTopicWeight = {
+  topic: PyqTopic;
+  /** Questions in the recent years, the ones the ranking and the share use. */
+  recent: number;
+  /** `recent` as a fraction of the section's questions in those years. */
+  share: number;
+  /** One entry per year of the table, newest first. */
+  byYear: { year: number; count: number }[];
+};
+
+/**
+ * A section's topics ranked by their questions in `recentYears`, each with its share of the
+ * section's `sectionQuestions` in those years. Counts come from `pyqTopicYearTable`, so the
+ * guide and the by-topic index cannot disagree. Ties keep catalog order. Shares overlap the
+ * way the rows do ("All Algebra" holds its subtopics) and must not be added up.
+ */
+export function pyqSectionWeightage(
+  counts: PyqTopicCounts,
+  section: PyqSection,
+  recentYears: readonly number[],
+  sectionQuestions: number,
+  years: number[] = PYQ_TOPIC_YEARS
+): PyqTopicWeight[] {
+  const rows = pyqTopicYearTable(counts, years)
+    .sections.filter((s) => s.section === section)
+    .flatMap((s) => s.groups.flatMap((g) => g.rows));
+  return rows
+    .map(({ topic, byYear }) => {
+      const recent = topicCountForYears(counts, topic.slug, [...recentYears]);
+      return { topic, recent, share: sectionQuestions > 0 ? recent / sectionQuestions : 0, byYear };
+    })
+    .sort((a, b) => b.recent - a.recent);
+}
+
+export type PyqSectionWeightage = {
+  section: PyqSection;
+  label: string;
+  /** The section's questions in the WEIGHTAGE_YEARS papers, as counted for the SEO003 FAQs. */
+  questions: number;
+  rows: PyqTopicWeight[];
+};
+
+/** Every section's ranked topics over the WEIGHTAGE_YEARS window, the one shape the guide page reads. */
+export function pyqWeightageSections(counts: PyqTopicCounts): PyqSectionWeightage[] {
+  return PYQ_TOPIC_SECTIONS.map(({ section, label }) => ({
+    section,
+    label,
+    questions: SECTION_QUESTIONS[section],
+    rows: pyqSectionWeightage(counts, section, WEIGHTAGE_YEARS, SECTION_QUESTIONS[section]),
+  }));
+}
+
+/** 0.4 as "40.0%". */
+export function formatShare(share: number): string {
+  return `${(share * 100).toFixed(1)}%`;
 }
 
 /** The papers a topic's selection draws on, in PYQ_PAPERS order (newest first). */

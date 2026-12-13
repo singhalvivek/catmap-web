@@ -4,7 +4,7 @@ import Link from "next/link";
 import { PYQ_PAPERS } from "@/constants/pyqPapers";
 import { PRACTICE_SUBJECTS } from "@/constants/practiceChapters";
 import { practiceChapterHref } from "@/app/cat-prep/components/practice/practiceHref";
-import { PYQ_TOPIC_PRACTICE } from "@/constants/routes";
+import { PYQ_TOPIC_PRACTICE, SYLLABUS_WEIGHTAGE_PATH } from "@/constants/routes";
 import { ENV } from "@/config/env";
 import Header from "@/app/cat-prep/components/Header";
 import Footer from "@/app/cat-prep/components/Footer";
@@ -33,6 +33,7 @@ const years = Object.keys(pyqByYear)
 const HUB_PAGES = [
   { href: "/cat-prep", label: "The CAT syllabus" },
   { href: "/cat-prep/how-to-prepare", label: "How to prepare for CAT" },
+  { href: SYLLABUS_WEIGHTAGE_PATH, label: "CAT syllabus and topic-wise weightage" },
   { href: "/cat-prep/pyq", label: "Past papers" },
   { href: "/cat-prep/practice", label: "Practice" },
   { href: PYQ_TOPIC_PRACTICE, label: "Past-paper questions by topic" },
