@@ -81,7 +81,6 @@ export default function RoadmapContent({
   const [selected, setSelected] = useState<Node | null>(initialNode);
   // tracks the "URL-active" topic for replaceState when no subtopic panel is open
   const [activeTopicId, setActiveTopicId] = useState<number | null>(initialExpandedTopicId);
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
   // Never setState-d: this is a per-route constant, not state.
   const mode = initialMode;
   /** Learn has its own line selector, strip map and route; the other modes render a surface. */
@@ -326,75 +325,23 @@ export default function RoadmapContent({
           </a>
         </div>
 
-        {/* FAQ */}
-        <div className="roadmap-faq">
-          <h3 className="display" style={{ fontSize: 24, color: "var(--ink)", margin: "0 0 20px" }}>
+        {/* FAQ: native <details> so the answers are in the HTML and no glyph sits in the heading text. */}
+        <section className="roadmap-faq" aria-labelledby="roadmap-faq-title">
+          <h2 id="roadmap-faq-title" className="display" style={{ fontSize: 24, color: "var(--ink)", margin: "0 0 20px" }}>
             Questions about CAT preparation
-          </h3>
+          </h2>
           <div>
-            {faqSlice.map((faq, i) => {
-              const isOpen = openFaq === i;
-              return (
-                <div key={faq.id} className="ed-row">
-                  <h4 style={{ margin: 0 }}>
-                    <button
-                      type="button"
-                      onClick={() => setOpenFaq(isOpen ? null : i)}
-                      aria-expanded={isOpen}
-                      style={{
-                        width: "100%",
-                        display: "flex",
-                        alignItems: "baseline",
-                        justifyContent: "space-between",
-                        gap: 14,
-                        padding: "16px 4px",
-                        background: "none",
-                        border: "none",
-                        cursor: "pointer",
-                        fontFamily: "inherit",
-                        textAlign: "left",
-                        fontSize: 16,
-                        fontWeight: 500,
-                        color: "var(--ink)",
-                      }}
-                    >
-                      <span>{faq.question}</span>
-                      <span
-                        aria-hidden="true"
-                        style={{
-                          flexShrink: 0,
-                          fontSize: 19,
-                          lineHeight: 1,
-                          fontWeight: 400,
-                          color: "var(--ink-faint)",
-                        }}
-                      >
-                        {isOpen ? "−" : "+"}
-                      </span>
-                    </button>
-                  </h4>
-                  {/* Grid collapse: the old max-height 200px cap clipped longer answers. */}
-                  <div className="ed-collapse" data-open={isOpen}>
-                    <div>
-                      <p
-                        style={{
-                          padding: "0 4px 18px",
-                          fontSize: 15,
-                          color: "var(--ink-soft)",
-                          lineHeight: 1.7,
-                          margin: 0,
-                          maxWidth: "68ch",
-                        }}
-                      >
-                        {faq.answer}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+            {faqSlice.map((faq) => (
+              <details key={faq.id} className="guide-faq">
+                <summary className="guide-faq__q">
+                  <span>{faq.question}</span>
+                  <span className="guide-faq__mark" aria-hidden="true" />
+                </summary>
+                <p className="guide-faq__a">{faq.answer}</p>
+              </details>
+            ))}
           </div>
-        </div>
+        </section>
       </div>
 
       {/* Page-specific content, above the footer. Server-rendered by the route and passed
