@@ -13,6 +13,8 @@ import type { Faq as FaqType } from "./models/faq";
 import { ProgressProvider } from "./lib/ProgressContext";
 import RoadmapContent from "./components/RoadmapContent";
 import { JsonLd } from "@/app/components/JsonLd";
+import { ENV } from "@/config/env";
+import { LEARN_INDEX } from "@/constants/routes";
 
 // Deliberately different from the home page, which used to carry a byte-identical title
 // and description: two of the site's most important URLs were competing for the same
@@ -25,6 +27,7 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
+  alternates: { canonical: `${ENV.SITE_URL}${LEARN_INDEX}` },
   openGraph: { title: { absolute: TITLE }, description: DESCRIPTION },
   twitter: { title: { absolute: TITLE }, description: DESCRIPTION },
 };

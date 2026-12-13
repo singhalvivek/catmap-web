@@ -1,8 +1,19 @@
-// next.config — Next.js config: compiler, image hosts, redirects and the Firebase auth proxy
+// next.config — Next.js config: compiler, image hosts, redirects, indexing headers and the Firebase auth proxy
 import type { NextConfig } from "next";
 import { ENV } from "./src/config/env";
 
 const FIREBASE_HOST = `https://${ENV.FIREBASE_PROJECT_ID}.firebaseapp.com`;
+const SITE_URL = new URL(ENV.SITE_URL);
+const APEX_HOSTNAME = SITE_URL.hostname.replace(/^www\./, "");
+// Next matches `has` host values as regular expressions, so dots must be escaped.
+const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const APEX_PATTERN = escapeRegex(APEX_HOSTNAME);
+
+const NOINDEX_HEADER = { key: "X-Robots-Tag", value: "noindex, nofollow" };
+
+// VERCEL_ENV is unset locally, so only real preview/development deployments are noindexed.
+const VERCEL_ENV = process.env.VERCEL_ENV;
+const IS_NON_PRODUCTION_DEPLOY = VERCEL_ENV !== undefined && VERCEL_ENV !== "production";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
@@ -12,8 +23,21 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "i.ytimg.com" },
     ],
   },
+  async headers() {
+    return [
+      // Production aliases such as catmap-web.vercel.app share VERCEL_ENV=production, so any
+      // host other than the apex is noindexed by name as well.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: `(?!${APEX_PATTERN}$).*` }],
+        headers: [NOINDEX_HEADER],
+      },
+      ...(IS_NON_PRODUCTION_DEPLOY ? [{ source: "/:path*", headers: [NOINDEX_HEADER] }] : []),
+    ];
+  },
   async redirects() {
     return [
+      { source: "/:path*", has: [{ type: "host", value: `www\\.${APEX_PATTERN}` }], destination: `${SITE_URL.origin}/:path*`, statusCode: 301 },
       // The Daily Essay was removed (U005); its old and current URLs land on Daily Dose.
       { source: "/cat-prep/daily-essay", destination: "/cat-prep/daily-dose", permanent: true },
       { source: "/cat-prep/daily-essay/:path*", destination: "/cat-prep/daily-dose", permanent: true },
