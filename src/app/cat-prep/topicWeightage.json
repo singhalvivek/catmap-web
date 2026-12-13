@@ -1,0 +1,238 @@
+{
+  "years": [
+    2023,
+    2024,
+    2025
+  ],
+  "papers": 9,
+  "sectionQuestions": {
+    "QA": 198,
+    "DILR": 192,
+    "VARC": 216
+  },
+  "nodes": {
+    "5": {
+      "section": "QA",
+      "tags": [
+        "cat-algebra-questions"
+      ],
+      "questions": 79
+    },
+    "6": {
+      "section": "QA",
+      "tags": [
+        "cat-arithmetic-questions"
+      ],
+      "questions": 70
+    },
+    "7": {
+      "section": "QA",
+      "tags": [
+        "cat-number-systems-questions"
+      ],
+      "questions": 21
+    },
+    "8": {
+      "section": "QA",
+      "tags": [
+        "cat-geometry-questions"
+      ],
+      "questions": 25
+    },
+    "10": {
+      "section": "QA",
+      "tags": [
+        "cat-linear-equations-questions"
+      ],
+      "questions": 8
+    },
+    "11": {
+      "section": "QA",
+      "tags": [
+        "cat-quadratic-equations-questions"
+      ],
+      "questions": 14
+    },
+    "13": {
+      "section": "QA",
+      "tags": [
+        "cat-logarithms-questions",
+        "cat-logarithms-surds-indices-questions"
+      ],
+      "questions": 14
+    },
+    "16": {
+      "section": "QA",
+      "tags": [
+        "cat-percentages-questions"
+      ],
+      "questions": 8
+    },
+    "17": {
+      "section": "QA",
+      "tags": [
+        "cat-avgs-ratio-proportion-questions"
+      ],
+      "questions": 19
+    },
+    "18": {
+      "section": "QA",
+      "tags": [
+        "cat-profit-and-loss-questions"
+      ],
+      "questions": 11
+    },
+    "19": {
+      "section": "QA",
+      "tags": [
+        "cat-simple-interest-compound-interest-questions"
+      ],
+      "questions": 8
+    },
+    "20": {
+      "section": "QA",
+      "tags": [
+        "cat-averages-mixtures-alligations-questions"
+      ],
+      "questions": 16
+    },
+    "21": {
+      "section": "QA",
+      "tags": [
+        "cat-time-and-work-questions"
+      ],
+      "questions": 11
+    },
+    "22": {
+      "section": "QA",
+      "tags": [
+        "cat-time-distance-work-questions",
+        "cat-time-speed-distance-questions"
+      ],
+      "questions": 12
+    },
+    "32": {
+      "section": "QA",
+      "tags": [
+        "cat-coordinate-geometry-questions"
+      ],
+      "questions": 3
+    },
+    "35": {
+      "section": "QA",
+      "tags": [
+        "cat-progressions-and-series-questions",
+        "cat-number-series-questions"
+      ],
+      "questions": 16
+    },
+    "38": {
+      "section": "DILR",
+      "tags": [
+        "cat-lr-puzzles-questions",
+        "cat-lr-arrangement-questions",
+        "cat-lr-games-and-tournaments-questions",
+        "cat-lr-selection-with-condition-questions",
+        "cat-routes-and-networks-questions",
+        "cat-quant-based-lr-questions"
+      ],
+      "questions": 94
+    },
+    "39": {
+      "section": "DILR",
+      "tags": [
+        "cat-table-based-di-sets-questions",
+        "cat-di-charts-questions",
+        "cat-di-special-charts-questions",
+        "cat-quant-based-di-questions",
+        "cat-data-interpretation-basics-questions"
+      ],
+      "questions": 79
+    },
+    "40": {
+      "section": "DILR",
+      "tags": [
+        "cat-di-venn-diagrams-questions"
+      ],
+      "questions": 0
+    },
+    "41": {
+      "section": "DILR",
+      "tags": [
+        "cat-lr-arrangement-questions"
+      ],
+      "questions": 18
+    },
+    "43": {
+      "section": "DILR",
+      "tags": [
+        "cat-lr-games-and-tournaments-questions"
+      ],
+      "questions": 9
+    },
+    "44": {
+      "section": "DILR",
+      "tags": [
+        "cat-routes-and-networks-questions"
+      ],
+      "questions": 5
+    },
+    "45": {
+      "section": "DILR",
+      "tags": [
+        "cat-lr-puzzles-questions"
+      ],
+      "questions": 35
+    },
+    "46": {
+      "section": "DILR",
+      "tags": [
+        "cat-table-based-di-sets-questions"
+      ],
+      "questions": 28
+    },
+    "51": {
+      "section": "DILR",
+      "tags": [
+        "cat-di-venn-diagrams-questions"
+      ],
+      "questions": 0
+    },
+    "52": {
+      "section": "QA",
+      "tags": [
+        "cat-averages-questions"
+      ],
+      "questions": 6
+    },
+    "54": {
+      "section": "VARC",
+      "label": "Verbal Ability",
+      "tags": [
+        "cat-verbal-ability-questions"
+      ],
+      "questions": 72
+    },
+    "55": {
+      "section": "VARC",
+      "tags": [
+        "cat-reading-comprehension-questions"
+      ],
+      "questions": 144
+    },
+    "60": {
+      "section": "VARC",
+      "tags": [
+        "cat-para-summary-questions"
+      ],
+      "questions": 21
+    },
+    "63": {
+      "section": "VARC",
+      "tags": [
+        "cat-odd-one-out-questions"
+      ],
+      "questions": 18
+    }
+  }
+}

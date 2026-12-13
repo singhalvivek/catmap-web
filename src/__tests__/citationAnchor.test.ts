@@ -3,6 +3,8 @@ import { describe, it, expect, vi } from "vitest";
 import data from "../app/cat-prep/data.json";
 import type { Node } from "../app/cat-prep/models/node";
 import { PYQ_PAPERS } from "../constants/pyqPapers";
+import { PYQ_TOPICS } from "../constants/pyqTopics";
+import weightage from "../app/cat-prep/topicWeightage.json";
 
 // nodeMetadata pulls in the env config, which needs every Firebase variable; only toSlug is used here.
 vi.mock("../app/cat-prep/lib/nodeMetadata", () => ({
@@ -22,16 +24,47 @@ describe("subtopic anchors", () => {
     const words = wordCount(a.overview);
     expect(words).toBeGreaterThanOrEqual(OVERVIEW_MIN_WORDS);
     expect(words).toBeLessThanOrEqual(OVERVIEW_MAX_WORDS);
-    expect(a.faqs).toHaveLength(4);
+    expect(a.faqs).toHaveLength(weightage.nodes[s.id as unknown as keyof typeof weightage.nodes] ? 5 : 4);
   });
 });
 
 describe("topic anchors", () => {
   it.each(topics.map((t) => [t.title, t] as const))("%s has 4 FAQs and a plausible overview", (_t, t) => {
     const a = buildTopicAnchor(t);
-    expect(a.faqs).toHaveLength(4);
+    expect(a.faqs).toHaveLength(weightage.nodes[t.id as unknown as keyof typeof weightage.nodes] ? 5 : 4);
     expect(wordCount(a.overview)).toBeLessThanOrEqual(OVERVIEW_MAX_WORDS);
     expect(a.faqs[0].answer).toContain(`${nodes.filter((n) => n.parent_id === t.id).length} subtopic`);
+  });
+});
+
+describe("topic weightage snapshot", () => {
+  const years = [...new Set(PYQ_PAPERS.map((p) => p.examYear))].sort((a, b) => b - a).slice(0, 3).sort((a, b) => a - b);
+  const known = new Set(PYQ_TOPICS.flatMap((t) => t.tags));
+
+  it("covers the archive's latest three exam years and every paper in them", () => {
+    expect(weightage.years).toEqual(years);
+    expect(weightage.papers).toBe(PYQ_PAPERS.filter((p) => years.includes(p.examYear)).length);
+  });
+
+  it("maps only real nodes to tags the topic catalog knows", () => {
+    for (const [id, w] of Object.entries(weightage.nodes)) {
+      expect(nodes.some((n) => n.id === Number(id))).toBe(true);
+      for (const tag of w.tags) expect(known.has(tag)).toBe(true);
+    }
+  });
+
+  it("never reports more tagged questions than the section holds", () => {
+    const totals = weightage.sectionQuestions as Record<string, number>;
+    for (const w of Object.values(weightage.nodes)) expect(w.questions).toBeLessThanOrEqual(totals[w.section]);
+  });
+
+  it("states the Algebra count and range in its FAQ", () => {
+    const algebra = topics.find((t) => t.title === "Algebra")!;
+    const faq = buildTopicAnchor(algebra).faqs[1];
+    const w = weightage.nodes["5" as keyof typeof weightage.nodes];
+    expect(faq.question).toBe("How often does Algebra appear in CAT?");
+    expect(faq.answer).toContain(`${w.questions} of the ${weightage.sectionQuestions.QA} Quant questions`);
+    expect(faq.answer).toContain(`${weightage.years[0]} to ${weightage.years[2]}`);
   });
 });
 

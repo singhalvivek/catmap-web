@@ -1,6 +1,7 @@
 // citationAnchor — answer-first overview and FAQ copy for topic, subtopic and past-paper pages, built only from repo data
 import data from "@/app/cat-prep/data.json";
 import descriptions from "@/app/cat-prep/description.json";
+import weightage from "@/app/cat-prep/topicWeightage.json";
 import type { Node } from "@/app/cat-prep/models/node";
 import type { Description } from "@/app/cat-prep/models/description";
 import { ALL_RESOURCES } from "@/app/cat-prep/lib/allResources";
@@ -26,6 +27,17 @@ export type PyqAnchorInput = {
   searchName: string;
   sections: { name: string; questionCount: number }[];
 };
+
+type NodeWeightage = { section: string; label?: string; tags: string[]; questions: number };
+type WeightageSnapshot = {
+  years: number[];
+  papers: number;
+  sectionQuestions: Record<string, number>;
+  nodes: Record<string, NodeWeightage>;
+};
+
+const WEIGHTAGE = weightage as WeightageSnapshot;
+const SECTION_LABEL: Record<string, string> = { QA: "Quant", DILR: "DILR", VARC: "VARC" };
 
 const NODES = data as Node[];
 const DESCRIPTIONS = descriptions as Description[];
@@ -69,6 +81,32 @@ function lessonLinkCount(nodeIds: number[]): number {
     (sum, r) => sum + (r.items?.length ?? 1),
     0
   );
+}
+
+// How many of the last three exam years' questions carried this node's topic tags, or null
+// where no tag lines up with the node.
+function weightageFaq(node: Node): AnchorFaq | null {
+  const w = WEIGHTAGE.nodes[node.id];
+  if (!w) return null;
+  const name = w.label ?? node.title;
+  const total = WEIGHTAGE.sectionQuestions[w.section];
+  const section = SECTION_LABEL[w.section];
+  const perPaper = w.questions / WEIGHTAGE.papers;
+  const range = `${WEIGHTAGE.years[0]} to ${WEIGHTAGE.years[WEIGHTAGE.years.length - 1]}`;
+  const rate = perPaper < 0.5 ? "fewer than one a paper" : `about ${Math.round(perPaper)} a paper`;
+  const result =
+    w.questions === 0
+      ? `none of the ${total} ${section} questions were tagged ${name}`
+      : `${w.questions} of the ${total} ${section} questions were tagged ${name}, ${rate}`;
+  return {
+    question: `How often does ${node.title} appear in CAT?`,
+    answer: `Across the ${WEIGHTAGE.papers} CAT papers from ${range}, ${result}. Tags follow the topic labels on the source papers and each paper is a different question set, so read this as a guide, not a forecast.`,
+  };
+}
+
+function withWeightage(node: Node, faqs: AnchorFaq[]): AnchorFaq[] {
+  const extra = weightageFaq(node);
+  return extra ? [faqs[0], extra, ...faqs.slice(1)] : faqs;
 }
 
 function sectionTitle(topic: Node): string {
@@ -133,7 +171,7 @@ export function buildTopicAnchor(topic: Node): CitationAnchorContent {
     heading: `${topic.title} for CAT at a glance`,
     overview,
     links: [PRACTICE_LINK, PYQ_LINK],
-    faqs: [
+    faqs: withWeightage(topic, [
       {
         question: `Which ${topic.title} subtopics does StudyNaksha cover?`,
         answer: `${topic.title} has ${plural(titles.length, "subtopic")}, in study order: ${joinTitles(titles)}.`,
@@ -150,7 +188,7 @@ export function buildTopicAnchor(topic: Node): CitationAnchorContent {
         question: `How should I practise ${topic.title} for CAT?`,
         answer: practiceAnswer(topic.title),
       },
-    ],
+    ]),
   };
 }
 
@@ -186,12 +224,12 @@ export function buildSubtopicAnchor(subtopic: Node, topic: Node): CitationAnchor
     heading: `${subtopic.title} for CAT at a glance`,
     overview,
     links: [{ href: `${LEARN_INDEX}/${toSlug(topic.title)}`, label: `All ${topic.title} topics` }, PRACTICE_LINK, PYQ_LINK],
-    faqs: [
+    faqs: withWeightage(subtopic, [
       { question: `What is ${subtopic.title} in CAT?`, answer: whatItIs },
       { question: `What should I study before ${subtopic.title}?`, answer: before },
       { question: `Where are the free ${subtopic.title} lessons?`, answer: lessonsAnswer(subtopic.title, links) },
       { question: `How do I practise ${subtopic.title} for CAT?`, answer: practiceAnswer(subtopic.title) },
-    ],
+    ]),
   };
 }
 
