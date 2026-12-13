@@ -12,6 +12,7 @@ import {
 } from "@/app/cat-prep/lib/pyqMockStore";
 import PyqMockTestView from "./PyqMockTestView";
 import ResultView from "@/app/cat-prep/daily-dose/challenge/components/ResultView";
+import ExamNotice from "@/app/cat-prep/components/ExamNotice";
 import { trackEvent } from "@/app/components/analytics";
 import SignInGate from "@/app/cat-prep/components/SignInGate";
 import { signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
@@ -147,57 +148,17 @@ export default function PyqMockPageClient({ test, paperSlug, paperLabel }: Props
 
   if (status === "resume_prompt" && draft) {
     return (
-      <div
-        className="min-h-screen flex items-center justify-center"
-        style={{ background: "var(--paper)" }}
+      <ExamNotice
+        title="Resume your mock?"
+        reason="You have an unfinished attempt on this paper. Pick up where you left off, or start again from the first question."
       >
-        <div style={{ maxWidth: 400, width: "100%", padding: "32px 24px", textAlign: "center" }}>
-          <div style={{ fontSize: 44, marginBottom: 16 }}>📝</div>
-          <h2
-            className="font-semibold text-ink"
-            style={{ fontSize: 22, marginBottom: 8 }}
-          >
-            Resume your mock attempt?
-          </h2>
-          <p className="text-ink-faint" style={{ fontSize: 14, marginBottom: 28, lineHeight: 1.6 }}>
-            You have an unfinished attempt on this paper. Pick up where you left off, or start
-            fresh from the beginning.
-          </p>
-          <div className="flex flex-col gap-3">
-            <button
-              type="button"
-              onClick={handleResume}
-              className="font-medium text-paper w-full"
-              style={{
-                padding: "12px 24px",
-                background: "var(--ink)",
-                border: "none",
-                fontSize: 15,
-                cursor: "pointer",
-                fontFamily: "inherit",
-              }}
-            >
-              Continue where I left off →
-            </button>
-            <button
-              type="button"
-              onClick={handleFreshStart}
-              className="font-semibold w-full"
-              style={{
-                padding: "12px 24px",
-                background: "var(--paper-sunk)",
-                color: "var(--ink-faint)",
-                border: "1.5px solid var(--rule-firm)",
-                fontSize: 14,
-                cursor: "pointer",
-                fontFamily: "inherit",
-              }}
-            >
-              Start fresh
-            </button>
-          </div>
-        </div>
-      </div>
+        <button type="button" onClick={handleResume} className="ed-btn" data-weight="primary">
+          Continue where I left off
+        </button>
+        <button type="button" onClick={handleFreshStart} className="ed-btn" data-weight="secondary">
+          Start again
+        </button>
+      </ExamNotice>
     );
   }
 
