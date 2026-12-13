@@ -1,0 +1,1031 @@
+/*
+ * naksha.css — U006-C transit direction: shared tokens and primitives, scoped to `.nk`.
+ *
+ * `.nk` sits on the home page root and on the Learn roadmap root only. Every token the
+ * site already uses is re-declared inside it, so shared components (header, footer, the
+ * route tree, the details panel) re-theme by inheritance and every other page keeps the
+ * U001/U002 look untouched. Page styles live in naksha-home.css and naksha-learn.css.
+ *
+ * Direction, from the unslop pass:
+ *   Product    A free, ordered route through the CAT syllabus to the official past papers.
+ *   Character  Bold, legible, dependable: a map you cannot get lost on.
+ *   World      A metro system diagram: coloured lines at 0/45/90 degrees, stations,
+ *              interchanges, line bullets, platform signage.
+ *   Moments    Home: the syllabus as a full-width line diagram ending at the past-paper
+ *              interchange. Learn: the selected line as an in-train strip map.
+ *   Signature  The line bullet: QA, DILR and VARC in their line colour, wherever a
+ *              section is named.
+ *
+ * Chrome is monochrome signage (white, ink, hairlines). The three line colours are the
+ * only hues, and they appear only where they mean a section.
+ *
+ * Built with the unslop skill by Damir Sokolovsky (@heydamir), CC BY 4.0.
+ */
+
+/* =========================================== */
+/* Tokens                                       */
+/* =========================================== */
+
+.nk {
+  /* Neutral signage ramp. Text values measured on --paper and --paper-sunk. */
+  --paper: #fafaf8;
+  --paper-sunk: #efefec;
+  --nk-card: #ffffff;
+  --ink: #111214; /* 17.9:1 on paper */
+  --ink-soft: #474a50; /* 8.5:1 */
+  --ink-faint: #5f636a; /* 5.8:1 on paper, 5.2:1 on sunk */
+  --inert-text: var(--ink-faint);
+
+  --rule: rgba(17, 18, 20, 0.1);
+  --rule-firm: rgba(17, 18, 20, 0.18);
+  --rule-hard: #8a8d93; /* 3.3:1, for borders that carry state */
+
+  /* Chrome accent is ink: the signage is black on white and colour belongs to the lines. */
+  --accent: var(--ink);
+  --accent-text: var(--ink);
+  --accent-bright: var(--ink);
+  --on-accent: var(--paper);
+  --on-fill: var(--paper);
+  --focus-ring: #1c5bbf;
+
+  /* The three lines. Each carries white text at 5.4:1 or better and reads as text on
+     paper at 4.6:1 or better. Index 1 = QA, 2 = DILR, 3 = VARC. */
+  --nk-line-1: #c4362b;
+  --nk-line-2: #1c5bbf;
+  --nk-line-3: #11794a;
+  --nk-on-line: #ffffff;
+
+  /* The logo keeps its red half on these pages, drawn in the QA line red. */
+  --brand-mark: var(--nk-line-1);
+
+  /* Legacy text tokens still read by the server-rendered topic notes under the route. */
+  --trust-navy: var(--ink);
+
+  --invert-bg: var(--paper-sunk);
+  --invert-ink: var(--ink);
+  --invert-ink-soft: var(--ink-soft);
+  --invert-rule: var(--rule-firm);
+
+  --header-bar: 64px;
+  --header-rule: 1px;
+  --header-h: calc(var(--header-bar) + var(--header-rule));
+  --chrome-h: calc(var(--header-h) + var(--navbar-h));
+
+  /* Semantic scale (U006-D), measured: every -text clears 4.5:1 on paper, sunk, its own wash
+     and white. Correct and wrong are pulled away from the VARC green and QA red, and always
+     travel with a mark and words, never as colour alone. Review stays violet because the
+     real CAT palette uses it. */
+  --correct-text: #2e7a12;
+  --correct-bright: #8ad46a;
+  --correct-wash: #e9f2e2;
+  --wrong-text: #a8201a;
+  --wrong-bright: #ff8f84;
+  --wrong-wash: #f8e6e3;
+  --caution-text: #8a5200;
+  --caution-bright: #e8b85a;
+  --caution-wash: #f6eddb;
+  --review-text: #5b2cc2;
+  --review-bright: #bda3ff;
+  --review-wash: #eeeafa;
+  --inert-bright: var(--ink-faint);
+  --inert-wash: var(--paper-sunk);
+  --scrim: rgba(17, 18, 20, 0.48);
+
+  --nk-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --nk-sans: var(--font-nk-sans), system-ui, sans-serif;
+  --nk-mono: var(--font-nk-mono), ui-monospace, monospace;
+
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--nk-sans);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .nk {
+    --paper: #0f1012;
+    --paper-sunk: #18191c;
+    --nk-card: #1c1d21;
+    --ink: #f2f2ef; /* 17.0:1 */
+    --ink-soft: #b4b6ba; /* 9.4:1 */
+    --ink-faint: #8f9298; /* 6.1:1 */
+    --rule: rgba(242, 242, 239, 0.1);
+    --rule-firm: rgba(242, 242, 239, 0.18);
+    --rule-hard: #6b6e74;
+    --focus-ring: #5c9bff;
+    --nk-line-1: #ff6a55;
+    --nk-line-2: #5c9bff;
+    --nk-line-3: #3fbf7a;
+    --nk-on-line: #0f1012;
+    --correct-text: #8ad46a;
+    --correct-wash: #16210f;
+    --wrong-text: #ff8f84;
+    --wrong-wash: #2a1513;
+    --caution-text: #e8b85a;
+    --caution-wash: #261e10;
+    --review-text: #bda3ff;
+    --review-wash: #1f1a30;
+    --scrim: rgba(0, 0, 0, 0.66);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] .nk {
+  --paper: #0f1012;
+  --paper-sunk: #18191c;
+  --nk-card: #1c1d21;
+  --ink: #f2f2ef;
+  --ink-soft: #b4b6ba;
+  --ink-faint: #8f9298;
+  --rule: rgba(242, 242, 239, 0.1);
+  --rule-firm: rgba(242, 242, 239, 0.18);
+  --rule-hard: #6b6e74;
+  --focus-ring: #5c9bff;
+  --nk-line-1: #ff6a55;
+  --nk-line-2: #5c9bff;
+  --nk-line-3: #3fbf7a;
+  --nk-on-line: #0f1012;
+  --correct-text: #8ad46a;
+  --correct-wash: #16210f;
+  --wrong-text: #ff8f84;
+  --wrong-wash: #2a1513;
+  --caution-text: #e8b85a;
+  --caution-wash: #261e10;
+  --review-text: #bda3ff;
+  --review-wash: #1f1a30;
+  --scrim: rgba(0, 0, 0, 0.66);
+  color-scheme: dark;
+}
+
+/* =========================================== */
+/* Shared primitives, re-set inside .nk         */
+/* =========================================== */
+
+/* Signage headlines: the same grotesk, heavier and tighter, no serif anywhere. */
+.nk .display {
+  font-family: var(--nk-sans);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Labels: sentence case, no tracking, no trailing rule. */
+.nk .ed-kicker {
+  display: block;
+  font-family: var(--nk-sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-faint);
+}
+.nk .ed-kicker::after {
+  content: none;
+}
+
+.nk :focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.nk .ed-btn {
+  border-radius: 8px;
+  font-weight: 500;
+  box-shadow: none;
+  transition:
+    background-color 150ms var(--nk-ease),
+    border-color 150ms var(--nk-ease),
+    color 150ms var(--nk-ease),
+    transform 150ms var(--nk-ease);
+}
+.nk .ed-btn[data-weight="primary"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+  box-shadow: none;
+}
+.nk .ed-btn[data-weight="secondary"] {
+  background: transparent;
+  border-color: var(--rule-firm);
+  color: var(--ink);
+}
+@media (hover: hover) {
+  .nk .ed-btn[data-weight="primary"]:hover:not(:disabled) {
+    transform: none;
+    box-shadow: none;
+    background: color-mix(in srgb, var(--ink) 86%, var(--paper));
+  }
+  .nk .ed-btn[data-weight="secondary"]:hover:not(:disabled) {
+    border-color: var(--rule-hard);
+    background: var(--nk-card);
+  }
+}
+.nk .ed-btn:active:not(:disabled),
+.nk .ed-btn[data-weight="primary"]:active:not(:disabled) {
+  transform: scale(0.98);
+  box-shadow: none;
+}
+.nk .nk-btn-lg {
+  height: 48px;
+  padding: 0 20px;
+  font-size: 16px;
+}
+
+/* The masthead and footer share the page column (1040px, as .nk-head and .nk-surface use),
+   so the logo lines up with the title under it. The home page widens it again in
+   naksha-home.css. */
+.nk .ed-shell {
+  max-width: 1040px;
+}
+
+/* Masthead: white signage bar, one hairline. */
+.nk .site-header {
+  background: var(--paper);
+  border-bottom: var(--header-rule) solid var(--rule);
+  box-shadow: none;
+}
+.nk .site-header__auth,
+.nk .theme-toggle {
+  border: 1px solid var(--rule-firm);
+  border-radius: 8px;
+  background: transparent;
+}
+.nk .site-header__auth {
+  font-weight: 500;
+  white-space: nowrap;
+}
+/* The wordmark stands alone on this direction: the strapline repeated the page's job. */
+.nk .wordmark__strap {
+  display: none;
+}
+.nk .sticky-under-header {
+  background: var(--paper);
+}
+
+/* Footer: a quiet band on sunk ground, not an ink slab. */
+.nk .site-footer {
+  background: var(--paper-sunk);
+  color: var(--ink-soft);
+  border-top: 1px solid var(--rule);
+}
+.nk .site-footer__blurb,
+.nk .site-footer__link {
+  color: var(--ink-soft);
+}
+.nk .site-footer__kicker {
+  font-family: var(--nk-sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-faint);
+}
+.nk .site-footer__cta {
+  font-weight: 500;
+  color: var(--ink);
+  border-bottom: 1px solid currentColor;
+}
+.nk .site-footer__list li,
+.nk .site-footer__list li:last-child {
+  border-color: var(--rule);
+}
+@media (hover: hover) {
+  .nk .site-footer__link:hover {
+    color: var(--ink);
+    padding-left: 0;
+  }
+  .nk .site-footer__cta:hover {
+    border-bottom-color: currentColor;
+  }
+}
+
+/* Rows: no sliding bar. */
+.nk .ed-row,
+.nk .ed-row:last-child {
+  border-color: var(--rule);
+}
+@media (hover: hover) {
+  .nk .ed-row:hover {
+    box-shadow: none;
+    background-color: transparent;
+  }
+}
+
+/* =========================================== */
+/* Signature: the line bullet                   */
+/* =========================================== */
+
+/* A section's name on a filled tile in its line colour, like a metro line badge.
+   Rendered by components/LineBullet.tsx; data-line is 1 (QA), 2 (DILR) or 3 (VARC). */
+.nk-bullet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: 24px;
+  min-width: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--nk-line, var(--ink));
+  color: var(--nk-on-line);
+  font-family: var(--nk-sans);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.nk-bullet[data-size="lg"] {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.nk-bullet[data-size="sm"] {
+  height: 20px;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+/* Any element can pick up a line colour as --nk-line from data-line. */
+.nk [data-line="1"] {
+  --nk-line: var(--nk-line-1);
+}
+.nk [data-line="2"] {
+  --nk-line: var(--nk-line-2);
+}
+.nk [data-line="3"] {
+  --nk-line: var(--nk-line-3);
+}
+
+/* =========================================== */
+/* U006-D: the U002 primitives, re-set once     */
+/* =========================================== */
+
+/* Every consumer (practice players, the PYQ mock and reader, the daily challenge, the
+   details panel) inherits these, so no page restyles them on its own. */
+
+.nk .ed-btn {
+  min-height: 40px;
+}
+.nk .ed-btn[data-weight="quiet"] {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-soft);
+}
+@media (hover: hover) {
+  .nk .ed-btn[data-weight="quiet"]:hover:not(:disabled) {
+    color: var(--ink);
+    background: var(--paper-sunk);
+  }
+}
+.nk .ed-btn:disabled,
+.nk .ed-btn[aria-disabled="true"] {
+  opacity: 0.45;
+}
+
+.nk .ed-field {
+  border: 1px solid var(--rule-firm);
+  border-radius: 8px;
+  background: var(--nk-card);
+}
+
+.nk .ed-notice {
+  border-left: none;
+  border-radius: 8px;
+  background: var(--paper-sunk);
+}
+/* As with .ed-option and .ed-cell below, the base outranks globals' plain state rules, so
+   the states are restated here once. */
+.nk .ed-notice[data-state="wrong"] {
+  background: var(--wrong-wash);
+  color: var(--wrong-text);
+}
+
+.nk .ed-empty {
+  border: 1px dashed var(--rule-firm);
+  border-radius: 12px;
+  background: transparent;
+}
+
+.nk .ed-chip {
+  border: 1px solid var(--rule-firm);
+  border-radius: 8px;
+  background: transparent;
+  font-weight: 500;
+}
+@media (hover: hover) {
+  .nk .ed-chip:hover {
+    border-color: var(--rule-hard);
+    background: var(--paper-sunk);
+  }
+}
+.nk .ed-chip[aria-current="true"],
+.nk .ed-chip[data-selected="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.nk .ed-chip[data-state="caution"] {
+  border-color: var(--caution-text);
+}
+.nk .ed-chip[data-state="correct"] {
+  border-color: var(--correct-text);
+}
+
+/* Status labels: sentence case, no tracking, a small tile. */
+.nk .ed-pill {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border-color: transparent;
+  background: var(--paper-sunk);
+}
+.nk .ed-pill[data-state="correct"] {
+  background: var(--correct-wash);
+}
+.nk .ed-pill[data-state="wrong"] {
+  background: var(--wrong-wash);
+}
+.nk .ed-pill[data-state="caution"] {
+  background: var(--caution-wash);
+}
+.nk .ed-pill[data-state="review"] {
+  background: var(--review-wash);
+}
+
+/* Difficulty: a quiet mono tag, the same treatment as .nk-tag. */
+.nk .ed-badge {
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: 2px 8px;
+  border-left: none;
+  border-radius: 4px;
+  background: var(--paper-sunk);
+  color: var(--ink-soft);
+}
+
+.nk .ed-meter {
+  height: 4px;
+  border: none;
+  border-radius: 2px;
+  background: var(--rule);
+}
+.nk .ed-meter__fill {
+  background: var(--nk-line, var(--ink));
+  border-radius: 2px;
+}
+
+/* Answer option: one hairline row, a key tile, state by wash plus a filled key. */
+.nk .ed-option {
+  border: 1px solid var(--rule-firm);
+  border-radius: 12px;
+  background: var(--nk-card);
+  padding: 12px 16px;
+}
+@media (hover: hover) {
+  .nk .ed-option:hover:not(:disabled) {
+    border-color: var(--rule-hard);
+    background: var(--nk-card);
+  }
+}
+.nk .ed-option[data-state="selected"] {
+  border-color: var(--ink);
+  background: var(--nk-card);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+/* The base above is as specific as globals' plain state rules and loads later, so every
+   state is restated here once for all consumers: practice, the PYQ reader, the mock and
+   the daily challenge. */
+.nk .ed-option[data-state="correct"] {
+  border-color: var(--correct-text);
+  background: var(--correct-wash);
+  box-shadow: none;
+}
+.nk .ed-option[data-state="wrong"] {
+  border-color: var(--wrong-text);
+  background: var(--wrong-wash);
+  box-shadow: none;
+}
+.nk .ed-option__key {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--rule-firm);
+  border-radius: 6px;
+  font-family: var(--nk-mono);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Palette cell. Answered is ink with a check, review is violet with a wedge, visited is an
+   amber dot, current is a ring around whatever state the cell is in. */
+.nk .ed-cell {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--rule-firm);
+  border-radius: 8px;
+  background: var(--nk-card);
+  font-family: var(--nk-mono);
+  font-weight: 500;
+}
+.nk .ed-cell[data-state="visited"] {
+  border-color: var(--rule-hard);
+}
+.nk .ed-cell[data-state="answered"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+.nk .ed-cell[data-state="answered"]::after {
+  border-color: var(--paper);
+}
+.nk .ed-cell[data-state="review"] {
+  border-color: var(--review-text);
+  background: var(--review-wash);
+  color: var(--review-text);
+}
+.nk .ed-cell[data-state="wrong"] {
+  border-color: var(--wrong-text);
+  background: var(--wrong-wash);
+  color: var(--wrong-text);
+}
+/* Practice grades as you go, so its palette also shows correct; the exam palette never does. */
+.nk .ed-cell[data-state="correct"] {
+  border-color: var(--correct-text);
+  background: var(--correct-wash);
+  color: var(--correct-text);
+}
+.nk .ed-cell[data-state="review"]::after {
+  border-top-right-radius: 7px;
+}
+.nk .ed-cell[aria-current="true"] {
+  background: var(--nk-card);
+  border-color: var(--ink);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 4px var(--ink);
+}
+.nk .ed-cell[aria-current="true"][data-state="answered"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.nk .ed-cell[aria-current="true"][data-state="review"] {
+  background: var(--review-wash);
+  border-color: var(--review-text);
+  color: var(--review-text);
+}
+.nk .ed-cell[aria-current="true"][data-state="correct"] {
+  background: var(--correct-wash);
+  border-color: var(--correct-text);
+  color: var(--correct-text);
+}
+.nk .ed-cell[aria-current="true"][data-state="wrong"] {
+  background: var(--wrong-wash);
+  border-color: var(--wrong-text);
+  color: var(--wrong-text);
+}
+
+/* Segmented controls: a quiet track with one raised segment, not a black slab. */
+.nk .solve-tabs {
+  gap: 4px;
+  padding: 4px;
+  border: none;
+  border-radius: 10px;
+  background: var(--paper-sunk);
+}
+.nk .solve-tabs__tab {
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.nk .solve-tabs__tab[aria-selected="true"] {
+  background: var(--nk-card);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(17, 18, 20, 0.12);
+}
+
+.nk .sign-in-modal {
+  border: 1px solid var(--rule-firm);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(17, 18, 20, 0.18);
+}
+
+.nk .ed-invert {
+  background: var(--paper-sunk);
+  color: var(--ink);
+}
+.nk .ed-invert .ed-kicker {
+  color: var(--ink-faint);
+}
+
+/* =========================================== */
+/* U006-D: new shared primitives                */
+/* =========================================== */
+
+/* Page header band for every page that is not the roadmap: crumbs, title, one meta line.
+   Usage: <header className="nk-head"><div className="nk-head__inner">…</div></header> */
+.nk-head {
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+}
+.nk-head__inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 32px 16px 24px;
+}
+@media (min-width: 768px) {
+  .nk-head__inner {
+    padding: 48px 32px 32px;
+  }
+}
+.nk-head__title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.1;
+}
+.nk-head__meta {
+  margin: 12px 0 0;
+  max-width: 64ch;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.nk-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.nk-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink-faint);
+}
+.nk-crumbs li + li::before {
+  content: "/";
+  margin-right: 8px;
+  color: var(--rule-hard);
+}
+.nk-crumbs a {
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+.nk-crumbs a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.nk-crumbs [aria-current="page"] {
+  color: var(--ink);
+}
+
+/* Reading measure for lessons, passages, sets, solutions, the guide and the legal pages. */
+.nk-read {
+  max-width: 66ch;
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+.nk-read p,
+.nk-read ul,
+.nk-read ol {
+  margin: 0 0 16px;
+}
+.nk-read h2 {
+  margin: 48px 0 12px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.nk-read h3 {
+  margin: 32px 0 8px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.nk-read a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule-hard);
+}
+.nk-read a:hover {
+  text-decoration-color: currentColor;
+}
+@media (max-width: 767px) {
+  .nk-read {
+    font-size: 16px;
+    line-height: 1.65;
+  }
+}
+
+/* Station board: a ruled table that reads like a departures board. Set --board-cols on the
+   board for its column template; rows are links or plain elements. */
+.nk-board {
+  border-top: 2px solid var(--ink);
+}
+.nk-board__cols,
+.nk-board__row {
+  display: grid;
+  grid-template-columns: var(--board-cols, minmax(0, 1fr) auto);
+  gap: 32px;
+  align-items: baseline;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+.nk-board__cols {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--ink-faint);
+}
+.nk-board__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nk-board__row {
+  padding-top: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--rule);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 150ms var(--nk-ease);
+}
+a.nk-board__row:hover,
+.nk-board__row:has(> a:hover) {
+  background: var(--paper-sunk);
+}
+.nk-board__num {
+  font-family: var(--nk-mono);
+  font-size: 13px;
+  line-height: 24px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 767px) {
+  .nk-board__cols {
+    display: none;
+  }
+  .nk-board__row {
+    gap: 8px 16px;
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+/* Quiet meta tag: difficulty, counts, set numbers. Sentence case, mono, a sunk tile. */
+.nk-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--paper-sunk);
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  line-height: 1;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Sign-in gate, rendered by components/SignInPanel.tsx inside the page's own masthead. */
+.nk .gate {
+  max-width: 560px;
+  padding: 64px 16px 96px;
+}
+.nk .gate__title {
+  font-size: clamp(28px, 4vw, 36px);
+  line-height: 1.15;
+}
+.nk .gate__summary {
+  border-top: 2px solid var(--ink);
+}
+.nk .gate__summary-head,
+.nk .gate__section-name {
+  font-weight: 600;
+}
+.nk .gate__section-meta {
+  font-family: var(--nk-mono);
+  font-size: 13px;
+}
+
+/* Horizontal scroller with a visible cue: a fade on the edge that still has content, set by
+   components/Scroller.tsx through data-more. */
+.nk-scroller {
+  position: relative;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.nk-scroller::-webkit-scrollbar {
+  display: none;
+}
+.nk-scroller[data-more="end"] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
+}
+.nk-scroller[data-more="start"] {
+  mask-image: linear-gradient(to left, #000 calc(100% - 48px), transparent);
+}
+.nk-scroller[data-more="both"] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 48px,
+    #000 calc(100% - 48px),
+    transparent
+  );
+}
+
+/* The wrapper Scroller renders around .nk-scroller, carrying the arrow cues. */
+.nk-scroll {
+  position: relative;
+  min-width: 0;
+}
+.nk-scroll__cue {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-top: -14px;
+  border: 1px solid var(--rule-firm);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: opacity 150ms var(--nk-ease);
+}
+.nk-scroll__cue[data-edge="start"] {
+  left: 0;
+}
+.nk-scroll__cue[data-edge="end"] {
+  right: 0;
+}
+.nk-scroll[data-more="end"] .nk-scroll__cue[data-edge="end"],
+.nk-scroll[data-more="start"] .nk-scroll__cue[data-edge="start"],
+.nk-scroll[data-more="both"] .nk-scroll__cue {
+  display: inline-flex;
+}
+
+/* =========================================== */
+/* Masthead: the Menu button on small screens   */
+/* =========================================== */
+
+/* Masthead links on wide screens: Past papers, Practice, Syllabus. */
+.nk-site-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-right: 12px;
+}
+/* The home masthead's wrapper already spaces its items 24px apart. */
+.nk-nav .nk-site-links {
+  margin-right: 0;
+}
+.nk-site-link {
+  position: relative;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color 150ms var(--nk-ease);
+}
+.nk-site-link:hover,
+.nk-site-link[aria-current="page"] {
+  color: var(--ink);
+}
+.nk-site-link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 2px;
+  background: var(--ink);
+}
+
+.nk-menu {
+  position: relative;
+  display: none;
+}
+@media (max-width: 719px) {
+  .nk-menu {
+    display: block;
+  }
+  /* The masthead's inline links give way to the menu. */
+  .nk .nk-site-links {
+    display: none;
+  }
+}
+.nk-menu__button {
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--rule-firm);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.nk-menu__button[aria-expanded="true"] {
+  background: var(--paper-sunk);
+}
+.nk-menu__sheet {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  padding: 8px;
+  border: 1px solid var(--rule-firm);
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: 0 12px 32px rgba(17, 18, 20, 0.16);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nk-menu__sheet {
+    animation: nk-menu-in 160ms var(--nk-ease);
+  }
+}
+@keyframes nk-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.nk-menu__item {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.nk-menu__item:hover {
+  background: var(--paper-sunk);
+}
+.nk-menu__item[aria-current="page"] {
+  background: var(--paper-sunk);
+  font-weight: 600;
+}
+
+/* Narrow phones: wordmark, Menu, theme and Sign in overflowed the bar by about 30px at
+   360px and 1px at 390px. Below 400px the gaps and button padding tighten; only below
+   380px does the bar also give up 4px of its side padding. */
+@media (max-width: 399px) {
+  .nk .site-header__bar > div {
+    gap: 8px;
+  }
+  .nk .nk-menu__button {
+    padding: 0 8px;
+  }
+  .nk .site-header__auth {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+@media (max-width: 379px) {
+  .nk .site-header__bar.ed-shell {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}

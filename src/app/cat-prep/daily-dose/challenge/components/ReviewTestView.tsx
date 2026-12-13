@@ -167,7 +167,7 @@ export default function ReviewTestView({ test, result, title, backHref }: Props)
               <button
                 key={s.name}
                 onClick={() => selectSection(idx)}
-                className="font-bold"
+                className="font-medium"
                 style={{
                   flex: 1,
                   padding: "5px 0",
@@ -211,7 +211,7 @@ export default function ReviewTestView({ test, result, title, backHref }: Props)
                   color,
                   border: `1.5px solid ${border}`,
                   fontSize: 12,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: "pointer",
                   fontFamily: "inherit",
                   flexShrink: 0,

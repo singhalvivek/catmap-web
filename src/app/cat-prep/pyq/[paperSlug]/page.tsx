@@ -42,57 +42,34 @@ export default async function PyqPaperPage({ params }: Props) {
   const totalQuestions = paper.sections.reduce((sum, s) => sum + s.questions.length, 0);
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--paper)" }}>
+    <div>
       <Header />
 
-      <div
-        style={{
-          background: "var(--paper)",
-          borderBottom: "1px solid var(--rule)",
-          padding: "24px 24px 28px",
-        }}
-      >
-        <div style={{ maxWidth: 1000, margin: "0 auto" }}>
-          <div style={{ fontSize: 12, color: "var(--ink-faint)", marginBottom: 6 }}>
-            <Link href="/cat-prep" style={{ color: "var(--ink-faint)", textDecoration: "none" }}>
-              CAT Prep
-            </Link>
-            {" / "}
-            <Link href="/cat-prep/pyq" style={{ color: "var(--ink-faint)", textDecoration: "none" }}>
-              PYQ
-            </Link>
-            {" / "}
-            <span style={{ color: "var(--ink)", fontWeight: 600 }}>{label}</span>
-          </div>
-          <h1
-            className="display"
-            style={{ fontSize: "clamp(26px,3.4vw,34px)", color: "var(--ink)", margin: 0 }}
-          >
-            {label}
-          </h1>
-          <p style={{ fontSize: 13, color: "var(--ink-soft)", marginTop: 4, marginBottom: 0 }}>
-            {totalQuestions} questions with answers and explanations
+      <header className="nk-head">
+        <div className="nk-head__inner">
+          <ol className="nk-crumbs">
+            <li>
+              <Link href="/cat-prep">Syllabus</Link>
+            </li>
+            <li>
+              <Link href="/cat-prep/pyq">Past papers</Link>
+            </li>
+            <li aria-current="page">{label}</li>
+          </ol>
+          <h1 className="display nk-head__title">{label}</h1>
+          <p className="nk-head__meta">
+            {totalQuestions} questions, each with its answer and a worked explanation. Answer as
+            you go; nothing here needs an account.
           </p>
-          <Link
-            href={`/cat-prep/pyq/${paperSlug}/mock`}
-            className="font-bold"
-            style={{
-              display: "inline-block",
-              marginTop: 14,
-              padding: "9px 18px",
-              border: "1.5px solid var(--ink)",
-              background: "var(--ink)",
-              color: "var(--paper)",
-              fontSize: 13,
-              textDecoration: "none",
-            }}
-          >
-            Take this as a timed mock →
-          </Link>
+          <div className="nk-head__actions">
+            <Link href={`/cat-prep/pyq/${paperSlug}/mock`} className="ed-btn" data-weight="primary">
+              Take it as a timed mock
+            </Link>
+          </div>
         </div>
-      </div>
+      </header>
 
-      <div style={{ maxWidth: 1000, margin: "0 auto", padding: "0 24px 48px" }}>
+      <div className="nk-pp-reader">
         <PyqPaperReader paper={paper} />
       </div>
     </div>

@@ -1,11 +1,15 @@
-// page — /sitemap-page: human-readable index of every public route
+// page — /sitemap-page: every public page as a station index, under the site masthead
 import type { Metadata } from "next";
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import { PYQ_PAPERS } from "@/constants/pyqPapers";
-import { PRACTICE_SUBJECTS, RC_CHAPTER_SLUG } from "@/constants/practiceChapters";
+import { PRACTICE_SUBJECTS } from "@/constants/practiceChapters";
+import { practiceChapterHref } from "@/app/cat-prep/components/practice/practiceHref";
 import { PYQ_TOPIC_PRACTICE } from "@/constants/routes";
 import { ENV } from "@/config/env";
+import Header from "@/app/cat-prep/components/Header";
+import Footer from "@/app/cat-prep/components/Footer";
+import LineBullet from "@/app/components/LineBullet";
+import { subjectIdForSection } from "@/app/cat-prep/lib/sectionSubject";
 
 export const metadata: Metadata = {
   title: "All Pages",
@@ -27,177 +31,108 @@ const years = Object.keys(pyqByYear)
   .sort((a, b) => b - a);
 
 const HUB_PAGES = [
-  { href: "/cat-prep", label: "CAT Prep Home" },
-  { href: "/cat-prep/how-to-prepare", label: "How to Prepare for CAT" },
-  { href: "/cat-prep/pyq", label: "PYQ Papers Hub" },
-  { href: "/cat-prep/practice", label: "Practice Hub" },
-  { href: PYQ_TOPIC_PRACTICE, label: "PYQs by Topic" },
+  { href: "/cat-prep", label: "The CAT syllabus" },
+  { href: "/cat-prep/how-to-prepare", label: "How to prepare for CAT" },
+  { href: "/cat-prep/pyq", label: "Past papers" },
+  { href: "/cat-prep/practice", label: "Practice" },
+  { href: PYQ_TOPIC_PRACTICE, label: "Past-paper questions by topic" },
   { href: "/cat-prep/daily-dose/challenge", label: "Daily Challenge" },
 ];
 
 const SECTION_LABELS: Record<string, string> = {
-  Quant: "Quantitative Ability",
+  Quant: "Quantitative Aptitude",
   DILR: "Data Interpretation & Logical Reasoning",
   VARC: "Verbal Ability & Reading Comprehension",
 };
 
-function chapterHref(
-  section: string,
-  topicSlug: string,
-  chapterSlug: string
-): string | null {
-  if (section === "Quant") return `/cat-prep/practice/quant/${topicSlug}/${chapterSlug}`;
-  if (section === "DILR") return `/cat-prep/practice/dilr/${chapterSlug}/1`;
-  if (section !== "VARC") return null;
-  // Reading Comprehension is one passage per URL; the verbal chapters are one page each.
-  return chapterSlug === RC_CHAPTER_SLUG
-    ? `/cat-prep/practice/varc/${RC_CHAPTER_SLUG}/1`
-    : `/cat-prep/practice/varc/${chapterSlug}`;
-}
-
 export default function SitemapPage() {
   return (
-    <div
-      style={{
-        maxWidth: 900,
-        margin: "0 auto",
-        padding: "48px 24px 80px",
-        fontFamily: "system-ui, sans-serif",
-        color: "var(--ink)",
-      }}
-    >
-      <h1 style={{ fontSize: 28, fontWeight: 800, margin: "0 0 6px" }}>Site Map</h1>
-      <p style={{ color: "var(--ink-soft)", fontSize: 14, margin: "0 0 48px" }}>
-        All pages on StudyNaksha.{" "}
-        <Link href="/cat-prep" style={{ color: "var(--accent-text)", textDecoration: "none" }}>
-          Go to CAT Prep →
-        </Link>
-      </p>
+    <div className="min-h-screen flex flex-col" style={{ background: "var(--paper)" }}>
+      <Header />
 
-      {/* Hub pages */}
-      <Section title="Getting Started">
-        <ul style={listStyle}>
-          {HUB_PAGES.map(({ href, label }) => (
-            <li key={href}>
-              <LinkRow href={href} label={label} />
-            </li>
-          ))}
-        </ul>
-      </Section>
+      <header className="nk-head">
+        <div className="nk-head__inner">
+          <h1 className="display nk-head__title">All pages</h1>
+          <p className="nk-head__meta">
+            Every page on StudyNaksha: the study surfaces, every practice chapter on each line,
+            and all {PYQ_PAPERS.length} past papers.
+          </p>
+        </div>
+      </header>
 
-      {/* Practice */}
-      <Section title="Practice">
-        {PRACTICE_SUBJECTS.map((subject) => (
-          <div key={subject.section} style={{ marginBottom: 28 }}>
-            <h3 style={{ fontSize: 14, fontWeight: 700, color: "var(--accent-text)", margin: "0 0 10px" }}>
-              {SECTION_LABELS[subject.section] ?? subject.section}
-            </h3>
-            {subject.topics.map((topic) => (
-              <div key={topic.slug} style={{ paddingLeft: 12, marginBottom: 10 }}>
-                {subject.topics.length > 1 && (
-                  <div style={{ fontSize: 13, fontWeight: 600, color: "var(--ink)", marginBottom: 6 }}>
-                    {topic.name}
-                  </div>
-                )}
-                <ul style={listStyle}>
-                  {topic.chapters.map((chapter) => {
-                    const href = chapterHref(subject.section, topic.slug, chapter.slug);
-                    return (
-                      <li key={chapter.slug} style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-                        {href ? (
-                          <Link href={href} style={linkStyle}>
-                            {chapter.name}
-                          </Link>
-                        ) : (
-                          <span style={{ color: "var(--ink-faint)", fontSize: 14 }}>{chapter.name}</span>
-                        )}
-                        <span style={{ color: "var(--ink-faint)", fontSize: 12 }}>
-                          {chapter.questionCount}+ q
-                        </span>
-                      </li>
-                    );
-                  })}
+      <div className="smap">
+        <Section title="Start here">
+          <ul className="smap-list smap-list--hubs">
+            {HUB_PAGES.map(({ href, label }) => (
+              <li key={href}>
+                <Link href={href}>{label}</Link>
+              </li>
+            ))}
+          </ul>
+        </Section>
+
+        <Section title="Practice, by line">
+          <div className="smap-lines">
+            {PRACTICE_SUBJECTS.map((subject) => {
+              const subjectId = subjectIdForSection(subject.section);
+              return (
+                <div key={subject.section} >
+                  <h3 className="smap-line__head">
+                    {subjectId && <LineBullet subjectId={subjectId} labelled={false} />}
+                    <span>{SECTION_LABELS[subject.section] ?? subject.section}</span>
+                  </h3>
+                  {subject.topics.map((topic) => (
+                    <div key={topic.slug} className="smap-topic">
+                      {subject.topics.length > 1 && <p className="smap-topic__name">{topic.name}</p>}
+                      <ul className="smap-list">
+                        {topic.chapters.map((chapter) => {
+                          const href = practiceChapterHref(subject.section, topic.slug, chapter.slug);
+                          return (
+                            <li key={chapter.slug}>
+                              <Link href={href}>{chapter.name}</Link>
+                              <span className="smap-count">{chapter.questionCount}+</span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        </Section>
+
+        <Section title={`Past papers, ${PYQ_PAPERS.length} in all`}>
+          <div className="smap-years">
+            {years.map((year) => (
+              <div key={year} >
+                <p className="smap-year__name">CAT {year}</p>
+                <ul className="smap-list">
+                  {pyqByYear[year].map((p) => (
+                    <li key={p.slug}>
+                      <Link href={`/cat-prep/pyq/${p.slug}`}>
+                        {p.examSlot ? `Slot ${p.examSlot}` : `${p.examYear} paper`}
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
               </div>
             ))}
           </div>
-        ))}
-      </Section>
+        </Section>
+      </div>
 
-      {/* PYQ papers */}
-      <Section title={`CAT Previous Year Papers — ${PYQ_PAPERS.length} papers`}>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))",
-            gap: "20px 32px",
-          }}
-        >
-          {years.map((year) => (
-            <div key={year}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ink)", marginBottom: 8 }}>
-                CAT {year}
-              </div>
-              <ul style={listStyle}>
-                {pyqByYear[year].map((p) => (
-                  <li key={p.slug}>
-                    <Link href={`/cat-prep/pyq/${p.slug}`} style={linkStyle}>
-                      {p.examSlot ? `Slot ${p.examSlot}` : `${p.examYear} paper`}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </Section>
+      <Footer />
     </div>
   );
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section style={{ marginBottom: 48 }}>
-      <h2
-        style={{
-          fontSize: 18,
-          fontWeight: 700,
-          color: "var(--ink)",
-          borderBottom: "2px solid var(--rule)",
-          paddingBottom: 8,
-          margin: "0 0 20px",
-        }}
-      >
-        {title}
-      </h2>
+    <section className="smap-section">
+      <h2 className="smap-section__title">{title}</h2>
       {children}
     </section>
   );
 }
-
-function LinkRow({ href, label }: { href: string; label: string }) {
-  return (
-    <span style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-      <Link href={href} style={linkStyle}>
-        {label}
-      </Link>
-      <span style={{ color: "var(--ink-faint)", fontSize: 12 }}>
-        {ENV.SITE_URL}{href}
-      </span>
-    </span>
-  );
-}
-
-const listStyle: CSSProperties = {
-  listStyle: "none",
-  padding: 0,
-  display: "flex",
-  flexDirection: "column",
-  gap: 6,
-};
-
-const linkStyle: CSSProperties = {
-  color: "var(--accent-text)",
-  textDecoration: "none",
-  fontSize: 14,
-};

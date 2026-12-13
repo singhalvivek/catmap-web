@@ -7,8 +7,7 @@
 //
 // IDENTITY_MODE below selects how a subject is distinguished. The options are rendered and
 // compared as pixels rather than argued as hex values; whichever is chosen applies to every
-// consumer at once, so the identity cannot drift between SubjectTab, ProgressRing,
-// SubtopicChip and the home page's roadmap plate.
+// consumer at once, so the identity cannot drift between its consumers.
 
 export type SubjectIdentityMode = "retoned" | "ink" | "ring-only";
 
@@ -88,6 +87,11 @@ export const SUBJECT_META: Record<number, SubjectMeta> = {
     ...treatment("varc"),
   },
 };
+
+/** The U006-C transit line each section runs on; naksha.css maps 1–3 to a line colour. */
+export type SubjectLine = 1 | 2 | 3;
+
+export const SUBJECT_LINE: Record<number, SubjectLine> = { 2: 1, 3: 2, 4: 3 };
 
 /** Reverse lookup: abbr string → SubjectMeta (e.g. "QA" → QA meta) */
 export const SUBJECT_META_BY_ABBR: Record<string, SubjectMeta> = Object.values(

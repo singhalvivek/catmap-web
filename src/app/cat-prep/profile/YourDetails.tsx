@@ -1,4 +1,4 @@
-// YourDetails — the Profile page card for editing profile details and email/WhatsApp consent
+// YourDetails — the Profile page section for editing profile details and email/WhatsApp consent
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -47,8 +47,8 @@ export default function YourDetails({ user }: { user: User }) {
   }
 
   return (
-    <section className="pf-card" aria-labelledby="your-details-heading">
-      <h3 id="your-details-heading">Your details</h3>
+    <section className="pf-sec pf-details" aria-labelledby="your-details-heading">
+      <h2 id="your-details-heading" className="pf-sec__title">Your details</h2>
       {state.status === "loading" && <p className="pf-note">Loading…</p>}
       {state.status === "error" && <p className="pf-note">Could not load your details. Refresh to try again.</p>}
       {reloadedAfterConflict && state.status === "ready" && (

@@ -1,33 +1,14 @@
-// NodeDescription — description section: read-only view of the subtopic description
+// NodeDescription — what the subtopic covers, set at reading size
 "use client";
 
 export default function NodeDescription({ originalDesc }: { originalDesc: string }) {
   return (
-    <section style={{ marginBottom: 20 }}>
-      <div
-        className="font-bold uppercase mb-2.5"
-        style={{ fontSize: 12, color: "var(--ink)", letterSpacing: "0.5px" }}
-      >
-        Description
-      </div>
-
+    <section className="nk-reader__section">
+      <h3 className="nk-reader__label">What it covers</h3>
       {originalDesc ? (
-        <p style={{ fontSize: 14, color: "var(--ink-soft)", lineHeight: 1.75, margin: 0 }}>
-          {originalDesc}
-        </p>
+        <p className="nk-reader__prose">{originalDesc}</p>
       ) : (
-        <div
-          style={{
-            padding: 16,
-            background: "var(--paper-sunk)",
-            border: "1.5px dashed var(--ink-faint)",
-            textAlign: "center",
-            color: "var(--ink-faint)",
-            fontSize: 13,
-          }}
-        >
-          No description yet.
-        </div>
+        <p className="nk-reader__empty">No description yet</p>
       )}
     </section>
   );

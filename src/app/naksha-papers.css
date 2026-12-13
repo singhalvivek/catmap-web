@@ -1,0 +1,452 @@
+/* naksha-papers.css — U006-D page styles for the Past papers tab, the paper reader, the mock, its review and the analysis. Uses the shared primitives in naksha.css. */
+
+/* =========================================== */
+/* Past papers tab: the timetable               */
+/* =========================================== */
+
+.nk-pp__intro {
+  margin: 0 0 32px;
+  max-width: 62ch;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+/* Year jump: a label, then the years in a Scroller row. */
+.nk-pp-jump {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.nk-pp-jump__label {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-faint);
+}
+.nk-pp-jump .nk-scroll {
+  flex: 1;
+}
+.nk-pp-jump__list {
+  display: flex;
+  gap: 8px;
+  padding: 2px;
+}
+.nk-pp-jump__link {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--rule-firm);
+  border-radius: 8px;
+  font-family: var(--nk-mono);
+  font-size: 13px;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    border-color 150ms var(--nk-ease),
+    background-color 150ms var(--nk-ease);
+}
+.nk-pp-jump__link:hover {
+  border-color: var(--rule-hard);
+  background: var(--paper-sunk);
+}
+
+.nk-pp-year {
+  margin-top: 40px;
+  scroll-margin-top: calc(var(--chrome-h) + 16px);
+}
+.nk-pp-year__title {
+  margin: 0 0 8px;
+  font-family: var(--nk-mono);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  scroll-margin-top: calc(var(--chrome-h) + 16px);
+}
+
+.nk-pp-board {
+  --board-cols: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 4fr) auto;
+}
+.nk-pp-row {
+  position: relative;
+  align-items: center;
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+.nk-pp-row__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.nk-pp-row__link {
+  color: var(--ink);
+  text-decoration: none;
+}
+/* The title's link covers the whole row; the timed-mock button sits above it. */
+.nk-pp-row__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.nk-pp-row:hover .nk-pp-row__link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.nk-pp-row__sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+}
+.nk-pp-row__section {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.nk-pp-row__size {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.nk-pp-row__progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.nk-pp-row__meter {
+  width: 64px;
+}
+.nk-pp-row__solved {
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+.nk-pp-row[data-state="correct"] .nk-pp-row__solved {
+  color: var(--correct-text);
+}
+.nk-pp-row__mock {
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+}
+@media (max-width: 767px) {
+  .nk-pp-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title mock"
+      "sections sections"
+      "size size";
+  }
+  .nk-pp-row__title {
+    grid-area: title;
+  }
+  .nk-pp-row__sections {
+    grid-area: sections;
+  }
+  .nk-pp-row__size {
+    grid-area: size;
+  }
+  .nk-pp-row__mock {
+    grid-area: mock;
+  }
+}
+
+/* Older papers: a heading, a plain note, the list folded behind one button. */
+.nk-pp-old {
+  margin-top: 64px;
+}
+.nk-pp-old__title {
+  margin: 0 0 12px;
+  font-size: 22px;
+  scroll-margin-top: calc(var(--chrome-h) + 16px);
+}
+.nk-pp-old__note {
+  margin: 0 0 24px;
+  max-width: 66ch;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+.nk-pp-old__note a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.nk-pp-old__toggle {
+  list-style: none;
+  cursor: pointer;
+}
+.nk-pp-old__toggle::-webkit-details-marker {
+  display: none;
+}
+.nk-pp-old__hide,
+.nk-pp-old__more[open] .nk-pp-old__show {
+  display: none;
+}
+.nk-pp-old__more[open] .nk-pp-old__hide {
+  display: inline;
+}
+
+.nk-pp__why {
+  margin-top: 80px;
+  padding-top: 32px;
+  border-top: 1px solid var(--rule);
+}
+.nk-pp__why-title {
+  margin: 0 0 16px;
+  font-size: clamp(24px, 3vw, 30px);
+}
+
+/* =========================================== */
+/* Paper reader                                 */
+/* =========================================== */
+
+.nk-pp-reader {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 16px 96px;
+}
+@media (min-width: 768px) {
+  .nk-pp-reader {
+    padding: 0 32px 96px;
+  }
+}
+
+.nk-pp-switch {
+  margin: 0 -16px 32px;
+  border-bottom: 1px solid var(--rule);
+}
+.nk-pp-switch__inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 12px 16px;
+  scrollbar-width: none;
+}
+.nk-pp-switch__inner::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 768px) {
+  .nk-pp-switch {
+    margin: 0 -32px 32px;
+  }
+  .nk-pp-switch__inner {
+    padding: 12px 32px;
+  }
+}
+.nk-pp-switch__back,
+.nk-pp-switch__link {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nk-pp-switch__back {
+  color: var(--ink-soft);
+  margin-right: 8px;
+}
+.nk-pp-switch__link {
+  border: 1px solid var(--rule-firm);
+}
+.nk-pp-switch__back:hover,
+.nk-pp-switch__link:hover {
+  background: var(--paper-sunk);
+}
+
+.nk-pp-section {
+  margin-bottom: 64px;
+  scroll-margin-top: calc(var(--header-h) + 72px);
+}
+.nk-pp-section__title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+/* Questions: one ruled column, no box per question. */
+.nk-pq-list,
+.nk-pq-group {
+  display: flex;
+  flex-direction: column;
+}
+.nk-pq {
+  padding: 32px 0;
+  border-bottom: 1px solid var(--rule);
+  scroll-margin-top: calc(var(--header-h) + 72px);
+}
+.nk-pq__num {
+  margin: 0 0 12px;
+  font-family: var(--nk-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-faint);
+}
+.nk-pq__text {
+  max-width: 66ch;
+  margin: 0 0 12px;
+  font-size: 17px;
+  line-height: 1.7;
+  white-space: pre-line;
+  color: var(--ink);
+}
+.nk-pq__img {
+  display: block;
+  max-width: 100%;
+  margin: 8px 0;
+  border-radius: 8px;
+}
+.nk-pq__opt-img {
+  display: block;
+  max-width: 100%;
+  margin-top: 8px;
+  border-radius: 6px;
+}
+.nk-pq__answers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 66ch;
+  margin-top: 16px;
+}
+.nk-pq__check {
+  margin-top: 16px;
+}
+.nk-pq__verdict {
+  margin: 16px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+.nk-pq__verdict[data-state="correct"] {
+  color: var(--correct-text);
+}
+.nk-pq__verdict[data-state="wrong"] {
+  color: var(--wrong-text);
+}
+.nk-pq__solution {
+  margin-top: 16px;
+}
+.nk-pq__summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.nk-pq__summary:hover {
+  color: var(--ink);
+}
+.nk-pq__explain {
+  margin-top: 8px;
+  padding: 16px 0 0 16px;
+  border-left: 2px solid var(--rule-firm);
+}
+.nk-pq__answer {
+  font-weight: 500;
+}
+.nk-pq__key {
+  font-family: var(--nk-mono);
+}
+.nk-pq__para {
+  white-space: pre-line;
+  color: var(--ink-soft);
+}
+
+/* A shared passage reads as one block above its questions. */
+.nk-pq-passage {
+  margin-top: 32px;
+  padding: 24px;
+  border-radius: 12px;
+  background: var(--paper-sunk);
+}
+.nk-pq-passage__title {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.nk-pq-passage__text {
+  max-width: 66ch;
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 1.75;
+  white-space: pre-line;
+  color: var(--ink);
+}
+@media (max-width: 767px) {
+  .nk-pq__text {
+    font-size: 16px;
+  }
+  .nk-pq-passage {
+    padding: 16px;
+  }
+}
+
+/* =========================================== */
+/* Exam engine (mock and daily challenge)       */
+/* =========================================== */
+
+.nk-ex-opt-img {
+  max-height: 60px;
+  border-radius: 4px;
+}
+
+.nk-ex-palette__title {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.nk-ex-palette__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  /* Room for the current cell's ring, which sits 4px outside it. */
+  padding: 4px;
+}
+.nk-ex-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+.nk-ex-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nk .nk-ex-legend__cell {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  cursor: default;
+}

@@ -30,13 +30,12 @@ export default function ReviewHeader({ title, backHref }: Props) {
             fontSize: 12,
             color: "var(--invert-ink-soft)",
             textDecoration: "none",
-            letterSpacing: "0.2px",
-          }}
+            }}
         >
           ← Back to Results
         </Link>
         <span style={{ color: "var(--invert-rule)", fontSize: 14 }}>|</span>
-        <span className="font-extrabold" style={{ fontSize: 15, color: "var(--invert-ink)" }}>
+        <span className="font-semibold" style={{ fontSize: 15, color: "var(--invert-ink)" }}>
           {title}
         </span>
       </div>

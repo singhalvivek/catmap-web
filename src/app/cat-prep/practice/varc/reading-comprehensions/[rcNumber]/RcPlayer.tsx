@@ -1,17 +1,19 @@
-// RcPlayer — interactive RC player with split passage/questions panel and cross-session persistence
+// RcPlayer — an RC passage beside its questions, with paragraph summaries, checking and saved progress
 "use client";
 
 import { useState } from "react";
 import type { RcPassage, RcQuestionSolution, OptionsMap } from "@/app/cat-prep/models/practice";
-import Link from "next/link";
 import { usePracticeProgress } from "@/app/cat-prep/lib/usePracticeProgress";
 import { PracticeOptionButton, type OptionState } from "@/app/cat-prep/components/practice/PracticeOptionButton";
-import DifficultyBadge from "@/app/cat-prep/components/practice/DifficultyBadge";
-import { PRACTICE_INDEX } from "@/constants/routes";
+import SolveLayout from "@/app/cat-prep/components/practice/SolveLayout";
+import QuestionSwitch from "@/app/cat-prep/components/practice/QuestionSwitch";
+import { answerState } from "@/app/cat-prep/components/practice/answerState";
 import { PRACTICE_FEATURE } from "@/constants/analyticsEvents";
+import { RC_CHAPTER_SLUG } from "@/constants/practiceChapters";
 
 type OptionKey = keyof OptionsMap;
 const OPTION_KEYS: OptionKey[] = ["A", "B", "C", "D"];
+const RC_BASE = `/cat-prep/practice/varc/${RC_CHAPTER_SLUG}`;
 
 export default function RcPlayer({
   passage,
@@ -22,7 +24,6 @@ export default function RcPlayer({
   totalPassages: number;
   storageKey: string;
 }) {
-  const [activeTab, setActiveTab] = useState<"passage" | "questions">("passage");
   const [currentQ, setCurrentQ] = useState(1);
   const { answers, correctAnswers, setAnswer, setCorrectAnswer } = usePracticeProgress(storageKey, PRACTICE_FEATURE.varcRc);
   const [sessionSolutions, setSessionSolutions] = useState<Record<number, RcQuestionSolution>>({});
@@ -61,25 +62,19 @@ export default function RcPlayer({
     return (answers[question.number] as OptionKey | undefined) === key ? "selected" : "idle";
   }
 
-  // JSX variables instead of inline component definitions — avoids React remounting on each render (B2)
+  // JSX variables instead of inline component definitions, so React does not remount them.
   const passageContent = (
-    <div>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16 }}>
-        <span className="font-bold" style={{ fontSize: 14, color: "var(--caution-text)" }}>Passage</span>
-        <DifficultyBadge level={passage.level} />
-      </div>
+    <div className="np-passage">
       {passage.passage_paragraphs.map((para, idx) => {
         const summary = passage.para_summaries[idx];
         const open = openSummary === idx;
         return (
-          <div key={idx} style={{ marginBottom: 16 }}>
-            <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+          <div key={idx} className="rc-para">
+            <div className="rc-para__row">
               {/*
-                A real disclosure. This was onMouseEnter/onMouseLeave with no onClick, no
-                onFocus and no name beyond the paragraph number — so on a phone, which is
-                where RC actually gets read, the summaries could not be opened at all, and a
-                keyboard user tabbed onto a focusable control that did nothing. A paragraph
-                with no summary is a plain span now rather than a dead button.
+                A real disclosure: on a phone, which is where RC actually gets read, a hover
+                summary could not be opened at all. A paragraph with no summary is a plain
+                span rather than a dead button.
               */}
               {summary ? (
                 <button
@@ -101,8 +96,6 @@ export default function RcPlayer({
               )}
               <p className="rc-para__text">{para}</p>
             </div>
-            {/* In flow, below its paragraph. The old tooltip was absolutely positioned
-                inside a panel that scrolls, so where hover worked it was clipped. */}
             {summary && open && (
               <p id={`rc-summary-${idx}`} className="rc-para__summary">
                 {summary}
@@ -111,51 +104,36 @@ export default function RcPlayer({
           </div>
         );
       })}
+      {passage.para_summaries.some(Boolean) && (
+        <p className="np-passage__hint">Open a paragraph number for its one-line summary</p>
+      )}
     </div>
   );
 
   const questionsContent = (
     <div>
-      {/* Q pill nav */}
-      <div style={{ display: "flex", gap: 6, marginBottom: 16 }}>
-        {passage.questions.map((q) => (
-          <button
-            key={q.number}
-            onClick={() => setCurrentQ(q.number)}
-            style={{
-              width: 34,
-              height: 34,
-              border: `1.5px solid ${q.number === currentQ ? "var(--caution-text)" : "var(--rule)"}`,
-              background: q.number === currentQ ? "var(--caution-text)" : "var(--paper)",
-              color: q.number === currentQ ? "var(--paper)" : "var(--ink-soft)",
-              fontSize: 13,
-              fontWeight: 600,
-              cursor: "pointer",
-              fontFamily: "inherit",
-            }}
+      <QuestionSwitch
+        numbers={passage.questions.map((q) => q.number)}
+        current={currentQ}
+        stateOf={(num) => answerState(answers[num], correctAnswers[num])}
+        onSelect={setCurrentQ}
+      />
+
+      <p className="np-qtext np-qtext--compact">{question?.question}</p>
+
+      <div className="np-options">
+        {question && OPTION_KEYS.map((key) => (
+          <PracticeOptionButton
+            key={key}
+            label={key}
+            state={optionState(key)}
+            disabled={isChecked}
+            onClick={() => !isChecked && setAnswer(question.number, key)}
           >
-            {q.number}
-          </button>
+            {question.options[key]}
+          </PracticeOptionButton>
         ))}
       </div>
-
-      {/* Question text */}
-      <p style={{ fontSize: 15, color: "var(--ink)", fontWeight: 600, lineHeight: 1.6, marginBottom: 16 }}>
-        {question?.question}
-      </p>
-
-      {/* Options */}
-      {question && OPTION_KEYS.map((key) => (
-        <PracticeOptionButton
-          key={key}
-          label={key}
-          state={optionState(key)}
-          disabled={isChecked}
-          onClick={() => !isChecked && setAnswer(question.number, key)}
-        >
-          {question.options[key]}
-        </PracticeOptionButton>
-      ))}
 
       {/*
         Conditioned on whether a solution is ON SCREEN, not on whether one was ever
@@ -165,11 +143,11 @@ export default function RcPlayer({
       */}
       {!sessionSolution && (
         <button
+          type="button"
           onClick={checkAnswer}
           disabled={!question || !answers[question.number] || loading}
-          className="ed-btn"
+          className="ed-btn nk-btn-lg np-check"
           data-weight="primary"
-          style={{ marginTop: 12 }}
         >
           {loading ? "Loading…" : isChecked ? "Show the explanation" : "Check answer"}
         </button>
@@ -181,119 +159,34 @@ export default function RcPlayer({
           : ""}
       </p>
 
-      {/* Explanation — only shown when fetched this session */}
       {sessionSolution && question && sessionSolution.explanation && (
-        <div
-          style={{
-            marginTop: 16,
-            padding: "14px 18px",
-            background: "var(--caution-wash)",
-            border: "1.5px solid var(--rule-firm)",
-          }}
-        >
-          <div className="font-bold" style={{ fontSize: 13, color: "var(--caution-text)", marginBottom: 8 }}>
-            Explanation
-          </div>
+        <section className="np-solution" aria-label="Explanation">
+          <h2 className="np-solution__title">Explanation</h2>
           {sessionSolution.explanation.split("\n").map((line, i) => (
-            <p key={i} style={{ fontSize: 13, color: "var(--ink-soft)", margin: "0 0 4px", lineHeight: 1.6 }}>
+            <p key={i} className="np-solution__text">
               {line}
             </p>
           ))}
-        </div>
+        </section>
       )}
     </div>
   );
 
   return (
-    <div>
-      {/* Back link */}
-      <Link
-        href={PRACTICE_INDEX}
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: 6,
-          fontSize: 13,
-          color: "var(--ink-soft)",
-          textDecoration: "none",
-          marginBottom: 20,
-          fontWeight: 500,
-        }}
-      >
-        ← All practice chapters
-      </Link>
-
-      {/* RC number header */}
-      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
-        <span className="font-bold" style={{ fontSize: 15 }}>
-          RC {passage.rc_number}
-        </span>
-        <DifficultyBadge level={passage.level} />
-      </div>
-
-      {/*
-        Pinned under the masthead. This was an ordinary block at the top of the page, so on
-        a phone the loop was: read down a six-paragraph passage, scroll all the way back up
-        to reach the switch, change panel, answer, scroll up again.
-      */}
-      <div className="solve-tabs md:hidden" role="tablist" aria-label="Passage or questions">
-        {(["passage", "questions"] as const).map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            role="tab"
-            id={`solve-tab-${tab}`}
-            aria-selected={activeTab === tab}
-            aria-controls={`solve-panel-${tab}`}
-            className="solve-tabs__tab"
-            onClick={() => setActiveTab(tab)}
-          >
-            {tab === "passage" ? "Passage" : "Questions"}
-          </button>
-        ))}
-      </div>
-
-      {/* Single responsive grid — B4: one DOM tree; CSS hides inactive panel on mobile */}
-      <div className="grid md:grid-cols-2 gap-7">
-        <div
-          id="solve-panel-passage"
-          role="tabpanel"
-          aria-labelledby="solve-tab-passage"
-          className={`${activeTab === "questions" ? "hidden md:block" : ""} solve-panel`}
-        >
-          {passageContent}
-        </div>
-        <div
-          id="solve-panel-questions"
-          role="tabpanel"
-          aria-labelledby="solve-tab-questions"
-          className={activeTab === "passage" ? "hidden md:block" : ""}
-        >
-          {questionsContent}
-        </div>
-      </div>
-
-      {/* RC navigation */}
-      <div style={{ display: "flex", justifyContent: "space-between", marginTop: 32 }}>
-        {passage.rc_number > 1 ? (
-          <Link
-            href={`/cat-prep/practice/varc/reading-comprehensions/${passage.rc_number - 1}`}
-            style={{ padding: "9px 20px", border: "1.5px solid var(--rule)", color: "var(--ink-soft)", fontSize: 13, fontWeight: 600, textDecoration: "none" }}
-          >
-            ← Prev RC
-          </Link>
-        ) : (
-          <span />
-        )}
-        {passage.rc_number < totalPassages && (
-          <Link
-            href={`/cat-prep/practice/varc/reading-comprehensions/${passage.rc_number + 1}`}
-            style={{ padding: "9px 20px", border: "1.5px solid var(--rule)", color: "var(--ink-soft)", fontSize: 13, fontWeight: 600, textDecoration: "none" }}
-          >
-            Next RC →
-          </Link>
-        )}
-      </div>
-    </div>
+    <SolveLayout
+      materialLabel="Passage"
+      material={passageContent}
+      questions={questionsContent}
+      prev={
+        passage.rc_number > 1
+          ? { href: `${RC_BASE}/${passage.rc_number - 1}`, label: `Passage ${passage.rc_number - 1}` }
+          : undefined
+      }
+      next={
+        passage.rc_number < totalPassages
+          ? { href: `${RC_BASE}/${passage.rc_number + 1}`, label: `Passage ${passage.rc_number + 1}` }
+          : undefined
+      }
+    />
   );
 }

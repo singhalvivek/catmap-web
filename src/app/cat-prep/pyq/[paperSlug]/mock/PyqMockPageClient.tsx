@@ -154,7 +154,7 @@ export default function PyqMockPageClient({ test, paperSlug, paperLabel }: Props
         <div style={{ maxWidth: 400, width: "100%", padding: "32px 24px", textAlign: "center" }}>
           <div style={{ fontSize: 44, marginBottom: 16 }}>📝</div>
           <h2
-            className="font-extrabold text-ink"
+            className="font-semibold text-ink"
             style={{ fontSize: 22, marginBottom: 8 }}
           >
             Resume your mock attempt?
@@ -167,7 +167,7 @@ export default function PyqMockPageClient({ test, paperSlug, paperLabel }: Props
             <button
               type="button"
               onClick={handleResume}
-              className="font-bold text-paper w-full"
+              className="font-medium text-paper w-full"
               style={{
                 padding: "12px 24px",
                 background: "var(--ink)",

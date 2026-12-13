@@ -45,17 +45,7 @@ export default function Wordmark({
           StudyNaksha
         </span>
         {strapline && (
-          <span
-            style={{
-              display: "block",
-              fontSize: 10,
-              fontWeight: 700,
-              letterSpacing: "0.16em",
-              textTransform: "uppercase",
-              color: onDark ? "var(--accent-bright)" : "var(--accent-text)",
-              marginTop: 3,
-            }}
-          >
+          <span className="wordmark__strap" data-on-dark={onDark}>
             Free CAT preparation
           </span>
         )}

@@ -1,4 +1,4 @@
-// ResourceViewer — embedded iframe viewer; splits into player + scrollable video list for YouTube playlists
+// ResourceViewer — the lesson player inside the reader; a player plus a numbered list for playlists and series
 "use client";
 
 import { useEffect, useState } from "react";
@@ -33,41 +33,17 @@ type YouTubePlaylistResponse = {
 function EmbedBlockedNotice({ videoId }: { videoId: string | null }) {
   const watchUrl = videoId ? `https://www.youtube.com/watch?v=${videoId}` : "#";
   return (
-    <div
-      style={{
-        position: "absolute",
-        inset: 0,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        textAlign: "center",
-        gap: 10,
-        padding: 24,
-        background: "var(--paper)",
-      }}
-    >
-      <div aria-hidden style={{ fontSize: 30 }}>📺</div>
-      <div className="font-bold" style={{ fontSize: 15 }}>
-        This video plays on YouTube
-      </div>
-      <p style={{ fontSize: 13, color: "var(--ink-soft)", maxWidth: 300, lineHeight: 1.6, margin: 0 }}>
-        Watch it there and come straight back &mdash; we&apos;re waiting for you with the next video.
+    <div className="nk-viewer__blocked">
+      <p className="nk-viewer__blocked-title">This video plays on YouTube</p>
+      <p className="nk-reader__prose">
+        Watch it there and come straight back. The next video is waiting here for you.
       </p>
       <a
         href={watchUrl}
         target="_blank"
         rel="noopener noreferrer"
-        style={{
-          marginTop: 6,
-          display: "inline-block",
-          padding: "9px 18px",
-          background: "var(--accent)",
-          color: "var(--paper)",
-          fontSize: 13,
-          fontWeight: 700,
-          textDecoration: "none",
-        }}
+        className="ed-btn"
+        data-weight="primary"
       >
         Watch on YouTube ↗
       </a>
@@ -169,82 +145,29 @@ export default function ResourceViewer({ resource, onBack }: ResourceViewerProps
   }
 
   return (
-    <div className="flex flex-col" style={{ height: "100%" }}>
-      {/* Header */}
-      <div
-        className="flex items-center gap-2 flex-shrink-0"
-        style={{
-          padding: "12px 16px",
-          borderBottom: "1px solid var(--rule)",
-          background: "var(--paper)",
-        }}
-      >
-        <button
-          onClick={onBack}
-          aria-label="Back to resources"
-          style={{
-            background: "none",
-            border: "none",
-            cursor: "pointer",
-            color: "var(--ink)",
-            fontSize: 13,
-            fontFamily: "inherit",
-            fontWeight: 600,
-            padding: "4px 8px",
-            display: "flex",
-            alignItems: "center",
-            gap: 4,
-            flexShrink: 0,
-          }}
-        >
-          <span aria-hidden>←</span> Back
+    <div className="nk-viewer">
+      <div className="nk-viewer__head">
+        <button type="button" onClick={onBack} aria-label="Back to resources" className="nk-viewer__back">
+          <span aria-hidden="true">←</span> Back
         </button>
-
-        <div
-          className="font-semibold flex-1 min-w-0"
-          style={{
-            fontSize: 13,
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-          }}
-          title={resource.title}
-        >
+        <p className="nk-viewer__title" title={resource.title}>
           {resource.title}
-        </div>
-
-        <a
-          href={resource.link}
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{
-            color: "var(--accent)",
-            fontSize: 12,
-            fontWeight: 600,
-            textDecoration: "none",
-            flexShrink: 0,
-            padding: "4px 8px",
-            border: "1px solid var(--accent)",
-            whiteSpace: "nowrap",
-          }}
-        >
-          ↗ Open in New Tab
+        </p>
+        <a href={resource.link} target="_blank" rel="noopener noreferrer" className="nk-viewer__out">
+          Open in new tab ↗
         </a>
       </div>
 
       {showList ? (
         <>
           {/* Player — aspect-ratio keeps it proportional at any panel width */}
-          <div
-            className="flex-shrink-0 w-full"
-            style={{ aspectRatio: "16/9", position: "relative" }}
-          >
+          <div className="nk-viewer__player">
             {activeEmbeddable ? (
               <iframe
                 key={iframeSrc}
                 src={iframeSrc}
                 title={resource.title}
-                style={{ width: "100%", height: "100%", border: "none", display: "block" }}
+                className="nk-viewer__frame"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
               />
@@ -253,167 +176,77 @@ export default function ResourceViewer({ resource, onBack }: ResourceViewerProps
             )}
           </div>
 
-          {/* Playlist items */}
-          <div
-            className="flex-1 overflow-y-auto"
-            style={{ borderTop: "1px solid var(--rule)" }}
-          >
-            <div
-              className="font-bold uppercase"
-              style={{
-                padding: "10px 16px 6px",
-                fontSize: 11,
-                color: "var(--ink)",
-                letterSpacing: "0.5px",
-              }}
-            >
-              {seriesItems
-                ? `Series · ${listItems.length} videos`
-                : loadingItems
-                ? "Playlist"
-                : listItems.length > 0
-                ? `Playlist · ${listItems.length} videos`
-                : "Playlist"}
-            </div>
+          <div className="nk-viewer__list">
+            <p className="nk-reader__label">
+              {seriesItems ? "Series" : "Playlist"}
+              {!loadingItems && listItems.length > 0 && (
+                <span className="nk-reader__count">{listItems.length} videos</span>
+              )}
+            </p>
 
-            {isPlaylist && loadingItems && (
-              <div
-                style={{ padding: 20, textAlign: "center", color: "var(--ink-faint)", fontSize: 13 }}
-              >
-                Loading videos…
-              </div>
-            )}
+            {isPlaylist && loadingItems && <p className="nk-reader__empty">Loading videos…</p>}
 
             {isPlaylist && !loadingItems && (itemsError || playlistItems.length === 0) && (
-              <div style={{ padding: "12px 16px" }}>
-                {itemsError && (
-                  <p style={{ fontSize: 12, color: "var(--wrong-text)", marginBottom: 8 }}>
-                    {itemsError}
-                  </p>
-                )}
+              <div className="nk-viewer__fallback">
+                {itemsError && <p className="nk-viewer__error">{itemsError}</p>}
                 <a
                   href={`https://www.youtube.com/playlist?list=${playlistId}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={{
-                    color: "var(--accent)",
-                    fontSize: 13,
-                    fontWeight: 600,
-                    textDecoration: "none",
-                  }}
+                  className="nk-viewer__out"
                 >
                   View all videos on YouTube ↗
                 </a>
                 {!YOUTUBE_API_KEY && (
-                  <p style={{ marginTop: 6, fontSize: 12, color: "var(--ink-faint)" }}>
+                  <p className="nk-reader__empty">
                     Add NEXT_PUBLIC_YOUTUBE_API_KEY to .env.local and restart the dev server.
                   </p>
                 )}
               </div>
             )}
 
-            {!loadingItems &&
-              listItems.map((item, idx) => {
-                const isActive =
-                  selectedVideoId === item.videoId ||
-                  (!selectedVideoId && initialVideoId === item.videoId);
-                return (
-                  <button
-                    key={item.videoId || idx}
-                    onClick={() => handleVideoSelect(item.videoId)}
-                    className="flex items-center gap-3 w-full text-left"
-                    style={{
-                      padding: "8px 16px",
-                      background: isActive ? "var(--paper-sunk)" : "transparent",
-                      border: "none",
-                      borderBottom: "1px solid var(--paper-sunk)",
-                      cursor: "pointer",
-                      fontFamily: "inherit",
-                      transition: "background 0.1s",
-                    }}
-                    onMouseEnter={(e) => {
-                      if (!isActive) e.currentTarget.style.background = "var(--paper-sunk)";
-                    }}
-                    onMouseLeave={(e) => {
-                      if (!isActive) e.currentTarget.style.background = "transparent";
-                    }}
-                  >
-                    {/* Index number */}
-                    <span
-                      style={{
-                        fontSize: 11,
-                        color: isActive ? "var(--accent)" : "var(--ink-faint)",
-                        width: 18,
-                        textAlign: "right",
-                        flexShrink: 0,
-                        fontWeight: isActive ? 700 : 400,
-                      }}
-                    >
-                      {isActive ? "▶" : idx + 1}
-                    </span>
-
-                    {/* Thumbnail */}
-                    {item.thumbnail ? (
-                      <div
-                        style={{
-                          position: "relative",
-                          width: 80,
-                          height: 45,
-                          flexShrink: 0,
-                          overflow: "hidden",
-                        }}
+            {!loadingItems && (
+              <ol className="nk-lessons">
+                {listItems.map((item, idx) => {
+                  const isActive =
+                    selectedVideoId === item.videoId ||
+                    (!selectedVideoId && initialVideoId === item.videoId);
+                  return (
+                    <li key={item.videoId || idx}>
+                      <button
+                        type="button"
+                        onClick={() => handleVideoSelect(item.videoId)}
+                        className="nk-lesson"
+                        aria-current={isActive ? "true" : undefined}
                       >
-                        <Image
-                          src={item.thumbnail}
-                          alt={item.title}
-                          fill
-                          sizes="80px"
-                          style={{ objectFit: "cover" }}
-                        />
-                      </div>
-                    ) : (
-                      <div
-                        style={{
-                          width: 80,
-                          height: 45,
-                          flexShrink: 0,
-                          background: "var(--paper-sunk)",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          fontSize: 16,
-                        }}
-                      >
-                        ▶
-                      </div>
-                    )}
-
-                    {/* Title */}
-                    <div
-                      className="line-clamp-2"
-                      style={{
-                        flex: 1,
-                        minWidth: 0,
-                        fontSize: 12,
-                        lineHeight: 1.4,
-                        color: isActive ? "var(--accent-text)" : "var(--ink)",
-                        fontWeight: isActive ? 600 : 400,
-                      }}
-                    >
-                      {item.title}
-                    </div>
-                  </button>
-                );
-              })}
+                        <span className="nk-lesson__num">{isActive ? "▶" : idx + 1}</span>
+                        <span className="nk-lesson__thumb" aria-hidden="true">
+                          {item.thumbnail ? (
+                            <Image src={item.thumbnail} alt="" fill sizes="96px" style={{ objectFit: "cover" }} />
+                          ) : (
+                            <svg width="20" height="20" viewBox="0 0 20 20" focusable="false">
+                              <path d="M7 5.5v9l7-4.5-7-4.5z" fill="currentColor" />
+                            </svg>
+                          )}
+                        </span>
+                        <span className="nk-lesson__text">
+                          <span className="nk-lesson__title">{item.title}</span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
           </div>
         </>
       ) : (
         /* Regular video or article — full height iframe */
-        <div style={{ flex: 1, minHeight: 0, position: "relative" }}>
+        <div className="nk-viewer__full">
           <iframe
             src={iframeSrc}
             title={resource.title}
-            style={{ width: "100%", height: "100%", border: "none", display: "block" }}
+            className="nk-viewer__frame"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
           />

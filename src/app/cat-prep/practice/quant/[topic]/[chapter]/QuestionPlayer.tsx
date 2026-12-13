@@ -1,13 +1,13 @@
-// QuestionPlayer — interactive question player for MCQ and para-jumble sequences, with cross-session state persistence
+// QuestionPlayer — the practice player for MCQs and para-jumble sequences: question, check, explanation, palette
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PracticeQuestion, PracticeQuestionSolution, OptionsMap } from "@/app/cat-prep/models/practice";
-import Link from "next/link";
 import { usePracticeProgress } from "@/app/cat-prep/lib/usePracticeProgress";
 import { PracticeOptionButton, type OptionState } from "@/app/cat-prep/components/practice/PracticeOptionButton";
 import { PracticePalette, type PillState } from "@/app/cat-prep/components/practice/PracticePalette";
 import DifficultyBadge from "@/app/cat-prep/components/practice/DifficultyBadge";
+import { answerState } from "@/app/cat-prep/components/practice/answerState";
 import { NO_ANSWER_SENTINEL } from "@/app/cat-prep/lib/practiceProgressStore";
 import type { PracticeFeature } from "@/constants/analyticsEvents";
 
@@ -48,14 +48,10 @@ function MathContent({ html, containerRef }: { html: string; containerRef: React
 
 export default function QuestionPlayer({
   questions,
-  backHref,
-  backLabel,
   storageKey,
   feature,
 }: {
   questions: PracticeQuestion[];
-  backHref: string;
-  backLabel: string;
   storageKey: string;
   feature: PracticeFeature;
 }) {
@@ -136,13 +132,7 @@ export default function QuestionPlayer({
 
   function getPillState(qNum: number): PillState {
     if (qNum === currentNum) return "current";
-    const cl = correctAnswers[qNum];
-    const ans = answers[qNum];
-    // A question we could never grade counts as attempted, not as wrong.
-    if (cl === NO_ANSWER_SENTINEL) return "answered";
-    if (cl && ans) return ans === cl ? "correct" : "wrong";
-    if (ans) return "answered";
-    return "unanswered";
+    return answerState(answers[qNum], correctAnswers[qNum]);
   }
 
   if (!question) return null;
@@ -158,270 +148,163 @@ export default function QuestionPlayer({
     return selected === key ? "selected" : "idle";
   };
 
+  const verdict = !isChecked
+    ? null
+    : answerUnavailable
+      ? { state: "caution", text: "The answer key is missing for this question." }
+      : isJumble
+        ? given === recordedAnswer
+          ? { state: "correct", text: "Correct" }
+          : { state: "wrong", text: `Incorrect. The correct order is ${recordedAnswer}` }
+        : null;
+
   return (
-    <div>
-      {/* Content area — extra bottom padding so last element clears the fixed mobile bar */}
-      <div
-        style={{
-          maxWidth: 960,
-          margin: "0 auto",
-          width: "100%",
-          padding: "24px 16px",
-          paddingBottom: "calc(24px + 60px + env(safe-area-inset-bottom, 0px))",
-        }}
-        className="md:[padding-bottom:24px]"
-      >
-        <div style={{ display: "flex", gap: 20, alignItems: "flex-start" }}>
-          {/* Question area */}
-          <div ref={containerRef} style={{ flex: 1, minWidth: 0 }}>
-            {/* Back link */}
-            <Link
-              href={backHref}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 6,
-                fontSize: 13,
-                color: "var(--ink-soft)",
-                textDecoration: "none",
-                marginBottom: 20,
-                fontWeight: 500,
-              }}
-            >
-              ← {backLabel}
-            </Link>
+    <div className="np-shell np-player">
+      <div ref={containerRef} className="np-player__main">
+        <p className="np-qhead">
+          <span className="np-qhead__num">
+            Question {question.question_number} of {questions.length}
+          </span>
+          <DifficultyBadge level={question.difficulty} />
+        </p>
 
-            {/* Question header */}
-            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
-              <span className="font-bold" style={{ fontSize: 15 }}>
-                Q{question.question_number}
-              </span>
-              <DifficultyBadge level={question.difficulty} />
-            </div>
+        <div className="np-qtext">
+          <MathContent html={question.question} containerRef={containerRef} />
+        </div>
 
-            {/* Question text */}
-            <div
-              className="text-trust-navy"
-              style={{ fontSize: 15, lineHeight: 1.7, marginBottom: 20, fontWeight: 500 }}
-            >
-              <MathContent html={question.question} containerRef={containerRef} />
-            </div>
-
-            {/* Answer area — options for an MCQ, ordered sentences plus a sequence for a jumble */}
-            {isJumble ? (
-              <div>
-                <ol style={{ listStyle: "none", padding: 0, margin: "0 0 18px" }}>
-                  {OPTION_KEYS.map((key, i) => (
-                    <li
-                      key={key}
-                      style={{
-                        display: "flex",
-                        gap: 10,
-                        padding: "10px 14px",
-                        border: "1.5px solid var(--rule)",
-                        marginBottom: 8,
-                        fontSize: 14,
-                        color: "var(--ink-soft)",
-                        lineHeight: 1.7,
-                      }}
-                    >
-                      <span className="font-bold" style={{ color: "var(--accent-text)", flexShrink: 0 }}>{i + 1}.</span>
-                      <span style={{ minWidth: 0 }}>
-                        <MathContent html={question.options[key]} containerRef={containerRef} />
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-
-                <label
-                  htmlFor="jumble-sequence"
-                  style={{ display: "block", fontSize: 13, color: "var(--ink-soft)", marginBottom: 6, fontWeight: 600 }}
-                >
-                  Enter the correct order (e.g. 2413)
-                </label>
-                <input
-                  id="jumble-sequence"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  maxLength={4}
-                  value={given ?? ""}
-                  disabled={isChecked}
-                  // Only digits 1-4 are meaningful, so anything else never reaches state.
-                  // Clearing the field must not persist an empty answer: ContinuePractice
-                  // counts answer keys, so a blank one reports an abandoned chapter as
-                  // in-progress and inflates its N-of-total.
-                  onChange={(e) => {
-                    const next = e.target.value.replace(/[^1-4]/g, "").slice(0, 4);
-                    if (next || given) setAnswer(question.question_number, next);
-                  }}
-                  style={{
-                    width: 140,
-                    padding: "10px 14px",
-                    border: `1.5px solid ${isChecked ? "var(--rule)" : "var(--ink-faint)"}`,
-                    background: isChecked ? "var(--paper-sunk)" : "var(--paper)",
-                    color: "var(--ink)",
-                    fontSize: 18,
-                    fontWeight: 700,
-                    letterSpacing: "6px",
-                    fontFamily: "inherit",
-                                      }}
-                />
-
-                {isChecked && (
-                  <p
-                    className="font-bold"
-                    style={{
-                      marginTop: 10,
-                      fontSize: 13,
-                      color: answerUnavailable ? "var(--caution-text)" : given === recordedAnswer ? "var(--correct-text)" : "var(--wrong-text)",
-                    }}
-                  >
-                    {answerUnavailable
-                      ? "The answer key is missing for this question."
-                      : given === recordedAnswer
-                        ? "Correct"
-                        : `Incorrect — correct order: ${recordedAnswer}`}
-                  </p>
-                )}
-              </div>
-            ) : (
-              <div>
-                {OPTION_KEYS.map((key) => (
-                  <PracticeOptionButton
-                    key={key}
-                    label={key}
-                    state={optionState(key)}
-                    disabled={isChecked}
-                    onClick={() => !isChecked && setAnswer(question.question_number, key)}
-                  >
+        {/* Answer area — options for an MCQ, ordered sentences plus a sequence for a jumble */}
+        {isJumble ? (
+          <div>
+            <ol className="np-jumble">
+              {OPTION_KEYS.map((key, i) => (
+                <li key={key} className="np-jumble__item">
+                  <span className="np-jumble__num">{i + 1}</span>
+                  <span>
                     <MathContent html={question.options[key]} containerRef={containerRef} />
-                  </PracticeOptionButton>
-                ))}
-                {isChecked && answerUnavailable && (
-                  <p className="font-bold" style={{ marginTop: 10, fontSize: 13, color: "var(--caution-text)" }}>
-                    The answer key is missing for this question.
-                  </p>
-                )}
-              </div>
-            )}
+                  </span>
+                </li>
+              ))}
+            </ol>
 
-            {/*
-              Conditioned on whether a solution is ON SCREEN, not on whether one was ever
-              fetched. isChecked comes from persisted storage and sessionSolution from a
-              useState that a reload clears, so the two disagreed the moment you came back:
-              a tinted grid, no explanation, and no control left to get one. Re-fetching is
-              safe — setCorrectAnswer early-returns when an answer is already recorded.
-            */}
-            {!sessionSolution && !answerUnavailable && (
-              <button
-                onClick={checkSolution}
-                disabled={!canCheck || loading}
-                className="ed-btn"
-                data-weight="primary"
-                style={{ marginTop: 8 }}
-              >
-                {loading ? "Loading…" : isChecked ? "Show the explanation" : "Check solution"}
-              </button>
-            )}
-
-            <p aria-live="polite" className="ed-sr-only">
-              {sessionSolution
-                ? `Answer checked. The correct answer is ${correctLetter ?? recordedAnswer ?? "shown below"}.`
-                : ""}
-            </p>
-
-            {/* Explanation — shown whenever one has been fetched */}
-            {sessionSolution && (
-              <div
-                style={{
-                  marginTop: 20,
-                  padding: "16px 20px",
-                  background: "var(--paper-sunk)",
-                  border: "1.5px solid var(--rule)",
-                }}
-              >
-                <div className="font-bold" style={{ fontSize: 13, marginBottom: 8 }}>
-                  Explanation
-                </div>
-                {sessionSolution.explanation ? (
-                  <p style={{ fontSize: 14, color: "var(--ink-soft)", lineHeight: 1.7, whiteSpace: "pre-line", margin: 0 }}>
-                    <MathContent html={sessionSolution.explanation} containerRef={containerRef} />
-                  </p>
-                ) : (
-                  <p style={{ fontSize: 14, color: "var(--ink-faint)", margin: 0 }}>No explanation available.</p>
-                )}
-                {sessionSolution.solution_svg && (
-                  <div
-                    className="svg-diagram"
-                    style={{ marginTop: 16 }}
-                    dangerouslySetInnerHTML={{ __html: sessionSolution.solution_svg }}
-                  />
-                )}
-              </div>
-            )}
-
-            {/* Prev / Next navigation */}
-            <div style={{ display: "flex", justifyContent: "space-between", marginTop: 28 }}>
-              <button
-                onClick={() => currentNum > 1 && navigateTo(currentNum - 1)}
-                disabled={currentNum <= 1}
-                style={{
-                  padding: "9px 20px",
-                  border: "1.5px solid var(--rule)",
-                  background: "var(--paper)",
-                  color: currentNum <= 1 ? "var(--ink-faint)" : "var(--ink-soft)",
-                  fontSize: 13,
-                  fontWeight: 600,
-                  cursor: currentNum <= 1 ? "not-allowed" : "pointer",
-                  fontFamily: "inherit",
-                }}
-              >
-                ← Prev
-              </button>
-              <button
-                onClick={() => currentNum < questions.length && navigateTo(currentNum + 1)}
-                disabled={currentNum >= questions.length}
-                style={{
-                  padding: "9px 20px",
-                  border: "1.5px solid var(--rule)",
-                  background: "var(--paper)",
-                  color: currentNum >= questions.length ? "var(--ink-faint)" : "var(--ink-soft)",
-                  fontSize: 13,
-                  fontWeight: 600,
-                  cursor: currentNum >= questions.length ? "not-allowed" : "pointer",
-                  fontFamily: "inherit",
-                }}
-              >
-                Next →
-              </button>
-            </div>
-          </div>
-
-          {/* Palette sidebar — desktop only */}
-          <div
-            className="hidden md:block"
-            style={{
-              width: 196,
-              flexShrink: 0,
-              background: "var(--paper)",
-              border: "1.5px solid var(--rule)",
-              padding: "16px 14px",
-              position: "sticky",
-              top: "var(--header-h)",
-            }}
-          >
-            <PracticePalette
-              total={questions.length}
-              getPillState={getPillState}
-              currentNum={currentNum}
-              onSelect={navigateTo}
-              variant="sidebar"
+            <label htmlFor="jumble-sequence" className="np-jumble__label">
+              Your order, for example 2413
+            </label>
+            <input
+              id="jumble-sequence"
+              className="ed-field np-jumble__input"
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={4}
+              value={given ?? ""}
+              disabled={isChecked}
+              // Only digits 1-4 are meaningful, so anything else never reaches state.
+              // Clearing the field must not persist an empty answer: ContinuePractice
+              // counts answer keys, so a blank one reports an abandoned chapter as
+              // in-progress and inflates its N-of-total.
+              onChange={(e) => {
+                const next = e.target.value.replace(/[^1-4]/g, "").slice(0, 4);
+                if (next || given) setAnswer(question.question_number, next);
+              }}
             />
           </div>
-        </div>
+        ) : (
+          <div className="np-options">
+            {OPTION_KEYS.map((key) => (
+              <PracticeOptionButton
+                key={key}
+                label={key}
+                state={optionState(key)}
+                disabled={isChecked}
+                onClick={() => !isChecked && setAnswer(question.question_number, key)}
+              >
+                <MathContent html={question.options[key]} containerRef={containerRef} />
+              </PracticeOptionButton>
+            ))}
+          </div>
+        )}
+
+        {verdict && (
+          <p className="np-verdict" data-state={verdict.state}>
+            {verdict.text}
+          </p>
+        )}
+
+        {/*
+          Conditioned on whether a solution is ON SCREEN, not on whether one was ever
+          fetched. isChecked comes from persisted storage and sessionSolution from a
+          useState that a reload clears, so the two disagreed the moment you came back:
+          a tinted grid, no explanation, and no control left to get one. Re-fetching is
+          safe — setCorrectAnswer early-returns when an answer is already recorded.
+        */}
+        {!sessionSolution && !answerUnavailable && (
+          <button
+            type="button"
+            onClick={checkSolution}
+            disabled={!canCheck || loading}
+            className="ed-btn nk-btn-lg np-check"
+            data-weight="primary"
+          >
+            {loading ? "Loading…" : isChecked ? "Show the explanation" : "Check answer"}
+          </button>
+        )}
+
+        <p aria-live="polite" className="ed-sr-only">
+          {sessionSolution
+            ? `Answer checked. The correct answer is ${correctLetter ?? recordedAnswer ?? "shown below"}.`
+            : ""}
+        </p>
+
+        {sessionSolution && (
+          <section className="np-solution" aria-label="Explanation">
+            <h2 className="np-solution__title">Explanation</h2>
+            {sessionSolution.explanation ? (
+              <p className="np-solution__text">
+                <MathContent html={sessionSolution.explanation} containerRef={containerRef} />
+              </p>
+            ) : (
+              <p className="np-solution__text np-solution__text--none">No explanation available.</p>
+            )}
+            {sessionSolution.solution_svg && (
+              <div
+                className="svg-diagram np-solution__figure"
+                dangerouslySetInnerHTML={{ __html: sessionSolution.solution_svg }}
+              />
+            )}
+          </section>
+        )}
+
+        <nav className="np-pager" aria-label="Questions">
+          <button
+            type="button"
+            className="ed-btn"
+            data-weight="secondary"
+            onClick={() => currentNum > 1 && navigateTo(currentNum - 1)}
+            disabled={currentNum <= 1}
+          >
+            ← Previous
+          </button>
+          <button
+            type="button"
+            className="ed-btn"
+            data-weight="secondary"
+            onClick={() => currentNum < questions.length && navigateTo(currentNum + 1)}
+            disabled={currentNum >= questions.length}
+          >
+            Next →
+          </button>
+        </nav>
       </div>
 
-      {/* Mobile fixed bottom pill bar */}
+      {/* Palette: a sticky column on desktop, a scrolling bar pinned to the bottom on phones */}
+      <aside className="np-player__palette" aria-label="Question palette">
+        <PracticePalette
+          total={questions.length}
+          getPillState={getPillState}
+          currentNum={currentNum}
+          onSelect={navigateTo}
+          variant="sidebar"
+        />
+      </aside>
       <PracticePalette
         total={questions.length}
         getPillState={getPillState}

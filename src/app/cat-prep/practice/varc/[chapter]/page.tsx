@@ -4,14 +4,14 @@ import Header from "@/app/cat-prep/components/Header";
 import Footer from "@/app/cat-prep/components/Footer";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import Link from "next/link";
+import PracticeHead from "@/app/cat-prep/practice/PracticeHead";
+import { VARC_NODE_ID } from "@/app/cat-prep/practice/sectionNodes";
 import { fetchPracticeQuestions } from "@/lib/practiceQueries";
 import { PRACTICE_SUBJECTS, RC_CHAPTER_SLUG } from "@/constants/practiceChapters";
 import { JsonLd } from "@/app/components/JsonLd";
 import { ENV } from "@/config/env";
 import { buildLearningResourceSchema } from "@/app/cat-prep/lib/nodeMetadata";
 import QuestionPlayer from "@/app/cat-prep/practice/quant/[topic]/[chapter]/QuestionPlayer";
-import { PRACTICE_INDEX } from "@/constants/routes";
 import { PRACTICE_FEATURE } from "@/constants/analyticsEvents";
 
 type Props = { params: Promise<{ chapter: string }> };
@@ -91,42 +91,16 @@ export default async function VarcChapterPage({ params }: Props) {
       <JsonLd data={jsonLd} />
       <div style={{ minHeight: "100vh", background: "var(--paper)", display: "flex", flexDirection: "column" }}>
       <Header />
-        <div
-          style={{
-            background: "var(--paper)",
-          borderBottom: "1px solid var(--rule)",
-            padding: "24px 24px 28px",
-          }}
-        >
-          <div style={{ maxWidth: 960, margin: "0 auto" }}>
-            <div style={{ fontSize: 12, color: "var(--ink-faint)", marginBottom: 6 }}>
-              <Link href="/cat-prep" style={{ color: "var(--ink-faint)", textDecoration: "none" }}>
-                CAT Prep
-              </Link>
-              {" / "}
-              <span style={{ color: "var(--ink-soft)" }}>Practice</span>
-              {" / "}
-              <span style={{ color: "var(--ink-soft)" }}>VARC</span>
-              {" / "}
-              <span style={{ color: "var(--accent-text)", fontWeight: 600 }}>{chapter.name}</span>
-            </div>
-            <h1
-              className="display"
-              style={{ fontSize: "clamp(26px,3.4vw,34px)", margin: 0, color: "var(--ink)" }}
-            >
-              {chapter.name}
-            </h1>
-            <p style={{ fontSize: 13, color: "var(--ink-soft)", marginTop: 4, marginBottom: 0 }}>
-              VARC · {questions.length} questions with explanations
-            </p>
-          </div>
-        </div>
+        <PracticeHead
+          crumbs={[{ label: "VARC" }, { label: chapter.name }]}
+          title={chapter.name}
+          meta={`${questions.length} questions, each with an explanation`}
+          subjectId={VARC_NODE_ID}
+        />
 
         <Suspense>
           <QuestionPlayer
             questions={questions}
-            backHref={PRACTICE_INDEX}
-            backLabel="All practice chapters"
             storageKey={`varc-${slug}`}
             feature={PRACTICE_FEATURE.varc}
           />

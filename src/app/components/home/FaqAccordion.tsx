@@ -35,34 +35,10 @@ export default function FaqAccordion({ page }: Props) {
                     });
                   }
                 }}
-                style={{
-                  width: "100%",
-                  display: "flex",
-                  alignItems: "baseline",
-                  justifyContent: "space-between",
-                  gap: 16,
-                  padding: "18px 0",
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  textAlign: "left",
-                  fontFamily: "inherit",
-                  fontSize: "clamp(16px, 1.7vw, 18px)",
-                  fontWeight: 600,
-                  color: "var(--ink)",
-                }}
+                className="nk-faq__q"
               >
                 <span>{faq.question}</span>
-                <span
-                  aria-hidden="true"
-                  style={{
-                    flexShrink: 0,
-                    fontSize: 20,
-                    lineHeight: 1,
-                    color: "var(--ink-faint)",
-                    fontWeight: 400,
-                  }}
-                >
+                <span aria-hidden="true" className="nk-faq__sign">
                   {isOpen ? "−" : "+"}
                 </span>
               </button>
@@ -72,16 +48,7 @@ export default function FaqAccordion({ page }: Props) {
                 width cannot be clipped the way the old 200px cap clipped it. */}
             <div className="ed-collapse" data-open={isOpen} id={`faq-answer-${faq.id}`}>
               <div>
-                <p
-                  style={{
-                    margin: 0,
-                    paddingBottom: 20,
-                    fontSize: 15,
-                    lineHeight: 1.7,
-                    color: "var(--ink-soft)",
-                    maxWidth: "62ch",
-                  }}
-                >
+                <p className="nk-faq__a">
                   {faq.answer}
                 </p>
               </div>

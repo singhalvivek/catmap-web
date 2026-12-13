@@ -19,7 +19,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-jakarta);
+  --font-sans: var(--font-nk-sans);
 
   --color-trust-navy: var(--trust-navy);
 }
@@ -27,7 +27,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-jakarta), Arial, sans-serif;
+  font-family: var(--font-nk-sans), Arial, sans-serif;
 }
 
 /* =========================================== */
@@ -118,7 +118,7 @@ body {
 }
 
 @theme inline {
-  --font-display: var(--font-instrument);
+  --font-display: var(--font-nk-sans);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-ink-faint: var(--ink-faint);
@@ -163,46 +163,18 @@ body {
   background: var(--rule-firm);
 }
 
-/* ---- Primary action: solid accent with real presence ---- */
-.ed-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--ink);
-  color: var(--on-fill);
-  font-size: 16px;
-  font-weight: 600;
-  padding: 16px 30px;
-  text-decoration: none;
-  box-shadow: 4px 4px 0 var(--accent);
-  transition:
-    transform 0.14s ease,
-    box-shadow 0.14s ease;
-}
-@media (hover: hover) {
-  .ed-cta:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 var(--accent);
-  }
-}
-.ed-cta:active {
-  transform: translate(1px, 1px);
-  box-shadow: 2px 2px 0 var(--accent);
-}
-
-.ed-link-strong {
-  font-size: 16px;
-  font-weight: 600;
+/* ---- Wordmark strapline ---- */
+.wordmark__strap {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   color: var(--accent-text);
-  text-decoration: none;
-  border-bottom: 2px solid var(--accent-bright);
-  padding-bottom: 2px;
-  transition: border-color 0.14s ease;
+  margin-top: 3px;
 }
-@media (hover: hover) {
-  .ed-link-strong:hover {
-    border-bottom-color: var(--accent-text);
-  }
+.wordmark__strap[data-on-dark="true"] {
+  color: var(--accent-bright);
 }
 
 /* ---- Inverted band, for rhythm. Solid colour, never a gradient. ---- */
@@ -221,7 +193,7 @@ body {
    anyway — large serif at regular weight. Never apply font-weight above 400 to it or the
    browser synthesises a bold and the page looks like a word processor. */
 .display {
-  font-family: var(--font-instrument), Georgia, serif;
+  font-family: var(--font-nk-sans), system-ui, sans-serif;
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1.04;
@@ -278,15 +250,6 @@ body {
   }
 }
 
-.ed-arrow {
-  transition: transform 0.15s ease;
-}
-@media (hover: hover) {
-  .ed-row:hover .ed-arrow {
-    transform: translateX(3px);
-  }
-}
-
 /* Accordion that cannot clip its own content — the old max-height: 200px cap silently
    truncated the longest answer at narrow widths. */
 .ed-collapse {
@@ -303,38 +266,11 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .ed-row,
-  .ed-arrow,
   .ed-collapse {
     transition: none;
   }
 }
 
-/*
- * Paper grain. A tiny SVG turbulence tile at very low opacity, so the cream reads as
- * printed stock rather than a flat fill. Fixed attachment means it does not swim while
- * scrolling, and pointer-events are off so it never intercepts a click.
- */
-.ed-page {
-  /* Contains the grain's negative z-index so it cannot slip behind the page background,
-     without needing to touch a single child. */
-  isolation: isolate;
-}
-.ed-page::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  /*
-   * Behind the content, not in front of it. This replaces a `.ed-page > *` rule that set
-   * `position: relative; z-index: 1` on every direct child — which, being unlayered, beat
-   * Tailwind v4's @layer utilities and would have clamped DetailsPanel (z-[199]) and
-   * SignInModal (z-[201]) to z-index 1, behind the sticky header, the moment `ed-page`
-   * was added to a /cat-prep root. Children now keep their own stacking entirely.
-   */
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-}
 /* Page measure. 16px gutters at phone width, per the spec's 360px requirement. */
 .ed-shell {
   max-width: 1120px;
@@ -347,361 +283,9 @@ body {
   }
 }
 
-/* The hero is asymmetric on desktop and a single column on a phone, where the roadmap
-   specimen reads better below the claim than squeezed beside it. */
-@media (max-width: 899px) {
-  .hero-grid {
-    grid-template-columns: minmax(0, 1fr) !important;
-  }
-}
-
-/*
- * Surface rows. Four children: number, body, meta, arrow.
- * Phone: two columns, with meta and arrow placed explicitly into the body column so they
- * stack under it rather than falling into the narrow number column.
- * Desktop: four columns on one baseline, contents-page style.
- */
-.ed-row-grid {
-  display: grid;
-  grid-template-columns: 2.2rem minmax(0, 1fr);
-  gap: 0 16px;
-  align-items: start;
-  padding: 20px 0;
-}
-.ed-row-grid > :nth-child(3),
-.ed-row-grid > :nth-child(4) {
-  grid-column: 2;
-}
-@media (min-width: 900px) {
-  .ed-row-grid {
-    grid-template-columns: 2.6rem minmax(0, 1fr) 15rem 1.5rem;
-    gap: 0 24px;
-    align-items: baseline;
-  }
-  .ed-row-grid > :nth-child(3) {
-    grid-column: 3;
-  }
-  .ed-row-grid > :nth-child(4) {
-    grid-column: 4;
-    text-align: right;
-  }
-}
-
-/* Masthead nav: on a narrow phone only the highest-intent link survives, rather than
-   three links wrapping under the logo. */
-@media (max-width: 519px) {
-  .home-nav-link:not(:first-child) {
-    display: none;
-  }
-}
-
-/*
- * ---- Scroll reveal ----
- * The hidden state is scoped to [data-anim="on"], a flag SectionTracker sets on mount.
- * Without JavaScript, or before hydration, the attribute is absent and every element
- * renders normally — so a failed script can never leave the page blank.
- * --reveal-delay staggers rows within a section.
- */
 /* One easing for everything, so the varied motions still feel like one hand. */
 :root {
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* 1. Default — rise and fade. For blocks of prose. */
-[data-anim="on"] .reveal {
-  opacity: 0;
-  transform: translateY(28px);
-}
-[data-anim="on"] .reveal.is-visible {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.7s var(--ease-out-expo),
-    transform 0.7s var(--ease-out-expo);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-/*
- * 1b. Fade only — for a block that contains an anchor target. .reveal translates 28px, and
- * a browser scrolling to an id inside it computes the position while that translate is
- * still applied; the reveal then fires and the heading jumps 28px up, landing it under the
- * sticky chrome. Nothing moves here, so the anchor lands where scroll-margin-top says.
- */
-[data-anim="on"] .reveal-fade {
-  opacity: 0;
-}
-[data-anim="on"] .reveal-fade.is-visible {
-  opacity: 1;
-  transition: opacity 0.7s var(--ease-out-expo);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-/* 2. Rule wipe — a rule draws itself across rather than fading in. */
-[data-anim="on"] .reveal-rule {
-  transform: scaleX(0);
-  transform-origin: left;
-}
-[data-anim="on"] .reveal-rule.is-visible {
-  transform: scaleX(1);
-  transition: transform 0.75s var(--ease-out-expo);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-/* 3. Vertical bar — the accent bar beside a pull-quote grows downward. */
-[data-anim="on"] .reveal-bar {
-  transform: scaleY(0);
-  transform-origin: top;
-}
-[data-anim="on"] .reveal-bar.is-visible {
-  transform: scaleY(1);
-  transition: transform 0.8s var(--ease-out-expo);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-/* 4. Slide from the left — for list rows, so they enter along the reading direction. */
-[data-anim="on"] .reveal-left {
-  opacity: 0;
-  transform: translateX(-26px);
-}
-[data-anim="on"] .reveal-left.is-visible {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.65s var(--ease-out-expo),
-    transform 0.65s var(--ease-out-expo);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-/*
- * 5. Mask reveal — the line rises from behind its own edge, as type does in print titling.
- * Needs the two-element structure: .reveal-mask wraps, .reveal-mask__line moves.
- */
-.reveal-mask {
-  display: block;
-  overflow: hidden;
-  /* Descenders would otherwise be clipped by the overflow. */
-  padding-bottom: 0.12em;
-  margin-bottom: -0.12em;
-}
-[data-anim="on"] .reveal-mask .reveal-mask__line {
-  display: block;
-  transform: translateY(105%);
-}
-[data-anim="on"] .reveal-mask.is-visible .reveal-mask__line {
-  transform: none;
-  transition: transform 0.85s var(--ease-out-expo);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-/* 6. Pop — for the single primary action. Scale plus its offset shadow arriving. */
-[data-anim="on"] .reveal-pop {
-  opacity: 0;
-  transform: scale(0.94) translateY(10px);
-}
-[data-anim="on"] .reveal-pop.is-visible {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.5s var(--ease-out-expo),
-    transform 0.6s cubic-bezier(0.34, 1.4, 0.5, 1);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-/* 7. Counting figures hold their width while the digits run, so nothing reflows. */
-.countup {
-  display: inline-block;
-  font-variant-numeric: tabular-nums;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-anim="on"] .reveal,
-  [data-anim="on"] .reveal-fade,
-  [data-anim="on"] .reveal-rule,
-  [data-anim="on"] .reveal-bar,
-  [data-anim="on"] .reveal-left,
-  [data-anim="on"] .reveal-pop,
-  [data-anim="on"] .reveal-mask .reveal-mask__line {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-}
-
-/* Printing never scrolls, so the observer never fires for anything below the fold and the
-   page would print blank from the second section down. */
-@media print {
-  [data-anim="on"] .reveal,
-  [data-anim="on"] .reveal-fade,
-  [data-anim="on"] .reveal-rule,
-  [data-anim="on"] .reveal-bar,
-  [data-anim="on"] .reveal-left,
-  [data-anim="on"] .reveal-pop,
-  [data-anim="on"] .reveal-mask .reveal-mask__line {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
-}
-
-/* ---- Hero plate: an openable roadmap, not a picture of one ---- */
-.plate-tab {
-  font-family: inherit;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  padding: 5px 8px;
-  border: 1px solid var(--invert-rule);
-  background: none;
-  color: var(--invert-ink-soft);
-  cursor: pointer;
-  transition:
-    color 0.15s ease,
-    border-color 0.15s ease,
-    background-color 0.15s ease;
-}
-.plate-tab[data-active="true"] {
-  color: var(--on-accent);
-  background: var(--accent-bright);
-  border-color: var(--accent-bright);
-}
-@media (hover: hover) {
-  .plate-tab:not([data-active="true"]):hover {
-    color: var(--accent-bright);
-    border-color: var(--accent-bright);
-  }
-}
-/* Switching section cross-fades the panel rather than snapping it. */
-.plate-body {
-  animation: plateSwap 0.4s var(--ease-out-expo) both;
-}
-@keyframes plateSwap {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .plate-body {
-    animation: none;
-  }
-}
-
-.plate-topic {
-  border-top: 1px solid var(--rule);
-}
-.plate-topic:first-child {
-  border-top: none;
-}
-
-.plate-topic__summary {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 9px 0;
-  cursor: pointer;
-  list-style: none;
-  user-select: none;
-}
-/* Safari paints its own disclosure triangle without this. */
-.plate-topic__summary::-webkit-details-marker {
-  display: none;
-}
-
-.plate-topic__chevron {
-  display: inline-flex;
-  color: var(--accent);
-  transition: transform 0.22s var(--ease-out-expo);
-}
-.plate-topic[open] .plate-topic__chevron {
-  transform: rotate(90deg);
-}
-
-.plate-topic__title {
-  flex: 1;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink);
-}
-.plate-topic__count {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--accent-text);
-  font-variant-numeric: tabular-nums;
-}
-@media (hover: hover) {
-  .plate-topic__summary:hover .plate-topic__title {
-    color: var(--accent-text);
-  }
-}
-.plate-topic__list {
-  list-style: none;
-  margin: 0 0 10px;
-  padding: 2px 0 0 13px;
-  border-left: 2px solid var(--accent-bright);
-}
-.plate-topic[open] .plate-topic__list {
-  animation: plateOpen 0.3s var(--ease-out-expo) both;
-}
-@keyframes plateOpen {
-  from {
-    opacity: 0;
-    transform: translateY(-5px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.plate-topic__link,
-.plate-topic__more {
-  display: block;
-  padding: 3px 0;
-  font-size: 13px;
-  color: var(--ink-soft);
-  text-decoration: none;
-  transition:
-    color 0.14s ease,
-    transform 0.14s ease;
-}
-.plate-topic__more {
-  color: var(--ink-faint);
-  font-size: 12px;
-}
-@media (hover: hover) {
-  .plate-topic__link:hover,
-  .plate-topic__more:hover {
-    color: var(--accent-text);
-    transform: translateX(3px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .plate-topic__chevron,
-  .plate-topic[open] .plate-topic__list,
-  .plate-topic__link,
-  .plate-topic__more {
-    transition: none;
-    animation: none;
-  }
-}
-
-/* ---- Reading progress: a hairline that fills as the page is read ---- */
-.read-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 3px;
-  width: 100%;
-  transform: scaleX(var(--read-progress, 0));
-  transform-origin: left;
-  background: var(--accent-bright);
-  z-index: 100;
-  pointer-events: none;
 }
 
 /* ---- Shared site header ---- */
@@ -882,49 +466,8 @@ body {
   color: var(--invert-ink-soft);
 }
 
-/* Row without a numeral column — body and arrow only, so the text aligns with the
-   section heading instead of being indented past an empty column. */
-.ed-row-plain {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 1.5rem;
-  gap: 0 16px;
-  align-items: start;
-  padding: 20px 0;
-}
-@media (min-width: 900px) {
-  .ed-row-plain {
-    gap: 0 24px;
-  }
-  .ed-row-plain > :last-child {
-    text-align: right;
-  }
-}
-
 /* Split section: heading in a narrow left column, prose in a wide right one. The
    documentation idiom, and it stops long-form sections leaving half the page empty. */
-.ed-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
-}
-@media (min-width: 900px) {
-  .ed-split {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-    gap: 56px;
-  }
-}
-
-/* Figures: two up on a phone, four across once there is room. */
-.ed-figures {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px 20px;
-}
-@media (min-width: 820px) {
-  .ed-figures {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
 
 /* =========================================== */
 /* Animations                                   */
@@ -1587,211 +1130,6 @@ textarea.ed-field {
   padding: 16px 0 18px;
 }
 
-/* ---- Subject tab ---- */
-.subject-tab {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 12px 15px;
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-  background: var(--paper);
-  border: 1.5px solid var(--rule-firm);
-  transition:
-    border-color 0.14s ease,
-    background-color 0.14s ease;
-}
-@media (hover: hover) {
-  .subject-tab:hover {
-    border-color: var(--rule-hard);
-    background: var(--paper-sunk);
-  }
-}
-.subject-tab[aria-pressed="true"] {
-  border-color: var(--ink);
-  border-width: 2px;
-  background: var(--paper-sunk);
-}
-.subject-tab__abbr {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--ink);
-  letter-spacing: 0.01em;
-}
-.subject-tab__pct {
-  font-size: 12px;
-  color: var(--ink-faint);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ---- Topic row (Learn) ---- */
-.topic-row {
-  border-top: 1px solid var(--rule-firm);
-}
-.topic-row:last-child {
-  border-bottom: 1px solid var(--rule-firm);
-}
-
-.topic-row__header {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 15px 4px;
-  background: none;
-  border: none;
-  font-family: inherit;
-  cursor: pointer;
-  text-align: left;
-  transition: background-color 0.14s ease;
-}
-@media (hover: hover) {
-  .topic-row__header:hover {
-    background: var(--paper-sunk);
-  }
-}
-.topic-row[data-open="true"] .topic-row__header {
-  background: var(--paper-sunk);
-}
-
-.topic-row__lead {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1;
-  min-width: 0;
-}
-
-/* Status dot. Shape changes with state too, so progress is never hue alone. */
-.topic-row__dot,
-.subtopic-chip__dot {
-  width: 8px;
-  height: 8px;
-  flex-shrink: 0;
-  border: 1.5px solid var(--inert-text);
-  background: transparent;
-}
-.topic-row__dot[data-state="caution"],
-.ed-chip[data-state="caution"] .subtopic-chip__dot {
-  border-color: var(--caution-text);
-  background: linear-gradient(
-    to right,
-    var(--caution-text) 50%,
-    transparent 50%
-  );
-}
-.topic-row__dot[data-state="correct"],
-.ed-chip[data-state="correct"] .subtopic-chip__dot {
-  border-color: var(--correct-text);
-  background: var(--correct-text);
-}
-/* On a selected chip the ground is ink, so the dot needs the bright values. */
-.ed-chip[data-selected="true"] .subtopic-chip__dot {
-  border-color: var(--paper);
-}
-.ed-chip[data-selected="true"][data-state="correct"] .subtopic-chip__dot {
-  background: var(--correct-bright);
-  border-color: var(--correct-bright);
-}
-.ed-chip[data-selected="true"][data-state="caution"] .subtopic-chip__dot {
-  border-color: var(--caution-bright);
-  background: linear-gradient(
-    to right,
-    var(--caution-bright) 50%,
-    transparent 50%
-  );
-}
-
-.topic-row__title {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--ink);
-}
-.topic-row__count {
-  font-size: 13px;
-  color: var(--ink-faint);
-  white-space: nowrap;
-}
-.topic-row__meta {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-.topic-row__meter {
-  width: 64px;
-  height: 4px;
-}
-.topic-row__pct {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-faint);
-  font-variant-numeric: tabular-nums;
-  min-width: 2.4em;
-  text-align: right;
-}
-/* The question total. Not a percentage, so it survives the narrow-screen rule below. */
-.topic-row__questions {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-soft);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.topic-row__toggle {
-  width: 22px;
-  height: 22px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--ink-soft);
-  border: 1.5px solid var(--rule-firm);
-}
-.topic-row[data-open="true"] .topic-row__toggle {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
-}
-
-.topic-row__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 4px 4px 18px;
-}
-
-@media (max-width: 599px) {
-  /*
-   * The percentage goes because the meter beside it says the same thing. The chapter count
-   * stays: on Practice there is no meter until something has been attempted, so dropping
-   * both left a bare title and a chevron on every phone.
-   */
-  .topic-row__pct {
-    display: none;
-  }
-  .topic-row__count {
-    display: none;
-  }
-  .topic-list[data-layout="tree"] .topic-row__count {
-    display: inline;
-  }
-  .topic-row__meter {
-    width: 44px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .topic-row__header {
-    transition: none;
-  }
-}
-
 /* ---- PYQs by topic: the picker ---- */
 .pyq-picker {
   display: flex;
@@ -1889,28 +1227,36 @@ textarea.ed-field {
   margin: 0;
 }
 
-/* ---- Promo cards: Daily Dose on Learn, PYQs by topic on Practice ---- */
-.dd-promo {
-  border: 1.5px solid var(--rule-firm);
-  border-left: 4px solid var(--accent);
-  background: var(--paper-sunk);
-  padding: 18px 20px;
+/* ---- Roadmap feedback band and FAQ (below every roadmap surface) ---- */
+.roadmap-feedback {
+  margin-top: 48px;
+  padding: 28px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 20px;
   flex-wrap: wrap;
-  margin-bottom: 26px;
 }
-.dd-promo__title {
-  font-size: 20px;
-  color: var(--ink);
-  margin: 0 0 4px;
+.roadmap-feedback__title {
+  font-size: 22px;
+  color: var(--invert-ink);
+  margin: 0 0 6px;
 }
-.dd-promo__sub {
+.roadmap-feedback__sub {
   font-size: 15px;
-  color: var(--ink-soft);
+  color: rgba(255, 255, 255, 0.7);
   margin: 0;
+  line-height: 1.6;
+}
+.roadmap-feedback__cta {
+  background: var(--accent-bright);
+  color: var(--on-accent);
+  flex-shrink: 0;
+}
+.roadmap-faq {
+  margin-top: 44px;
+  border-top: 3px solid var(--ink);
+  padding-top: 18px;
 }
 
 /* ---- Sign-in dialog ---- */
@@ -2110,31 +1456,6 @@ mjx-container[display="true"] {
   }
 }
 
-/* ---- First-run guidance (Learn, zero progress) ---- */
-.start-here {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  flex-wrap: wrap;
-  padding: 20px 22px;
-  margin-bottom: 26px;
-  background: var(--paper-sunk);
-  border: 1.5px solid var(--ink);
-}
-.start-here__title {
-  font-size: 24px;
-  color: var(--ink);
-  margin: 0 0 6px;
-}
-.start-here__sub {
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--ink-soft);
-  margin: 0;
-  max-width: 56ch;
-}
-
 /* ---- Continue learning / practice strips ---- */
 .continue {
   border: 1.5px solid var(--rule-firm);
@@ -2191,57 +1512,6 @@ mjx-container[display="true"] {
   color: var(--ink-faint);
 }
 
-/* ---- Status picker (subtopic drawer) ---- */
-.status-picker {
-  display: flex;
-  gap: 0;
-}
-.status-picker__option {
-  flex: 1;
-  padding: 9px 6px;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-soft);
-  background: var(--paper);
-  border: 1.5px solid var(--rule-firm);
-  cursor: pointer;
-  transition:
-    background-color 0.14s ease,
-    border-color 0.14s ease,
-    color 0.14s ease;
-}
-/* One shared edge between neighbours rather than two stacked borders. */
-.status-picker__option + .status-picker__option {
-  margin-left: -1.5px;
-}
-@media (hover: hover) {
-  .status-picker__option:not(:disabled):hover {
-    background: var(--paper-sunk);
-  }
-}
-.status-picker__option[aria-checked="true"] {
-  position: relative;
-  z-index: 1;
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
-}
-.status-picker__option[aria-checked="true"][data-state="caution"] {
-  border-color: var(--caution-text);
-  background: var(--caution-wash);
-  color: var(--caution-text);
-}
-.status-picker__option[aria-checked="true"][data-state="correct"] {
-  border-color: var(--correct-text);
-  background: var(--correct-wash);
-  color: var(--correct-text);
-}
-.status-picker__option:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
 /* =========================================== */
 /* U002 — Learn surface: layout and motion      */
 /*                                              */
@@ -2252,47 +1522,6 @@ mjx-container[display="true"] {
 /* response to something the reader just did.   */
 /* =========================================== */
 
-/* Three short labels belong three across, not wrapped 2 + 1. */
-.subject-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 26px;
-}
-@media (max-width: 439px) {
-  .subject-tabs {
-    gap: 6px;
-  }
-  .subject-tab {
-    padding: 10px 8px;
-    gap: 8px;
-  }
-}
-
-/* The subject tab presses in rather than only changing colour. */
-.subject-tab {
-  transform: translateY(0);
-}
-.subject-tab:active {
-  transform: translateY(1px);
-}
-
-/* Chevron rotates on open. A "+" swapped for a "−" cannot animate at all. */
-.topic-row__toggle svg {
-  transition: transform 0.24s var(--ease-out-expo);
-}
-.topic-row[data-open="true"] .topic-row__toggle svg {
-  transform: rotate(90deg);
-}
-
-/*
- * Chips fade up as their topic opens, staggered by position. Capped at 10 so a topic with
- * many subtopics does not make the last one arrive noticeably late.
- */
-.topic-row[data-open="true"] .ed-chip {
-  animation: chipIn 0.32s var(--ease-out-expo) both;
-  animation-delay: calc(min(var(--chip-index, 0), 10) * 22ms);
-}
 @keyframes chipIn {
   from {
     opacity: 0;
@@ -2305,10 +1534,6 @@ mjx-container[display="true"] {
   transform: translateY(1px);
 }
 
-/* Switching subject replaces the whole topic list, so it crossfades rather than snapping. */
-.topic-list {
-  animation: topicListIn 0.3s var(--ease-out-expo) both;
-}
 @keyframes topicListIn {
   from {
     opacity: 0;
@@ -2317,27 +1542,10 @@ mjx-container[display="true"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .topic-row__toggle svg,
-  .subject-tab {
-    transition: none;
-  }
-  .topic-row[data-open="true"] .ed-chip,
-  .topic-list {
-    animation: none;
-  }
-  .ed-chip:active,
-  .subject-tab:active {
+  
+  
+  .ed-chip:active {
     transform: none;
-  }
-}
-
-/* At phone width the cell is too narrow for "0% done" on one line; the number carries it. */
-@media (max-width: 439px) {
-  .subject-tab__done {
-    display: none;
-  }
-  .subject-tab__abbr {
-    font-size: 14px;
   }
 }
 
@@ -2355,71 +1563,6 @@ mjx-container[display="true"] {
 /* --rule-firm (2.4:1). At 1px on cream the     */
 /* lighter weight was close to invisible, which */
 /* is most of why it did not read as a tree.    */
-/* =========================================== */
-
-.topic-list[data-layout="tree"] {
-  position: relative;
-  padding-left: 22px;
-}
-
-/* Level 1 trunk: runs the height of the subject's topics. */
-.topic-list[data-layout="tree"]::before {
-  content: "";
-  position: absolute;
-  left: 5px;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: var(--rule-hard);
-}
-/* Stops at the last topic's node so the subject visibly ends. */
-.topic-list[data-layout="tree"] > .topic-row:last-child::after {
-  content: "";
-  position: absolute;
-  left: -17px;
-  top: 30px;
-  bottom: 0;
-  width: 3px;
-  background: var(--paper);
-}
-
-/* Rows inside the tree lose their separators — the connectors carry the structure now. */
-.topic-list[data-layout="tree"] > .topic-row {
-  position: relative;
-  border-top: none;
-}
-.topic-list[data-layout="tree"] > .topic-row:last-child {
-  border-bottom: none;
-}
-
-/* Level 1 branch: the tick from the trunk out to a topic. */
-.topic-list[data-layout="tree"] > .topic-row::before {
-  content: "";
-  position: absolute;
-  left: -17px;
-  top: 30px;
-  width: 15px;
-  height: 2px;
-  background: var(--rule-hard);
-}
-
-/* The topic's own marker becomes the node sitting on that branch. */
-.topic-list[data-layout="tree"] .topic-row__dot {
-  width: 10px;
-  height: 10px;
-  border-width: 2px;
-  background: var(--paper);
-}
-
-/* Level 2 trunk: descends from the topic into its subtopics. */
-.topic-row__chips[data-layout="list"],
-.topic-row__chips[data-layout="split"] {
-  display: grid;
-  gap: 0;
-  position: relative;
-  padding: 2px 4px 14px 0;
-  margin-left: 6px;
-}
 
 .tree-branch {
   position: relative;
@@ -2519,16 +1662,9 @@ mjx-container[display="true"] {
 }
 
 @media (max-width: 599px) {
-  .topic-list[data-layout="tree"] {
-    padding-left: 16px;
-  }
-  .topic-list[data-layout="tree"] > .topic-row::before {
-    left: -12px;
-    width: 10px;
-  }
-  .topic-list[data-layout="tree"]::before {
-    left: 3px;
-  }
+  
+  
+  
   .tree-branch {
     grid-template-columns: 1fr auto;
     gap: 10px;
@@ -2552,393 +1688,6 @@ mjx-container[display="true"] {
 }
 
 /* =========================================== */
-/* U002 — the syllabus as a route               */
-/*                                              */
-/* Same data as the tree, different question.   */
-/* A tree answers "what sits inside what"; a    */
-/* route answers "how far am I and what is      */
-/* next", which is what someone with an exam    */
-/* date actually wants to know.                 */
-/*                                              */
-/* The line weaves, and it is drawn rather than */
-/* ruled. A straight vertical rule is a margin; */
-/* a line that bends is a road, and that is     */
-/* most of the difference between this and a    */
-/* numbered list.                               */
-/* =========================================== */
-
-.topic-list[data-layout="path"] {
-  position: relative;
-  /* Clears the outer ring of a left-hand station, which the list edge would otherwise shave. */
-  padding-left: 4px;
-  /* The gutter the route runs in. Everything below is derived from these three. */
-  --route-w: 92px;
-  --station-y: 36px;
-  --dot: 36px;
-  /* How much of a leg the bend takes. A collapsed row is only a little longer than this. */
-  --bend-h: 56px;
-}
-.topic-list[data-layout="path"]::before {
-  content: none;
-}
-
-.topic-list[data-layout="path"] > .topic-row {
-  position: relative;
-  border: none;
-  padding-left: calc(var(--route-w) + 6px);
-  /* Rows already on screen at first paint arrive in sequence. Rows met by scrolling are
-     staggered by the scrolling itself, so the ramp is capped early. */
-  --sd: calc(min(var(--si, 0), 6) * 70ms);
-}
-
-/* ---- the road ---- */
-
-.topic-row__road {
-  position: absolute;
-  left: 0;
-  /*
-   * Station centre to station centre, so the road hangs below its row by half a station.
-   * The height is explicit because the bend inside is an SVG, a replaced element: given
-   * top and bottom alone it ignores the constraint and takes its size from the viewBox
-   * ratio instead, which pinned every leg to the same length whatever the row did.
-   */
-  top: var(--station-y);
-  width: var(--route-w);
-  height: 100%;
-  pointer-events: none;
-}
-
-.topic-row__bend {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: var(--bend-h);
-  overflow: visible;
-}
-.topic-row__bend path {
-  fill: none;
-  stroke: var(--rule-firm);
-  /* User units against a 100-unit viewBox drawn 92 wide, so this lands near 3px on screen. */
-  stroke-width: 3.4;
-  stroke-linecap: round;
-  transition:
-    stroke 0.35s ease,
-    stroke-width 0.2s ease;
-}
-
-/* The straight run from the end of the bend down to the next station. */
-.topic-row__run {
-  position: absolute;
-  top: var(--bend-h);
-  left: calc(var(--route-w) * var(--sx2, 50) / 100 - 1.5px);
-  width: 3px;
-  /* A collapsed row is barely longer than the bend, so the run can legitimately be nothing. */
-  height: max(0px, calc(100% - var(--bend-h)));
-  background: var(--rule-firm);
-  transition:
-    background-color 0.35s ease,
-    transform 0.2s ease;
-}
-
-/* A travelled leg fills in, so progress reads straight down the road. */
-.topic-list[data-layout="path"]
-  > .topic-row[data-state="correct"]
-  .topic-row__bend
-  path {
-  stroke: var(--correct-text);
-}
-.topic-list[data-layout="path"]
-  > .topic-row[data-state="correct"]
-  .topic-row__run {
-  background: var(--correct-text);
-}
-
-/* ---- the station ---- */
-
-.topic-list[data-layout="path"] .topic-row__dot {
-  position: absolute;
-  width: var(--dot);
-  height: var(--dot);
-  top: calc(var(--station-y) - var(--dot) / 2);
-  left: calc(var(--route-w) * var(--sx, 50) / 100 - var(--dot) / 2);
-  border: none;
-  border-radius: 50%;
-  background: var(--paper);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1;
-  transition:
-    transform 0.22s var(--ease-out-expo),
-    background-color 0.35s ease,
-    box-shadow 0.22s ease;
-}
-.topic-list[data-layout="path"] .topic-row__dot[data-state="correct"] {
-  background: var(--correct-text);
-}
-
-/*
- * The ring is a meter for the station it encircles: how much of this topic is done, read
- * round the rim. Masked to an annulus so the conic gradient shows as a ring, not a pie.
- */
-.topic-row__ring {
-  display: none;
-}
-.topic-list[data-layout="path"] .topic-row__ring {
-  display: block;
-  position: absolute;
-  inset: -3px;
-  border-radius: 50%;
-  --ring-on: var(--rule-hard);
-  --ring-off: var(--rule-hard);
-  background: conic-gradient(
-    var(--ring-on) calc(var(--pct, 0) * 1%),
-    var(--ring-off) 0
-  );
-  -webkit-mask: radial-gradient(
-    circle closest-side,
-    transparent calc(100% - 3px),
-    #000 calc(100% - 3px)
-  );
-  mask: radial-gradient(
-    circle closest-side,
-    transparent calc(100% - 3px),
-    #000 calc(100% - 3px)
-  );
-}
-.topic-list[data-layout="path"]
-  .topic-row__dot[data-state="caution"]
-  .topic-row__ring {
-  --ring-on: var(--caution-text);
-  --ring-off: var(--rule-firm);
-}
-.topic-list[data-layout="path"]
-  .topic-row__dot[data-state="correct"]
-  .topic-row__ring {
-  --ring-on: var(--correct-text);
-  --ring-off: var(--correct-text);
-}
-
-.topic-row__station {
-  display: none;
-}
-.topic-list[data-layout="path"] .topic-row__station {
-  display: block;
-  position: relative;
-  font-family: var(--font-instrument), Georgia, serif;
-  font-size: 17px;
-  line-height: 1;
-  color: var(--ink);
-}
-.topic-list[data-layout="path"]
-  .topic-row__dot[data-state="correct"]
-  .topic-row__station {
-  color: var(--paper);
-}
-
-/* You are here. A map that cannot answer that is a diagram. */
-.topic-list[data-layout="path"]
-  > .topic-row[data-state="caution"]
-  .topic-row__dot {
-  box-shadow: 0 0 0 5px var(--caution-wash);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .topic-list[data-layout="path"]
-    > .topic-row[data-state="caution"]
-    .topic-row__dot::after {
-    content: "";
-    position: absolute;
-    inset: -3px;
-    border-radius: 50%;
-    border: 2px solid var(--caution-text);
-    /* transform and opacity only, so the one looping animation here is composited. */
-    animation: station-ping 3s ease-out infinite;
-    pointer-events: none;
-  }
-}
-@keyframes station-ping {
-  0% {
-    transform: scale(1);
-    opacity: 0.5;
-  }
-  65%,
-  100% {
-    transform: scale(1.8);
-    opacity: 0;
-  }
-}
-
-/* ---- the row ---- */
-
-.topic-list[data-layout="path"] .topic-row__header {
-  padding: 22px 6px;
-  border-radius: 3px;
-}
-.topic-list[data-layout="path"] .topic-row__title {
-  font-size: 18px;
-  font-weight: 600;
-  transition: transform 0.22s var(--ease-out-expo);
-}
-
-/* Hover answers on the road as well as in the row: the station swells and its leg thickens,
-   so the pointer reads as travelling the route rather than skimming a list. */
-@media (hover: hover) {
-  .topic-list[data-layout="path"] > .topic-row:hover .topic-row__dot {
-    transform: scale(1.09);
-  }
-  .topic-list[data-layout="path"] > .topic-row:hover .topic-row__bend path {
-    stroke-width: 5.4;
-  }
-  .topic-list[data-layout="path"] > .topic-row:hover .topic-row__run {
-    transform: scaleX(1.7);
-  }
-  .topic-list[data-layout="path"] > .topic-row:hover .topic-row__title {
-    transform: translateX(3px);
-  }
-}
-.topic-list[data-layout="path"]
-  > .topic-row
-  .topic-row__header:active
-  .topic-row__dot {
-  transform: scale(0.94);
-}
-/* An open station is the one being read, so it keeps the swell without the pointer. */
-.topic-list[data-layout="path"] > .topic-row[data-open="true"] .topic-row__dot {
-  transform: scale(1.09);
-}
-
-/* Subtopics keep a small trunk of their own, indented inside the station. */
-.topic-list[data-layout="path"] .topic-row__chips {
-  margin-left: 0;
-  padding-bottom: 22px;
-}
-/* Here the road carries containment, so the nested trunk is lighter than in the tree. */
-.topic-list[data-layout="path"] .tree-branch::before,
-.topic-list[data-layout="path"] .tree-branch::after {
-  background: var(--rule-firm);
-}
-.topic-list[data-layout="path"] .tree-branch[data-state="correct"]::after {
-  background: var(--correct-text);
-}
-.topic-list[data-layout="path"] .tree-branch[data-state="caution"]::after {
-  background: var(--caution-text);
-}
-
-/* ---- arrival ---- */
-/*
- * The road builds itself as you scroll: the leg draws down from the station above, the
- * station lands, and the row slides in behind it. All of it is scoped to [data-anim="on"],
- * which useScrollReveal sets on mount — without JavaScript, or under reduced motion, none
- * of the hidden states exist at all. The class is removed again when a row leaves the
- * viewport entirely, so the build replays on the way back up.
- *
- * The station animates the scale property rather than transform, because hover above owns
- * transform and the two compose instead of overwriting one another.
- */
-/*
- * The leg is wiped in from the top rather than dash-drawn. stroke-dashoffset is the usual
- * way to draw a path, but it measures in the user coordinate system while this SVG is
- * stretched vertically to whatever the row is tall — so on an expanded topic the dash ran
- * out a fifth of the way down and the road simply stopped. A clip wipe measures in the
- * rendered box, so it is immune to that, and it reads the same: the road building downward.
- */
-[data-anim="on"] .topic-list[data-layout="path"] > .topic-row .topic-row__road {
-  clip-path: inset(-6px -6px -6px -6px);
-  transition: clip-path 1s var(--ease-out-expo) var(--sd);
-}
-[data-anim="on"]
-  .topic-list[data-layout="path"]
-  > .topic-row:not(.is-visible)
-  .topic-row__road {
-  clip-path: inset(-6px -6px 100% -6px);
-  transition: none;
-}
-
-[data-anim="on"] .topic-list[data-layout="path"] > .topic-row .topic-row__dot {
-  scale: 1;
-  opacity: 1;
-  transition:
-    transform 0.22s var(--ease-out-expo),
-    scale 0.6s cubic-bezier(0.34, 1.5, 0.5, 1) var(--sd),
-    opacity 0.4s ease var(--sd),
-    background-color 0.35s ease,
-    box-shadow 0.22s ease;
-}
-[data-anim="on"]
-  .topic-list[data-layout="path"]
-  > .topic-row:not(.is-visible)
-  .topic-row__dot {
-  scale: 0.2;
-  opacity: 0;
-  transition: none;
-}
-
-[data-anim="on"] .topic-list[data-layout="path"] > .topic-row .topic-row__title,
-[data-anim="on"]
-  .topic-list[data-layout="path"]
-  > .topic-row
-  .topic-row__count {
-  opacity: 1;
-  translate: 0;
-  transition:
-    opacity 0.5s ease var(--sd),
-    translate 0.65s var(--ease-out-expo) var(--sd),
-    transform 0.22s var(--ease-out-expo);
-}
-[data-anim="on"]
-  .topic-list[data-layout="path"]
-  > .topic-row:not(.is-visible)
-  .topic-row__title,
-[data-anim="on"]
-  .topic-list[data-layout="path"]
-  > .topic-row:not(.is-visible)
-  .topic-row__count {
-  opacity: 0;
-  translate: -16px 0;
-  transition: none;
-}
-
-/* The meter only fades. It contains its own fill, and translating it would drag that too. */
-[data-anim="on"] .topic-list[data-layout="path"] > .topic-row .topic-row__meta {
-  opacity: 1;
-  transition: opacity 0.55s ease calc(var(--sd) + 120ms);
-}
-[data-anim="on"]
-  .topic-list[data-layout="path"]
-  > .topic-row:not(.is-visible)
-  .topic-row__meta {
-  opacity: 0;
-  transition: none;
-}
-
-@media (max-width: 599px) {
-  .topic-list[data-layout="path"] {
-    --route-w: 64px;
-    --station-y: 30px;
-    --dot: 32px;
-    --bend-h: 42px;
-  }
-  .topic-list[data-layout="path"] .topic-row__station {
-    font-size: 15px;
-  }
-  .topic-list[data-layout="path"] .topic-row__title {
-    font-size: 16px;
-  }
-}
-
-/* Nothing below the fold would ever be revealed on paper, so the route would print empty. */
-@media print {
-  [data-anim="on"] .topic-list[data-layout="path"] > .topic-row * {
-    opacity: 1 !important;
-    scale: none !important;
-    translate: none !important;
-    clip-path: none !important;
-    animation: none !important;
-  }
-}
-
-/* =========================================== */
 /* U002 — arrival for the nested layout         */
 /*                                              */
 /* The route builds itself downward because it  */
@@ -2947,59 +1696,6 @@ mjx-container[display="true"] {
 /* instead: each one slides in from the left as */
 /* it is reached, and its tick draws out of the */
 /* trunk to meet it.                            */
-/* =========================================== */
-
-.topic-list[data-layout="tree"] > .topic-row {
-  --sd: calc(min(var(--si, 0), 6) * 60ms);
-}
-
-[data-anim="on"] .topic-list[data-layout="tree"] > .topic-row {
-  opacity: 1;
-  translate: 0;
-  transition:
-    opacity 0.5s ease var(--sd),
-    translate 0.6s var(--ease-out-expo) var(--sd);
-}
-[data-anim="on"] .topic-list[data-layout="tree"] > .topic-row:not(.is-visible) {
-  opacity: 0;
-  translate: -18px 0;
-  transition: none;
-}
-
-/* The branch tick grows out of the trunk rather than appearing with the row. */
-[data-anim="on"] .topic-list[data-layout="tree"] > .topic-row::before {
-  transform-origin: left center;
-  scale: 1 1;
-  transition: scale 0.45s var(--ease-out-expo) calc(var(--sd) + 90ms);
-}
-[data-anim="on"]
-  .topic-list[data-layout="tree"]
-  > .topic-row:not(.is-visible)::before {
-  scale: 0 1;
-  transition: none;
-}
-
-/* And the trunk itself draws down once, behind the first row. */
-[data-anim="on"] .topic-list[data-layout="tree"]::before {
-  transform-origin: top center;
-  scale: 1 1;
-  transition: scale 0.8s var(--ease-out-expo);
-}
-[data-anim="on"]
-  .topic-list[data-layout="tree"]:not(:has(> .topic-row.is-visible))::before {
-  scale: 1 0;
-  transition: none;
-}
-
-@media print {
-  [data-anim="on"] .topic-list[data-layout="tree"] > .topic-row,
-  [data-anim="on"] .topic-list[data-layout="tree"] > .topic-row::before,
-  [data-anim="on"] .topic-list[data-layout="tree"]::before {
-    opacity: 1 !important;
-    scale: none !important;
-    translate: none !important;
-  }
-}
 
 /* =========================================== */
 /* U002 — the written guide                     */
@@ -3012,348 +1708,7 @@ mjx-container[display="true"] {
 /* ladder, the plan is a numbered sequence, the */
 /* coaching question is two columns with a rule */
 /* between them, the aside is one notice.       */
-/* =========================================== */
 
-.guide {
-  flex: 1;
-  width: 100%;
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 40px 24px 64px;
-}
-
-.guide-section {
-  padding-top: 44px;
-  margin-top: 44px;
-  border-top: 1px solid var(--rule);
-}
-.guide-section:first-of-type {
-  padding-top: 0;
-  margin-top: 0;
-  border-top: none;
-}
-
-.guide-heading {
-  font-size: clamp(24px, 2.8vw, 30px);
-  color: var(--ink);
-  margin: 0 0 12px;
-  /* So an anchor does not land the heading underneath the sticky masthead. */
-  scroll-margin-top: calc(var(--chrome-h) + 20px);
-}
-
-/* Measure lives on the prose, not on the intros alone: every 20-word lede was capped at
-   68ch while the long passages beneath them ran the full 852px container. */
-.guide-lede {
-  font-size: 17px;
-  color: var(--ink-soft);
-  line-height: 1.65;
-  margin: 0 0 28px;
-  max-width: 64ch;
-}
-.guide-prose {
-  font-size: 15px;
-  color: var(--ink-soft);
-  line-height: 1.6;
-  margin: 0;
-  max-width: 68ch;
-}
-.guide-footnote {
-  font-size: 14px;
-  color: var(--ink-faint);
-  line-height: 1.6;
-  margin: 20px 0 0;
-  max-width: 68ch;
-}
-.guide-list {
-  /* Tailwind preflight strips markers from every list, so a real bulleted list has to
-     ask for them back. Without this the points read as orphaned lines. */
-  list-style: disc;
-  margin: 0;
-  padding-left: 20px;
-}
-.guide-list li::marker {
-  color: var(--rule-hard);
-}
-.guide-list li {
-  font-size: 15px;
-  color: var(--ink-soft);
-  line-height: 1.6;
-  margin-bottom: 9px;
-  max-width: 62ch;
-}
-
-/* ---- contents ---- */
-
-.guide-contents {
-  border-top: 3px solid var(--ink);
-  border-bottom: 1px solid var(--rule-firm);
-  padding: 20px 0 8px;
-  margin-bottom: 44px;
-}
-.guide-contents__list {
-  display: grid;
-  gap: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-@media (min-width: 680px) {
-  .guide-contents__list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 32px;
-  }
-}
-.guide-contents__link {
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-  padding: 9px 4px;
-  border-bottom: 1px solid var(--rule);
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--ink);
-  text-decoration: none;
-}
-@media (hover: hover) {
-  .guide-contents__link:hover {
-    background: var(--paper-sunk);
-    color: var(--accent-text);
-  }
-}
-.guide-contents__num {
-  font-family: var(--font-instrument), Georgia, serif;
-  font-size: 15px;
-  color: var(--ink-faint);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ---- the score ladder ---- */
-
-.guide-ladder {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--rule-firm);
-}
-.guide-ladder__row {
-  display: grid;
-  grid-template-columns: 5.5rem 1fr;
-  gap: 20px;
-  align-items: baseline;
-  padding: 18px 4px;
-  border-bottom: 1px solid var(--rule);
-}
-.guide-ladder__figure {
-  font-size: 26px;
-  line-height: 1;
-  color: var(--ink);
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-.guide-ladder__label {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--ink);
-  margin: 0 0 6px;
-}
-
-/* ---- the coaching question ---- */
-
-.guide-debate {
-  display: grid;
-  gap: 28px;
-  margin-bottom: 24px;
-}
-@media (min-width: 680px) {
-  .guide-debate {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 36px;
-  }
-  /* The rule the spec asked for: between the two sides, carrying no preference. */
-  .guide-debate__side:last-child {
-    border-left: 1px solid var(--rule-firm);
-    padding-left: 36px;
-  }
-}
-.guide-debate__side {
-  border-top: 2px solid var(--ink);
-  padding-top: 16px;
-}
-.guide-debate__title {
-  font-size: 20px;
-  color: var(--ink);
-  margin: 0 0 14px;
-}
-
-/* ---- the plan ---- */
-
-.guide-phases {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.guide-phase {
-  display: grid;
-  gap: 8px 22px;
-  padding: 20px 0;
-  border-top: 1px solid var(--rule);
-}
-.guide-phase:first-child {
-  border-top: none;
-  padding-top: 0;
-}
-@media (min-width: 680px) {
-  .guide-phase {
-    grid-template-columns: 8.5rem 1fr;
-  }
-}
-.guide-phase__mark {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-.guide-phase__num {
-  font-size: 30px;
-  line-height: 1;
-  color: var(--accent-text);
-}
-.guide-phase__months {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-faint);
-  white-space: nowrap;
-}
-.guide-phase__title {
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--ink);
-  margin: 0 0 10px;
-}
-
-/* ---- the three sections ---- */
-
-.guide-sections {
-  display: grid;
-  gap: 0;
-}
-.guide-paper {
-  display: grid;
-  gap: 6px 20px;
-  padding: 22px 0;
-  border-top: 1px solid var(--rule);
-}
-.guide-paper:first-child {
-  border-top: none;
-  padding-top: 0;
-}
-@media (min-width: 680px) {
-  .guide-paper {
-    grid-template-columns: 6rem 1fr;
-  }
-}
-/* The abbreviation set as a letterform, where an emoji used to sit. */
-.guide-paper__abbr {
-  font-size: 26px;
-  line-height: 1;
-  color: var(--ink);
-  margin: 0;
-}
-.guide-paper__full {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--ink);
-  margin: 0 0 2px;
-}
-.guide-paper__share {
-  font-size: 13px;
-  color: var(--ink-faint);
-  margin: 0 0 10px;
-  font-variant-numeric: tabular-nums;
-}
-
-/* ---- what this site is for ---- */
-
-.guide-value {
-  display: grid;
-  gap: 0;
-  margin: 0;
-}
-.guide-value > div {
-  padding: 16px 0;
-  border-top: 1px solid var(--rule);
-}
-.guide-value > div:first-child {
-  border-top: none;
-  padding-top: 0;
-}
-.guide-value dt {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--ink);
-  margin-bottom: 5px;
-}
-.guide-value dd {
-  font-size: 15px;
-  color: var(--ink-soft);
-  line-height: 1.6;
-  margin: 0;
-  max-width: 68ch;
-}
-
-/* ---- mistakes ---- */
-
-.guide-mistakes {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.guide-mistake {
-  display: grid;
-  gap: 14px;
-  padding: 18px 0;
-  border-top: 1px solid var(--rule);
-}
-.guide-mistake:first-child {
-  border-top: none;
-  padding-top: 0;
-}
-/*
- * One column until there is room for two. The previous rule set the two-column grid
- * INLINE, with flex-col sm:flex-row beside it that could not override it, so at 390px each
- * column measured 147px.
- */
-@media (min-width: 600px) {
-  .guide-mistake {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px;
-  }
-}
-.guide-mistake__tag {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  margin: 0 0 5px;
-}
-.guide-mistake__tag[data-kind="mistake"] {
-  color: var(--wrong-text);
-}
-.guide-mistake__tag[data-kind="fix"] {
-  color: var(--correct-text);
-}
-.guide-mistake__text {
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--ink);
-  line-height: 1.55;
-  margin: 0;
-}
-
-/* ---- questions ---- */
-
-.guide-faqs {
-  border-top: 1px solid var(--rule-firm);
-}
 .guide-faq {
   border-bottom: 1px solid var(--rule);
 }
@@ -3422,193 +1777,8 @@ mjx-container[display="true"] {
 /* pointer. Rows on rules now, with the title   */
 /* as the click target and the mock demoted to  */
 /* the secondary action it is.                  */
-/* =========================================== */
-
-.pyq-modes {
-  font-size: 15px;
-  color: var(--ink-soft);
-  line-height: 1.6;
-  margin: 0 0 28px;
-  max-width: 62ch;
-}
-
-/* ---- the year jump bar ---- */
-
-.pyq-years {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px 10px;
-  padding: 14px 0 16px;
-  border-top: 2px solid var(--ink);
-  border-bottom: 1px solid var(--rule-firm);
-  margin-bottom: 8px;
-}
-.pyq-years__label {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent-text);
-}
-.pyq-years__list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.pyq-years__link {
-  display: block;
-  padding: 3px 9px;
-  border: 1px solid var(--rule-firm);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-soft);
-  text-decoration: none;
-  font-variant-numeric: tabular-nums;
-}
-@media (hover: hover) {
-  .pyq-years__link:hover {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: var(--paper);
-  }
-}
 
 /* ---- year groups ---- */
-
-/* The heading and note before the old-pattern years (P010): a break in the list, not another year. */
-.pyq-old {
-  margin-top: 48px;
-  padding-top: 24px;
-  border-top: 1.5px solid var(--rule-firm);
-}
-.pyq-old__title {
-  font-size: 22px;
-  line-height: 1.2;
-  color: var(--ink);
-  margin: 0 0 12px;
-  scroll-margin-top: calc(var(--chrome-h) + 20px);
-}
-.pyq-old__note a {
-  color: var(--accent-text);
-  font-weight: 600;
-}
-.pyq-old__toggle {
-  display: inline-flex;
-  margin-top: 16px;
-  cursor: pointer;
-  list-style: none;
-}
-.pyq-old__toggle::-webkit-details-marker {
-  display: none;
-}
-.pyq-old__hide,
-.pyq-old__more[open] .pyq-old__show {
-  display: none;
-}
-.pyq-old__more[open] .pyq-old__hide {
-  display: inline;
-}
-
-.pyq-group {
-  margin-top: 34px;
-}
-.pyq-group__year {
-  font-size: 24px;
-  line-height: 1;
-  color: var(--ink);
-  margin: 0 0 10px;
-  font-variant-numeric: tabular-nums;
-  scroll-margin-top: calc(var(--chrome-h) + 20px);
-}
-
-/* ---- one paper ---- */
-
-.pyq-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 16px 14px 16px 4px;
-  flex-wrap: wrap;
-}
-.pyq-row__main {
-  min-width: 0;
-  flex: 1;
-}
-.pyq-row__title {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--ink);
-  margin: 0 0 4px;
-}
-.pyq-row__link {
-  color: inherit;
-  text-decoration: none;
-}
-/* Stretches the title's hit area over the whole row, so the obvious target works. */
-.pyq-row__link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-.pyq-row__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-  margin: 0;
-  font-size: 14px;
-  color: var(--ink-faint);
-  font-variant-numeric: tabular-nums;
-}
-.pyq-row__total {
-  font-weight: 600;
-  color: var(--ink-soft);
-}
-.pyq-row__progress {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 8px 0 0;
-}
-.pyq-row__meter {
-  width: 110px;
-}
-.pyq-row__solved {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--caution-text);
-  font-variant-numeric: tabular-nums;
-}
-.pyq-row[data-state="correct"] .pyq-row__solved {
-  color: var(--correct-text);
-}
-
-/* Raised above the title's overlay, which is the only reason it can be a link at all. */
-.pyq-row__mock {
-  position: relative;
-  flex-shrink: 0;
-  font-size: 14px;
-  padding: 9px 16px;
-}
-
-@media (max-width: 599px) {
-  .pyq-row {
-    align-items: flex-start;
-    gap: 12px;
-  }
-  .pyq-row__split {
-    display: none;
-  }
-  .pyq-row__mock {
-    font-size: 13px;
-  }
-}
 
 /* =========================================== */
 /* U002 — Daily Dose                            */
@@ -3617,197 +1787,6 @@ mjx-container[display="true"] {
 /* boxes, led by emoji, with an invalid border  */
 /* that left them edgeless. One frame now, in   */
 /* the same paper and rules as everything else. */
-/* =========================================== */
-
-.dd-card {
-  border: 1.5px solid var(--rule-firm);
-  background: var(--paper);
-  margin-bottom: 20px;
-}
-
-.dd-card__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 11px 18px;
-  background: var(--paper-sunk);
-  border-bottom: 1px solid var(--rule-firm);
-}
-
-/*
- * A real heading. Both card names were spans, so the only h2 on the surface was the
- * marketing section beneath them — a reader navigating by heading went from the page title
- * straight to "Why a daily habit beats cramming" and never met today's essay.
- */
-.dd-card__name {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink);
-  margin: 0;
-}
-
-.dd-card__date {
-  font-size: 13px;
-  color: var(--ink-faint);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.dd-card__body {
-  padding: 16px 18px;
-}
-
-.dd-card__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  flex-wrap: wrap;
-}
-.dd-card__text {
-  min-width: 0;
-  flex: 1;
-}
-
-/*
- * The item is the point of the card, so it carries the weight. Both titles used to be 14px
- * with 12px subs, under a 20px marketing heading.
- */
-.dd-card__title {
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--ink);
-  line-height: 1.35;
-  margin: 0 0 4px;
-}
-.dd-card__title[data-muted="true"] {
-  font-weight: 500;
-  color: var(--ink-soft);
-}
-.dd-card__sub {
-  font-size: 14px;
-  color: var(--ink-faint);
-  line-height: 1.5;
-  margin: 0;
-}
-
-/* ---- the completed score ---- */
-
-.dd-score {
-  margin: 0 0 6px;
-  line-height: 1;
-}
-.dd-score__value {
-  font-family: var(--font-instrument), Georgia, serif;
-  font-size: 30px;
-  color: var(--ink);
-}
-.dd-score__total {
-  font-size: 16px;
-  color: var(--ink-faint);
-}
-.dd-score__section {
-  margin-right: 14px;
-  white-space: nowrap;
-}
-.dd-score__section strong {
-  font-variant-numeric: tabular-nums;
-}
-.dd-score__section strong[data-state="correct"] {
-  color: var(--correct-text);
-}
-.dd-score__section strong[data-state="wrong"] {
-  color: var(--wrong-text);
-}
-.dd-score__section strong[data-state="inert"] {
-  color: var(--inert-text);
-}
-.dd-score__time {
-  color: var(--ink-faint);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ---- the streak ---- */
-
-.dd-streak {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding: 14px 18px;
-  background: var(--paper);
-  /* Was rgba(20,184,166,0.35) — the retired brand teal, on #fff rather than --paper. */
-  border: 1.5px solid var(--rule-firm);
-  border-left: 4px solid var(--accent);
-}
-
-.dd-streak__prompt {
-  font-size: 15px;
-  color: var(--ink-soft);
-  margin: 0;
-}
-
-.dd-streak__count {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin: 0;
-}
-.dd-streak__figure {
-  font-size: 28px;
-  line-height: 1;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-.dd-streak__unit {
-  font-size: 14px;
-  color: var(--ink-soft);
-}
-
-.dd-streak__items {
-  display: flex;
-  gap: 18px;
-  flex-wrap: wrap;
-}
-.dd-streak__item {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  color: var(--ink-soft);
-}
-/* --rule-hard, because a non-text indicator has to reach 3:1 and --rule is 1.47:1. */
-.dd-streak__mark {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-  border: 2px solid var(--rule-hard);
-  background: var(--paper);
-}
-.dd-streak__item[data-done="true"] {
-  color: var(--ink);
-}
-.dd-streak__item[data-done="true"] .dd-streak__mark {
-  border-color: var(--correct-text);
-  background: var(--correct-text);
-}
-
-@media (max-width: 599px) {
-  .dd-card__row {
-    align-items: flex-start;
-    gap: 12px;
-  }
-  .dd-card__title {
-    font-size: 16px;
-  }
-  .dd-streak {
-    align-items: flex-start;
-  }
-}
 
 /* =========================================== */
 /* U002 — solving a passage on a phone          */
@@ -3845,20 +1824,6 @@ mjx-container[display="true"] {
 .solve-tabs__tab[aria-selected="true"] {
   background: var(--ink);
   color: var(--paper);
-}
-
-/*
- * auto, never hidden: a DILR set can carry question_svg and a passage can carry MathJax,
- * and an mjx-container inside overflow:hidden is clipped rather than scrolled.
- */
-.solve-panel {
-  overflow-y: auto;
-}
-@media (min-width: 768px) {
-  .solve-panel {
-    max-height: 70vh;
-    padding-right: 8px;
-  }
 }
 
 /* ---- paragraph summaries ---- */
@@ -4183,22 +2148,6 @@ mjx-container[display="true"] {
 .site-footer {
   background: var(--invert-bg);
   color: var(--invert-ink-soft);
-}
-
-/*
- * The grain is a dark turbulence tile multiplied over cream. Over a dark ground it reads as
- * dirt rather than paper, so it is lightened and dialled back instead of removed — the
- * texture is half of why the page does not look like a template.
- */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .ed-page::before {
-    opacity: 0.5;
-    filter: invert(1);
-  }
-}
-:root[data-theme="dark"] .ed-page::before {
-  opacity: 0.5;
-  filter: invert(1);
 }
 
 /* ---- the toggle ---- */

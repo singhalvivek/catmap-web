@@ -38,7 +38,7 @@ export default function SectionSummaryRow({ testSection, sectionResult }: Props)
       }}
     >
       <div>
-        <p className="font-extrabold" style={{ fontSize: 14, margin: 0, color: "var(--ink)" }}>
+        <p className="font-semibold" style={{ fontSize: 14, margin: 0, color: "var(--ink)" }}>
           {sectionResult.name}
         </p>
         <p className="ed-muted" style={{ fontSize: 11, marginTop: 2 }}>
@@ -46,7 +46,7 @@ export default function SectionSummaryRow({ testSection, sectionResult }: Props)
         </p>
       </div>
       <span
-        className="font-bold"
+        className="font-medium"
         style={{ fontSize: 16, color: scoreColor }}
       >
         {sectionResult.score > 0 ? `+${sectionResult.score}` : sectionResult.score}

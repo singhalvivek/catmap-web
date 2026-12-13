@@ -1,0 +1,714 @@
+/*
+ * naksha-practice.css — U006-D page styles for the Practice tab, the practice index,
+ * PYQs by topic and the question players. Uses the shared primitives in naksha.css; the
+ * section's line colour arrives as --nk-line from data-line and is the only hue here.
+ *
+ * Built with the unslop skill by Damir Sokolovsky (@heydamir), CC BY 4.0.
+ */
+
+/* =========================================== */
+/* Practice tab                                 */
+/* =========================================== */
+
+/* ---- Where to begin: one ruled row ---- */
+.np-next {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 20px 0;
+  margin-bottom: 24px;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+@media (min-width: 720px) {
+  .np-next {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 32px;
+    align-items: end;
+  }
+}
+.np-next__main,
+.np-next__aside {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+@media (min-width: 720px) {
+  .np-next__aside {
+    align-items: flex-end;
+    text-align: right;
+  }
+}
+.np-next__label {
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--ink-faint);
+}
+.np-next__go {
+  align-self: flex-start;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-decoration: none;
+}
+.np-next__go::after {
+  content: " →";
+}
+.np-next__meta {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-soft);
+}
+.np-next__aside-link {
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-hard);
+  text-underline-offset: 4px;
+}
+.np-next__aside-link::after {
+  content: " →";
+}
+@media (hover: hover) {
+  .np-next__go:hover,
+  .np-next__aside-link:hover {
+    text-decoration: underline;
+    text-decoration-color: currentColor;
+    text-underline-offset: 4px;
+  }
+}
+
+/* ---- The section's chapters, as stations on its line ---- */
+.np-route {
+  position: relative;
+  margin-top: 8px;
+}
+/* One line down the roundel column (centre x 12), from the first station to the last. */
+.np-route::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 28px;
+  bottom: 28px;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--nk-line);
+}
+.np-topic + .np-topic {
+  margin-top: 8px;
+}
+.np-topic__head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  margin: 0;
+  font-size: 19px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.np-topic__name {
+  min-width: 0;
+}
+.np-topic__meta {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.np-topic__stops {
+  margin: 0;
+  padding: 0 0 8px;
+  list-style: none;
+}
+.np-stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 7rem;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+  padding: 10px 8px 10px 44px;
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 20px;
+  text-decoration: none;
+  transition: background-color 150ms var(--nk-ease);
+}
+/* A tick off the line; a stop in progress is a ring on the line, a done stop is filled. */
+.np-stop__dot {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 12px;
+  height: 4px;
+  margin-top: -2px;
+  background: var(--nk-line);
+}
+.np-stop[data-state="partial"] .np-stop__dot,
+.np-stop[data-state="done"] .np-stop__dot {
+  left: 4px;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  border: 3px solid var(--nk-line);
+  border-radius: 50%;
+  background: var(--nk-card);
+}
+.np-stop[data-state="done"] .np-stop__dot {
+  background: var(--nk-line);
+}
+.np-stop__status {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+.np-stop__count {
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-faint);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .np-stop:hover {
+    background: var(--paper-sunk);
+  }
+  .np-stop:hover .np-stop__name {
+    text-decoration: underline;
+    text-decoration-color: var(--nk-line);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+}
+@media (max-width: 639px) {
+  .np-topic__head {
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    padding: 8px 0;
+  }
+  /* Indent with padding, not margin: a 100% basis plus a margin ran 40px off the screen. */
+  .np-topic__meta {
+    flex-basis: 100%;
+    margin-left: 0;
+    padding-left: 40px;
+    box-sizing: border-box;
+  }
+  .np-stop {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .np-stop__status {
+    display: none;
+  }
+}
+
+/* =========================================== */
+/* Practice pages: frame and header             */
+/* =========================================== */
+
+.np-shell {
+  flex: 1;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 32px 16px 64px;
+}
+@media (min-width: 768px) {
+  .np-shell {
+    padding: 40px 32px 96px;
+  }
+}
+
+/* =========================================== */
+/* Question player (Quant, Para Jumbles …)      */
+/* =========================================== */
+
+.np-player {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+  /* Clears the pinned palette bar on phones. */
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 768px) {
+  .np-player {
+    grid-template-columns: minmax(0, 1fr) 224px;
+    padding-bottom: 96px;
+  }
+}
+.np-player__main {
+  min-width: 0;
+  max-width: 68ch;
+}
+.np-player__palette {
+  display: none;
+}
+@media (min-width: 768px) {
+  .np-player__palette {
+    display: block;
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+  }
+}
+
+.np-qhead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+.np-qhead__num {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.np-qtext {
+  margin: 0 0 24px;
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+.np-qtext--compact {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+@media (max-width: 767px) {
+  .np-qtext {
+    font-size: 17px;
+  }
+}
+.np-options {
+  display: flex;
+  flex-direction: column;
+}
+.np-options .ed-option {
+  font-size: 16px;
+}
+
+/* Para Jumbles: the four sentences as a ruled, numbered list, then the order. */
+.np-jumble {
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+.np-jumble__item {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+.np-jumble__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--paper-sunk);
+  font-family: var(--nk-mono);
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.np-jumble__label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.nk .np-jumble__input {
+  width: 160px;
+  font-family: var(--nk-mono);
+  font-size: 20px;
+  letter-spacing: 0.4em;
+  font-variant-numeric: tabular-nums;
+}
+
+.np-verdict {
+  display: inline-flex;
+  margin: 16px 0 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.np-verdict[data-state="correct"] {
+  background: var(--correct-wash);
+  color: var(--correct-text);
+}
+.np-verdict[data-state="correct"]::before {
+  content: "✓ ";
+}
+.np-verdict[data-state="wrong"] {
+  background: var(--wrong-wash);
+  color: var(--wrong-text);
+}
+.np-verdict[data-state="wrong"]::before {
+  content: "✕ ";
+}
+.np-verdict[data-state="caution"] {
+  background: var(--caution-wash);
+  color: var(--caution-text);
+}
+
+.np-check {
+  margin-top: 16px;
+}
+
+/* The explanation reads like a page, not a box: one ink rule over reading type. */
+.np-solution {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 2px solid var(--ink);
+}
+.np-solution__title {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.np-solution__text {
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--ink);
+  white-space: pre-line;
+}
+.np-solution__text--none {
+  color: var(--ink-faint);
+}
+.np-solution__figure {
+  margin-top: 16px;
+}
+
+.np-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+
+/* ---- Palette ---- */
+.np-palette__title {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--ink-faint);
+}
+.np-palette__grid {
+  display: grid;
+  grid-template-columns: repeat(5, 36px);
+  gap: 8px;
+}
+.np-palette__legend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 24px 0 0;
+  padding: 16px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink-soft);
+}
+.np-palette__legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nk .np-palette__swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  cursor: default;
+}
+.nk .np-palette__swatch::after {
+  content: none;
+}
+
+.np-palette-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--rule-firm);
+  background: var(--paper);
+}
+@media (min-width: 768px) {
+  .np-palette-bar {
+    display: none;
+  }
+}
+.np-palette-bar__row {
+  display: flex;
+  gap: 8px;
+  /* Room for the current cell's ring, which sits outside the cell. */
+  padding: 4px;
+}
+.np-palette-bar__row .ed-cell {
+  flex-shrink: 0;
+}
+
+/* =========================================== */
+/* RC and DILR: material beside its questions   */
+/* =========================================== */
+
+.np-solve__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+@media (min-width: 768px) {
+  .np-solve__grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  /* The passage scrolls with the page; the questions stay beside whatever is being read. */
+  .np-solve__questions {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+    max-height: calc(100vh - var(--header-h) - 48px);
+    overflow-y: auto;
+    padding: 4px;
+  }
+}
+.nk .np-solve .solve-tabs {
+  top: var(--header-h);
+  margin-bottom: 24px;
+}
+/* Unlayered globals.css gives .solve-tabs display:flex, which beats Tailwind's layered
+   md:hidden, so the phone-only tabs used to show on desktop too. */
+@media (min-width: 768px) {
+  .nk .np-solve .solve-tabs {
+    display: none;
+  }
+}
+
+.np-passage {
+  max-width: 66ch;
+}
+.np-passage__set {
+  margin: 0 0 24px;
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--ink);
+  white-space: pre-line;
+}
+.np-passage__hint {
+  margin: 24px 0 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink-faint);
+}
+@media (max-width: 767px) {
+  .np-passage__set {
+    font-size: 16px;
+  }
+}
+
+.rc-para + .rc-para {
+  margin-top: 20px;
+}
+.rc-para__row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.nk .rc-para__marker {
+  width: 28px;
+  height: 28px;
+  margin-top: 2px;
+  border: 1px solid var(--rule-firm);
+  border-radius: 6px;
+  background: transparent;
+  font-family: var(--nk-mono);
+  font-size: 13px;
+  font-weight: 500;
+}
+.nk .rc-para__marker[data-inert="true"] {
+  border-color: transparent;
+}
+.nk .rc-para__text {
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+.nk .rc-para__summary {
+  margin: 12px 0 0 44px;
+  padding: 12px 16px;
+  border-left: none;
+  border-radius: 8px;
+  background: var(--paper-sunk);
+  font-size: 15px;
+  line-height: 1.6;
+}
+@media (max-width: 767px) {
+  .nk .rc-para__text {
+    font-size: 16px;
+  }
+}
+
+.np-qswitch {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 4px;
+}
+
+/* =========================================== */
+/* Past-paper questions by topic                */
+/* =========================================== */
+
+/* Two plain steps on the page instead of one sunk, ink-bordered box. */
+.nk .pyq-picker {
+  gap: 40px;
+  padding: 0 0 32px;
+  margin-bottom: 40px;
+  border: none;
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+}
+.nk .pyq-picker[data-collapsed="true"] {
+  padding: 16px 0;
+  margin-bottom: 24px;
+  border-top: 2px solid var(--ink);
+}
+.np-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 19px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.np-step__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--nk-mono);
+  font-size: 13px;
+  font-weight: 500;
+}
+.nk .pyq-picker__legend {
+  margin-bottom: 16px;
+}
+.nk .pyq-picker__group-name {
+  font-weight: 500;
+  color: var(--ink-faint);
+}
+.nk .pyq-picker__count {
+  font-family: var(--nk-mono);
+  color: var(--ink-faint);
+}
+.nk .ed-chip[data-selected="true"] .pyq-picker__count {
+  color: inherit;
+}
+.np-section-chip {
+  gap: 8px;
+}
+
+.np-years {
+  margin: 0 0 32px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.np-years__row {
+  display: flex;
+  gap: 8px;
+}
+.np-years__chip {
+  flex-shrink: 0;
+  font-family: var(--nk-mono);
+  font-size: 13px;
+}
+.np-year {
+  scroll-margin-top: calc(var(--header-h) + 80px);
+}
+.np-paper {
+  margin-bottom: 48px;
+}
+.np-paper__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 16px;
+  padding-top: 16px;
+  border-top: 2px solid var(--ink);
+}
+.np-paper__title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 19px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.np-paper__meta {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-soft);
+}
+.np-paper__checked {
+  font-family: var(--nk-mono);
+  font-size: 13px;
+}
+.np-paper__link {
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+}
+.np-paper__link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

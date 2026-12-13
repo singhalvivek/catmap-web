@@ -1,4 +1,4 @@
-// PyqPapersList — past papers grouped by exam year, newest first, with a jump bar and the old-pattern years behind a button
+// PyqPapersList — past papers as a timetable by exam year, newest first, a year jump and the old-pattern years folded
 import Link from "next/link";
 import type { PyqPaperSummary } from "@/app/cat-prep/models/pyq";
 import { OLD_PATTERN_LAST_YEAR } from "@/constants/pyqPapers";
@@ -6,6 +6,7 @@ import { DAILY_CHALLENGE_SECONDS } from "@/constants/dailyChallenge";
 import { DAILY_CHALLENGE_PATH } from "@/constants/routes";
 import PyqPaperRow from "./PyqPaperRow";
 import OpenDetailsForHash from "./OpenDetailsForHash";
+import Scroller from "@/app/components/Scroller";
 
 const OLD_ANCHOR = "older-papers";
 const OLD_LIST_ID = "older-papers-list";
@@ -20,10 +21,10 @@ function OldPapersNote({ papers }: { papers: PyqPaperSummary[] }) {
   const range = counts.length ? `${Math.min(...counts)} to ${Math.max(...counts)} questions` : "more questions";
   return (
     <>
-      <h3 id={OLD_ANCHOR} className="pyq-old__title display">
+      <h3 id={OLD_ANCHOR} className="nk-pp-old__title display">
         Older papers, {Math.min(...years)}–{Math.max(...years)}
       </h3>
-      <p className="ed-notice pyq-old__note">
+      <p className="nk-pp-old__note">
         <span>
           These follow the old exam pattern: {range} a paper, five options in some years, and question types CAT no
           longer asks. Their best questions now come to you as the{" "}
@@ -43,14 +44,16 @@ function YearGroup({ year, papers, solvedByPaper, heading: Heading }: {
   heading: "h3" | "h4";
 }) {
   return (
-    <section className="pyq-group">
-      <Heading id={`year-${year}`} className="pyq-group__year display">
+    <section className="nk-pp-year">
+      <Heading id={`year-${year}`} className="nk-pp-year__title">
         {year}
       </Heading>
-      <div>
-        {papers.map((p) => (
-          <PyqPaperRow key={p.paperSlug} paper={p} solved={solvedByPaper[p.paperSlug] ?? 0} />
-        ))}
+      <div className="nk-board nk-pp-board">
+        <ol className="nk-board__rows">
+          {papers.map((p) => (
+            <PyqPaperRow key={p.paperSlug} paper={p} solved={solvedByPaper[p.paperSlug] ?? 0} />
+          ))}
+        </ol>
       </div>
     </section>
   );
@@ -81,8 +84,8 @@ export default function PyqPapersList({
   if (years.length === 0) {
     return (
       <p className="ed-empty">
-        No past papers are available right now. This is a problem on our side, not yours —
-        please try again shortly.
+        No past papers are available right now. This is a problem on our side, not yours.
+        Please try again shortly.
       </p>
     );
   }
@@ -94,24 +97,20 @@ export default function PyqPapersList({
         past every year above it, because the only structure on the page was the order.
         The old years are reached through the note first, so a jump there reads it.
       */}
-      <nav className="pyq-years" aria-label="Jump to an exam year">
-        <span className="pyq-years__label">Jump to</span>
-        <ul className="pyq-years__list">
+      <nav className="nk-pp-jump" aria-label="Jump to an exam year">
+        <span className="nk-pp-jump__label">Jump to</span>
+        <Scroller className="nk-pp-jump__list">
           {currentYears.map((year) => (
-            <li key={year}>
-              <a href={`#year-${year}`} className="pyq-years__link">
-                {year}
-              </a>
-            </li>
+            <a key={year} href={`#year-${year}`} className="nk-pp-jump__link">
+              {year}
+            </a>
           ))}
           {oldYears.length > 0 && (
-            <li>
-              <a href={`#${OLD_ANCHOR}`} className="pyq-years__link">
-                Older ({Math.min(...oldYears)}–{Math.max(...oldYears)})
-              </a>
-            </li>
+            <a href={`#${OLD_ANCHOR}`} className="nk-pp-jump__link">
+              Older, {Math.min(...oldYears)}–{Math.max(...oldYears)}
+            </a>
           )}
-        </ul>
+        </Scroller>
       </nav>
 
       {currentYears.map((year) => (
@@ -119,17 +118,17 @@ export default function PyqPapersList({
       ))}
 
       {oldYears.length > 0 && (
-        <section className="pyq-old" aria-labelledby={OLD_ANCHOR}>
+        <section className="nk-pp-old" aria-labelledby={OLD_ANCHOR}>
           <OldPapersNote papers={oldPapers} />
           {/*
             Closed until asked for: the daily challenge is the better way into these. A <details> keeps the papers in
             the HTML for search engines and needs no script to toggle; OpenDetailsForHash opens it for a link to a year
             inside, which not every browser does on its own.
           */}
-          <details id={OLD_LIST_ID} className="pyq-old__more">
-            <summary className="ed-btn pyq-old__toggle" data-weight="secondary">
-              <span className="pyq-old__show">Show the {oldPapers.length} older papers</span>
-              <span className="pyq-old__hide">Hide the older papers</span>
+          <details id={OLD_LIST_ID} className="nk-pp-old__more">
+            <summary className="ed-btn nk-pp-old__toggle" data-weight="secondary">
+              <span className="nk-pp-old__show">Show the {oldPapers.length} older papers</span>
+              <span className="nk-pp-old__hide">Hide the older papers</span>
             </summary>
             {oldYears.map((year) => (
               <YearGroup key={year} year={year} papers={byYear.get(year)!} solvedByPaper={solvedByPaper} heading="h4" />

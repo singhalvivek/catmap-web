@@ -21,11 +21,9 @@ export default function ComprehensionBlock({
       }}
     >
       <span
-        className="font-bold"
+        className="font-medium"
         style={{
-          fontSize: 10.5,
-          letterSpacing: "0.6px",
-          textTransform: "uppercase",
+          fontSize: 12,
           color: "var(--accent-text)",
           display: "block",
           marginBottom: 12,
