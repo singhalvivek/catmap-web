@@ -1,0 +1,229 @@
+// citationAnchor — answer-first overview and FAQ copy for topic, subtopic and past-paper pages, built only from repo data
+import data from "@/app/cat-prep/data.json";
+import descriptions from "@/app/cat-prep/description.json";
+import type { Node } from "@/app/cat-prep/models/node";
+import type { Description } from "@/app/cat-prep/models/description";
+import { ALL_RESOURCES } from "@/app/cat-prep/lib/allResources";
+import { toSlug } from "@/app/cat-prep/lib/nodeMetadata";
+import { HOME_COUNTS, PYQ_YEAR_RANGE } from "@/app/lib/homeCounts";
+import { PYQ_YEARS_COVERED } from "@/constants/pyqPapers";
+import { LEARN_INDEX, PRACTICE_INDEX, PYQ_INDEX } from "@/constants/routes";
+
+export const OVERVIEW_MIN_WORDS = 40;
+export const OVERVIEW_MAX_WORDS = 60;
+
+export type AnchorFaq = { question: string; answer: string };
+export type AnchorLink = { href: string; label: string };
+
+export type CitationAnchorContent = {
+  heading: string;
+  overview: string;
+  links: AnchorLink[];
+  faqs: AnchorFaq[];
+};
+
+export type PyqAnchorInput = {
+  searchName: string;
+  sections: { name: string; questionCount: number }[];
+};
+
+const NODES = data as Node[];
+const DESCRIPTIONS = descriptions as Description[];
+
+const SIGN_IN_NOTE =
+  "Reading lessons, practice questions and past papers needs no account. Google sign-in is only needed to save which subtopics you have finished, or to take a past paper as a timed mock.";
+
+const PRACTICE_LINK: AnchorLink = { href: PRACTICE_INDEX, label: "Practice questions" };
+const PYQ_LINK: AnchorLink = { href: PYQ_INDEX, label: "Past papers" };
+const SYLLABUS_LINK: AnchorLink = { href: LEARN_INDEX, label: "Syllabus and video lessons" };
+
+export function wordCount(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+function plural(n: number, noun: string): string {
+  return `${n} ${noun}${n === 1 ? "" : "s"}`;
+}
+
+function sentence(text: string): string {
+  const trimmed = text.trim();
+  return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
+}
+
+function joinTitles(titles: string[]): string {
+  if (titles.length <= 1) return titles.join("");
+  return `${titles.slice(0, -1).join(", ")} and ${titles[titles.length - 1]}`;
+}
+
+function byOrder(a: Node, b: Node): number {
+  return a.order_index - b.order_index;
+}
+
+function subtopicsOf(topicId: number): Node[] {
+  return NODES.filter((n) => n.type === "SUBTOPIC" && n.parent_id === topicId).sort(byOrder);
+}
+
+function lessonLinkCount(nodeIds: number[]): number {
+  const ids = new Set(nodeIds);
+  return ALL_RESOURCES.filter((r) => ids.has(r.parent_id)).reduce(
+    (sum, r) => sum + (r.items?.length ?? 1),
+    0
+  );
+}
+
+function sectionTitle(topic: Node): string {
+  const section = NODES.find((n) => n.id === topic.parent_id);
+  return section?.title ?? "CAT";
+}
+
+// Years inside the archive's span that have no paper, as "1992 to 1995 and 2009 to 2016".
+function missingYearRanges(): string {
+  const have = new Set(PYQ_YEARS_COVERED);
+  const first = PYQ_YEARS_COVERED[0];
+  const last = PYQ_YEARS_COVERED[PYQ_YEARS_COVERED.length - 1];
+  const ranges: string[] = [];
+  let start: number | null = null;
+  for (let year = first; year <= last + 1; year++) {
+    const missing = year <= last && !have.has(year);
+    if (missing && start === null) start = year;
+    if (!missing && start !== null) {
+      const end = year - 1;
+      ranges.push(start === end ? `${start}` : `${start} to ${end}`);
+      start = null;
+    }
+  }
+  return joinTitles(ranges);
+}
+
+function archiveGapSentence(): string {
+  const gaps = missingYearRanges();
+  return gaps ? `It has no paper for ${gaps}.` : "It has a paper for every year in that span.";
+}
+
+const PRACTICE_TOTALS = `${HOME_COUNTS.practiceQuestions}+ practice questions across ${HOME_COUNTS.practiceChapters} chapters`;
+const PYQ_TOTALS = `${HOME_COUNTS.pyqPapers} official past papers (${PYQ_YEAR_RANGE})`;
+
+function practiceAnswer(title: string): string {
+  return `Learn the method from the lessons first, then test it on the chapter practice questions (${PRACTICE_TOTALS}). Finish with the ${PYQ_TOTALS} to see how CAT frames ${title} alongside other topics.`;
+}
+
+function lessonsAnswer(title: string, links: number): string {
+  const lead =
+    links > 0
+      ? `StudyNaksha lists ${plural(links, "free video and article link")} for ${title}, on this page.`
+      : `StudyNaksha has no lesson links for ${title} yet and is still adding them.`;
+  return `${lead} ${SIGN_IN_NOTE}`;
+}
+
+export function buildTopicAnchor(topic: Node): CitationAnchorContent {
+  const subtopics = subtopicsOf(topic.id);
+  const titles = subtopics.map((s) => s.title);
+  const links = lessonLinkCount([topic.id, ...subtopics.map((s) => s.id)]);
+  const section = sectionTitle(topic);
+  const first = titles[0];
+  if (!first) throw new Error(`Topic "${topic.title}" has no subtopics to describe`);
+
+  const overview =
+    `${topic.title} is a topic in the ${section} section of CAT. StudyNaksha splits it into ${plural(titles.length, "subtopic")} in study order` +
+    `${titles.length > 1 ? `, from ${first} to ${titles[titles.length - 1]}` : ""}, ` +
+    `with ${plural(links, "free video and article link")} and no sign-up to read them. ` +
+    `${titles.length > 1 ? `Start with ${first}, then follow the sequence.` : `Start with ${first}.`}`;
+
+  return {
+    heading: `${topic.title} for CAT at a glance`,
+    overview,
+    links: [PRACTICE_LINK, PYQ_LINK],
+    faqs: [
+      {
+        question: `Which ${topic.title} subtopics does StudyNaksha cover?`,
+        answer: `${topic.title} has ${plural(titles.length, "subtopic")}, in study order: ${joinTitles(titles)}.`,
+      },
+      {
+        question: `Where should I start with ${topic.title} for CAT?`,
+        answer: `Start with ${first} and follow the StudyNaksha sequence. Each subtopic page lists its free lessons and links to the next.`,
+      },
+      {
+        question: `Do I need an account to study ${topic.title}?`,
+        answer: SIGN_IN_NOTE,
+      },
+      {
+        question: `How should I practise ${topic.title} for CAT?`,
+        answer: practiceAnswer(topic.title),
+      },
+    ],
+  };
+}
+
+export function buildSubtopicAnchor(subtopic: Node, topic: Node): CitationAnchorContent {
+  const siblings = subtopicsOf(topic.id);
+  const index = siblings.findIndex((s) => s.id === subtopic.id);
+  if (index < 0) throw new Error(`Subtopic "${subtopic.title}" is not under topic "${topic.title}"`);
+  const prev = siblings[index - 1];
+  const next = siblings[index + 1];
+  const links = lessonLinkCount([subtopic.id]);
+  const section = sectionTitle(topic);
+  const description = DESCRIPTIONS.find((d) => d.parent_id === subtopic.id)?.text;
+
+  const lessons =
+    links > 0
+      ? `StudyNaksha lists ${plural(links, "free video and article link")} for it, open without sign-up.`
+      : "StudyNaksha is still adding lesson links for it.";
+  const order = prev
+    ? `It follows ${prev.title} in the sequence${next ? `, before ${next.title}` : ""}.`
+    : `It opens the ${topic.title} sequence${next ? `, before ${next.title}` : ""}.`;
+
+  const overview = `${subtopic.title} is subtopic ${index + 1} of ${siblings.length} in ${topic.title}, part of the ${section} section of CAT. ${lessons} ${order} Then practise it on questions and past papers.`;
+
+  const whatItIs = description
+    ? `${sentence(description)} On StudyNaksha it is subtopic ${index + 1} of ${siblings.length} in ${topic.title}.`
+    : `${subtopic.title} is subtopic ${index + 1} of ${siblings.length} in ${topic.title}, in the ${section} section of CAT.`;
+
+  const before = prev
+    ? `${prev.title} comes just before it in the StudyNaksha sequence, so study that first. This is the site's recommended order, not an official CAT prerequisite.`
+    : `${subtopic.title} opens the ${topic.title} sequence, so it needs no earlier subtopic from this topic.`;
+
+  return {
+    heading: `${subtopic.title} for CAT at a glance`,
+    overview,
+    links: [{ href: `${LEARN_INDEX}/${toSlug(topic.title)}`, label: `All ${topic.title} topics` }, PRACTICE_LINK, PYQ_LINK],
+    faqs: [
+      { question: `What is ${subtopic.title} in CAT?`, answer: whatItIs },
+      { question: `What should I study before ${subtopic.title}?`, answer: before },
+      { question: `Where are the free ${subtopic.title} lessons?`, answer: lessonsAnswer(subtopic.title, links) },
+      { question: `How do I practise ${subtopic.title} for CAT?`, answer: practiceAnswer(subtopic.title) },
+    ],
+  };
+}
+
+export function buildPyqAnchor({ searchName, sections }: PyqAnchorInput): CitationAnchorContent {
+  const total = sections.reduce((sum, s) => sum + s.questionCount, 0);
+  const split = sections.map((s) => `${s.name} ${s.questionCount}`).join(", ");
+
+  const overview =
+    `This is the solved ${searchName} paper on StudyNaksha: ${plural(total, "question")} (${split}), each with its answer key and a worked explanation. ` +
+    `Read it free without an account, or take it as a timed mock after signing in. It is one of ${PYQ_TOTALS}.`;
+
+  return {
+    heading: `About the ${searchName} paper`,
+    overview,
+    links: [SYLLABUS_LINK, PRACTICE_LINK, PYQ_LINK],
+    faqs: [
+      {
+        question: `What is included in the ${searchName} paper on this page?`,
+        answer: `All ${plural(total, "question")} (${split}), each with its answer key and a worked explanation, so you can answer and check as you read.`,
+      },
+      {
+        question: `Can I read the ${searchName} solutions without signing in?`,
+        answer: `Yes. Reading the paper, answering and checking solutions needs no account. Google sign-in is needed only to take the paper as a timed mock, which saves your result to your profile.`,
+      },
+      {
+        question: "Which CAT years and slots does StudyNaksha have?",
+        answer: `StudyNaksha has ${PYQ_TOTALS}. ${archiveGapSentence()}`,
+      },
+      {
+        question: `How do I use the ${searchName} paper alongside the syllabus?`,
+        answer: `Mark the questions you missed, then open the matching topic in the syllabus and video lessons and drill it on the chapter practice questions (${PRACTICE_TOTALS}).`,
+      },
+    ],
+  };
+}

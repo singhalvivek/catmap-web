@@ -14,6 +14,8 @@ import { ProgressProvider } from "../../lib/ProgressContext";
 import RoadmapContent from "../../components/RoadmapContent";
 import NodeContent from "../../components/NodeContent";
 import { JsonLd } from "@/app/components/JsonLd";
+import CitationAnchor from "@/app/components/CitationAnchor";
+import { buildSubtopicAnchor } from "@/lib/citationAnchor";
 import { ENV } from "@/config/env";
 
 type Props = { params: Promise<{ topic: string; subtopic: string }> };
@@ -94,6 +96,7 @@ export default async function SubtopicPage({ params }: Props) {
           allFaqs={faqs as FaqType[]}
           initialNode={subtopicNode}
           initialExpandedTopicId={topicNode.id}
+          aboveSurface={<CitationAnchor content={buildSubtopicAnchor(subtopicNode, topicNode)} />}
           beforeFooter={
             <NodeContent
               node={subtopicNode}
