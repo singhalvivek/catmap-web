@@ -1,5 +1,5 @@
 // shortLinks.test — the short links redirect to the week pack's pages with the channel's UTM tags
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it, expect } from "vitest";
 import { SHORT_LINK_CHANNELS, shortLinkRedirects } from "../constants/shortLinks";
@@ -51,9 +51,14 @@ describe("shortLinkRedirects", () => {
     expect(redirects.every((r) => r.permanent === false)).toBe(true);
   });
 
-  it("never shadows a real top-level route", () => {
+  it("never shadows a real top-level route or public file", () => {
+    const appDir = join(process.cwd(), "src", "app");
+    // Route groups, e.g. src/app/(marketing)/ig, also serve at /ig.
+    const groups = readdirSync(appDir).filter((name) => /^\(.+\)$/.test(name));
     for (const slug of Object.keys(SHORT_LINK_CHANNELS)) {
-      expect(existsSync(join(process.cwd(), "src", "app", slug))).toBe(false);
+      for (const dir of [appDir, ...groups.map((group) => join(appDir, group)), join(process.cwd(), "public")]) {
+        expect(existsSync(join(dir, slug)), `${dir}/${slug}`).toBe(false);
+      }
     }
   });
 });

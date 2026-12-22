@@ -1,8 +1,5 @@
 // shortLinks — the tagged short links (/ig, /tg, /wa, /li, /q) used in bios, posts and answers, as Next redirects
-import { LEARN_INDEX, PYQ_INDEX, PYQ_TOPIC_PRACTICE } from "./routes";
-
-const HOME = "/";
-const HOW_TO_PREPARE = "/cat-prep/how-to-prepare";
+import { HOME_PATH, HOW_TO_PREPARE_PATH, LEARN_INDEX, PYQ_INDEX, PYQ_TOPIC_PRACTICE } from "./routes";
 
 /** Every short link is tagged with this campaign, so they can be told apart from full UTM URLs in ads and stories. */
 export const SHORT_LINK_CAMPAIGN = "shortlink";
@@ -14,8 +11,8 @@ type Channel = { source: string; medium: string; landing: string };
 export const SHORT_LINK_CHANNELS: Record<string, Channel> = {
   ig: { source: "instagram", medium: "bio", landing: PYQ_INDEX },
   tg: { source: "telegram", medium: "social", landing: PYQ_INDEX },
-  wa: { source: "whatsapp", medium: "dm", landing: HOME },
-  li: { source: "linkedin", medium: "social", landing: HOME },
+  wa: { source: "whatsapp", medium: "dm", landing: HOME_PATH },
+  li: { source: "linkedin", medium: "social", landing: HOME_PATH },
   q: { source: "quora", medium: "answer", landing: LEARN_INDEX },
 };
 
@@ -24,7 +21,7 @@ export const SHORT_LINK_KEYS: Record<string, string> = {
   roadmap: LEARN_INDEX,
   pyq: PYQ_INDEX,
   topic: PYQ_TOPIC_PRACTICE,
-  prep: HOW_TO_PREPARE,
+  prep: HOW_TO_PREPARE_PATH,
 };
 
 export type ShortLinkRedirect = { source: string; destination: string; permanent: false };
