@@ -25,6 +25,11 @@ export const SYLLABUS_WEIGHTAGE_PATH = "/cat-prep/syllabus-weightage";
 /** The syllabus itself. */
 export const LEARN_INDEX = "/cat-prep";
 
+export const HOME_PATH = "/";
+
+/** The step-by-step preparation guide. */
+export const HOW_TO_PREPARE_PATH = "/cat-prep/how-to-prepare";
+
 export const PRIVACY_PATH = "/privacy";
 
 export const TERMS_PATH = "/terms";
