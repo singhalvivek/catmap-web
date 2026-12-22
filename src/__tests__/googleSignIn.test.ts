@@ -29,7 +29,8 @@ vi.mock("@/lib/firebase", () => ({ auth: {}, googleProvider: {} }));
 vi.mock("@/app/components/analytics", () => ({ trackEvent }));
 vi.mock("../app/cat-prep/lib/usePracticeProgressHydration", () => ({ forgetPracticePull: vi.fn() }));
 vi.mock("../app/cat-prep/lib/googleIdentity", async () => {
-  // The real error class and kinds, so instanceof checks in the module under test hold.
+  // A stand-in error class and the real kinds; the module under test imports this mock, so
+  // its instanceof checks see the same class as the tests.
   class GoogleIdentityError extends Error {
     constructor(readonly kind: string, readonly detail: string) {
       super(detail);
@@ -72,6 +73,8 @@ const eventsNamed = (name: string) => trackEvent.mock.calls.filter(([event]) => 
 beforeEach(() => {
   Object.values(firebase).forEach((fn) => "mockReset" in fn && fn.mockReset());
   firebase.getAdditionalUserInfo.mockReturnValue({ isNewUser: true });
+  // The real one never settles: the page leaves for Google.
+  firebase.signInWithRedirect.mockReturnValue(new Promise(() => {}));
   gis.isGoogleIdentityReady.mockReset().mockReturnValue(false);
   gis.requestGoogleAccessToken.mockReset();
   gis.preloadGoogleIdentity.mockReset();
@@ -134,7 +137,29 @@ describe("signInWithGoogle", () => {
     await expect(signInWithGoogle("header")).rejects.toBeInstanceOf(SignInRedirecting);
     expect(firebase.signInWithPopup).toHaveBeenCalledTimes(1);
     expect(firebase.signInWithRedirect).toHaveBeenCalledTimes(1);
-    expect(eventsNamed("signin_failed")[0]).toMatchObject({ flow: "popup", reason: "auth/popup-blocked" });
+    expect(eventsNamed("signin_failed")[0]).toMatchObject({
+      flow: "popup",
+      reason: "auth/popup-blocked",
+      fallback: "redirect",
+    });
+  });
+
+  it("tells the button at once that the page is leaving, and reports a redirect that fails to start", async () => {
+    setDevice("phone", UA.chromeAndroid);
+    firebase.signInWithRedirect.mockRejectedValue(new FirebaseError("auth/network-request-failed", ""));
+    await expect(signInWithGoogle("header")).rejects.toBeInstanceOf(SignInRedirecting);
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(store.has("sn_signin_redirect")).toBe(false);
+    expect(eventsNamed("signin_failed")[0]).toMatchObject({ flow: "redirect", reason: "auth/network-request-failed" });
+  });
+
+  it("doesn't blame a blocker when Firebase refuses the GIS token", async () => {
+    setDevice("desktop", UA.chromeDesktop);
+    gis.isGoogleIdentityReady.mockReturnValue(true);
+    gis.requestGoogleAccessToken.mockResolvedValue("token-1");
+    firebase.signInWithCredential.mockRejectedValue(new FirebaseError("auth/internal-error", ""));
+    const error = await signInWithGoogle("header").catch((e: unknown) => e);
+    expect(signInErrorMessage(error)).toBe("Could not sign in. Please try again.");
   });
 
   it("rethrows any other popup failure with the reason and message reported", async () => {

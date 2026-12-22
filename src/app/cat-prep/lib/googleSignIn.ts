@@ -39,6 +39,11 @@ const NETWORK_MESSAGE = "The connection dropped during sign-in. Please try again
 const PENDING_REDIRECT_KEY = "sn_signin_redirect";
 const MESSAGE_LIMIT = 100;
 
+const AUTH_CODE = {
+  internalError: "auth/internal-error",
+  networkFailed: "auth/network-request-failed",
+} as const;
+
 // The user closed Google's window or tapped Sign in twice: nothing went wrong.
 const DISMISSED_CODES = new Set(["auth/popup-closed-by-user", "auth/cancelled-popup-request", "auth/user-cancelled"]);
 const POPUP_BLOCKED_CODES = new Set(["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"]);
@@ -63,12 +68,15 @@ function errorCode(error: unknown): string {
   return "unknown";
 }
 
-function reportFailed(location: SignInLocation, flow: SignInFlow, error: unknown) {
+// fallback: the failure was a blocked popup and the redirect was tried next, so a funnel
+// can leave it out of real failures.
+function reportFailed(location: SignInLocation, flow: SignInFlow, error: unknown, fallback?: SignInFlow) {
   trackEvent(ANALYTICS_EVENT.signinFailed, {
     trigger_location: location,
     flow,
     reason: errorCode(error),
     message: error instanceof Error ? error.message.slice(0, MESSAGE_LIMIT) : "",
+    ...(fallback ? { fallback } : {}),
   });
 }
 
@@ -86,15 +94,14 @@ export function preloadSignIn(): void {
   if (!prefersRedirect()) preloadGoogleIdentity();
 }
 
-async function startRedirect(location: SignInLocation): Promise<never> {
+// Firebase's signInWithRedirect never resolves (the page leaves), so it isn't awaited: the
+// button is told at once, and isn't left on "Signing in…" if the user comes Back from Google.
+function startRedirect(location: SignInLocation): never {
   sessionStorage.setItem(PENDING_REDIRECT_KEY, location);
-  try {
-    await signInWithRedirect(auth, googleProvider);
-  } catch (error) {
+  signInWithRedirect(auth, googleProvider).catch((error: unknown) => {
     sessionStorage.removeItem(PENDING_REDIRECT_KEY);
     reportFailed(location, SIGN_IN_FLOW.redirect, error);
-    throw error;
-  }
+  });
   throw new SignInRedirecting();
 }
 
@@ -105,10 +112,9 @@ async function signInWithGoogleIdentity(location: SignInLocation): Promise<void>
   try {
     accessToken = await tokenRequest;
   } catch (error) {
-    reportFailed(location, SIGN_IN_FLOW.gis, error);
-    if (error instanceof GoogleIdentityError && error.kind === GIS_FAILURE.popupBlocked) {
-      return startRedirect(location);
-    }
+    const blocked = error instanceof GoogleIdentityError && error.kind === GIS_FAILURE.popupBlocked;
+    reportFailed(location, SIGN_IN_FLOW.gis, error, blocked ? SIGN_IN_FLOW.redirect : undefined);
+    if (blocked) return startRedirect(location);
     throw error;
   }
   try {
@@ -116,7 +122,9 @@ async function signInWithGoogleIdentity(location: SignInLocation): Promise<void>
     reportCompleted(result, location, SIGN_IN_FLOW.gis);
   } catch (error) {
     reportFailed(location, SIGN_IN_FLOW.gis, error);
-    throw error;
+    // Not a blocked script (GIS got this far), so the blocker message in signInErrorMessage
+    // would be wrong: report it as a plain GIS failure.
+    throw new GoogleIdentityError(GIS_FAILURE.failed, errorCode(error));
   }
 }
 
@@ -125,10 +133,9 @@ async function signInWithFirebasePopup(location: SignInLocation): Promise<void> 
     const result = await signInWithPopup(auth, googleProvider);
     reportCompleted(result, location, SIGN_IN_FLOW.popup);
   } catch (error) {
-    reportFailed(location, SIGN_IN_FLOW.popup, error);
-    if (error instanceof FirebaseError && POPUP_BLOCKED_CODES.has(error.code)) {
-      return startRedirect(location);
-    }
+    const blocked = error instanceof FirebaseError && POPUP_BLOCKED_CODES.has(error.code);
+    reportFailed(location, SIGN_IN_FLOW.popup, error, blocked ? SIGN_IN_FLOW.redirect : undefined);
+    if (blocked) return startRedirect(location);
     throw error;
   }
 }
@@ -195,8 +202,8 @@ export function signInErrorMessage(error: unknown): string | null {
   }
   if (!(error instanceof FirebaseError)) return SIGN_IN_FAILED_MESSAGE;
   if (DISMISSED_CODES.has(error.code)) return null;
-  if (error.code === "auth/internal-error") return BLOCKED_MESSAGE;
-  if (error.code === "auth/network-request-failed") return NETWORK_MESSAGE;
+  if (error.code === AUTH_CODE.internalError) return BLOCKED_MESSAGE;
+  if (error.code === AUTH_CODE.networkFailed) return NETWORK_MESSAGE;
   return SIGN_IN_FAILED_MESSAGE;
 }
 

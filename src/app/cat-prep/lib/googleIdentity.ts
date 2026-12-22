@@ -1,8 +1,13 @@
 // googleIdentity — Google Identity Services token popup: a Google sign-in that doesn't need apis.google.com, which ad blockers often stop
-import { GOOGLE_OAUTH_CLIENT_ID } from "@/config/env";
+import { ENV, GOOGLE_OAUTH_CLIENT_ID } from "@/config/env";
 
 const GSI_SCRIPT_SRC = "https://accounts.google.com/gsi/client";
 const SCOPES = "openid email profile";
+// GIS error types and token errors that mean the user chose not to go on, not that anything broke.
+const GIS_POPUP_CLOSED = "popup_closed";
+// The OAuth client's Authorized JavaScript origins, besides the site itself: local dev.
+const LOCAL_DEV_ORIGIN = "http://localhost:3000";
+const GIS_ACCESS_DENIED = "access_denied";
 
 // The slice of the GIS API used here; Google ships no types and the repo adds no dependency for them.
 type TokenResponse = { access_token?: string; error?: string };
@@ -37,7 +42,7 @@ export class GoogleIdentityError extends Error {
   }
 }
 
-let loading: Promise<void> | null = null;
+let started = false;
 let client: TokenClient | null = null;
 let pending: { resolve: (token: string) => void; reject: (error: GoogleIdentityError) => void } | null = null;
 
@@ -54,14 +59,20 @@ function createClient(clientId: string, oauth2: GoogleOAuth2): TokenClient {
     client_id: clientId,
     scope: SCOPES,
     callback: (response) => {
-      if (response.access_token) settle({ token: response.access_token });
-      else settle({ error: new GoogleIdentityError(GIS_FAILURE.dismissed, response.error ?? "no_token") });
+      if (response.access_token) {
+        settle({ token: response.access_token });
+        return;
+      }
+      const detail = response.error ?? "no_token";
+      // Anything but a refusal (invalid_scope, unauthorized_client…) is a setup fault to report.
+      const kind = detail === GIS_ACCESS_DENIED ? GIS_FAILURE.dismissed : GIS_FAILURE.failed;
+      settle({ error: new GoogleIdentityError(kind, detail) });
     },
     error_callback: (error) => {
       const kind =
         error.type === GIS_FAILURE.popupBlocked
           ? GIS_FAILURE.popupBlocked
-          : error.type === "popup_closed"
+          : error.type === GIS_POPUP_CLOSED
             ? GIS_FAILURE.dismissed
             : GIS_FAILURE.failed;
       settle({ error: new GoogleIdentityError(kind, error.type) });
@@ -72,24 +83,25 @@ function createClient(clientId: string, oauth2: GoogleOAuth2): TokenClient {
 /**
  * Loads the GIS script ahead of time. The popup has to open inside the click that asked for
  * it, or the browser blocks it, so the script can't be fetched after the click. Safe to call
- * on every render: it loads once, and does nothing without a client ID. A failed load (often
- * an ad blocker) leaves GIS unavailable and sign-in on Firebase's own popup.
+ * repeatedly: it loads once, and does nothing without a client ID. A failed load leaves GIS
+ * unavailable and sign-in on Firebase's own popup.
  */
 export function preloadGoogleIdentity(): void {
   const clientId = GOOGLE_OAUTH_CLIENT_ID;
-  if (!clientId || loading || typeof document === "undefined") return;
-  loading = new Promise<void>((resolve) => {
-    const script = document.createElement("script");
-    script.src = GSI_SCRIPT_SRC;
-    script.async = true;
-    script.onload = () => {
-      const oauth2 = window.google?.accounts?.oauth2;
-      if (oauth2) client = createClient(clientId, oauth2);
-      resolve();
-    };
-    script.onerror = () => resolve();
-    document.head.appendChild(script);
-  });
+  if (!clientId || started || typeof document === "undefined") return;
+  // Only these origins are on the OAuth client. Elsewhere (Vercel previews, *.vercel.app
+  // aliases) Google would show origin_mismatch inside the popup, so Firebase's popup is kept.
+  const origin = window.location.origin;
+  if (origin !== new URL(ENV.SITE_URL).origin && origin !== LOCAL_DEV_ORIGIN) return;
+  started = true;
+  const script = document.createElement("script");
+  script.src = GSI_SCRIPT_SRC;
+  script.async = true;
+  script.onload = () => {
+    const oauth2 = window.google?.accounts?.oauth2;
+    if (oauth2) client = createClient(clientId, oauth2);
+  };
+  document.head.appendChild(script);
 }
 
 export function isGoogleIdentityReady(): boolean {
@@ -108,6 +120,10 @@ export function requestGoogleAccessToken(): Promise<string> {
   const result = new Promise<string>((resolve, reject) => {
     pending = { resolve, reject };
   });
-  tokenClient.requestAccessToken({ prompt: "select_account" });
+  try {
+    tokenClient.requestAccessToken({ prompt: "select_account" });
+  } catch (error) {
+    settle({ error: new GoogleIdentityError(GIS_FAILURE.failed, error instanceof Error ? error.message : "request_failed") });
+  }
   return result;
 }
