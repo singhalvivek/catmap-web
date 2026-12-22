@@ -36,3 +36,9 @@ export const ENV = {
 // Optional — if set, playlist item lists are shown inside the resource viewer
 export const YOUTUBE_API_KEY: string | null =
   process.env.NEXT_PUBLIC_YOUTUBE_API_KEY ?? null;
+
+// Optional — the OAuth web client Firebase created for Google sign-in. If set, desktop sign-in
+// goes through Google Identity Services, which still works when an ad blocker stops
+// apis.google.com. Its "Authorized JavaScript origins" must list the site's origin.
+export const GOOGLE_OAUTH_CLIENT_ID: string | null =
+  process.env.NEXT_PUBLIC_GOOGLE_OAUTH_CLIENT_ID ?? null;

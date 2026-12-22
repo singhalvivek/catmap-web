@@ -1,4 +1,4 @@
-// Header — sticky nav for the roadmap pages; auth via Firebase Google sign-in, the first-sign-in profile prompt and the open-in-browser prompt
+// Header — sticky nav for the roadmap pages; Google sign-in (finishing a redirect, preloading the desktop flow), the first-sign-in profile prompt and the open-in-browser prompt
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -12,7 +12,13 @@ import Wordmark from "@/app/components/Wordmark";
 import ThemeToggle from "@/app/components/ThemeToggle";
 import SiteMenu from "@/app/components/SiteMenu";
 import SiteLinks from "@/app/components/SiteLinks";
-import { signInErrorMessage, signInWithGoogle, signOutOfGoogle } from "@/app/cat-prep/lib/googleSignIn";
+import {
+  completeRedirectSignIn,
+  preloadSignIn,
+  signInErrorMessage,
+  signInWithGoogle,
+  signOutOfGoogle,
+} from "@/app/cat-prep/lib/googleSignIn";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 import { PROFILE_PATH } from "@/constants/routes";
 import { useProfileSetupPrompt } from "@/app/cat-prep/lib/useProfileSetupPrompt";
@@ -36,6 +42,20 @@ export default function Header() {
     });
     return () => unsubscribe();
   }, []);
+
+  // Back from a redirect sign-in (phones): report it, and show why if Google refused.
+  useEffect(() => {
+    completeRedirectSignIn().catch((err) => setAuthError(signInErrorMessage(err)));
+  }, []);
+
+  // Signed out on a desktop: load Google Identity Services while the page is idle, so a
+  // click on any Sign in button can open its popup straight away.
+  useEffect(() => {
+    if (loading || user) return;
+    // Safari has no requestIdleCallback.
+    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(preloadSignIn);
+    else setTimeout(preloadSignIn, 1500);
+  }, [loading, user]);
 
   useEffect(() => {
     if (!menuOpen) return;
