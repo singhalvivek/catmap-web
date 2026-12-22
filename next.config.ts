@@ -1,6 +1,7 @@
-// next.config — Next.js config: compiler, image hosts, redirects, indexing headers and the Firebase auth proxy
+// next.config — Next.js config: compiler, image hosts, redirects (with the tagged short links), indexing headers and the Firebase auth proxy
 import type { NextConfig } from "next";
 import { ENV } from "./src/config/env";
+import { shortLinkRedirects } from "./src/constants/shortLinks";
 
 const FIREBASE_HOST = `https://${ENV.FIREBASE_PROJECT_ID}.firebaseapp.com`;
 const SITE_URL = new URL(ENV.SITE_URL);
@@ -38,6 +39,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/:path*", has: [{ type: "host", value: `www\\.${APEX_PATTERN}` }], destination: `${SITE_URL.origin}/:path*`, statusCode: 301 },
+      // After the www rule, which keeps the query, so www.studynaksha.com/ig works too.
+      ...shortLinkRedirects(),
       // The Daily Essay was removed (U005); its old and current URLs land on Daily Dose.
       { source: "/cat-prep/daily-essay", destination: "/cat-prep/daily-dose", permanent: true },
       { source: "/cat-prep/daily-essay/:path*", destination: "/cat-prep/daily-dose", permanent: true },

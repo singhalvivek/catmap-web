@@ -4,6 +4,7 @@
 import { useId, useState } from "react";
 import { useDialog } from "../lib/useDialog";
 import { signInWithGoogle } from "../lib/googleSignIn";
+import { InAppBrowserError } from "../lib/inAppBrowser";
 import { SIGN_IN_LOCATION, type SignInLocation } from "@/constants/analyticsEvents";
 
 export default function SignInModal({
@@ -27,8 +28,9 @@ export default function SignInModal({
       await signInWithGoogle(triggerLocation);
       onClose();
       onSuccess?.();
-    } catch {
-      // user dismissed popup — leave modal open
+    } catch (err) {
+      // The open-in-browser prompt replaces this one; any other failure leaves it open to retry.
+      if (err instanceof InAppBrowserError) onClose();
     } finally {
       setSigning(false);
     }

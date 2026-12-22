@@ -4,11 +4,24 @@ export const ANALYTICS_EVENT = {
   signinCompleted: "signin_completed",
   signinFailed: "signin_failed",
   signedOut: "signed_out",
+  signinPromptShown: "signin_prompt_shown",
+  signinPromptDismissed: "signin_prompt_dismissed",
   practiceAnswerChecked: "practice_answer_checked",
   clientError: "client_error",
 } as const;
 
 export const SIGN_IN_METHOD = { google: "google" } as const;
+
+// How a sign-in reached Google, reported as `flow`: Firebase's popup, a full-page redirect
+// (phones), Google Identity Services (desktop, works past ad blockers), or not at all
+// because an app's own browser was detected.
+export const SIGN_IN_FLOW = {
+  popup: "popup",
+  redirect: "redirect",
+  gis: "gis",
+  inApp: "in_app",
+} as const;
+export type SignInFlow = (typeof SIGN_IN_FLOW)[keyof typeof SIGN_IN_FLOW];
 
 // Where a sign-in started. The values are what GA4 reports as trigger_location.
 export const SIGN_IN_LOCATION = {
@@ -22,6 +35,7 @@ export const SIGN_IN_LOCATION = {
   pyqMockGate: "pyq_mock_gate",
   pyqMockReview: "pyq_mock_review",
   pyqAnalysis: "pyq_analysis",
+  practiceStrip: "practice_strip",
 } as const;
 export type SignInLocation = (typeof SIGN_IN_LOCATION)[keyof typeof SIGN_IN_LOCATION];
 
