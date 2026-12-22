@@ -149,6 +149,37 @@ export function countCheckedAnswers(): number {
   );
 }
 
+// localStorage: the account this device's practice answers belong to — the first one to sign
+// in here. Answers are bulk-uploaded only into that account, so a second person signing in on
+// a shared phone never gets the first person's answers copied into theirs.
+const OWNER_KEY = "sn_practice_owner";
+
+function readOwner(): string | null {
+  try {
+    return localStorage.getItem(OWNER_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function claimOwner(uid: string): void {
+  try {
+    localStorage.setItem(OWNER_KEY, uid);
+  } catch {
+    // storage unavailable — nothing was uploaded either
+  }
+}
+
+// The questions `from` has and `into` lacks, so an upload never replaces an answer the account holds.
+function missingFrom(from: PracticeProgress, into: PracticeProgress): PracticeProgress {
+  const missing = (a: Record<number, string>, b: Record<number, string>) =>
+    Object.fromEntries(Object.entries(a).filter(([q]) => !(q in b)));
+  return { answers: missing(from.answers, into.answers), correctAnswers: missing(from.correctAnswers, into.correctAnswers) };
+}
+
+const isEmptyProgress = (p: PracticeProgress) =>
+  Object.keys(p.answers).length === 0 && Object.keys(p.correctAnswers).length === 0;
+
 /*
  * Syncs this account's practice answers with this device, both ways, after sign-in.
  *
@@ -160,8 +191,8 @@ export function countCheckedAnswers(): number {
  *
  * Up: answers given while signed out were only written to the account the next time a
  * question in the same chapter was answered, so a chapter finished before signing in never
- * reached it. Each chapter holding answers the account lacks is written now (merged, so it
- * never drops an answer the account has).
+ * reached it. Now the questions the account lacks are written, chapter by chapter, and
+ * only into the account that owns this device's answers (see OWNER_KEY).
  *
  * Resolves to how many chapters gained answers locally, or null when Firestore could not be
  * read. Subscribers are told once however many chapters changed, and not at all if none did.
@@ -177,6 +208,17 @@ export async function hydrateLocalFromFirestore(uid: string): Promise<number | n
     return null;
   }
 
+  const owner = readOwner();
+  const ownsDevice = owner === null || owner === uid;
+  // Read before the pull below, which writes this account's chapters into storage.
+  const uploads = ownsDevice
+    ? localProgressKeys().flatMap((key) => {
+        const local = loadLocalProgress(key);
+        const missing = local ? missingFrom(local, remoteByKey.get(key) ?? EMPTY_PROGRESS) : EMPTY_PROGRESS;
+        return isEmptyProgress(missing) ? [] : [{ key, missing }];
+      })
+    : [];
+
   let changed = 0;
   for (const [key, remote] of remoteByKey) {
     const local = loadLocalProgress(key) ?? EMPTY_PROGRESS;
@@ -186,11 +228,10 @@ export async function hydrateLocalFromFirestore(uid: string): Promise<number | n
   }
   if (changed > 0) notifyPracticeProgress();
 
-  const uploads = localProgressKeys().flatMap((key) => {
-    const local = loadLocalProgress(key);
-    return local && hasNewAnswers(local, remoteByKey.get(key) ?? EMPTY_PROGRESS) ? [{ key, local }] : [];
-  });
-  await Promise.all(uploads.map(({ key, local }) => saveFirestoreProgress(uid, key, local)));
+  if (ownsDevice) {
+    await Promise.all(uploads.map(({ key, missing }) => saveFirestoreProgress(uid, key, missing)));
+    if (owner === null) claimOwner(uid);
+  }
   return changed;
 }
 

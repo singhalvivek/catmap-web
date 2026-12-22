@@ -57,36 +57,59 @@ function subscribe(onChange: () => void): () => void {
   };
 }
 
+// Page-wide, so every question list on a page agrees: a paper renders one list per section,
+// and a strip in each, or a "Not now" that hid only one of them, would be wrong.
+let dismissedAt: number | null = null;
+let lastCheckedAnchor: string | null = null;
+const promptListeners = new Set<() => void>();
+
+function notifyPrompt() {
+  promptListeners.forEach((listener) => listener());
+}
+
+function subscribePrompt(onChange: () => void): () => void {
+  promptListeners.add(onChange);
+  return () => {
+    promptListeners.delete(onChange);
+  };
+}
+
+function getDismissedAt(): number {
+  if (dismissedAt === null) dismissedAt = readDismissedAt();
+  return dismissedAt;
+}
+
+function dismissStage(stage: number) {
+  try {
+    localStorage.setItem(DISMISSED_KEY, String(stage));
+  } catch {
+    // storage unavailable: hidden for this page only
+  }
+  dismissedAt = stage;
+  notifyPrompt();
+}
+
+/** Records the question just checked, so a long list shows the strip under it and nowhere else. */
+export function markChecked(anchor: string): void {
+  lastCheckedAnchor = anchor;
+  notifyPrompt();
+}
+
+export function useLastCheckedAnchor(): string | null {
+  return useSyncExternalStore(subscribePrompt, () => lastCheckedAnchor, () => null);
+}
+
 export type KeepAnswersPrompt = { stage: number; checkedCount: number; dismiss: () => void } | null;
 
 export function useKeepAnswersPrompt(): KeepAnswersPrompt {
   const checkedCount = useSyncExternalStore(subscribe, getCount, () => 0);
+  const dismissed = useSyncExternalStore(subscribePrompt, getDismissedAt, () => 0);
   // Unknown until Firebase has restored any saved session, so a signed-in user never sees it flash.
   const [signedOut, setSignedOut] = useState(false);
-  const [dismissedAt, setDismissedAt] = useState(0);
 
-  // Storage is read in the auth callback, which runs once Firebase is ready on the client.
-  useEffect(
-    () =>
-      onAuthStateChanged(auth, (user) => {
-        setDismissedAt(readDismissedAt());
-        setSignedOut(user === null);
-      }),
-    []
-  );
+  useEffect(() => onAuthStateChanged(auth, (user) => setSignedOut(user === null)), []);
 
-  const stage = signedOut ? keepAnswersStage(checkedCount, dismissedAt) : null;
+  const stage = signedOut ? keepAnswersStage(checkedCount, dismissed) : null;
   if (stage === null) return null;
-  return {
-    stage,
-    checkedCount,
-    dismiss: () => {
-      try {
-        localStorage.setItem(DISMISSED_KEY, String(stage));
-      } catch {
-        // storage unavailable: hidden for this page only
-      }
-      setDismissedAt(stage);
-    },
-  };
+  return { stage, checkedCount, dismiss: () => dismissStage(stage) };
 }

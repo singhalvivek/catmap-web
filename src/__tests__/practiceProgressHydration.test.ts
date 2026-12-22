@@ -119,12 +119,34 @@ describe("hydrateLocalFromFirestore, upload", () => {
     expect(vi.mocked(setDoc).mock.calls[0][1]).toMatchObject({ answers: { 1: "A", 2: "C" } });
   });
 
-  it("uploads a chapter the account has only when this device holds more of it", async () => {
-    firestore.docs = [remoteDoc("same", { 1: "A" }, { 1: "A" }), remoteDoc("more-here", { 1: "A" })];
+  it("uploads only the questions the account lacks, never one it holds", async () => {
+    firestore.docs = [remoteDoc("same", { 1: "A" }, { 1: "A" }), remoteDoc("more-here", { 1: "D" })];
     local("same", { 1: "A" }, { 1: "A" });
     local("more-here", { 1: "A", 2: "B" });
     await hydrateLocalFromFirestore("u1");
     expect(uploadedPaths()).toEqual(["users/u1/practiceProgress/more-here"]);
+    expect(vi.mocked(setDoc).mock.calls[0][1]).toMatchObject({ answers: { 2: "B" }, correctAnswers: {} });
+    expect(vi.mocked(setDoc).mock.calls[0][1]).not.toMatchObject({ answers: { 1: "A" } });
+  });
+
+  it("gives the device's answers to the first account that signs in, and never copies them into another", async () => {
+    local("dilr-arrangements-8", { 1: "A" });
+    await hydrateLocalFromFirestore("owner");
+    expect(storage.get("sn_practice_owner")).toBe("owner");
+    expect(uploadedPaths()).toEqual(["users/owner/practiceProgress/dilr-arrangements-8"]);
+
+    vi.mocked(setDoc).mockClear();
+    local("quant-a", { 1: "B" });
+    await hydrateLocalFromFirestore("someone-else");
+    expect(setDoc).not.toHaveBeenCalled();
+    expect(storage.get("sn_practice_owner")).toBe("owner");
+  });
+
+  it("still pulls a second account's own answers onto a shared device", async () => {
+    storage.set("sn_practice_owner", "owner");
+    firestore.docs = [remoteDoc("varc-rc-3", { 1: "B" })];
+    expect(await hydrateLocalFromFirestore("someone-else")).toBe(1);
+    expect(loadLocalProgress("varc-rc-3")).toEqual({ answers: { 1: "B" }, correctAnswers: {} });
   });
 
   it("uploads nothing when the account can't be read", async () => {
