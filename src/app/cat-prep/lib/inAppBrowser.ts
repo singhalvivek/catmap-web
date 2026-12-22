@@ -17,20 +17,25 @@ export type DevicePlatform = "android" | "ios" | "other";
  * "403 disallowed_useragent". Chrome Custom Tabs and SFSafariViewController report the
  * browser's own user agent and are allowed, so they come back as null here.
  */
-export function detectInAppBrowser(ua: string): InAppBrowser | null {
+export function detectInAppBrowser(ua: string, maxTouchPoints = 0): InAppBrowser | null {
   if (/Instagram/i.test(ua)) return IN_APP_BROWSER.instagram;
   if (/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)) return IN_APP_BROWSER.facebook;
   if (/LinkedInApp/i.test(ua)) return IN_APP_BROWSER.linkedin;
   const embedded =
     (/Android/i.test(ua) && /; wv\)/.test(ua)) ||
-    (/iPhone|iPad|iPod/i.test(ua) && /AppleWebKit/i.test(ua) && !/Safari\//i.test(ua));
+    (isAppleMobile(ua, maxTouchPoints) && /AppleWebKit/i.test(ua) && !/Safari\//i.test(ua));
   if (!embedded) return null;
   return /Telegram/i.test(ua) ? IN_APP_BROWSER.telegram : IN_APP_BROWSER.webview;
 }
 
-export function devicePlatform(ua: string): DevicePlatform {
+// iPadOS sends a desktop "Macintosh" user agent; only the touch screen tells it from a Mac.
+function isAppleMobile(ua: string, maxTouchPoints: number): boolean {
+  return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && maxTouchPoints > 1);
+}
+
+export function devicePlatform(ua: string, maxTouchPoints = 0): DevicePlatform {
   if (/Android/i.test(ua)) return "android";
-  if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
+  if (isAppleMobile(ua, maxTouchPoints)) return "ios";
   return "other";
 }
 

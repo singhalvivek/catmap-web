@@ -1301,12 +1301,23 @@ textarea.ed-field {
   padding-left: 18px;
   list-style: decimal;
 }
+.nk .sign-in-modal .ed-btn.in-app-btn {
+  width: 100%;
+  margin-top: 8px;
+}
 .sign-in-modal .in-app-link {
   font-size: 12px;
   color: var(--ink-faint);
-  margin: 6px 0 8px;
+  margin: 4px 0 0;
+}
+.sign-in-modal .in-app-link:empty {
+  display: none;
+}
+.sign-in-modal .in-app-link--url {
   overflow-wrap: anywhere;
   user-select: all;
+  -webkit-user-select: all;
+  margin-bottom: 4px;
 }
 
 /* ---- Profile form (first-sign-in prompt and the Profile page) ---- */

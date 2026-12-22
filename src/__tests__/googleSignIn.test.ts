@@ -1,5 +1,5 @@
 // googleSignIn.test — in an app's own browser sign-in stops before Google and opens the prompt; each failure maps to the message a button shows
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const firebase = vi.hoisted(() => ({
   signInWithPopup: vi.fn(),
@@ -30,8 +30,10 @@ const CHROME_DESKTOP =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
 function setUserAgent(userAgent: string) {
-  vi.stubGlobal("navigator", { userAgent });
+  vi.stubGlobal("navigator", { userAgent, maxTouchPoints: 0 });
 }
+
+afterEach(() => vi.unstubAllGlobals());
 
 beforeEach(() => {
   firebase.signInWithPopup.mockReset();

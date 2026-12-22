@@ -70,6 +70,19 @@ describe("detectInAppBrowser", () => {
   });
 });
 
+describe("iPadOS, which sends a Mac user agent", () => {
+  const ipadInApp =
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)";
+
+  it("catches an in-app browser on an iPad by its touch screen, and leaves a Mac alone", () => {
+    expect(detectInAppBrowser(ipadInApp, 5)).toBe("webview");
+    expect(detectInAppBrowser(ipadInApp, 0)).toBeNull();
+    expect(detectInAppBrowser(UA.safariMac, 5)).toBeNull();
+    expect(devicePlatform(ipadInApp, 5)).toBe("ios");
+    expect(devicePlatform(ipadInApp, 0)).toBe("other");
+  });
+});
+
 describe("devicePlatform", () => {
   it("tells Android from iOS from everything else", () => {
     expect(devicePlatform(UA.instagramAndroid)).toBe("android");

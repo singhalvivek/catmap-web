@@ -2,6 +2,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { createPortal } from "react-dom";
 import { useDialog } from "../lib/useDialog";
 import {
   IN_APP_BROWSER,
@@ -30,27 +31,33 @@ const IOS_MENU_STEP: Record<InAppBrowser, string> = {
   [IN_APP_BROWSER.telegram]: "Tap ⋯ or the compass icon, then Open in Safari.",
   [IN_APP_BROWSER.webview]: "Tap ⋯ or the share icon, then Open in browser or Open in Safari.",
 };
+const ANDROID_MENU_STEP = "Tap ⋮ at the top right, then Open in Chrome or Open in browser.";
+
+type CopyState = "idle" | "copied" | "failed";
 
 export default function OpenInBrowserDialog() {
   const browser = useInBrowserPrompt();
   if (!browser) return null;
-  return <Prompt browser={browser} />;
+  // On <body>: the sticky header is its own stacking layer, which would put this dialog
+  // underneath a sign-in modal that is open on the page.
+  return createPortal(<Prompt browser={browser} />, document.body);
 }
 
 function Prompt({ browser }: { browser: InAppBrowser }) {
   const titleId = useId();
   const dialogRef = useDialog(closeInBrowserPrompt);
-  const [copied, setCopied] = useState(false);
+  const [copy, setCopy] = useState<CopyState>("idle");
   const href = window.location.href;
-  const platform = devicePlatform(navigator.userAgent);
+  const platform = devicePlatform(navigator.userAgent, navigator.maxTouchPoints);
+  const menuStep = platform === "ios" ? IOS_MENU_STEP[browser] : ANDROID_MENU_STEP;
 
   async function copyLink() {
     try {
       await navigator.clipboard.writeText(href);
-      setCopied(true);
+      setCopy("copied");
     } catch {
-      // Some in-app browsers refuse the clipboard; the link stays visible to copy by hand.
-      setCopied(false);
+      // Some in-app browsers refuse the clipboard; the link below can be selected by hand.
+      setCopy("failed");
     }
   }
 
@@ -74,18 +81,22 @@ function Prompt({ browser }: { browser: InAppBrowser }) {
         </p>
 
         {platform === "android" && (
-          <a href={chromeIntentUrl(href)} className="ed-btn" data-weight="primary" style={{ width: "100%" }}>
+          <a href={chromeIntentUrl(href)} className="ed-btn in-app-btn" data-weight="primary">
             Open in Chrome
           </a>
         )}
         {platform === "ios" && (
+          <a href={safariUrl(href)} className="ed-btn in-app-btn" data-weight="primary">
+            Open in Safari
+          </a>
+        )}
+        {platform !== "other" && (
           <>
-            <a href={safariUrl(href)} className="ed-btn" data-weight="primary" style={{ width: "100%" }}>
-              Open in Safari
-            </a>
-            <p className="in-app-steps__lead">If Safari doesn&rsquo;t open:</p>
+            <p className="in-app-steps__lead">
+              If {platform === "ios" ? "Safari" : "Chrome"} doesn&rsquo;t open:
+            </p>
             <ol className="in-app-steps">
-              <li>{IOS_MENU_STEP[browser]}</li>
+              <li>{menuStep}</li>
               <li>Tap Sign in again there.</li>
             </ol>
           </>
@@ -94,21 +105,21 @@ function Prompt({ browser }: { browser: InAppBrowser }) {
         <button
           type="button"
           onClick={copyLink}
-          className="ed-btn"
+          className="ed-btn in-app-btn"
           data-weight={platform === "other" ? "primary" : "secondary"}
-          style={{ width: "100%", marginTop: 8 }}
         >
-          {copied ? "Link copied" : "Copy link"}
+          {copy === "copied" ? "Link copied" : "Copy link"}
         </button>
         <p className="in-app-link" aria-live="polite">
-          {copied ? "Paste it into Chrome or Safari." : href}
+          {copy === "copied" && "Paste it into Chrome or Safari."}
+          {copy === "failed" && "Couldn't copy. Press and hold the link below to copy it."}
         </p>
+        <p className="in-app-link in-app-link--url">{href}</p>
         <button
           type="button"
           onClick={closeInBrowserPrompt}
-          className="ed-btn"
+          className="ed-btn in-app-btn"
           data-weight="quiet"
-          style={{ width: "100%", marginTop: 4 }}
         >
           Not now
         </button>

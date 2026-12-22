@@ -21,7 +21,7 @@ export async function signInWithGoogle(location: SignInLocation): Promise<void> 
 
   // Google refuses sign-in inside Instagram's, LinkedIn's or Telegram's own browser with an
   // error page, so offer to open this page in the real browser before Google is reached.
-  const inApp = detectInAppBrowser(navigator.userAgent);
+  const inApp = detectInAppBrowser(navigator.userAgent, navigator.maxTouchPoints);
   if (inApp) {
     trackEvent(ANALYTICS_EVENT.signinFailed, { trigger_location: location, reason: `in_app:${inApp}` });
     openInBrowserPrompt(inApp);
