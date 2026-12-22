@@ -8,7 +8,7 @@ import { auth } from "@/lib/firebase";
 import type { DailyTest, DailyChallengeResult } from "@/app/cat-prep/models/dailyChallenge";
 import { getDailyChallengeResult } from "@/app/cat-prep/lib/dailyChallengeStore";
 import ReviewTestView from "@/app/cat-prep/daily-dose/challenge/components/ReviewTestView";
-import { signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
+import { signInErrorMessage, signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 import SignInGate from "@/app/cat-prep/components/SignInGate";
 import ExamNotice from "@/app/cat-prep/components/ExamNotice";
@@ -52,8 +52,8 @@ export default function DailyChallengeReviewPageClient({ test, date }: Props) {
     setAuthError(null);
     try {
       await signInWithGoogle(SIGN_IN_LOCATION.dailyChallengeReview);
-    } catch {
-      setAuthError("Could not sign in. Please try again.");
+    } catch (err) {
+      setAuthError(signInErrorMessage(err));
     }
   };
 

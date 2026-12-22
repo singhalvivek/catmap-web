@@ -84,6 +84,7 @@ See [README.md](./README.md) for the workflow and [instructions.md](./instructio
 | G005 | 🔄 | [G005-practice-chip-link.md](./G005-practice-chip-link.md) | Practice chapter chips become real links, same defect as G001 |
 | G006 | 🔄 | [G006-pyq-single-reader.md](./G006-pyq-single-reader.md) | One reader per paper — answer inline, no login, no duplicated questions; supersedes G002's two-copy layout |
 | G007 | ✅ | [G007-short-links.md](./G007-short-links.md) | Tagged short links `/ig /tg /wa /li /q` (+ `/<channel>/<key>`), 307 with UTM tags, so social and Quora visits are counted in GA4 |
+| G008 | ✅ | [G008-in-app-browser-prompt.md](./G008-in-app-browser-prompt.md) | Sign in tapped inside Instagram, Telegram, LinkedIn or Facebook's own browser (which Google blocks) opens an "Open in Chrome / Safari" prompt; all sign-in buttons share one error message, silent when the user closed Google's window |
 
 ---
 

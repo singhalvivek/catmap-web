@@ -16,7 +16,7 @@ import ResultView from "./ResultView";
 import { trackEvent } from "@/app/components/analytics";
 import SignInGate from "../../../components/SignInGate";
 import ExamNotice from "../../../components/ExamNotice";
-import { signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
+import { signInErrorMessage, signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 
 type Props = {
@@ -90,8 +90,8 @@ export default function DailyChallengePageClient({ test, date }: Props) {
     setAuthError(null);
     try {
       await signInWithGoogle(SIGN_IN_LOCATION.dailyChallengeGate);
-    } catch {
-      setAuthError("Could not sign in. Please try again.");
+    } catch (err) {
+      setAuthError(signInErrorMessage(err));
     }
   };
 

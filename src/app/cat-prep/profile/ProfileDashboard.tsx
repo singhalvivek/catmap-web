@@ -23,7 +23,7 @@ import type { Node } from "@/app/cat-prep/models/node";
 import type { ProfileActivity } from "@/app/cat-prep/models/profile";
 import type { MockTrendPoint } from "@/app/cat-prep/models/analysis";
 import { getPyqPaper, pyqPaperLabel } from "@/constants/pyqPapers";
-import { signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
+import { signInErrorMessage, signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 import YourDetails from "./YourDetails";
 
@@ -79,9 +79,7 @@ export default function ProfileDashboard({ sections }: { sections: Node[] }) {
 
   const handleSignIn = () => {
     setSignInError(null);
-    signInWithGoogle(SIGN_IN_LOCATION.profile).catch(() =>
-      setSignInError("Could not sign in. Please try again.")
-    );
+    signInWithGoogle(SIGN_IN_LOCATION.profile).catch((err) => setSignInError(signInErrorMessage(err)));
   };
 
   if (status === "loading") {

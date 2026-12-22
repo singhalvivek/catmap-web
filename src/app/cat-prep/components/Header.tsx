@@ -1,4 +1,4 @@
-// Header — sticky nav for the roadmap pages; auth via Firebase Google sign-in, and the first-sign-in profile prompt
+// Header — sticky nav for the roadmap pages; auth via Firebase Google sign-in, the first-sign-in profile prompt and the open-in-browser prompt
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -12,12 +12,13 @@ import Wordmark from "@/app/components/Wordmark";
 import ThemeToggle from "@/app/components/ThemeToggle";
 import SiteMenu from "@/app/components/SiteMenu";
 import SiteLinks from "@/app/components/SiteLinks";
-import { signInWithGoogle, signOutOfGoogle } from "@/app/cat-prep/lib/googleSignIn";
+import { signInErrorMessage, signInWithGoogle, signOutOfGoogle } from "@/app/cat-prep/lib/googleSignIn";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 import { PROFILE_PATH } from "@/constants/routes";
 import { useProfileSetupPrompt } from "@/app/cat-prep/lib/useProfileSetupPrompt";
 import { usePracticeProgressHydration } from "@/app/cat-prep/lib/usePracticeProgressHydration";
 import ProfileSetupModal from "./ProfileSetupModal";
+import OpenInBrowserDialog from "./OpenInBrowserDialog";
 
 export default function Header() {
   const [user, setUser] = useState<User | null>(null);
@@ -49,8 +50,8 @@ export default function Header() {
     setAuthError(null);
     try {
       await signInWithGoogle(SIGN_IN_LOCATION.header);
-    } catch {
-      setAuthError("Could not sign in. Please try again.");
+    } catch (err) {
+      setAuthError(signInErrorMessage(err));
     }
   };
 
@@ -134,6 +135,8 @@ export default function Header() {
       )}
 
       {user && showPrompt && <ProfileSetupModal user={user} onDone={dismissPrompt} />}
+      {/* Every page with a sign-in button has this header, so this one copy serves all of them. */}
+      <OpenInBrowserDialog />
     </header>
   );
 }
