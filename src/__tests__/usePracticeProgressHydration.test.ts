@@ -9,6 +9,7 @@ vi.mock("firebase/auth", () => ({ getAdditionalUserInfo: vi.fn(), signInWithPopu
 vi.mock("firebase/app", () => ({ FirebaseError: class extends Error {} }));
 vi.mock("@/lib/firebase", () => ({ auth: {}, googleProvider: {} }));
 vi.mock("@/app/components/analytics", () => ({ trackEvent: vi.fn() }));
+vi.mock("../app/cat-prep/lib/googleIdentity", () => ({}));
 
 type Hook = typeof import("../app/cat-prep/lib/usePracticeProgressHydration").usePracticeProgressHydration;
 let usePracticeProgressHydration: Hook;
