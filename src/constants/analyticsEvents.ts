@@ -4,6 +4,8 @@ export const ANALYTICS_EVENT = {
   signinCompleted: "signin_completed",
   signinFailed: "signin_failed",
   signedOut: "signed_out",
+  signinPromptShown: "signin_prompt_shown",
+  signinPromptDismissed: "signin_prompt_dismissed",
   practiceAnswerChecked: "practice_answer_checked",
   clientError: "client_error",
 } as const;
@@ -22,6 +24,7 @@ export const SIGN_IN_LOCATION = {
   pyqMockGate: "pyq_mock_gate",
   pyqMockReview: "pyq_mock_review",
   pyqAnalysis: "pyq_analysis",
+  practiceStrip: "practice_strip",
 } as const;
 export type SignInLocation = (typeof SIGN_IN_LOCATION)[keyof typeof SIGN_IN_LOCATION];
 

@@ -6,6 +6,7 @@ import type { RcPassage, RcQuestionSolution, OptionsMap } from "@/app/cat-prep/m
 import { usePracticeProgress } from "@/app/cat-prep/lib/usePracticeProgress";
 import { PracticeOptionButton, type OptionState } from "@/app/cat-prep/components/practice/PracticeOptionButton";
 import SolveLayout from "@/app/cat-prep/components/practice/SolveLayout";
+import KeepAnswersStrip from "@/app/cat-prep/components/practice/KeepAnswersStrip";
 import QuestionSwitch from "@/app/cat-prep/components/practice/QuestionSwitch";
 import { answerState } from "@/app/cat-prep/components/practice/answerState";
 import { PRACTICE_FEATURE } from "@/constants/analyticsEvents";
@@ -169,6 +170,8 @@ export default function RcPlayer({
           ))}
         </section>
       )}
+
+      <KeepAnswersStrip />
     </div>
   );
 

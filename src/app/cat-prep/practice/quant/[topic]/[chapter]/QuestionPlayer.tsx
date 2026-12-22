@@ -7,6 +7,7 @@ import { usePracticeProgress } from "@/app/cat-prep/lib/usePracticeProgress";
 import { PracticeOptionButton, type OptionState } from "@/app/cat-prep/components/practice/PracticeOptionButton";
 import { PracticePalette, type PillState } from "@/app/cat-prep/components/practice/PracticePalette";
 import DifficultyBadge from "@/app/cat-prep/components/practice/DifficultyBadge";
+import KeepAnswersStrip from "@/app/cat-prep/components/practice/KeepAnswersStrip";
 import { answerState } from "@/app/cat-prep/components/practice/answerState";
 import { NO_ANSWER_SENTINEL } from "@/app/cat-prep/lib/practiceProgressStore";
 import type { PracticeFeature } from "@/constants/analyticsEvents";
@@ -272,6 +273,8 @@ export default function QuestionPlayer({
             )}
           </section>
         )}
+
+        <KeepAnswersStrip />
 
         <nav className="np-pager" aria-label="Questions">
           <button
