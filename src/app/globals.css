@@ -1287,6 +1287,27 @@ textarea.ed-field {
   color: var(--ink-soft);
   margin: 0 0 22px;
 }
+/* OpenInBrowserDialog: the iOS fallback steps and the page's URL, for copying by hand */
+.sign-in-modal .in-app-steps__lead {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin: 14px 0 4px;
+}
+.sign-in-modal .in-app-steps {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  margin: 0 0 4px;
+  padding-left: 18px;
+  list-style: decimal;
+}
+.sign-in-modal .in-app-link {
+  font-size: 12px;
+  color: var(--ink-faint);
+  margin: 6px 0 8px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
 
 /* ---- Profile form (first-sign-in prompt and the Profile page) ---- */
 .pform-modal {

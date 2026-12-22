@@ -14,7 +14,7 @@ import DailyDoseCardShell, {
   DailyDoseCardRow,
   DailyDoseCardSkeleton,
 } from "./DailyDoseCardShell";
-import { signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
+import { signInErrorMessage, signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 import LineBullet from "@/app/components/LineBullet";
 import { subjectIdForSection } from "../lib/sectionSubject";
@@ -81,7 +81,7 @@ export default function DailyChallengeCard() {
   const [cardStatus, setCardStatus] = useState<CardStatus>("pending");
   const [result, setResult] = useState<DailyChallengeResult | null>(null);
   const [todaySet, setTodaySet] = useState<TodaySet | null>(null);
-  const [loginError, setLoginError] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
 
   const date = getTodayIST();
   // Client-only: this card sits on a statically prerendered page, so rendering the date
@@ -126,12 +126,12 @@ export default function DailyChallengeCard() {
   }, [date]);
 
   const handleSignIn = async () => {
-    setLoginError(false);
+    setLoginError(null);
     try {
       await signInWithGoogle(SIGN_IN_LOCATION.dailyChallengeCard);
       // onAuthStateChanged will fire and update the card
-    } catch {
-      setLoginError(true);
+    } catch (err) {
+      setLoginError(signInErrorMessage(err));
     }
   };
 
@@ -170,7 +170,7 @@ export default function DailyChallengeCard() {
           title="Timed, then scored with every solution"
           sub={
             loginError ? (
-              <span className="nk-dd-today__error">Could not sign in. Please try again.</span>
+              <span className="nk-dd-today__error">{loginError}</span>
             ) : (
               "Sign in to take it. Your score and streak are saved to your account"
             )

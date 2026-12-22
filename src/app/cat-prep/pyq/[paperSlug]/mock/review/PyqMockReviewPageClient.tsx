@@ -10,7 +10,7 @@ import ReviewTestView from "@/app/cat-prep/daily-dose/challenge/components/Revie
 import Header from "@/app/cat-prep/components/Header";
 import SignInPanel from "@/app/cat-prep/components/SignInPanel";
 import MockNoAttempt from "../../../MockNoAttempt";
-import { signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
+import { signInErrorMessage, signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 
 type Props = {
@@ -53,8 +53,8 @@ export default function PyqMockReviewPageClient({ test, paperSlug, paperLabel }:
     setAuthError(null);
     try {
       await signInWithGoogle(SIGN_IN_LOCATION.pyqMockReview);
-    } catch {
-      setAuthError("Could not sign in. Please try again.");
+    } catch (err) {
+      setAuthError(signInErrorMessage(err));
     }
   };
 

@@ -15,7 +15,7 @@ import ResultView from "@/app/cat-prep/daily-dose/challenge/components/ResultVie
 import ExamNotice from "@/app/cat-prep/components/ExamNotice";
 import { trackEvent } from "@/app/components/analytics";
 import SignInGate from "@/app/cat-prep/components/SignInGate";
-import { signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
+import { signInErrorMessage, signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 
 type Props = {
@@ -84,8 +84,8 @@ export default function PyqMockPageClient({ test, paperSlug, paperLabel }: Props
     setAuthError(null);
     try {
       await signInWithGoogle(SIGN_IN_LOCATION.pyqMockGate);
-    } catch {
-      setAuthError("Could not sign in. Please try again.");
+    } catch (err) {
+      setAuthError(signInErrorMessage(err));
     }
   };
 
