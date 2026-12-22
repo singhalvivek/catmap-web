@@ -127,32 +127,71 @@ function hasNewAnswers(remote: PracticeProgress, local: PracticeProgress): boole
   return missing(remote.answers, local.answers) || missing(remote.correctAnswers, local.correctAnswers);
 }
 
+// Every chapter this device holds answers for, by its storage key.
+function localProgressKeys(): string[] {
+  const keys: string[] = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(PROGRESS_PREFIX)) keys.push(key.slice(PROGRESS_PREFIX.length));
+    }
+  } catch {
+    // storage unavailable — nothing to upload
+  }
+  return keys;
+}
+
+/** How many questions on this device have been checked, across every practice surface. */
+export function countCheckedAnswers(): number {
+  return localProgressKeys().reduce(
+    (total, key) => total + Object.keys(loadLocalProgress(key)?.correctAnswers ?? {}).length,
+    0
+  );
+}
+
 /*
- * Copies this account's saved answers into localStorage. The Continue strip, the practice
- * index and the PYQ summary read only localStorage, so on a device that has never opened a
- * chapter (or whose site data was cleared) they stayed empty after sign-in while Firestore
- * held everything. Local answers win where both exist, so this can never replace work done
- * on this device with an older snapshot, and nothing is deleted.
+ * Syncs this account's practice answers with this device, both ways, after sign-in.
  *
- * Resolves to how many chapters gained answers, or null when Firestore could not be read.
- * Subscribers are told once however many chapters changed, and not at all if none did.
+ * Down: the Continue strip, the practice index and the PYQ summary read only localStorage,
+ * so on a device that has never opened a chapter (or whose site data was cleared) they
+ * stayed empty after sign-in while Firestore held everything. Local answers win where both
+ * exist, so this can never replace work done on this device with an older snapshot, and
+ * nothing is deleted.
+ *
+ * Up: answers given while signed out were only written to the account the next time a
+ * question in the same chapter was answered, so a chapter finished before signing in never
+ * reached it. Each chapter holding answers the account lacks is written now (merged, so it
+ * never drops an answer the account has).
+ *
+ * Resolves to how many chapters gained answers locally, or null when Firestore could not be
+ * read. Subscribers are told once however many chapters changed, and not at all if none did.
  */
 export async function hydrateLocalFromFirestore(uid: string): Promise<number | null> {
+  const remoteByKey = new Map<string, PracticeProgress>();
   try {
     const snapshot = await getDocs(collection(db, "users", uid, "practiceProgress"));
-    let changed = 0;
     snapshot.forEach((d) => {
-      const remote = progressFromDoc(d.data());
-      const local = loadLocalProgress(d.id) ?? EMPTY_PROGRESS;
-      if (!hasNewAnswers(remote, local)) return;
-      writeLocalProgress(d.id, mergeProgress(remote, local));
-      changed += 1;
+      remoteByKey.set(d.id, progressFromDoc(d.data()));
     });
-    if (changed > 0) notifyPracticeProgress();
-    return changed;
   } catch {
     return null;
   }
+
+  let changed = 0;
+  for (const [key, remote] of remoteByKey) {
+    const local = loadLocalProgress(key) ?? EMPTY_PROGRESS;
+    if (!hasNewAnswers(remote, local)) continue;
+    writeLocalProgress(key, mergeProgress(remote, local));
+    changed += 1;
+  }
+  if (changed > 0) notifyPracticeProgress();
+
+  const uploads = localProgressKeys().flatMap((key) => {
+    const local = loadLocalProgress(key);
+    return local && hasNewAnswers(local, remoteByKey.get(key) ?? EMPTY_PROGRESS) ? [{ key, local }] : [];
+  });
+  await Promise.all(uploads.map(({ key, local }) => saveFirestoreProgress(uid, key, local)));
+  return changed;
 }
 
 export async function saveFirestoreProgress(

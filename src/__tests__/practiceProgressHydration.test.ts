@@ -1,4 +1,4 @@
-// practiceProgressHydration.test — pulling an account's saved practice answers into localStorage: fills gaps, never overwrites or deletes, notifies once
+// practiceProgressHydration.test — syncing practice answers after sign-in: the pull fills gaps, never overwrites or deletes and notifies once; the push uploads only what the account lacks
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const firestore = vi.hoisted(() => ({ docs: [] as { id: string; data: () => unknown }[], fail: false }));
@@ -16,6 +16,7 @@ vi.mock("firebase/firestore", () => ({
 }));
 vi.mock("@/lib/firebase", () => ({ db: {} }));
 
+import { doc, setDoc } from "firebase/firestore";
 import {
   EMPTY_PROGRESS,
   PROGRESS_PREFIX,
@@ -38,7 +39,13 @@ beforeEach(() => {
   vi.stubGlobal("localStorage", {
     getItem: (k: string) => storage.get(k) ?? null,
     setItem: (k: string, v: string) => void storage.set(k, v),
+    key: (i: number) => [...storage.keys()][i] ?? null,
+    get length() {
+      return storage.size;
+    },
   });
+  vi.mocked(setDoc).mockClear();
+  vi.mocked(doc).mockImplementation(((_db: unknown, ...path: string[]) => path.join("/")) as unknown as typeof doc);
 });
 
 describe("mergeProgress", () => {
@@ -97,5 +104,39 @@ describe("hydrateLocalFromFirestore", () => {
     expect(await hydrateLocalFromFirestore("u1")).toBe(0);
     expect(loadLocalProgress("empty")).toBeNull();
     expect(EMPTY_PROGRESS).toEqual({ answers: {}, correctAnswers: {} });
+  });
+});
+
+describe("hydrateLocalFromFirestore, upload", () => {
+  const local = (key: string, answers: Record<string, string>, correctAnswers: Record<string, string> = {}) =>
+    storage.set(PROGRESS_PREFIX + key, JSON.stringify({ answers, correctAnswers }));
+  const uploadedPaths = () => vi.mocked(setDoc).mock.calls.map(([ref]) => ref as unknown as string);
+
+  it("uploads chapters answered while signed out that the account doesn't have", async () => {
+    local("dilr-arrangements-8", { 1: "A", 2: "C" }, { 1: "A", 2: "B" });
+    expect(await hydrateLocalFromFirestore("u1")).toBe(0);
+    expect(uploadedPaths()).toEqual(["users/u1/practiceProgress/dilr-arrangements-8"]);
+    expect(vi.mocked(setDoc).mock.calls[0][1]).toMatchObject({ answers: { 1: "A", 2: "C" } });
+  });
+
+  it("uploads a chapter the account has only when this device holds more of it", async () => {
+    firestore.docs = [remoteDoc("same", { 1: "A" }, { 1: "A" }), remoteDoc("more-here", { 1: "A" })];
+    local("same", { 1: "A" }, { 1: "A" });
+    local("more-here", { 1: "A", 2: "B" });
+    await hydrateLocalFromFirestore("u1");
+    expect(uploadedPaths()).toEqual(["users/u1/practiceProgress/more-here"]);
+  });
+
+  it("uploads nothing when the account can't be read", async () => {
+    firestore.fail = true;
+    local("dilr-arrangements-8", { 1: "A" });
+    expect(await hydrateLocalFromFirestore("u1")).toBeNull();
+    expect(setDoc).not.toHaveBeenCalled();
+  });
+
+  it("ignores other localStorage keys", async () => {
+    storage.set("sn_theme", "dark");
+    await hydrateLocalFromFirestore("u1");
+    expect(setDoc).not.toHaveBeenCalled();
   });
 });

@@ -841,3 +841,35 @@
     min-width: 9rem;
   }
 }
+
+/* KeepAnswersStrip: the one sign-in ask in practice, inline after the answer */
+.nk .keep-strip {
+  margin: 24px 0;
+  padding: 16px 18px;
+  border: 1px solid var(--rule-firm);
+  border-left: 3px solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper-sunk);
+}
+.nk .keep-strip__title {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.nk .keep-strip__body {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+.nk .keep-strip__error {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--wrong-text);
+}
+.nk .keep-strip__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

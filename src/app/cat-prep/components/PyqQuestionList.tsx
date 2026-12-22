@@ -1,12 +1,14 @@
 // PyqQuestionList — past-paper questions on one ruled column under their passages, each answerable with its solution
 "use client";
 
+import { Fragment, useState } from "react";
 import type { PyqSolvedQuestion } from "@/app/cat-prep/models/pyq";
 import { interleaveImages } from "@/lib/interleaveImages";
 import { buildComprehensionGroups, letterFromIndex } from "@/lib/pyqPresentation";
 import type { usePracticeProgress } from "@/app/cat-prep/lib/usePracticeProgress";
 import { PracticeOptionButton, type OptionState } from "@/app/cat-prep/components/practice/PracticeOptionButton";
 import TITAInput from "@/app/cat-prep/daily-dose/challenge/components/TITAInput";
+import KeepAnswersStrip from "@/app/cat-prep/components/practice/KeepAnswersStrip";
 import { NO_ANSWER_SENTINEL, answersMatch } from "../lib/practiceProgressStore";
 
 export type PyqProgress = ReturnType<typeof usePracticeProgress>;
@@ -181,6 +183,9 @@ export default function PyqQuestionList({
   anchorPrefix?: string;
 }) {
   const { answers, correctAnswers, setAnswer, setCorrectAnswer } = progress;
+  // The sign-in strip goes under the question just checked, where the reader is looking;
+  // in a 66-question paper anywhere else it would be off screen.
+  const [lastChecked, setLastChecked] = useState<number | null>(null);
 
   return (
     <div className="nk-pq-list">
@@ -202,15 +207,20 @@ export default function PyqQuestionList({
           )}
 
           {group.questions.map((question) => (
-            <QuestionBlock
-              key={question.id}
-              question={question}
-              anchorId={`${anchorPrefix}-${question.section.toLowerCase()}-${question.questionNumber}`}
-              given={answers[question.questionNumber]}
-              correctKey={correctAnswers[question.questionNumber]}
-              onAnswer={(value) => setAnswer(question.questionNumber, value)}
-              onCheck={() => setCorrectAnswer(question.questionNumber, resolveCorrectKey(question))}
-            />
+            <Fragment key={question.id}>
+              <QuestionBlock
+                question={question}
+                anchorId={`${anchorPrefix}-${question.section.toLowerCase()}-${question.questionNumber}`}
+                given={answers[question.questionNumber]}
+                correctKey={correctAnswers[question.questionNumber]}
+                onAnswer={(value) => setAnswer(question.questionNumber, value)}
+                onCheck={() => {
+                  setCorrectAnswer(question.questionNumber, resolveCorrectKey(question));
+                  setLastChecked(question.questionNumber);
+                }}
+              />
+              {lastChecked === question.questionNumber && <KeepAnswersStrip />}
+            </Fragment>
           ))}
         </div>
       ))}
