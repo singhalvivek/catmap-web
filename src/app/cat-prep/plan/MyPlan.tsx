@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import Header from "@/app/cat-prep/components/Header";
@@ -16,7 +17,9 @@ import SignInPanel from "@/app/cat-prep/components/SignInPanel";
 import { signInErrorMessage, signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
 import { trackEvent } from "@/app/components/analytics";
 import { ANALYTICS_EVENT, SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
-import { STRATEGY_LABEL } from "@/constants/plan";
+import { PICKER_PARAM, PICKER_VALUE, STRATEGY_LABEL } from "@/constants/plan";
+import { MY_PLAN_PATH } from "@/constants/routes";
+import { isEnough } from "@/lib/coverage";
 import { getLearnerTopic } from "@/constants/learnerTopics";
 import { getPyqPaper, pyqPaperLabel } from "@/constants/pyqPapers";
 import { parsePracticeSetKey, practiceSetHref } from "@/lib/learnerTopicMap";
@@ -33,9 +36,30 @@ import ProgressChart from "./ProgressChart";
 import GoalSummary from "./GoalSummary";
 import TopicGroups from "./TopicGroups";
 import EditPanel from "./EditPanel";
+import TopicPicker from "./picker/TopicPicker";
 
 type Status = "loading" | "unauthenticated" | "error" | "ready";
 type Editing = "target" | "strategy" | null;
+
+// localStorage: own chapters the student accepted although short of the goal, as "goal|sorted picks"; the line returns only
+// when the goal or the picks change.
+const SHORT_OK_KEY = "sn_plan_short_ok";
+
+function readShortOk(): string | null {
+  try {
+    return localStorage.getItem(SHORT_OK_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeShortOk(value: string): void {
+  try {
+    localStorage.setItem(SHORT_OK_KEY, value);
+  } catch {
+    // storage unavailable — the line shows again next visit
+  }
+}
 
 // localStorage: the target this student chose to keep although their tests were above it, so the offer to aim
 // higher is not repeated on every visit. A new target, or new tests above a new target, can ask again.
@@ -90,6 +114,10 @@ export default function MyPlan() {
   const [user, setUser] = useState<User | null>(null);
   const [plan, setPlan] = useState<MyPlanResponse | null>(null);
   const [editing, setEditing] = useState<Editing>(null);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const pickerOpen = searchParams.get(PICKER_PARAM) === PICKER_VALUE;
+  const [shortOk, setShortOk] = useState<string | null>(null);
   const [applyFailed, setApplyFailed] = useState(false);
   const [keptTarget, setKeptTarget] = useState<number | null>(null);
   const [signInError, setSignInError] = useState<string | null>(null);
@@ -98,6 +126,7 @@ export default function MyPlan() {
     try {
       const next = await fetchMyPlan(u);
       setKeptTarget(readKeptTarget(u.uid));
+      setShortOk(readShortOk());
       setPlan(next);
       setStatus("ready");
       trackEvent(ANALYTICS_EVENT.planViewed, { has_plan: next.settings !== null, confidence: next.goal?.confidence ?? "none" });
@@ -258,6 +287,28 @@ export default function MyPlan() {
     );
   }
 
+  const openPicker = () => {
+    setEditing(null);
+    router.push(`${MY_PLAN_PATH}?${PICKER_PARAM}=${PICKER_VALUE}`);
+  };
+  const closePicker = () => router.replace(MY_PLAN_PATH);
+
+  // The chapter picker: a full screen of its own, once the starting tests are in.
+  if (pickerOpen && goal) {
+    return page(
+      <TopicPicker
+        user={user}
+        goal={goal}
+        settings={settings}
+        onSaved={() => {
+          closePicker();
+          reload();
+        }}
+        onClose={closePicker}
+      />
+    );
+  }
+
   const keep = () => {
     writeKeptTarget(user.uid, settings.targetPercentile);
     setKeptTarget(settings.targetPercentile);
@@ -283,7 +334,7 @@ export default function MyPlan() {
         {!higherOffer && (
           <section className="pf-sec" aria-labelledby="pl-strategy">
             <h2 id="pl-strategy" className="pf-sec__title">How do you want to prepare?</h2>
-            <StrategyChoice user={user} goal={goal} current={null} onSaved={reload} />
+            <StrategyChoice user={user} goal={goal} current={null} onSaved={reload} onPickOwn={openPicker} />
           </section>
         )}
         {targetPanel}
@@ -297,11 +348,36 @@ export default function MyPlan() {
   const trackLine = goal && progress ? trackStatus(goal.currentMarks, progress.expectedNow) : null;
   const meta = [goal ? `You're around ${goal.nowPercentile} percentile` : null, trackLine].filter(Boolean).join(" · ");
   const hasChart = (progress?.history.length ?? 0) >= CHART_MIN_POINTS;
+  // Own chapters short of the goal: one line, until the student accepts it for this goal and these chapters.
+  const shortKey = `${settings.targetPercentile}|${[...(settings.pickedTopics ?? [])].sort().join(",")}`;
+  const ownShort =
+    goal && settings.strategy === "custom" && !goal.coverage.need.ceiling && !isEnough(goal.coverage.count, goal.coverage.need) && shortOk !== shortKey;
 
   return page(
     <>
       {higherOffer}
       {applyError}
+      {!higherOffer && ownShort && goal && (
+        <div className="pl-fit pl-short" role="status">
+          <p>
+            Your chapters cover {goal.coverage.count.total} of the {goal.coverage.need.need} questions a paper {settings.targetPercentile} percentile
+            needs.
+          </p>
+          <div className="pl-fit__options">
+            <button type="button" className="ed-btn" data-weight="secondary" onClick={openPicker}>Change chapters</button>
+            <button
+              type="button"
+              className="pf-link pl-linkbtn"
+              onClick={() => {
+                writeShortOk(shortKey);
+                setShortOk(shortKey);
+              }}
+            >
+              OK, keep them
+            </button>
+          </div>
+        </div>
+      )}
 
       <section className="pf-sec" aria-labelledby="pl-next">
         <h2 id="pl-next" className="pf-sec__title">
@@ -332,7 +408,7 @@ export default function MyPlan() {
           <h2 id="pl-topics" className="pf-sec__title">
             Focus topics <span className="pf-hint">what to work on now, best value first</span>
           </h2>
-          <TopicGroups topics={goal.topics} />
+          <TopicGroups topics={goal.topics} own={settings.strategy === "custom"} onChangeChapters={openPicker} />
         </section>
       )}
 
@@ -361,7 +437,7 @@ export default function MyPlan() {
       {targetPanel}
       {editing === "strategy" && goal && (
         <EditPanel title="How do you want to prepare?" onClose={() => setEditing(null)}>
-          <StrategyChoice user={user} goal={goal} current={settings.strategy} onSaved={reload} onCancel={() => setEditing(null)} />
+          <StrategyChoice user={user} goal={goal} current={settings.strategy} onSaved={reload} onCancel={() => setEditing(null)} onPickOwn={openPicker} />
         </EditPanel>
       )}
     </>,

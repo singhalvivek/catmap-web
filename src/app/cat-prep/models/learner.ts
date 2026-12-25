@@ -1,5 +1,6 @@
 // learner — types for the personal plan: the answer log, the learner model, plan settings, the goal and today's plan
 import type { PyqSection } from "./pyq";
+import type { CoverageBasis, CoverageCount, CoverageNeed } from "@/lib/coverage";
 
 export type AnswerSource = "practice" | "pyq_mock" | "pyq_section" | "daily";
 
@@ -63,13 +64,17 @@ export type LearnerState = {
   totalAnswered: number;
 };
 
-export const PLAN_STRATEGIES = ["selective", "everything"] as const;
+export const PLAN_STRATEGIES = ["selective", "everything", "custom"] as const;
 export type PlanStrategy = (typeof PLAN_STRATEGIES)[number];
+/** The approaches the plan picks chapters for; "custom" is the student's own pick. */
+export const PRESET_STRATEGIES = ["selective", "everything"] as const;
 
 /** Asked one step at a time: the target first; the strategy once the starting sectionals show where the student stands. */
 export type PlanSettings = {
   targetPercentile: number;
   strategy: PlanStrategy | null;
+  /** The chapters the student ticked for "custom" (only real ticks: no prerequisites, strong or daily topics); kept when switching back to a preset. */
+  pickedTopics: string[] | null;
 };
 
 /** One timed result in a section: a starting sectional, or that section of a full mock. */
@@ -115,6 +120,16 @@ export type PlanTime = {
 
 export type PlanConfidence = "rough" | "good" | "sharp";
 
+/** How much of the paper the plan's chapters cover, for the chapter picker's meter and the plan's own line. */
+export type GoalCoverage = {
+  basis: CoverageBasis;
+  need: CoverageNeed;
+  /** Questions a paper the plan's current chapters cover (with strong and daily topics). */
+  count: CoverageCount;
+  /** The "best chapters" list: what the picker starts from and "Back to suggested" returns to. */
+  suggested: string[];
+};
+
 export type GoalPlan = {
   targetPercentile: number;
   strategy: PlanStrategy;
@@ -135,6 +150,7 @@ export type GoalPlan = {
   aboveTarget: { percentile: number; suggestions: number[] } | null;
   sections: SectionGoal[];
   topics: TopicPlan[];
+  coverage: GoalCoverage;
   time: PlanTime;
   /** Both strategies' time, so the choice can be made with numbers. */
   strategyTimes: Record<PlanStrategy, PlanTime>;

@@ -6,10 +6,10 @@ import type { TopicDecision, TopicPlan } from "@/app/cat-prep/models/learner";
 import { DECISION_LABEL, LEVEL_LABEL } from "@/constants/plan";
 import { startPlanTrail } from "@/app/cat-prep/lib/planTrail";
 
-const FOLDED: { decision: TopicDecision; hint: string }[] = [
-  { decision: "bonus", hint: "worth adding once your Focus topics are going well" },
-  { decision: "skip", hint: "not now: they cost more hours per mark" },
-  { decision: "done", hint: "already reliable" },
+const FOLDED: { decision: TopicDecision; hint: string; ownHint: string }[] = [
+  { decision: "bonus", hint: "worth adding once your Focus topics are going well", ownHint: "worth adding once your chapters are going well" },
+  { decision: "skip", hint: "not now: they cost more hours per mark", ownHint: "not in your chapters: add any of them any time" },
+  { decision: "done", hint: "already reliable", ownHint: "already reliable" },
 ];
 
 function TopicRow({ topic, actionable }: { topic: TopicPlan; actionable: boolean }) {
@@ -38,11 +38,17 @@ function TopicRow({ topic, actionable }: { topic: TopicPlan; actionable: boolean
   );
 }
 
-export default function TopicGroups({ topics }: { topics: TopicPlan[] }) {
+export default function TopicGroups({ topics, own, onChangeChapters }: { topics: TopicPlan[]; own: boolean; onChangeChapters: () => void }) {
   const byGain = (a: TopicPlan, b: TopicPlan) => b.gain - a.gain;
   const focus = topics.filter((t) => t.decision === "must").sort(byGain);
   return (
     <>
+      <p className="pl-topics__change">
+        <button type="button" className="pf-link pl-linkbtn" onClick={onChangeChapters}>
+          {own ? "Change your chapters" : "Pick your own chapters"}
+        </button>
+        <span className="pf-hint"> · see how many questions a paper each one brings</span>
+      </p>
       {focus.length > 0 ? (
         <ul className="pl-topics__list">
           {focus.map((t) => (
@@ -52,13 +58,13 @@ export default function TopicGroups({ topics }: { topics: TopicPlan[] }) {
       ) : (
         <p className="pf-note">No Focus topics: your tests already reach your target.</p>
       )}
-      {FOLDED.map(({ decision, hint }) => {
+      {FOLDED.map(({ decision, hint, ownHint }) => {
         const group = topics.filter((t) => t.decision === decision).sort(byGain);
         if (group.length === 0) return null;
         return (
           <details key={decision} className="pl-fold">
             <summary>
-              {DECISION_LABEL[decision]} ({group.length}) <span className="pf-hint">{hint}</span>
+              {DECISION_LABEL[decision]} ({group.length}) <span className="pf-hint">{own ? ownHint : hint}</span>
             </summary>
             <ul className="pl-topics__list">
               {group.map((t) => (

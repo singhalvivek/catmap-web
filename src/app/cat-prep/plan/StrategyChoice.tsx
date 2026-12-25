@@ -1,9 +1,9 @@
-// StrategyChoice — the plan's third step: with the sectional results in, choose between the two ways to prepare, each with the daily time it needs
+// StrategyChoice — choose how to prepare: the plan's best chapters or everything, each priced in hours, or the student's own chapters in the picker
 "use client";
 
 import { useState } from "react";
 import type { User } from "firebase/auth";
-import { PLAN_STRATEGIES, type GoalPlan, type PlanStrategy } from "@/app/cat-prep/models/learner";
+import { PRESET_STRATEGIES, type GoalPlan, type PlanStrategy } from "@/app/cat-prep/models/learner";
 import { STRATEGY_LABEL, STUDY_SHARE } from "@/constants/plan";
 import { saveMyPlan } from "@/app/cat-prep/lib/meApi";
 import { trackEvent } from "@/app/components/analytics";
@@ -17,12 +17,15 @@ export default function StrategyChoice({
   current,
   onSaved,
   onCancel,
+  onPickOwn,
 }: {
   user: User;
   goal: GoalPlan;
   current: PlanStrategy | null;
   onSaved: () => void;
   onCancel?: () => void;
+  /** Opens the chapter picker for "My own chapters". */
+  onPickOwn: () => void;
 }) {
   const [saving, setSaving] = useState<PlanStrategy | null>(null);
   const [failed, setFailed] = useState(false);
@@ -43,7 +46,7 @@ export default function StrategyChoice({
   return (
     <>
       <ul className="pl-choice">
-        {PLAN_STRATEGIES.map((s) => {
+        {PRESET_STRATEGIES.map((s) => {
           const t = goal.strategyTimes[s];
           return (
             <li key={s} className="pl-choice__item" data-current={s === current || undefined}>
@@ -59,6 +62,19 @@ export default function StrategyChoice({
             </li>
           );
         })}
+        <li className="pl-choice__item pl-choice__item--own" data-current={current === "custom" || undefined}>
+          <p className="pl-today__title">{STRATEGY_LABEL.custom.title}</p>
+          <p className="pl-today__why">{STRATEGY_LABEL.custom.detail}</p>
+          {current === "custom" && (
+            <p className="pl-choice__time">
+              About {Math.round(goal.strategyTimes.custom.hoursNeeded)} hours of topic work: roughly{" "}
+              {perWeek(goal.strategyTimes.custom.hoursNeeded, goal.daysLeft)} a week until CAT.
+            </p>
+          )}
+          <button type="button" className="ed-btn" data-weight="secondary" disabled={saving !== null} onClick={onPickOwn}>
+            {current === "custom" ? "Change my chapters" : "Pick my chapters"}
+          </button>
+        </li>
       </ul>
       {failed && (
         <p className="pform-error" role="alert">

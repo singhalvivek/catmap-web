@@ -1,12 +1,20 @@
 // planSettingsInput — pure validation of the personal plan's settings, asked one step at a time, and the exam date
 import { PLAN_STRATEGIES, type PlanSettings, type PlanStrategy } from "@/app/cat-prep/models/learner";
 import { TARGET_PERCENTILE_MAX, TARGET_PERCENTILE_MIN } from "@/constants/plan";
+import { LEARNER_TOPICS, getLearnerTopic } from "@/constants/learnerTopics";
 import { daysBetween } from "./dateIST";
 
 export type PlanSettingsErrors = Partial<Record<keyof PlanSettings, string>>;
 
-/** A change to the settings: the target, the strategy, or both. */
-export type PlanSettingsPatch = Partial<{ targetPercentile: number; strategy: PlanStrategy }>;
+/** A change to the settings: the target, the strategy, the student's own chapters (which imply "custom"), or several. */
+export type PlanSettingsPatch = Partial<{ targetPercentile: number; strategy: PlanStrategy; pickedTopics: string[] }>;
+
+/** Known chapter keys only, each once; null when the list is not a list of known keys. Daily topics are always in, so not stored. */
+export function cleanPickedTopics(raw: unknown): string[] | null {
+  if (!Array.isArray(raw) || raw.length > LEARNER_TOPICS.length) return null;
+  if (!raw.every((k) => typeof k === "string" && getLearnerTopic(k))) return null;
+  return [...new Set(raw as string[])].filter((k) => !getLearnerTopic(k)?.daily);
+}
 
 /**
  * CAT has been held on the last Sunday of November for years (2025: 30 Nov, 2026: 29 Nov), so the plan
@@ -48,6 +56,15 @@ export function parsePlanSettingsPatch(body: unknown): { ok: true; patch: PlanSe
   if ("strategy" in b) {
     if (isStrategy(b.strategy)) patch.strategy = b.strategy;
     else errors.strategy = "Choose how you want to prepare.";
+  }
+  if ("pickedTopics" in b) {
+    const picked = cleanPickedTopics(b.pickedTopics);
+    if (!picked) errors.pickedTopics = "Choose chapters from the list.";
+    else if (picked.length === 0) errors.pickedTopics = "Pick at least one chapter.";
+    else {
+      patch.pickedTopics = picked;
+      patch.strategy = "custom";
+    }
   }
 
   if (Object.keys(errors).length > 0) return { ok: false, errors };

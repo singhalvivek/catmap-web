@@ -10,7 +10,7 @@ import { fetchDilrSetNumbersByChapter } from "./practiceQueries";
 import { adoptLegacyTarget, getProfileDoc, saveTargetPercentile } from "./userProfileQueries";
 import type { VerifiedUser } from "./verifyIdToken";
 import { dateIST, daysBetween } from "./dateIST";
-import { examDateFor, type PlanSettingsPatch } from "./planSettingsInput";
+import { cleanPickedTopics, examDateFor, type PlanSettingsPatch } from "./planSettingsInput";
 import { mockPageHref } from "./mockScope";
 import { pathMarksOn } from "./progressPath";
 import { PYQ_PAPERS, getPyqPaper, pyqPaperLabel } from "@/constants/pyqPapers";
@@ -41,7 +41,15 @@ const PLANS_COLLECTION = "study_plans";
 const DAY_SECONDS = 86400;
 
 /** The plan's own record: when it began and the approach chosen. The goal lives on the profile (older plans kept it here). */
-type PlanDoc = { uid: string; strategy: PlanSettings["strategy"]; targetPercentile?: number; createdAt: Date; updatedAt: Date };
+type PlanDoc = {
+  uid: string;
+  strategy: PlanSettings["strategy"];
+  /** Exactly what the student ticked for "custom"; kept when they switch back to a preset. */
+  pickedTopics?: string[];
+  targetPercentile?: number;
+  createdAt: Date;
+  updatedAt: Date;
+};
 
 let plansIndexReady: Promise<void> | null = null;
 
@@ -75,9 +83,12 @@ async function fetchPlan(uid: string): Promise<{ settings: PlanSettings; started
   if (profile && profile.targetPercentile === undefined) {
     await adoptLegacyTarget(uid, targetPercentile).catch((err) => console.error("[planQueries] goal not copied to profile", err));
   }
-  // A plan saved before the strategy became a choice after the sectionals may hold a value that no longer exists.
-  const strategy = doc && (PLAN_STRATEGIES as readonly unknown[]).includes(doc.strategy) ? doc.strategy : null;
-  return { settings: { targetPercentile, strategy }, startedAt: doc?.createdAt ?? new Date() };
+  const pickedTopics = cleanPickedTopics(doc?.pickedTopics ?? []) ?? [];
+  // A plan saved before the strategy became a choice after the sectionals may hold a value that no longer exists; own
+  // chapters with none left (a chapter renamed away) fall back to the suggested ones.
+  const stored = doc && (PLAN_STRATEGIES as readonly unknown[]).includes(doc.strategy) ? doc.strategy : null;
+  const strategy = stored === "custom" && pickedTopics.length === 0 ? "selective" : stored;
+  return { settings: { targetPercentile, strategy, pickedTopics: pickedTopics.length > 0 ? pickedTopics : null }, startedAt: doc?.createdAt ?? new Date() };
 }
 
 /**
@@ -87,15 +98,18 @@ async function fetchPlan(uid: string): Promise<{ settings: PlanSettings; started
 export async function savePlanSettings(user: VerifiedUser, patch: PlanSettingsPatch): Promise<boolean> {
   const now = new Date();
   const collection = await plans();
+  const existing = await fetchPlan(user.uid);
   if (patch.targetPercentile !== undefined) {
     await saveTargetPercentile(user, patch.targetPercentile);
-  } else if (!(await fetchPlan(user.uid))) {
+  } else if (!existing) {
     return false;
   }
+  // "My own chapters" needs chapters: picked now, or kept from before.
+  if (patch.strategy === "custom" && !patch.pickedTopics && !existing?.settings.pickedTopics) return false;
   await collection.updateOne(
     { uid: user.uid },
     {
-      $set: { updatedAt: now, ...(patch.strategy ? { strategy: patch.strategy } : {}) },
+      $set: { updatedAt: now, ...(patch.strategy ? { strategy: patch.strategy } : {}), ...(patch.pickedTopics ? { pickedTopics: patch.pickedTopics } : {}) },
       $setOnInsert: { uid: user.uid, createdAt: now, ...(patch.strategy ? {} : { strategy: null }) },
     },
     { upsert: true }
@@ -335,6 +349,7 @@ export async function getMyPlan(uid: string, now: Date = new Date(), opts: { lig
   const goal = buildGoalPlan({
     targetPercentile: settings.targetPercentile,
     strategy: settings.strategy ?? "selective",
+    pickedTopics: settings.pickedTopics,
     examDate: exam,
     learner,
     weights,

@@ -18,27 +18,29 @@ export type LearnerTopic = {
   prerequisites?: string[];
   /** Read daily whatever the strategy: reading only improves with daily practice. */
   daily?: boolean;
+  /** A chapter others build on: in the suggested chapters by default (the student can untick it). */
+  foundation?: boolean;
 };
 
 export const LEARNER_TOPICS: LearnerTopic[] = [
-  { key: "percentages", name: "Percentages", section: "QA", group: "Arithmetic", baseHours: 6 },
+  { key: "percentages", name: "Percentages", section: "QA", group: "Arithmetic", baseHours: 6, foundation: true },
   { key: "profit-and-loss", name: "Profit & Loss", section: "QA", group: "Arithmetic", baseHours: 6, prerequisites: ["percentages"] },
   { key: "interest", name: "Simple & Compound Interest", section: "QA", group: "Arithmetic", baseHours: 4, prerequisites: ["percentages"] },
-  { key: "averages", name: "Averages", section: "QA", group: "Arithmetic", baseHours: 4 },
-  { key: "ratio-and-proportion", name: "Ratio & Proportion", section: "QA", group: "Arithmetic", baseHours: 6 },
+  { key: "averages", name: "Averages", section: "QA", group: "Arithmetic", baseHours: 4, foundation: true },
+  { key: "ratio-and-proportion", name: "Ratio & Proportion", section: "QA", group: "Arithmetic", baseHours: 6, foundation: true },
   { key: "mixtures-and-alligations", name: "Mixtures & Alligations", section: "QA", group: "Arithmetic", baseHours: 5, prerequisites: ["ratio-and-proportion", "averages"] },
   { key: "time-and-work", name: "Time & Work", section: "QA", group: "Arithmetic", baseHours: 6, prerequisites: ["ratio-and-proportion"] },
   { key: "time-speed-distance", name: "Time, Speed & Distance", section: "QA", group: "Arithmetic", baseHours: 10, prerequisites: ["ratio-and-proportion"] },
   { key: "arithmetic-other", name: "Other Arithmetic", section: "QA", group: "Arithmetic", baseHours: 6 },
 
-  { key: "linear-equations", name: "Linear Equations", section: "QA", group: "Algebra", baseHours: 5 },
+  { key: "linear-equations", name: "Linear Equations", section: "QA", group: "Algebra", baseHours: 5, foundation: true },
   { key: "quadratic-equations", name: "Quadratic Equations", section: "QA", group: "Algebra", baseHours: 7, prerequisites: ["linear-equations"] },
   { key: "functions-and-graphs", name: "Functions, Graphs & Statistics", section: "QA", group: "Algebra", baseHours: 10 },
   { key: "logarithms", name: "Logarithms, Surds & Indices", section: "QA", group: "Algebra", baseHours: 6 },
   { key: "progressions", name: "Progressions & Series", section: "QA", group: "Algebra", baseHours: 7 },
   { key: "algebra-other", name: "Inequalities & other Algebra", section: "QA", group: "Algebra", baseHours: 8, prerequisites: ["linear-equations"] },
 
-  { key: "plane-geometry", name: "Plane Geometry", section: "QA", group: "Geometry", baseHours: 14 },
+  { key: "plane-geometry", name: "Plane Geometry", section: "QA", group: "Geometry", baseHours: 14, foundation: true },
   { key: "coordinate-geometry", name: "Coordinate Geometry", section: "QA", group: "Geometry", baseHours: 6, prerequisites: ["plane-geometry"] },
   { key: "mensuration", name: "Mensuration", section: "QA", group: "Geometry", baseHours: 6, prerequisites: ["plane-geometry"] },
 

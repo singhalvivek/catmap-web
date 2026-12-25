@@ -38,7 +38,8 @@ export async function PUT(request: NextRequest) {
 
   try {
     if (!(await savePlanSettings(auth.user, parsed.patch))) {
-      return NextResponse.json({ errors: { targetPercentile: "Set your target percentile first." } }, { status: 400 });
+      const errors = parsed.patch.strategy === "custom" ? { pickedTopics: "Pick your chapters first." } : { targetPercentile: "Set your target percentile first." };
+      return NextResponse.json({ errors }, { status: 400 });
     }
     return NextResponse.json({ ok: true });
   } catch (err) {

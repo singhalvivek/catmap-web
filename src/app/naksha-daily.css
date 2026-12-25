@@ -1432,3 +1432,230 @@
   max-width: 360px;
   margin: 0 0 24px;
 }
+
+/* Chapter picker: a full screen inside the plan page. */
+.pk {
+  padding-bottom: 220px;
+}
+.pk__back {
+  margin-bottom: 16px;
+}
+.pk__title {
+  margin-top: 8px;
+}
+.pk__lede {
+  max-width: 60ch;
+  margin: 0 0 8px;
+}
+.pk__presets {
+  margin: 0 0 20px;
+  font-size: 14px;
+}
+.pk-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+  border-bottom: 2px solid var(--ink);
+}
+.pk-tab {
+  flex: 1;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 8px 8px 0 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.pk-tab[data-active] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.pk-tab__n {
+  font-family: var(--nk-mono);
+  font-size: 13px;
+  font-weight: 400;
+}
+.pk-tab__warn {
+  margin-left: 4px;
+  color: var(--wrong-text);
+}
+.pk-tab[data-active] .pk-tab__warn {
+  color: var(--paper);
+}
+.pk-section-line {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.pk-group {
+  margin-top: 16px;
+}
+.pk-group__title {
+  margin: 0 0 4px;
+  font-family: var(--nk-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.pk-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+.pk-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 52px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.pk-row input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.pk-row__label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+}
+.pk-row[data-locked] .pk-row__label {
+  cursor: default;
+}
+.pk-row__name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.pk-row__detail {
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+.pk-row__q {
+  font-family: var(--nk-mono);
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.pk-row:not([data-checked]) .pk-row__q {
+  color: var(--ink-faint);
+}
+.pk-how {
+  margin-top: 24px;
+}
+
+/* The meter: sticky at the bottom while picking. */
+.pk-meter {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 120;
+  padding: 12px max(16px, calc((100vw - 1040px) / 2 + 32px)) calc(12px + env(safe-area-inset-bottom));
+  border-top: 2px solid var(--ink);
+  background: var(--paper);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.12);
+}
+.pk-meter__bar {
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--rule);
+}
+.pk-meter__fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--caution-text);
+}
+.pk-meter__fill[data-enough] {
+  background: var(--correct-text);
+}
+.pk-meter__tick {
+  position: absolute;
+  top: -4px;
+  width: 2px;
+  height: 16px;
+  background: var(--ink);
+}
+.pk-meter__count {
+  margin: 8px 0 0;
+  font-size: 15px;
+  color: var(--ink);
+}
+.pk-meter__count strong {
+  font-family: var(--nk-mono);
+}
+.pk-meter__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 4px;
+}
+.pk-meter__msg {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.pk-chip {
+  padding: 4px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pk-meter__save {
+  width: 100%;
+  margin-top: 10px;
+}
+@media (min-width: 768px) {
+  .pk-meter__save {
+    width: auto;
+  }
+}
+
+/* Saving below the goal's need: a sheet over the meter. */
+.pk-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 130;
+  padding: 20px max(16px, calc((100vw - 1040px) / 2 + 32px)) calc(20px + env(safe-area-inset-bottom));
+  border-top: 2px solid var(--ink);
+  background: var(--paper);
+  box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.2);
+}
+.pk-sheet__text {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.pk-sheet__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.pl-topics__change {
+  margin: -8px 0 12px;
+  font-size: 14px;
+}
+.pl-fit.pl-short {
+  margin: 0 0 32px;
+}

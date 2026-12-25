@@ -15,7 +15,8 @@ const topic = (key: string, section: TopicPlan["section"], decision: TopicPlan["
 const goal = (topics: TopicPlan[], phase: GoalPlan["phase"] = "build"): GoalPlan => ({
   targetPercentile: 95, strategy: "selective", examDate: "2027-11-28", targetMarks: 70, maxMarks: 204, currentMarks: 50,
   currentSource: "tests", latestMarks: 55, nowPercentile: 88, latestPercentile: 90, fewestTests: 1, aboveTarget: null, sections: [], topics,
-  time: TIME, strategyTimes: { selective: TIME, everything: TIME }, daysLeft: 300, phase, confidence: "good", estimated: true,
+  coverage: { basis: { perQuestion: 1.75, sectionPerQuestion: { VARC: 1.7, DILR: 1.8, QA: 1.75 }, available: 68 }, need: { need: 40, minimums: { VARC: 8, DILR: 12, QA: 8 }, ceiling: false }, count: { total: 40, bySection: { VARC: 20, DILR: 12, QA: 8 } }, suggested: [] },
+  time: TIME, strategyTimes: { selective: TIME, everything: TIME, custom: TIME }, daysLeft: 300, phase, confidence: "good", estimated: true,
 });
 
 const coverage = (over: Partial<PracticeCoverage> = {}): PracticeCoverage => ({

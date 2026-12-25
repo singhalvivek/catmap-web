@@ -17,7 +17,7 @@ const baseline = (done: number): Baseline => ({
 });
 const goal = { currentMarks: 50, nowPercentile: 88 } as GoalPlan;
 const plan = (over: Partial<MyPlanResponse>): MyPlanResponse => ({
-  settings: { targetPercentile: 95, strategy: "selective" },
+  settings: { targetPercentile: 95, strategy: "selective", pickedTopics: null },
   learner,
   baseline: baseline(3),
   goal,
@@ -39,7 +39,7 @@ describe("toNextStep", () => {
   });
 
   it("asks for an approach once the tests are in", () => {
-    expect(toNextStep(plan({ settings: { targetPercentile: 95, strategy: null } }))).toMatchObject({ state: "strategy", nowPercentile: 88 });
+    expect(toNextStep(plan({ settings: { targetPercentile: 95, strategy: null, pickedTopics: null } }))).toMatchObject({ state: "strategy", nowPercentile: 88 });
   });
 
   it("gives the first Up next item, the goal, where the student is and the status once the plan runs", () => {

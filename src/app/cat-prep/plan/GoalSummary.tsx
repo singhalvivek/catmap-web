@@ -38,6 +38,14 @@ export default function GoalSummary({
               ? " From your recent tests, allowing for normal swings, plus your practice since."
               : " Partly estimated from your practice."}
         </li>
+        {!goal.coverage.need.ceiling && (
+          <li>
+            <strong>
+              Your chapters cover {goal.coverage.count.total} of the {goal.coverage.need.need} questions a paper
+            </strong>{" "}
+            your goal needs, out of the paper&apos;s 68.
+          </li>
+        )}
         <li>
           <strong>CAT: {formatISTDate(goal.examDate)}</strong>, {Math.max(0, goal.daysLeft)} days away.
         </li>

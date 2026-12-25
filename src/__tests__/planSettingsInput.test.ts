@@ -41,4 +41,17 @@ describe("parsePlanSettingsPatch", () => {
     expect(parsePlanSettingsPatch({}).ok).toBe(false);
     expect(parsePlanSettingsPatch(null).ok).toBe(false);
   });
+
+  it("takes the student's own chapters as 'custom', only known keys, each once, without the daily reading", () => {
+    expect(parsePlanSettingsPatch({ pickedTopics: ["tables", "tables", "reading-comprehension", "percentages"] })).toEqual({
+      ok: true,
+      patch: { pickedTopics: ["tables", "percentages"], strategy: "custom" },
+    });
+  });
+
+  it("refuses unknown chapters and an empty pick", () => {
+    expect(parsePlanSettingsPatch({ pickedTopics: ["not-a-chapter"] }).ok).toBe(false);
+    expect(parsePlanSettingsPatch({ pickedTopics: ["reading-comprehension"] }).ok).toBe(false);
+    expect(parsePlanSettingsPatch({ pickedTopics: "tables" }).ok).toBe(false);
+  });
 });

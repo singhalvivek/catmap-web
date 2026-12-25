@@ -2,6 +2,9 @@
 import type { PyqSection } from "@/app/cat-prep/models/pyq";
 import type { PlanConfidence, PlanStrategy, TopicDecision, TopicLevel } from "@/app/cat-prep/models/learner";
 
+/** DILR comes as about this many sets a paper (22 questions, so about 4.4 each). */
+export const DILR_SETS_PER_PAPER = 5;
+
 /** Questions per section in the current CAT pattern (2024–2025). Each is worth 3 marks. */
 export const PAPER_QUESTIONS: Record<PyqSection, number> = { VARC: 24, DILR: 22, QA: 22 };
 export const MARKS_PER_QUESTION = 3;
@@ -68,9 +71,14 @@ export const MAX_DAILY_MINUTES = 180;
 export const MINUTES_STEP = 15;
 
 export const STRATEGY_LABEL: Record<PlanStrategy, { title: string; detail: string }> = {
-  selective: { title: "Score from my best chapters", detail: "Only the topics that get me to my target. Skip the rest on purpose." },
+  selective: { title: "Score from my best chapters", detail: "Only the chapters that get me to my target. The rest wait until later." },
   everything: { title: "Prepare everything", detail: "Every topic, the best-value ones first." },
+  custom: { title: "My own chapters", detail: "I choose the chapters; the plan tells me how much of the paper they cover and when it's enough." },
 };
+
+/** The chapter picker is the plan page with this search param, so a phone's Back button closes it. */
+export const PICKER_PARAM = "edit";
+export const PICKER_VALUE = "chapters";
 
 /** Minutes the Today plan budgets per item. A sectional is one CAT section's 40 minutes. */
 export const MINUTES_PER = { qaQuestion: 3, vaQuestion: 2.5, rcPassage: 12, dilrSet: 15, mock: 120, sectional: 40 } as const;

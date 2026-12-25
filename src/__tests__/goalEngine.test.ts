@@ -35,6 +35,7 @@ function weakInQa(): LearnerState {
 const inputs = (over: Partial<GoalInputs> = {}): GoalInputs => ({
   targetPercentile: 95,
   strategy: "selective",
+  pickedTopics: null,
   examDate: "2027-11-28",
   learner: weakInQa(),
   weights: WEIGHTS,
@@ -114,10 +115,11 @@ describe("buildGoalPlan", () => {
   });
 
   it("offers the highest target that fits when a selective plan is too big", () => {
-    const g = buildGoalPlan(inputs({ targetPercentile: 99, examDate: "2027-01-10" }));
+    // Enough runway that a lower goal fits; the foundations and daily reading alone take a few weeks.
+    const g = buildGoalPlan(inputs({ targetPercentile: 99.5, examDate: "2027-02-25" }));
     expect(g.time.fits).toBe(false);
     expect(g.time.fittingPercentile).not.toBeNull();
-    expect(g.time.fittingPercentile!).toBeLessThan(99);
+    expect(g.time.fittingPercentile!).toBeLessThan(99.5);
   });
 
   it("never puts a topic recent papers do not ask on the Must list, even under everything", () => {
@@ -181,9 +183,36 @@ describe("buildGoalPlan", () => {
     const g = buildGoalPlan(inputs({ targetPercentile: 80, evidence: strongTests }));
     const weeks = (g.daysLeft - 45) / 7;
     expect(g.strategyTimes.selective.hoursNeeded).toBeGreaterThanOrEqual(Math.floor(weeks * MIN_WEEKLY_TOPIC_HOURS * STUDY_SHARE));
-    expect(g.topics.some((t) => t.decision === "must" && t.why.startsWith("Builds your base"))).toBe(true);
     expect(g.topics.some((t) => t.decision === "skip")).toBe(true);
     expect(g.strategyTimes.selective.hoursNeeded).toBeLessThan(g.strategyTimes.everything.hoursNeeded);
+  });
+
+  it.each([92, 95, 98, 99.5])("best chapters cover what the meter says %s percentile needs", (targetPercentile) => {
+    const g = buildGoalPlan(inputs({ targetPercentile }));
+    const { count, need } = g.coverage;
+    if (need.ceiling) return;
+    expect(count.total).toBeGreaterThanOrEqual(need.need);
+    for (const s of ["VARC", "DILR", "QA"] as const) expect(count.bySection[s]).toBeGreaterThanOrEqual(need.minimums[s] - 1e-9);
+  });
+
+  it("puts the foundation chapters in the suggestion", () => {
+    const g = buildGoalPlan(inputs({ targetPercentile: 90 }));
+    for (const key of ["percentages", "ratio-and-proportion", "averages", "linear-equations", "plane-geometry"]) {
+      expect(["must", "done"], key).toContain(g.topics.find((t) => t.key === key)!.decision);
+    }
+  });
+
+  it("uses exactly the student's own chapters and the prerequisites they bring, with no widening", () => {
+    const g = buildGoalPlan(inputs({ strategy: "custom", pickedTopics: ["profit-and-loss", "puzzles"] }));
+    const focus = g.topics.filter((t) => t.decision === "must").map((t) => t.key).sort();
+    expect(focus).toEqual(["percentages", "profit-and-loss", "puzzles", "reading-comprehension"]);
+    expect(g.topics.find((t) => t.key === "puzzles")!.why).toContain("You picked this");
+  });
+
+  it("never lets the section aims add up to more than the plan's target", () => {
+    const g = buildGoalPlan(inputs({ targetPercentile: 90, strategy: "everything" }));
+    const sum = g.sections.reduce((acc, s) => acc + s.target, 0);
+    expect(sum).toBeLessThanOrEqual(Math.max(g.targetMarks, g.sections.reduce((acc, s) => acc + Math.max(s.minimum, s.current), 0)) + 3);
   });
 
   it("offers higher targets when recent tests already reach the target", () => {
