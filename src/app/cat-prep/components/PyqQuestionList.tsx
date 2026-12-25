@@ -1,7 +1,7 @@
 // PyqQuestionList — past-paper questions on one ruled column under their passages, each answerable with its solution
 "use client";
 
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import type { PyqSolvedQuestion } from "@/app/cat-prep/models/pyq";
 import { interleaveImages } from "@/lib/interleaveImages";
 import { buildComprehensionGroups, letterFromIndex } from "@/lib/pyqPresentation";
@@ -16,17 +16,20 @@ export type PyqProgress = ReturnType<typeof usePracticeProgress>;
 
 // Renders scraped text with its images interleaved at their original positions
 // (see interleaveImages); falls back to text-then-appended-images when a block has
-// no positions. Text is a plain node — MathJax reads it from the DOM.
+// no positions. Text is a plain node — MathJax reads it from the DOM. With `showImages`
+// false the text still renders (crawlers read it) but no image is requested.
 function InlineContent({
   text,
   imageUrls,
   imagePositions,
   textClass,
+  showImages = true,
 }: {
   text: string | null;
   imageUrls: string[];
   imagePositions?: number[];
   textClass: string;
+  showImages?: boolean;
 }) {
   const items = interleaveImages(text ?? "", imageUrls ?? [], imagePositions);
   return (
@@ -36,12 +39,12 @@ function InlineContent({
           <p key={item.key} className={textClass}>
             {item.value}
           </p>
-        ) : (
+        ) : showImages ? (
           // image origin is scraper-supplied and unknown at build time — next/image
           // needs pre-configured remotePatterns, so a plain img is used here
           // eslint-disable-next-line @next/next/no-img-element
           <img key={item.key} src={item.url} alt="" loading="lazy" className="nk-pq__img" />
-        )
+        ) : null
       )}
     </>
   );
@@ -72,6 +75,9 @@ function QuestionBlock({
   onCheck: () => void;
 }) {
   const isChecked = !!correctKey;
+  // Explanation images load only once the reader opens the explanation (or checks the answer,
+  // which opens it): most readers open few, and each image is a CDN request.
+  const [explanationOpened, setExplanationOpened] = useState(false);
 
   function optionState(key: string): OptionState {
     if (correctKey) {
@@ -147,7 +153,13 @@ function QuestionBlock({
         </p>
       )}
 
-      <details className="nk-pq__solution" open={isChecked}>
+      <details
+        className="nk-pq__solution"
+        open={isChecked}
+        onToggle={(e) => {
+          if (e.currentTarget.open) setExplanationOpened(true);
+        }}
+      >
         <summary className="nk-pq__summary">Answer and explanation</summary>
         <div className="nk-read nk-pq__explain">
           <p className="nk-pq__answer">
@@ -159,6 +171,7 @@ function QuestionBlock({
               imageUrls={question.explanation.imageUrls}
               imagePositions={question.explanation.imagePositions}
               textClass="nk-pq__para"
+              showImages={explanationOpened || isChecked}
             />
           ) : (
             <p className="nk-pq__para">No explanation is available for this question.</p>

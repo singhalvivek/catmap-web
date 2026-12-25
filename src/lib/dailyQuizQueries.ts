@@ -1,6 +1,7 @@
 // dailyQuizQueries — server-side functions: fetch or pick the day's quiz, grade attempt, retrieve result
 import { ObjectId, type Db } from "mongodb";
 import { getDb } from "./mongodb";
+import { deliveryUrls } from "./imageCdn";
 import { dayNumber, orderForDay, subjectForDay } from "./dailyPool";
 import { DAILY_CHALLENGE_SECONDS, DAILY_MARKS, DAILY_POOL_COLLECTION } from "@/constants/dailyChallenge";
 import { PYQ_PAPERS } from "@/constants/pyqPapers";
@@ -122,7 +123,7 @@ export async function fetchDailyTest(
       .collection<ComprehensionDoc>("cracku_pyq_comprehensions")
       .findOne({ _id: quiz.comprehensionId });
     if (comp) {
-      comprehension = { text: comp.text, imageUrls: comp.imageUrls, imagePositions: comp.imagePositions };
+      comprehension = { text: comp.text, imageUrls: deliveryUrls(comp.imageUrls), imagePositions: comp.imagePositions };
     }
   }
 
@@ -133,13 +134,13 @@ export async function fetchDailyTest(
     order: i + 1,
     type: q.type,
     text: q.text,
-    imageUrls: q.imageUrls,
+    imageUrls: deliveryUrls(q.imageUrls),
     imagePositions: q.imagePositions,
     options: q.options
       ? q.options.map((o) => ({
           index: o.index,
           text: o.text ?? null,
-          imageUrls: o.imageUrls,
+          imageUrls: deliveryUrls(o.imageUrls),
         }))
       : null,
     timeLimitSeconds: questionTimeLimit,
@@ -148,7 +149,7 @@ export async function fetchDailyTest(
       opts.includeExplanation && q.explanation
         ? {
             text: q.explanation.text,
-            imageUrls: q.explanation.imageUrls,
+            imageUrls: deliveryUrls(q.explanation.imageUrls),
             imagePositions: q.explanation.imagePositions,
           }
         : undefined,
