@@ -36,7 +36,7 @@ Every sign-in button used Firebase's popup. On phones the popup is a new tab, an
 
 ## Acceptance criteria
 - [ ] Android Chrome and iOS Safari: Sign in goes to Google full-page, returns to the same URL signed in, and sends one `signin_completed` with `flow: redirect` and the original `trigger_location`.
-- [ ] Desktop with GIS on: Google's GIS window opens, and choosing an account signs in to the same Firebase user as before (`flow: gis`).
+- [x] Desktop with GIS on: Google's GIS window opens, and choosing an account signs in to the same Firebase user as before (`flow: gis`).
 - [ ] Desktop with `apis.google.com` blocked (DevTools → Network request blocking): with GIS on, sign-in still works; with it off, the blocker message shows.
 - [ ] A popup blocked by the browser falls back to the redirect.
 - [ ] Closing Google's window shows no error.
@@ -46,3 +46,11 @@ Every sign-in button used Firebase's popup. On phones the popup is a new tab, an
 1. Ship with `NEXT_PUBLIC_GOOGLE_OAUTH_CLIENT_ID` unset: phones get the redirect, and desktops keep Firebase's popup with the better messages.
 2. One GIS sign-in on `localhost:3000` with the variable in `.env.local`, to confirm the token is accepted.
 3. Set the variable in Vercel (Production; Preview only after adding `https://staging.studynaksha.com` to the client's JavaScript origins) and redeploy.
+
+Done: steps 1 and 3 shipped on 23 Dec (release PR #96, then the variable in Vercel Production only, then a redeploy). Step 2 was replaced by a sign-in on production itself.
+
+## Verification (23–25 Dec, production)
+- **Desktop GIS:** signed out, `/cat-prep/pyq` loads `gsi/client`, and Sign in opens Google's "Sign in to continue to StudyNaksha" with the right client ID and `origin=https://studynaksha.com` (no `origin_mismatch`). The owner then signed in with a real account, with no error. `flow: gis` in GA4 is not confirmed, because the owner's Chrome blocks GA.
+- **Phones:** in Playwright with Android and iOS user agents, Sign in leaves for Google's sign-in page in the same tab, and app browsers get the G008 prompt. A full round trip on a real phone (back signed in, one `signin_completed` with `flow: redirect`) is still the owner's check, so the first criterion stays open.
+- **Fallbacks and messages** (blocked popup → redirect, a closed window shows nothing, the blocker message): covered by `googleSignIn.test.ts` and `googleIdentity.test.ts`, not yet tried by hand in a browser.
+- GA4 has event dimensions for `flow` and `fallback` (`message` already existed), so the sign-in funnel can be split by flow.
