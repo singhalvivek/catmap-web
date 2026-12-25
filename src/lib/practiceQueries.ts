@@ -1,6 +1,7 @@
 // practiceQueries — server-side MongoDB query functions for practice question collections
 import { ObjectId } from "mongodb";
 import { getDb } from "./mongodb";
+import { PRACTICE_DILR_SETS_COLLECTION, PRACTICE_QUESTIONS_COLLECTION, PRACTICE_RCS_COLLECTION } from "@/constants/collections";
 import type {
   PracticeQuestion,
   PracticeQuestionSolution,
@@ -77,7 +78,7 @@ export async function fetchPracticeQuestions(
 ): Promise<PracticeQuestion[]> {
   const db = await getDb();
   const docs = await db
-    .collection<PracticeQuestionDoc>("percentyl_practice_questions")
+    .collection<PracticeQuestionDoc>(PRACTICE_QUESTIONS_COLLECTION)
     .find({ section, topic, chapter })
     .sort({ question_number: 1 })
     .toArray();
@@ -96,7 +97,7 @@ export async function fetchPracticeQuestionSolution(
   if (!ObjectId.isValid(id)) return null;
   const db = await getDb();
   const doc = await db
-    .collection<PracticeQuestionDoc>("percentyl_practice_questions")
+    .collection<PracticeQuestionDoc>(PRACTICE_QUESTIONS_COLLECTION)
     .findOne({ _id: new ObjectId(id) });
   if (!doc) return null;
   return {
@@ -113,7 +114,7 @@ export async function fetchPracticeQuestionSolution(
 export async function fetchDilrSets(chapter: string): Promise<DilrSet[]> {
   const db = await getDb();
   const docs = await db
-    .collection<DilrSetDoc>("percentyl_dilr_sets")
+    .collection<DilrSetDoc>(PRACTICE_DILR_SETS_COLLECTION)
     .find({ chapter })
     .sort({ set_number: 1 })
     .toArray();
@@ -141,7 +142,7 @@ export async function fetchDilrSets(chapter: string): Promise<DilrSet[]> {
 export async function fetchDilrSetNumbersByChapter(): Promise<Map<string, number[]>> {
   const db = await getDb();
   const rows = await db
-    .collection<DilrSetDoc>("percentyl_dilr_sets")
+    .collection<DilrSetDoc>(PRACTICE_DILR_SETS_COLLECTION)
     .aggregate<{ _id: string; setNumbers: number[] }>([
       { $group: { _id: "$chapter", setNumbers: { $addToSet: "$set_number" } } },
     ])
@@ -155,7 +156,7 @@ export async function fetchDilrSet(
 ): Promise<DilrSet | null> {
   const db = await getDb();
   const doc = await db
-    .collection<DilrSetDoc>("percentyl_dilr_sets")
+    .collection<DilrSetDoc>(PRACTICE_DILR_SETS_COLLECTION)
     .findOne({ chapter, set_number: setNumber });
   if (!doc) return null;
 
@@ -177,7 +178,7 @@ export async function fetchDilrSolution(
 ): Promise<DilrSolution | null> {
   const db = await getDb();
   const doc = await db
-    .collection<DilrSetDoc>("percentyl_dilr_sets")
+    .collection<DilrSetDoc>(PRACTICE_DILR_SETS_COLLECTION)
     .findOne({ chapter, set_number: setNumber });
   if (!doc) return null;
 
@@ -198,7 +199,7 @@ export async function fetchDilrSolution(
 export async function fetchRcPassage(rcNumber: number): Promise<RcPassage | null> {
   const db = await getDb();
   const doc = await db
-    .collection<RcPassageDoc>("percentyl_rcs")
+    .collection<RcPassageDoc>(PRACTICE_RCS_COLLECTION)
     .findOne({ rc_number: rcNumber });
   if (!doc) return null;
 
@@ -220,7 +221,7 @@ export async function fetchRcQuestionSolution(
 ): Promise<RcQuestionSolution | null> {
   const db = await getDb();
   const doc = await db
-    .collection<RcPassageDoc>("percentyl_rcs")
+    .collection<RcPassageDoc>(PRACTICE_RCS_COLLECTION)
     .findOne({ rc_number: rcNumber });
   if (!doc) return null;
 

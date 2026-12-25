@@ -1,11 +1,15 @@
-// page — one PYQ paper as a timed three-section mock test
+// page — one PYQ paper as a timed three-section mock test, or one of its sections alone (?section=)
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { fetchPyqMockTest } from "@/lib/pyqQueries";
+import { fetchPyqMockTest, fetchPyqSectionTest } from "@/lib/pyqQueries";
+import { SECTION_PARAM, parseSectionParam } from "@/lib/mockScope";
 import { getPyqPaper, pyqPaperLabel } from "@/constants/pyqPapers";
 import PyqMockPageClient from "./PyqMockPageClient";
 
-type Props = { params: Promise<{ paperSlug: string }> };
+type Props = {
+  params: Promise<{ paperSlug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { paperSlug } = await params;
@@ -23,13 +27,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function PyqMockPage({ params }: Props) {
+export default async function PyqMockPage({ params, searchParams }: Props) {
   const { paperSlug } = await params;
+  const section = parseSectionParam((await searchParams)[SECTION_PARAM]);
   const meta = getPyqPaper(paperSlug);
   if (!meta) notFound();
 
-  const test = await fetchPyqMockTest(paperSlug);
+  const test = section ? await fetchPyqSectionTest(paperSlug, section) : await fetchPyqMockTest(paperSlug);
   if (!test) notFound();
 
-  return <PyqMockPageClient test={test} paperSlug={paperSlug} paperLabel={pyqPaperLabel(meta)} />;
+  const label = section ? `${pyqPaperLabel(meta)} · ${section}` : pyqPaperLabel(meta);
+  return <PyqMockPageClient test={test} scope={{ paperSlug, section }} paperLabel={label} />;
 }

@@ -20,6 +20,7 @@ import { doc, setDoc } from "firebase/firestore";
 import {
   EMPTY_PROGRESS,
   PROGRESS_PREFIX,
+  deviceAnswersBelongTo,
   hydrateLocalFromFirestore,
   loadLocalProgress,
   mergeProgress,
@@ -46,6 +47,19 @@ beforeEach(() => {
   });
   vi.mocked(setDoc).mockClear();
   vi.mocked(doc).mockImplementation(((_db: unknown, ...path: string[]) => path.join("/")) as unknown as typeof doc);
+});
+
+describe("deviceAnswersBelongTo", () => {
+  it("is true for the device's owner until someone else signs in here", async () => {
+    await hydrateLocalFromFirestore("owner");
+    expect(deviceAnswersBelongTo("owner")).toBe(true);
+    expect(deviceAnswersBelongTo("guest")).toBe(false);
+
+    // The guest's answers are pulled into this device's storage, and sign-out does not clear them.
+    firestore.docs = [remoteDoc("varc-rc-1", { 1: "A" }, { 1: "B" })];
+    await hydrateLocalFromFirestore("guest");
+    expect(deviceAnswersBelongTo("owner")).toBe(false);
+  });
 });
 
 describe("mergeProgress", () => {

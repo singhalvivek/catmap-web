@@ -1,0 +1,208 @@
+// learner — types for the personal plan: the answer log, the learner model, plan settings, the goal and today's plan
+import type { PyqSection } from "./pyq";
+
+export type AnswerSource = "practice" | "pyq_mock" | "pyq_section" | "daily";
+
+/** One graded answer in `answer_log`. Practice keeps a question's first checked answer; mocks and daily sets keep each attempt. */
+export type AnswerLogEntry = {
+  uid: string;
+  /** Unique per user: `practice:<qid>`, `pyq_mock:<paperSlug>:<qid>`, `pyq_section:<paperSlug>:<qid>` or `daily:<date>:<qid>`. */
+  key: string;
+  source: AnswerSource;
+  /** The player's storage key (practice) or the paper slug / date (mocks, daily). */
+  setKey: string;
+  qNum: number | null;
+  qid: string;
+  topicKey: string | null;
+  section: PyqSection;
+  correct: boolean;
+  /** Item difficulty on the Rasch scale (about −3 easy … +3 hard); 0 when nothing is known. */
+  difficulty: number;
+  /** Approximate solve time; null when unknown (imported answers, idle gaps). */
+  timeSec: number | null;
+  /** Answers uploaded from a device after the fact carry the upload time, not the answer time. */
+  imported: boolean;
+  at: Date;
+};
+
+/** What a player sends when an answer is checked, or in bulk from the device after sign-in. */
+export type PracticeAnswerReport = {
+  setKey: string;
+  qNum: number;
+  given: string;
+  timeSec: number | null;
+};
+
+export type TopicLevel = "not_started" | "just_started" | "weak" | "getting_there" | "strong";
+
+export type TopicState = {
+  key: string;
+  section: PyqSection;
+  /** Rasch ability; P(correct on a medium question) = 1 / (1 + e^−theta). */
+  theta: number;
+  answered: number;
+  correct: number;
+  /** Correct among the last ten answers on this topic. */
+  recentCorrect: number;
+  recentAnswered: number;
+  level: TopicLevel;
+  lastAt: string | null;
+};
+
+export type SectionState = { section: PyqSection; theta: number; answered: number; correct: number };
+
+export type MistakeEntry = { qid: string; topicKey: string | null; section: PyqSection; setKey: string; qNum: number | null; at: string };
+
+export type HabitState = { activeDays14: number; streak: number };
+
+export type LearnerState = {
+  topics: Record<string, TopicState>;
+  sections: Record<PyqSection, SectionState>;
+  mistakes: MistakeEntry[];
+  habit: HabitState;
+  totalAnswered: number;
+};
+
+export const PLAN_STRATEGIES = ["selective", "everything"] as const;
+export type PlanStrategy = (typeof PLAN_STRATEGIES)[number];
+
+/** Asked one step at a time: the target first; the strategy once the starting sectionals show where the student stands. */
+export type PlanSettings = {
+  targetPercentile: number;
+  strategy: PlanStrategy | null;
+};
+
+/** One timed result in a section: a starting sectional, or that section of a full mock. */
+export type SectionEvidence = { section: PyqSection; score: number; totalMarks: number; at: string };
+
+export type TopicDecision = "must" | "bonus" | "skip" | "done";
+
+export type TopicPlan = {
+  key: string;
+  /** Where to practise this topic next, filled in once the student's coverage is known; null when nothing is left. */
+  href: string | null;
+  name: string;
+  section: PyqSection;
+  group: string;
+  level: TopicLevel;
+  decision: TopicDecision;
+  /** Questions per paper on this topic, from recent real CAT papers. */
+  perPaper: number;
+  /** Expected marks per paper this topic adds once reliable. */
+  gain: number;
+  hours: number;
+  why: string;
+};
+
+export type SectionGoal = {
+  section: PyqSection;
+  maxMarks: number;
+  current: number;
+  minimum: number;
+  target: number;
+};
+
+/** What a strategy asks of the student's days until the exam. */
+export type PlanTime = {
+  hoursNeeded: number;
+  /** Study a day the hours need, after mocks and reviews take their share; 0 once the exam date has passed. */
+  minutesPerDay: number;
+  /** Whether that is a day a student can keep up (see MAX_DAILY_MINUTES). */
+  fits: boolean;
+  /** For "selective" that does not fit: the highest target that would. */
+  fittingPercentile: number | null;
+};
+
+export type PlanConfidence = "rough" | "good" | "sharp";
+
+export type GoalPlan = {
+  targetPercentile: number;
+  strategy: PlanStrategy;
+  examDate: string;
+  targetMarks: number;
+  maxMarks: number;
+  currentMarks: number;
+  /** "tests": every section from a recent timed result; "practice": partly or wholly estimated from practice. */
+  currentSource: "tests" | "practice" | "none";
+  /** The newest test's total when every section has one; "Now" counts lower until more tests agree. */
+  latestMarks: number | null;
+  /** currentMarks and latestMarks as estimated percentiles: the student's own language. */
+  nowPercentile: number;
+  latestPercentile: number | null;
+  /** Recent tests in the section with the fewest (0–3). */
+  fewestTests: number;
+  /** Set when the counted marks already reach the target: what they stand for, and higher targets to offer. */
+  aboveTarget: { percentile: number; suggestions: number[] } | null;
+  sections: SectionGoal[];
+  topics: TopicPlan[];
+  time: PlanTime;
+  /** Both strategies' time, so the choice can be made with numbers. */
+  strategyTimes: Record<PlanStrategy, PlanTime>;
+  daysLeft: number;
+  phase: "build" | "sharpen" | "mock";
+  confidence: PlanConfidence;
+  /** The percentile→marks curve is modelled until official tables are added; the UI says so. */
+  estimated: boolean;
+};
+
+export type UpNextKind = "continue" | "drill" | "rc" | "dilr" | "mock" | "sectional";
+
+/** One thing to do, in order: the student works down the list for as long as they have, today or any day. */
+export type UpNextItem = {
+  kind: UpNextKind;
+  topicKey: string | null;
+  title: string;
+  why: string;
+  href: string;
+};
+
+/** The student's estimated marks over time against the path to the target. */
+export type ProgressTrack = {
+  /** When the plan started, and the marks it counted the student at then. */
+  start: string;
+  startMarks: number;
+  /** The path reaches the target here, leaving the last weeks for mocks. */
+  pathEnd: string;
+  /** Estimated marks at the end of each week since the start, and today. */
+  history: { date: string; marks: number }[];
+  /** Where the path says the student should be today. */
+  expectedNow: number;
+};
+
+/** One starting sectional: done with its score, or the test to take. */
+export type BaselineSection = {
+  section: PyqSection;
+  /** The result, once taken (a sectional or a full mock's section). */
+  result: SectionEvidence | null;
+  /** The sectional to take: one section of a recent past paper the student has not seen. */
+  href: string | null;
+  paperLabel: string | null;
+};
+
+export type Baseline = { sections: BaselineSection[]; complete: boolean };
+
+/** Where the student is in the plan, for the one-line card on other pages. */
+export type NextStepState = "setup" | "baseline" | "strategy" | "ready";
+
+export type NextStep = {
+  state: NextStepState;
+  /** The one thing to do now: the next sectional, or the first Up next item. */
+  item: UpNextItem | null;
+  goalPercentile: number | null;
+  nowPercentile: number | null;
+  /** "On track", "5 behind" or "6 ahead", once the plan is running. */
+  status: string | null;
+  /** Sectionals done, while they are the step. */
+  testsDone: number;
+};
+
+export type MyPlanResponse = {
+  settings: PlanSettings | null;
+  learner: LearnerState;
+  baseline: Baseline;
+  /** Built once the target is set; shown in full once the baseline is complete and a strategy chosen. */
+  goal: GoalPlan | null;
+  upNext: UpNextItem[];
+  progress: ProgressTrack | null;
+  startingMockHref: string | null;
+};

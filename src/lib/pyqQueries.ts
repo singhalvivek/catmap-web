@@ -29,12 +29,15 @@ import type {
 import type { AnalysisInput, AttemptAnalysis, MockTrendPoint } from "@/app/cat-prep/models/analysis";
 import { deriveAttemptAnalysis } from "./analysis";
 import { fetchQuestionStats } from "./questionStats";
+import { recordGradedResponsesSafely } from "./answerLog";
+import { PYQ_ATTEMPTS_COLLECTION, PYQ_QUESTIONS_COLLECTION, PYQ_SECTION_ATTEMPTS_COLLECTION } from "@/constants/collections";
+import { scopeKey } from "./mockScope";
 
 const SECTION_ORDER: PyqSection[] = ["VARC", "DILR", "QA"];
 
-const QUESTIONS_COLLECTION = "cracku_pyq_questions";
+const QUESTIONS_COLLECTION = PYQ_QUESTIONS_COLLECTION;
 const COMPREHENSIONS_COLLECTION = "cracku_pyq_comprehensions";
-const ATTEMPTS_COLLECTION = "pyq_attempts";
+const ATTEMPTS_COLLECTION = PYQ_ATTEMPTS_COLLECTION;
 
 // Fields a question doc carries that must never reach a browse/paper response.
 const ANSWER_FIELDS = { correctOptionIndex: 0, correctAnswer: 0, explanation: 0 } as const;
@@ -442,35 +445,18 @@ async function computeAttemptAnalysis(
 }
 
 /**
- * Grades the user's mock-test answers (+3/-1 MCQ, +3/0 TITA, matching real CAT
- * marking), saves the attempt, and returns the full result. Throws if an attempt
- * already exists for this (paperSlug, uid) pair.
+ * Grades answers to past-paper questions, section by section, with real CAT marking: +3/−1 MCQ, +3/0 TITA.
+ * Shared by the full mock and the single-section mock, so both mark the same way.
  */
-export async function gradeAndSavePyqMockAttempt(params: {
-  paperSlug: string;
-  uid: string;
-  responses: Record<string, number | null>;
-  timings: Record<string, number>;
-  totalTimeSeconds: number;
-}): Promise<DailyChallengeResult> {
-  const { paperSlug, uid, responses, timings, totalTimeSeconds } = params;
-  const db = await getDb();
-
-  const existing = await db
-    .collection(ATTEMPTS_COLLECTION)
-    .findOne({ paperSlug, userId: uid }, { projection: { _id: 1 } });
-  if (existing) throw new DuplicatePyqAttemptError();
-
-  const questionDocs = await db
-    .collection<PyqQuestionDoc>(QUESTIONS_COLLECTION)
-    .find({ paperSlug })
-    .sort({ questionNumber: 1 })
-    .toArray();
-  if (questionDocs.length === 0) throw new Error(`No questions found for paper: ${paperSlug}`);
-
+function gradePyqSections(
+  questionDocs: PyqQuestionDoc[],
+  names: PyqSection[],
+  responses: Record<string, number | null>,
+  timings: Record<string, number>
+): { sections: SectionResult[]; totalScore: number; totalMarks: number } {
   let totalScore = 0;
   let totalMarks = 0;
-  const sections: SectionResult[] = SECTION_ORDER.map((name) => {
+  const sections: SectionResult[] = names.map((name) => {
     const sectionQuestions = questionDocs.filter((q) => q.section === name);
     let sectionScore = 0;
     const sectionMarks = sectionQuestions.length * 3;
@@ -516,6 +502,38 @@ export async function gradeAndSavePyqMockAttempt(params: {
     return { name, score: sectionScore, totalMarks: sectionMarks, responses: sectionResponses };
   });
 
+  return { sections, totalScore, totalMarks };
+}
+
+/**
+ * Grades the user's mock-test answers (+3/-1 MCQ, +3/0 TITA, matching real CAT
+ * marking), saves the attempt, and returns the full result. Throws if an attempt
+ * already exists for this (paperSlug, uid) pair.
+ */
+export async function gradeAndSavePyqMockAttempt(params: {
+  paperSlug: string;
+  uid: string;
+  responses: Record<string, number | null>;
+  timings: Record<string, number>;
+  totalTimeSeconds: number;
+}): Promise<DailyChallengeResult> {
+  const { paperSlug, uid, responses, timings, totalTimeSeconds } = params;
+  const db = await getDb();
+
+  const existing = await db
+    .collection(ATTEMPTS_COLLECTION)
+    .findOne({ paperSlug, userId: uid }, { projection: { _id: 1 } });
+  if (existing) throw new DuplicatePyqAttemptError();
+
+  const questionDocs = await db
+    .collection<PyqQuestionDoc>(QUESTIONS_COLLECTION)
+    .find({ paperSlug })
+    .sort({ questionNumber: 1 })
+    .toArray();
+  if (questionDocs.length === 0) throw new Error(`No questions found for paper: ${paperSlug}`);
+
+  const { sections, totalScore, totalMarks } = gradePyqSections(questionDocs, SECTION_ORDER, responses, timings);
+
   const completedAt = new Date();
   const result: DailyChallengeResult = {
     testId: paperSlug,
@@ -540,7 +558,92 @@ export async function gradeAndSavePyqMockAttempt(params: {
     analysis,
   });
 
+  await recordGradedResponsesSafely({
+    uid,
+    source: "pyq_mock",
+    setKey: paperSlug,
+    responses: Object.assign({}, ...sections.map((s) => s.responses)),
+    at: completedAt,
+  });
+
   return result;
+}
+
+// ---- One section of a paper, taken on its own (the personal plan's starting sectionals) ----
+
+/** One section of a paper as a timed test, the same 40 minutes the full mock gives each section. */
+export async function fetchPyqSectionTest(paperSlug: string, section: PyqSection): Promise<DailyTest | null> {
+  const full = await fetchPyqMockTest(paperSlug);
+  const only = full?.sections.find((s) => s.name === section);
+  if (!full || !only || only.questions.length === 0) return null;
+  return { testId: scopeKey({ paperSlug, section }), sections: [only] };
+}
+
+type SectionAttemptDoc = {
+  paperSlug: string;
+  section: PyqSection;
+  userId: string;
+  score: number;
+  totalQuestions: number;
+  totalMarks: number;
+  totalTimeSeconds: number;
+  createdAt: Date;
+  result: SerializedDailyChallengeResult;
+};
+
+/** Grades and saves one section taken on its own. Throws DuplicatePyqAttemptError on a second attempt at it. */
+export async function gradeAndSavePyqSectionAttempt(params: {
+  paperSlug: string;
+  section: PyqSection;
+  uid: string;
+  responses: Record<string, number | null>;
+  timings: Record<string, number>;
+  totalTimeSeconds: number;
+}): Promise<DailyChallengeResult> {
+  const { paperSlug, section, uid, responses, timings, totalTimeSeconds } = params;
+  const db = await getDb();
+  const attempts = db.collection<SectionAttemptDoc>(PYQ_SECTION_ATTEMPTS_COLLECTION);
+
+  if (await attempts.findOne({ paperSlug, section, userId: uid }, { projection: { _id: 1 } })) throw new DuplicatePyqAttemptError();
+
+  const questionDocs = await db
+    .collection<PyqQuestionDoc>(QUESTIONS_COLLECTION)
+    .find({ paperSlug, section })
+    .sort({ questionNumber: 1 })
+    .toArray();
+  if (questionDocs.length === 0) throw new Error(`No ${section} questions found for paper: ${paperSlug}`);
+
+  const { sections, totalScore, totalMarks } = gradePyqSections(questionDocs, [section], responses, timings);
+  const completedAt = new Date();
+  const result: DailyChallengeResult = {
+    testId: scopeKey({ paperSlug, section }),
+    score: totalScore,
+    totalMarks,
+    totalTimeSeconds,
+    completedAt,
+    sections,
+  };
+
+  await attempts.insertOne({
+    paperSlug,
+    section,
+    userId: uid,
+    score: totalScore,
+    totalQuestions: questionDocs.length,
+    totalMarks,
+    totalTimeSeconds,
+    createdAt: completedAt,
+    result: { ...result, completedAt: completedAt.toISOString() },
+  });
+
+  await recordGradedResponsesSafely({ uid, source: "pyq_section", setKey: paperSlug, responses: sections[0].responses, at: completedAt });
+  return result;
+}
+
+export async function getStoredPyqSectionResult(uid: string, paperSlug: string, section: PyqSection): Promise<DailyChallengeResult | null> {
+  const db = await getDb();
+  const doc = await db.collection<SectionAttemptDoc>(PYQ_SECTION_ATTEMPTS_COLLECTION).findOne({ paperSlug, section, userId: uid });
+  return doc ? { ...doc.result, completedAt: new Date(doc.result.completedAt) } : null;
 }
 
 /**

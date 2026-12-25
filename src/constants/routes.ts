@@ -39,6 +39,19 @@ export const PROFILE_PATH = "/cat-prep/profile";
 /** The signed-in user's profile details and consents (GET, PUT). */
 export const ME_PROFILE_API_PATH = "/api/me/profile";
 
+/** The personal plan page: today's plan, the goal and every topic's level. */
+export const MY_PLAN_PATH = "/cat-prep/plan";
+
+/** Graded practice answers for the personal plan (POST), one as it is checked or many after sign-in. */
+export const ME_ANSWERS_API_PATH = "/api/me/answers";
+
+/** The personal plan (GET) and its settings (PUT). */
+export const ME_PLAN_API_PATH = "/api/me/plan";
+export const PLAN_VIEW_PARAM = "view";
+export const PLAN_VIEW_NEXT = "next";
+/** Just the next step, for the card on other pages. */
+export const ME_PLAN_NEXT_API_PATH = `${ME_PLAN_API_PATH}?${PLAN_VIEW_PARAM}=${PLAN_VIEW_NEXT}`;
+
 /** The signed-in user's own data. Each is called with their ID token, and none takes a uid. */
 const PYQ_API_BASE = "/api/pyq";
 export const PYQ_PROGRESS_API_PATH = `${PYQ_API_BASE}/progress`;

@@ -799,3 +799,636 @@
   font-size: 13px;
   color: var(--ink-faint);
 }
+
+/* =========================================== */
+/* Personal plan                                */
+/* =========================================== */
+
+.pl-lede {
+  max-width: 60ch;
+  margin: 0 0 24px;
+}
+.pl-form {
+  max-width: 520px;
+}
+.pl-linkbtn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* Today: one ruled row per item, the reason under the title, one button. */
+.pl-today {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--ink);
+}
+.pl-today__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.pl-today__item[data-done] .pl-today__title {
+  color: var(--ink-faint);
+  text-decoration: line-through;
+}
+.pl-today__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.pl-today__why {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.pl-today__meta {
+  font-family: var(--nk-mono);
+  font-size: 13px;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+.pl-today__go {
+  min-width: 88px;
+  text-align: center;
+}
+@media (max-width: 639px) {
+  .pl-today__item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "body body"
+      "meta go";
+    gap: 12px;
+  }
+  .pl-today__body {
+    grid-area: body;
+  }
+  .pl-today__meta {
+    grid-area: meta;
+  }
+  .pl-today__go {
+    grid-area: go;
+  }
+}
+
+.pl-mock .ed-btn {
+  display: inline-block;
+  margin-top: 16px;
+}
+
+/* Does the plan fit: a quiet line when it does, a washed box with choices when it does not. */
+.pl-fit {
+  margin: -32px 0 32px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.pl-fit[data-fits="no"] {
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--caution-wash);
+  color: var(--caution-text);
+}
+.pl-fit[data-fits="no"] p {
+  margin: 0;
+}
+.pl-fit__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pl-sections {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.pl-sections caption {
+  margin-bottom: 8px;
+  text-align: left;
+}
+.pl-sections th,
+.pl-sections td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+  font-size: 14px;
+}
+.pl-sections th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+.pl-sections thead th {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-faint);
+  border-bottom: 2px solid var(--ink);
+}
+.pl-sections td {
+  font-family: var(--nk-mono);
+  color: var(--ink);
+}
+
+/* Topics: one row each, the reason under the name, a Practise button on the right. */
+.pl-topics__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--ink);
+}
+.pl-topic {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.pl-topic__name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.pl-topic__level {
+  margin-left: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-faint);
+}
+.pl-topic__level[data-level="weak"] {
+  color: var(--wrong-text);
+}
+.pl-topic__level[data-level="strong"] {
+  color: var(--correct-text);
+}
+.pl-topic__section {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-faint);
+}
+.pl-topic__why {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.pl-topic__go {
+  min-width: 88px;
+  text-align: center;
+}
+
+.pl-mistakes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 2 240px;
+  font-size: 14px;
+  line-height: 2;
+}
+
+/* Strategy choice: the two ways to prepare side by side, each with the daily time it needs. */
+.pl-choice {
+  display: grid;
+  gap: 16px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 768px) {
+  .pl-choice {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.pl-choice__item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid var(--rule-firm);
+  border-radius: 8px;
+}
+.pl-choice__item[data-current] {
+  border-color: var(--ink);
+}
+.pl-choice__item .ed-btn {
+  align-self: flex-start;
+  margin-top: auto;
+}
+.pl-choice__time {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+/* Recent tests already above the target: a calm green box offering a higher one. */
+.pl-fit.pl-above {
+  margin: 0 0 32px;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--correct-wash);
+  color: var(--correct-text);
+}
+.pl-fit.pl-above p {
+  margin: 0;
+}
+
+/* Progress chart: your estimated marks (solid accent) against the path to the target (dashed, recessive). */
+.pl-chart {
+  margin: 0;
+}
+.pl-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.pl-chart__key {
+  display: inline-block;
+  width: 16px;
+  height: 0;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-top: 2px solid var(--accent);
+}
+.pl-chart__key[data-series="path"] {
+  border-top: 2px dashed var(--ink-faint);
+}
+.pl-chart__plot {
+  position: relative;
+}
+.pl-chart__plot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.pl-chart__grid {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+.pl-chart__tick {
+  font-family: var(--nk-mono);
+  font-size: 11px;
+  fill: var(--ink-faint);
+}
+.pl-chart__label {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+.pl-chart__you {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.pl-chart__path {
+  fill: none;
+  stroke: var(--ink-faint);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  stroke-linecap: round;
+}
+.pl-chart__dot {
+  fill: var(--accent);
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+.pl-chart__crosshair {
+  stroke: var(--rule-firm);
+  stroke-width: 1;
+}
+.pl-chart__tip {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  padding: 6px 10px;
+  border: 1px solid var(--rule-firm);
+  border-radius: 6px;
+  background: var(--paper);
+  font-size: 13px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.pl-chart__tip strong {
+  color: var(--ink);
+}
+.pl-chart__tip span {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+.pl-chart__table {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.pl-chart__table summary {
+  cursor: pointer;
+}
+
+/* Setup steps: "Step 2 of 3" above each setup heading. */
+.pl-steps {
+  margin: 0 0 4px;
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* The student's numbers, one plain sentence each. */
+.pl-facts {
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.pl-facts li + li {
+  margin-top: 8px;
+}
+.pl-facts strong {
+  color: var(--ink);
+}
+.pl-footnote {
+  margin: 8px 0 0;
+}
+
+/* Folded groups: If time / Later / Strong under the Focus topics, and the page's secondary sections. */
+.pl-fold {
+  margin: 16px 0 0;
+}
+.pl-fold > summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.pl-fold--section {
+  margin: 0 0 24px;
+  border-top: 1px solid var(--rule);
+}
+.pl-fold--section > summary {
+  font-size: 17px;
+}
+.pl-alt {
+  margin: 16px 0 0;
+}
+
+/* The edit dialog is wider than the sign-in one: it holds the two strategy cards. */
+.pl-panel {
+  width: min(640px, calc(100vw - 32px));
+}
+
+/* Plan nudge: a card in the middle of the screen, once per step; closed, a pill at the bottom right. */
+.pl-nudge {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 181;
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 28px 28px 22px;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: 8px 8px 0 var(--accent);
+  animation: pl-nudge-in 0.25s var(--ease-out-expo, ease-out);
+}
+@keyframes pl-nudge-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 12px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-nudge {
+    animation: none;
+  }
+}
+.pl-nudge__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+.pl-nudge__close:hover {
+  background: var(--paper-sunk);
+  color: var(--ink);
+}
+.pl-nudge__eyebrow {
+  margin: 0 40px 8px 0;
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.pl-nudge__title {
+  margin: 0 24px 0 0;
+  font-size: 28px;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.pl-nudge__body {
+  margin: 12px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.pl-nudge__actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 22px;
+}
+.pl-nudge__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.pl-nudge__note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+/* The three stops to a plan, drawn like the site's metro lines: done filled, current ringed, later hollow. */
+.pl-stops {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pl-stops::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 16.66%;
+  right: 16.66%;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.pl-stops__stop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.pl-stops__dot {
+  width: 17px;
+  height: 17px;
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  background: var(--paper);
+}
+.pl-stops__stop[data-state="done"] .pl-stops__dot {
+  background: var(--accent);
+}
+.pl-stops__stop[data-state="now"] .pl-stops__dot {
+  box-shadow: 0 0 0 4px var(--paper), 0 0 0 6px var(--ink);
+}
+.pl-stops__label {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--ink-soft);
+}
+.pl-stops__stop[data-state="now"] .pl-stops__label {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.pl-nudge-pill {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 150;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: 4px 4px 0 var(--accent);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pl-nudge-pill__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+@media (max-width: 639px) {
+  .pl-nudge {
+    padding: 24px 20px 18px;
+  }
+  .pl-nudge__title {
+    font-size: 24px;
+  }
+  .pl-nudge-pill {
+    right: 12px;
+    bottom: 12px;
+  }
+}
+
+/* Trail bar: on a page opened from the plan, what this is and the way on or back. */
+.pl-trail {
+  border-top: 1px solid var(--rule);
+  background: var(--paper-sunk);
+}
+.pl-trail__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  font-size: 13px;
+  color: var(--ink);
+}
+.pl-trail__label {
+  color: var(--ink-faint);
+}
+.pl-trail__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.pl-trail__links a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The plan's settings at the top: goal and approach, each with its own Change. */
+.pl-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0 0 32px;
+  padding: 12px 16px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.pl-settings__item {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+.pl-settings__item strong {
+  color: var(--ink);
+}
+.pl-goal-form {
+  max-width: 360px;
+  margin: 0 0 24px;
+}

@@ -9,6 +9,7 @@ import StartHere from "@/app/components/home/StartHere";
 import FaqAccordion from "@/app/components/home/FaqAccordion";
 import SectionTracker from "@/app/components/home/SectionTracker";
 import Footer from "@/app/cat-prep/components/Footer";
+import PlanNudge from "@/app/cat-prep/components/PlanNudge";
 import { JsonLd } from "@/app/components/JsonLd";
 import { HOME_COUNTS, PYQ_YEAR_RANGE } from "@/app/lib/homeCounts";
 import { HOME_FAQS } from "@/constants/homeFaqs";
@@ -56,6 +57,7 @@ export default function Page() {
       <HomeHeader />
 
       <main>
+        <PlanNudge />
         <Hero />
 
         <SurfaceList />

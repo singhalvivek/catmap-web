@@ -1,0 +1,95 @@
+// plan — the personal plan's fixed numbers: the paper's shape, the planning thresholds and the onboarding choices
+import type { PyqSection } from "@/app/cat-prep/models/pyq";
+import type { PlanConfidence, PlanStrategy, TopicDecision, TopicLevel } from "@/app/cat-prep/models/learner";
+
+/** Questions per section in the current CAT pattern (2024–2025). Each is worth 3 marks. */
+export const PAPER_QUESTIONS: Record<PyqSection, number> = { VARC: 24, DILR: 22, QA: 22 };
+export const MARKS_PER_QUESTION = 3;
+
+/** The exam years a topic's weight is counted over: the latest three, the current pattern. */
+export const WEIGHT_YEARS_COUNT = 3;
+
+/** Chance of a medium question once a topic counts as reliable. */
+export const RELIABLE_P = 0.8;
+/** Chance of a medium question that counts as starting from scratch, for scaling a topic's hours. */
+export const SCRATCH_P = 0.3;
+/** Smallest share of a topic's hours still needed when the student is close to reliable. */
+export const MIN_HOURS_SHARE = 0.25;
+
+/** Question difficulties a typical paper spreads over, on the Rasch scale; CAT leans hard. */
+export const PAPER_DIFFICULTIES = [-1, 0, 1, 2];
+
+/** Aim this much above the target, because papers and slots vary. */
+export const TARGET_BUFFER = 0.1;
+/** A section's minimum, as a share of the overall target fraction, so no section is left near zero. */
+export const SECTION_MIN_SHARE = 0.6;
+
+/** Share of daily time the topic plan may use; the rest goes to mocks and reviews. */
+export const STUDY_SHARE = 0.7;
+/** The least topic work a week the Focus list holds until the mock phase, so a close target still builds the base. */
+export const MIN_WEEKLY_TOPIC_HOURS = 2;
+/** Topics offered as Bonus after the Must list, whatever the spare time. */
+export const BONUS_COUNT = 3;
+
+/** Days left at which the plan changes phase. */
+export const SHARPEN_FROM_DAYS = 120;
+export const MOCK_FROM_DAYS = 45;
+
+/** A mock this recent is the plan's best evidence of where the student stands. */
+export const MOCK_FRESH_DAYS = 60;
+export const SHARP_MOCK_DAYS = 30;
+
+/** A section's level is the average of this many recent timed results, so one good or bad day does not set the plan. */
+export const RECENT_TESTS = 3;
+/**
+ * How much a section score swings from one test to the next, as a share of the section's marks (about ±7 of 72).
+ * The plan counts a section at its average less this swing divided by √tests: one test is counted well below its
+ * score, three tests much closer to their average.
+ */
+export const SCORE_SWING_SHARE = 0.1;
+/** The most practice since a section's latest test may move it, as a share of the section's marks (about ±10 of 72). */
+export const PRACTICE_SHIFT_CAP = 0.15;
+/** Tests in every section before the plan calls itself sharp. */
+export const SHARP_TESTS_PER_SECTION = 2;
+/** Higher targets offered when the student's recent tests are already above theirs. */
+export const TARGET_STEPS = [85, 90, 92.5, 95, 97, 98, 99, 99.5];
+/** Answers in the log after which the plan is no longer a rough guess. */
+export const GOOD_CONFIDENCE_ANSWERS = 60;
+/** Answers below which practice alone does not say where the student stands. */
+export const MIN_ANSWERS_FOR_ESTIMATE = 30;
+
+export const TARGET_PERCENTILE_MIN = 50;
+export const TARGET_PERCENTILE_MAX = 99.9;
+
+/** The plan works out the daily time it needs instead of asking; these bound it and round it. */
+export const MIN_DAILY_MINUTES = 30;
+/** More than this a day is not a plan most students can keep, so a bigger plan is called too big. */
+export const MAX_DAILY_MINUTES = 180;
+export const MINUTES_STEP = 15;
+
+export const STRATEGY_LABEL: Record<PlanStrategy, { title: string; detail: string }> = {
+  selective: { title: "Score from my best chapters", detail: "Only the topics that get me to my target. Skip the rest on purpose." },
+  everything: { title: "Prepare everything", detail: "Every topic, the best-value ones first." },
+};
+
+/** Minutes the Today plan budgets per item. A sectional is one CAT section's 40 minutes. */
+export const MINUTES_PER = { qaQuestion: 3, vaQuestion: 2.5, rcPassage: 12, dilrSet: 15, mock: 120, sectional: 40 } as const;
+
+/** Questions in one drill block on the Today plan. */
+export const DRILL_QUESTIONS = 5;
+/** Questions in a typical DILR set, the target for a past-paper set drill. */
+export const DILR_SET_QUESTIONS = 4;
+
+export const LEVEL_LABEL: Record<TopicLevel, string> = {
+  not_started: "No practice yet",
+  just_started: "Few answers yet",
+  weak: "Weak",
+  getting_there: "Getting there",
+  strong: "Strong",
+};
+
+/** Plain words for each topic's place: what to work on now, what to add if there is time, what to leave, what is already strong. */
+export const DECISION_LABEL: Record<TopicDecision, string> = { must: "Focus", bonus: "If time", skip: "Later", done: "Strong" };
+export const DECISION_ORDER: TopicDecision[] = ["must", "bonus", "done", "skip"];
+
+export const CONFIDENCE_LABEL: Record<PlanConfidence, string> = { rough: "rough", good: "good", sharp: "sharp" };

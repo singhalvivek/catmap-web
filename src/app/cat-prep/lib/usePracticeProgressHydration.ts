@@ -1,9 +1,10 @@
-// usePracticeProgressHydration — once per page load after sign-in, pulls the account's saved practice answers into localStorage
+// usePracticeProgressHydration — once per page load after sign-in, pulls the account's saved practice answers into localStorage, then uploads the device's answers into the plan's answer log
 "use client";
 
 import { useEffect } from "react";
 import type { User } from "firebase/auth";
 import { hydrateLocalFromFirestore } from "./practiceProgressStore";
+import { importDeviceAnswers } from "./answerReport";
 
 /*
  * Module-level, not sessionStorage: the case this exists for is a user who clears site data
@@ -24,7 +25,12 @@ export function usePracticeProgressHydration(user: User | null): void {
     if (!uid || pulledThisLoad.has(uid)) return;
     pulledThisLoad.add(uid);
     hydrateLocalFromFirestore(uid).then((changed) => {
-      if (changed === null) pulledThisLoad.delete(uid);
+      if (changed === null) {
+        pulledThisLoad.delete(uid);
+        return;
+      }
+      // After the pull, so answers saved on other devices are uploaded from this one too.
+      importDeviceAnswers(uid).catch(() => {});
     });
   }, [uid]);
 }

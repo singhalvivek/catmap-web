@@ -1,4 +1,4 @@
-// usePracticeProgress — cross-session persistence of practice attempt state (localStorage + Firestore); reports checked answers to GA4
+// usePracticeProgress — cross-session persistence of practice attempt state (localStorage + Firestore); reports checked answers to GA4 and the plan's answer log
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -12,16 +12,19 @@ import {
   saveFirestoreProgress,
   mergeProgress,
   EMPTY_PROGRESS,
-  NO_ANSWER_SENTINEL,
-  answersMatch,
   type PracticeProgress,
 } from "./practiceProgressStore";
+import { NO_ANSWER_SENTINEL, answersMatch } from "@/lib/answerMatch";
+import { reportCheckedAnswer } from "./answerReport";
 import { trackEvent } from "@/app/components/analytics";
 import {
   ANALYTICS_EVENT,
   PRACTICE_RESULT,
   type PracticeFeature,
 } from "@/constants/analyticsEvents";
+
+// A longer gap means the student left the tab, so the time says nothing about the question.
+const MAX_SOLVE_SEC = 15 * 60;
 
 export function usePracticeProgress(storageKey: string, feature: PracticeFeature) {
   const [uid, setUid] = useState<string | null>(auth.currentUser?.uid ?? null);
@@ -31,6 +34,9 @@ export function usePracticeProgress(storageKey: string, feature: PracticeFeature
   const [edits, setEdits] = useState<PracticeProgress>(EMPTY_PROGRESS);
   const uidRef = useRef(uid);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // When the student last arrived or last checked an answer. The gap to the next Check is the
+  // solve time the plan uses; on a paper read top to bottom it is only an approximation.
+  const lastCheckAt = useRef<number | null>(null);
 
   // localStorage is read during render but only once hydrated, never in an effect and
   // never in a useState initializer. The paper page is prerendered with every question
@@ -55,6 +61,10 @@ export function usePracticeProgress(storageKey: string, feature: PracticeFeature
   useEffect(() => {
     return onAuthStateChanged(auth, (u) => setUid(u?.uid ?? null));
   }, []);
+
+  useEffect(() => {
+    lastCheckAt.current = Date.now();
+  }, [storageKey]);
 
   // Merge Firestore data when uid becomes available
   useEffect(() => {
@@ -108,6 +118,15 @@ export function usePracticeProgress(storageKey: string, feature: PracticeFeature
           : answersMatch(given, letter)
             ? PRACTICE_RESULT.correct
             : PRACTICE_RESULT.wrong,
+    });
+    const now = Date.now();
+    const elapsedSec = lastCheckAt.current === null ? null : (now - lastCheckAt.current) / 1000;
+    lastCheckAt.current = now;
+    reportCheckedAnswer({
+      setKey: storageKey,
+      qNum,
+      given,
+      timeSec: elapsedSec !== null && elapsedSec <= MAX_SOLVE_SEC ? elapsedSec : null,
     });
     setEdits((prev) => {
       const next = { ...prev, correctAnswers: { ...prev.correctAnswers, [qNum]: letter } };

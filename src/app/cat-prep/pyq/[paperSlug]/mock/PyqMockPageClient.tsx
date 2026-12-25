@@ -1,4 +1,4 @@
-// PyqMockPageClient — auth gate; checks for prior attempt, then renders PyqMockTestView or ResultView
+// PyqMockPageClient — auth gate; checks for prior attempt, then renders PyqMockTestView or ResultView, for a whole paper or one section
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -17,16 +17,19 @@ import { trackEvent } from "@/app/components/analytics";
 import SignInGate from "@/app/cat-prep/components/SignInGate";
 import { signInErrorMessage, signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
+import type { MockScope } from "@/lib/mockScope";
+import { mockResultLinks } from "./mockResultLinks";
 
 type Props = {
   test: DailyTest;
-  paperSlug: string;
+  scope: MockScope;
   paperLabel: string;
 };
 
 type PageStatus = "loading" | "unauthenticated" | "checking" | "ready" | "resume_prompt" | "completed";
 
-export default function PyqMockPageClient({ test, paperSlug, paperLabel }: Props) {
+export default function PyqMockPageClient({ test, scope, paperLabel }: Props) {
+  const { paperSlug, section } = scope;
   const [user, setUser] = useState<User | null>(null);
   const [status, setStatus] = useState<PageStatus>("loading");
   const [priorResult, setPriorResult] = useState<DailyChallengeResult | null>(null);
@@ -47,7 +50,7 @@ export default function PyqMockPageClient({ test, paperSlug, paperLabel }: Props
       }
       setStatus("checking");
       try {
-        const result = await getPyqMockResult(nextUser.uid, paperSlug);
+        const result = await getPyqMockResult(nextUser.uid, { paperSlug, section });
         if (result) {
           setPriorResult(result);
           setStatus("completed");
@@ -56,7 +59,7 @@ export default function PyqMockPageClient({ test, paperSlug, paperLabel }: Props
             trackEvent("pyq_mock_landed", { paper_slug: paperSlug, auth_state: "signed_in", resuming_draft: false });
           }
         } else {
-          const existingDraft = getPyqMockDraft(nextUser.uid, paperSlug);
+          const existingDraft = getPyqMockDraft(nextUser.uid, { paperSlug, section });
           if (existingDraft && existingDraft.testId === test.testId) {
             setDraft(existingDraft);
             setStatus("resume_prompt");
@@ -78,7 +81,7 @@ export default function PyqMockPageClient({ test, paperSlug, paperLabel }: Props
       }
     });
     return () => unsubscribe();
-  }, [paperSlug, test.testId]);
+  }, [paperSlug, section, test.testId]);
 
   const handleLogin = async () => {
     setAuthError(null);
@@ -99,7 +102,7 @@ export default function PyqMockPageClient({ test, paperSlug, paperLabel }: Props
 
   const handleFreshStart = () => {
     if (!user) return;
-    clearPyqMockDraft(user.uid, paperSlug);
+    clearPyqMockDraft(user.uid, scope);
     setDraft(null);
     setStatus("ready");
   };
@@ -137,11 +140,8 @@ export default function PyqMockPageClient({ test, paperSlug, paperLabel }: Props
         saveError={false}
         is_returning={true}
         title={paperLabel}
-        backHref="/cat-prep/pyq"
-        backLabel="Back to past papers"
         analyticsEvent="pyq_mock_result_viewed"
-        analysisHref={`/cat-prep/pyq/${paperSlug}/analysis`}
-        reviewHref={`/cat-prep/pyq/${paperSlug}/mock/review`}
+        {...mockResultLinks(scope)}
       />
     );
   }
@@ -165,7 +165,7 @@ export default function PyqMockPageClient({ test, paperSlug, paperLabel }: Props
   return (
     <PyqMockTestView
       test={test}
-      paperSlug={paperSlug}
+      scope={scope}
       paperLabel={paperLabel}
       uid={user!.uid}
       initialState={draft ?? undefined}

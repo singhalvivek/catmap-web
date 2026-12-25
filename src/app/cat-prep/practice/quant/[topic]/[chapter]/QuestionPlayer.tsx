@@ -9,7 +9,7 @@ import { PracticePalette, type PillState } from "@/app/cat-prep/components/pract
 import DifficultyBadge from "@/app/cat-prep/components/practice/DifficultyBadge";
 import KeepAnswersStrip from "@/app/cat-prep/components/practice/KeepAnswersStrip";
 import { answerState } from "@/app/cat-prep/components/practice/answerState";
-import { NO_ANSWER_SENTINEL } from "@/app/cat-prep/lib/practiceProgressStore";
+import { NO_ANSWER_SENTINEL } from "@/lib/answerMatch";
 import type { PracticeFeature } from "@/constants/analyticsEvents";
 
 type OptionKey = keyof OptionsMap;

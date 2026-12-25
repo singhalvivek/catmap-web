@@ -22,6 +22,9 @@ const { verifyIdToken, InvalidTokenError, KeysUnavailableError, queries } = vi.h
       getDailyDoseStreak: q(),
       fetchProfileActivity: q(),
       gradeAndSaveAttempt: vi.fn().mockResolvedValue({ completedAt: new Date(0) }),
+      recordPracticeAnswers: vi.fn().mockResolvedValue(1),
+      getMyPlan: q(),
+      savePlanSettings: vi.fn().mockResolvedValue(true),
     },
   };
 });
@@ -42,6 +45,8 @@ vi.mock("@/lib/dailyQuizQueries", () => ({
 }));
 vi.mock("@/lib/dailyDoseQueries", () => ({ getDailyDoseStreak: queries.getDailyDoseStreak }));
 vi.mock("@/lib/profileActivity", () => ({ fetchProfileActivity: queries.fetchProfileActivity }));
+vi.mock("@/lib/answerLog", () => ({ recordPracticeAnswers: queries.recordPracticeAnswers }));
+vi.mock("@/lib/planQueries", () => ({ getMyPlan: queries.getMyPlan, savePlanSettings: queries.savePlanSettings }));
 
 type Handler = (request: NextRequest, ctx: { params: Promise<{ paperSlug: string }> }) => Promise<Response>;
 
@@ -50,7 +55,7 @@ type RouteModule = Record<string, Handler>;
 type UserRoute = {
   file: string;
   load: () => Promise<RouteModule>;
-  method: "GET" | "POST";
+  method: "GET" | "POST" | "PUT";
   /** Request path and query, without any uid. */
   url: string;
   /** A body that passes the route's own validation, so a rejected token is the only reason for a 4xx. */
@@ -71,6 +76,9 @@ const USER_ROUTES: UserRoute[] = [
   { file: "daily-dose/streak", load: () => import("../app/api/daily-dose/streak/route") as Promise<RouteModule>, method: "GET", url: "/api/daily-dose/streak", query: "getDailyDoseStreak" },
   { file: "profile/activity", load: () => import("../app/api/profile/activity/route") as Promise<RouteModule>, method: "GET", url: "/api/profile/activity", query: "fetchProfileActivity" },
   { file: "submit-attempt", load: () => import("../app/api/submit-attempt/route") as Promise<RouteModule>, method: "POST", url: "/api/submit-attempt", body: { date: "2026-01-01", ...MOCK_ANSWERS }, query: "gradeAndSaveAttempt" },
+  { file: "me/answers", load: () => import("../app/api/me/answers/route") as Promise<RouteModule>, method: "POST", url: "/api/me/answers", body: { answers: [{ setKey: "varc-rc-1", qNum: 1, given: "A", timeSec: null }] }, query: "recordPracticeAnswers" },
+  { file: "me/plan", load: () => import("../app/api/me/plan/route") as Promise<RouteModule>, method: "GET", url: "/api/me/plan", query: "getMyPlan" },
+  { file: "me/plan", load: () => import("../app/api/me/plan/route") as Promise<RouteModule>, method: "PUT", url: "/api/me/plan", body: { targetPercentile: 95 }, query: "savePlanSettings" },
 ];
 
 /** Routes that are meant to be callable without a user token, each with the reason. */
@@ -153,10 +161,10 @@ describe.each(USER_ROUTES)("$method /api/$file", (route) => {
     noQueryRan();
   });
 
-  it.runIf(route.method === "POST")("answers 401, not 400, for an unsigned request with a malformed body", async () => {
-    const request = new NextRequest(new URL(route.url, "http://localhost"), { method: "POST", body: "{not json" });
+  it.runIf(route.method !== "GET")("answers 401, not 400, for an unsigned request with a malformed body", async () => {
+    const request = new NextRequest(new URL(route.url, "http://localhost"), { method: route.method, body: "{not json" });
     const mod = await route.load();
-    expect((await mod.POST(request, { params: Promise.resolve({ paperSlug: PAPER }) })).status).toBe(401);
+    expect((await mod[route.method](request, { params: Promise.resolve({ paperSlug: PAPER }) })).status).toBe(401);
     noQueryRan();
   });
 

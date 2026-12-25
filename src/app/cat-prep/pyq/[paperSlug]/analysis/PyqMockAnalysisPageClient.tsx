@@ -41,7 +41,7 @@ export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel, revie
       try {
         const [res, storedResult, trendRes] = await Promise.all([
           authedFetch(pyqPaperApiPath(paperSlug, "analysis")),
-          getPyqMockResult(nextUser.uid, paperSlug),
+          getPyqMockResult(nextUser.uid, { paperSlug, section: null }),
           authedFetch(PYQ_MOCK_TREND_API_PATH),
         ]);
         const data: AttemptAnalysis | null = res.ok ? await res.json() : null;

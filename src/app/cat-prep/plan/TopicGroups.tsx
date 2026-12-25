@@ -1,0 +1,73 @@
+// TopicGroups — the Focus topics, each with a button to practise it; If time, Later and Strong folded away underneath
+"use client";
+
+import Link from "next/link";
+import type { TopicDecision, TopicPlan } from "@/app/cat-prep/models/learner";
+import { DECISION_LABEL, LEVEL_LABEL } from "@/constants/plan";
+import { startPlanTrail } from "@/app/cat-prep/lib/planTrail";
+
+const FOLDED: { decision: TopicDecision; hint: string }[] = [
+  { decision: "bonus", hint: "worth adding once your Focus topics are going well" },
+  { decision: "skip", hint: "not now: they cost more hours per mark" },
+  { decision: "done", hint: "already reliable" },
+];
+
+function TopicRow({ topic, actionable }: { topic: TopicPlan; actionable: boolean }) {
+  return (
+    <li className="pl-topic" data-decision={topic.decision}>
+      <div className="pl-topic__body">
+        <p className="pl-topic__name">
+          {topic.name} <span className="pl-topic__level" data-level={topic.level}>{LEVEL_LABEL[topic.level]}</span>
+          <span className="pl-topic__section"> · {topic.section}</span>
+        </p>
+        <p className="pl-topic__why">{topic.why}</p>
+      </div>
+      {actionable && topic.href ? (
+        <Link
+          href={topic.href}
+          className="ed-btn pl-topic__go"
+          data-weight="secondary"
+          onClick={() => startPlanTrail([{ title: topic.name, href: topic.href! }], 0)}
+        >
+          Practise
+        </Link>
+      ) : (
+        <span />
+      )}
+    </li>
+  );
+}
+
+export default function TopicGroups({ topics }: { topics: TopicPlan[] }) {
+  const byGain = (a: TopicPlan, b: TopicPlan) => b.gain - a.gain;
+  const focus = topics.filter((t) => t.decision === "must").sort(byGain);
+  return (
+    <>
+      {focus.length > 0 ? (
+        <ul className="pl-topics__list">
+          {focus.map((t) => (
+            <TopicRow key={t.key} topic={t} actionable />
+          ))}
+        </ul>
+      ) : (
+        <p className="pf-note">No Focus topics: your tests already reach your target.</p>
+      )}
+      {FOLDED.map(({ decision, hint }) => {
+        const group = topics.filter((t) => t.decision === decision).sort(byGain);
+        if (group.length === 0) return null;
+        return (
+          <details key={decision} className="pl-fold">
+            <summary>
+              {DECISION_LABEL[decision]} ({group.length}) <span className="pf-hint">{hint}</span>
+            </summary>
+            <ul className="pl-topics__list">
+              {group.map((t) => (
+                <TopicRow key={t.key} topic={t} actionable={decision === "bonus"} />
+              ))}
+            </ul>
+          </details>
+        );
+      })}
+    </>
+  );
+}

@@ -10,7 +10,7 @@ import { PracticeOptionButton, type OptionState } from "@/app/cat-prep/component
 import TITAInput from "@/app/cat-prep/daily-dose/challenge/components/TITAInput";
 import KeepAnswersStrip from "@/app/cat-prep/components/practice/KeepAnswersStrip";
 import { markChecked, useLastCheckedAnchor } from "@/app/cat-prep/lib/keepAnswersPrompt";
-import { NO_ANSWER_SENTINEL, answersMatch } from "../lib/practiceProgressStore";
+import { NO_ANSWER_SENTINEL, answersMatch } from "@/lib/answerMatch";
 
 export type PyqProgress = ReturnType<typeof usePracticeProgress>;
 
