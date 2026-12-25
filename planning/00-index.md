@@ -119,6 +119,7 @@ See [README.md](./README.md) for the workflow and [instructions.md](./instructio
 | ID | Status | Spec | Notes |
 |----|--------|------|-------|
 | A001 | 🔄 | [A001-analysis-system.md](./A001-analysis-system.md) | Mock analysis to beat Career Launcher, same stack (Vercel + Mongo + Firebase, no new infra, no LLM), phone + desktop. Phase 0 + Phase-1 UI built: pure `analysis` engine + `question_stats` layer, `analysis` block stored on submit, responsive `AnalysisView` (Overview/Strategy/Topics/Compare) with the live Ideal-Net what-if, preview at `/cat-prep/analysis-preview`, rollup script, engine tests. Next: wire into the per-user review flow, backfill script, Phase 2–3 |
+| PERS001 | 🔄 | [PERS001-personalization-system.md](./PERS001-personalization-system.md) | Personal plan v1 at `/cat-prep/plan`: every graded answer (practice, PYQ mocks, daily sets) goes to one `answer_log`, graded server-side; Rasch ability per topic; target percentile → section marks → topics ranked by marks per hour → Must/Bonus/Skip by strategy, with a fits-the-time check; Today list that opens the exact next question. Deterministic, no LLM, no new infra. Reminders (P3), colleges and profile (v2) not built |
 
 ---
 
