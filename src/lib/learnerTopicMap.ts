@@ -3,7 +3,7 @@ import type { PyqQuestionType, PyqSection } from "@/app/cat-prep/models/pyq";
 import { PYQ_TOPICS } from "@/constants/pyqTopics";
 import { getPyqPaper } from "@/constants/pyqPapers";
 import { PRACTICE_SUBJECTS, RC_CHAPTER_SLUG } from "@/constants/practiceChapters";
-import { PRACTICE_CHAPTER_ALSO, PRACTICE_CHAPTER_TOPIC, UMBRELLA_TOPIC, UNION_UMBRELLAS } from "@/constants/learnerTopics";
+import { INCOMPLETE_PRACTICE_CHAPTERS, PRACTICE_CHAPTER_ALSO, PRACTICE_CHAPTER_TOPIC, UMBRELLA_TOPIC, UNION_UMBRELLAS } from "@/constants/learnerTopics";
 import { PRACTICE_INDEX, PYQ_INDEX } from "@/constants/routes";
 import { pyqTopicHref } from "./pyqTopicQuery";
 
@@ -132,6 +132,7 @@ export function topicPracticeChapters(topicKey: string): TopicPracticeChapter[] 
     }
   }
   for (const c of VARC_CHAPTERS) {
+    if (INCOMPLETE_PRACTICE_CHAPTERS.includes(`varc/${c.slug}`)) continue;
     if (PRACTICE_CHAPTER_TOPIC[`varc/${c.slug}`] === topicKey) {
       out.push({ kind: "single", storageKey: `varc-${c.slug}`, href: varcChapterHref(c.slug), questionCount: c.questionCount });
     }

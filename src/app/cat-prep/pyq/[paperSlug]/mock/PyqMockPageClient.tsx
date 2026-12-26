@@ -151,8 +151,8 @@ export default function PyqMockPageClient({ test, scope, paperLabel }: Props) {
   if (status === "resume_prompt" && draft) {
     return (
       <ExamNotice
-        title="Resume your mock?"
-        reason="You have an unfinished attempt on this paper. Pick up where you left off, or start again from the first question."
+        title={scope.section ? `Resume your ${scope.section} sectional?` : "Resume your mock?"}
+        reason={`You have an unfinished attempt on this ${scope.section ? "section" : "paper"}. Pick up where you left off, or start again from the first question.`}
       >
         <button type="button" onClick={handleResume} className="ed-btn" data-weight="primary">
           Continue where I left off

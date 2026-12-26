@@ -64,3 +64,19 @@ User decisions (2026-12-26):
   - "Learn it" → lesson page → worked example → "Done, start practising" → the drill, recorded as learned.
   - Up next then shows the practice item.
   - "I know this" turns a learn item into practice at once.
+
+## Content and test-page round (2026-12-26)
+
+- `npm run content:audit` (`scripts/content-audit.mjs`) reads practice, RC, DILR and past-paper content through the site's public APIs and writes `.e2e/content-audit.md`. It finds:
+  - questions that don't match their options;
+  - missing or impossible keys;
+  - OCR garble and doubled words;
+  - odd `$$`;
+  - sets whose facts come before their intro.
+- `npm run content:fix` (`scripts/content-fixes.mjs`) fixes the past-paper findings in the database. It is a dry run unless given `--apply`.
+- Odd One Out practice (percentyl import) has only 4 of each question's 5 sentences, and 10 questions have no key. It is left out of plans (`INCOMPLETE_PRACTICE_CHAPTERS`), and the topic falls back to past-paper questions until it is re-imported.
+- MathJax loads after the page, and typeset calls overlapped, so maths could stay raw. All typesetting now goes through one queue (`lib/mathTypeset.ts`) that waits for MathJax and runs one call at a time.
+- Test pages:
+  - In a test started from the plan, "← Back" goes to the plan.
+  - The result total is the sum of the sections' times.
+  - The home page uses the site header, so phones see Sign in.

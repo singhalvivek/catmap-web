@@ -1,7 +1,7 @@
 // page — the StudyNaksha home page: the syllabus as a metro diagram, and the five things on it
 import type { Metadata } from "next";
 
-import HomeHeader from "@/app/components/home/HomeHeader";
+import Header from "@/app/cat-prep/components/Header";
 import Hero from "@/app/components/home/Hero";
 import SurfaceList from "@/app/components/home/SurfaceList";
 import WhyItWorks from "@/app/components/home/WhyItWorks";
@@ -54,7 +54,8 @@ export default function Page() {
     <div className="nk-home">
       <JsonLd data={faqSchema} />
       <SectionTracker page={PAGE_ID} />
-      <HomeHeader />
+      {/* The site's own header, so the home page has sign-in and the account menu too, and the profile window after sign-in. */}
+      <Header wordmark="md" />
 
       <main>
         <PlanNudge />

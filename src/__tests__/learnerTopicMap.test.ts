@@ -97,3 +97,10 @@ describe("where a topic is practised", () => {
     expect(learnerTopicPyqHref("nope", [2025])).toBeNull();
   });
 });
+
+describe("incomplete practice chapters", () => {
+  it("are not where the plan sends a topic: Odd One Out goes to past-paper questions until its chapter is re-imported", () => {
+    expect(topicPracticeChapters("odd-one-out")).toEqual([]);
+    expect(learnerTopicPyqHref("odd-one-out", [2025])).toContain("topic=odd-one-out");
+  });
+});

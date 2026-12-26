@@ -129,3 +129,10 @@ export const PRACTICE_CHAPTER_ALSO: Record<string, string[]> = {
   "quant/linear-quadratic-equations": ["linear-equations"],
   "quant/geometry": ["mensuration"],
 };
+
+/**
+ * Practice chapters the plan does not send students to, because their import is incomplete. Odd One Out shows four
+ * of each question's five sentences, so a fifth of its questions have no answer among the options (content-audit).
+ * Their topics are practised on past-paper questions instead until the chapter is re-imported.
+ */
+export const INCOMPLETE_PRACTICE_CHAPTERS: readonly string[] = ["varc/odd-one-out"];

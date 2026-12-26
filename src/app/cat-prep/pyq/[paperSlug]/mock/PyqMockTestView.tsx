@@ -15,6 +15,7 @@ import { authedFetch } from "@/app/cat-prep/lib/authedFetch";
 import { mockApiPath, type MockScope } from "@/lib/mockScope";
 import { mockResultLinks } from "./mockResultLinks";
 import { useCameFromPlan } from "@/app/cat-prep/lib/useCameFromPlan";
+import { MY_PLAN_PATH, PYQ_INDEX } from "@/constants/routes";
 import { trackEvent } from "@/app/components/analytics";
 import SectionHeader from "@/app/cat-prep/daily-dose/challenge/components/SectionHeader";
 import QuestionPalette from "@/app/cat-prep/daily-dose/challenge/components/QuestionPalette";
@@ -231,7 +232,8 @@ export default function PyqMockTestView({ test, scope, paperLabel, uid, initialS
         sectionTimeLeft={sectionTimeLeft}
         questionTimeLeft={questionTimeLeft}
         onSubmitChallenge={() => setShowConfirmModal(true)}
-        backHref="/cat-prep/pyq"
+        // A test opened from the plan goes back there; the timer keeps the attempt to resume.
+        backHref={fromPlan ? MY_PLAN_PATH : PYQ_INDEX}
       />
 
       {/*

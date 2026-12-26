@@ -9,11 +9,12 @@ type Props = {
   sectionResult: SectionResult;
 };
 
+/** Seconds spent on a section's questions: what its row shows, and what the result's total adds up. */
+export const sectionTimeSeconds = (sectionResult: SectionResult) =>
+  Object.values(sectionResult.responses).reduce((sum, r) => sum + r.timeSpentSeconds, 0);
+
 export default function SectionSummaryRow({ testSection, sectionResult }: Props) {
-  const sectionTimeSpent = Object.values(sectionResult.responses).reduce(
-    (sum, r) => sum + r.timeSpentSeconds,
-    0
-  );
+  const sectionTimeSpent = sectionTimeSeconds(sectionResult);
   const correct = Object.values(sectionResult.responses).filter((r) => r.correct).length;
   const wrong = Object.values(sectionResult.responses).filter(
     (r) => !r.correct && r.given !== null

@@ -1,4 +1,4 @@
-// Header — sticky nav for the roadmap pages; Google sign-in (finishing a redirect, preloading the desktop flow), the first-sign-in profile prompt, the open-in-browser prompt and the plan trail
+// Header — sticky site nav for every page, home included; Google sign-in (finishing a redirect, preloading the desktop flow), the account menu, the first-sign-in profile prompt, the open-in-browser prompt and the plan trail
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -27,7 +27,8 @@ import ProfileSetupModal from "./ProfileSetupModal";
 import OpenInBrowserDialog from "./OpenInBrowserDialog";
 import PlanTrailBar from "./PlanTrailBar";
 
-export default function Header() {
+/** `wordmark`: the home page shows the name at full size; every other page uses the compact one. */
+export default function Header({ wordmark = "sm" }: { wordmark?: "sm" | "md" } = {}) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -115,7 +116,7 @@ export default function Header() {
         {loading ? "Checking sign-in…" : ""}
       </span>
       <div className="ed-shell site-header__bar">
-        <Wordmark size="sm" />
+        <Wordmark size={wordmark} />
 
         <div className="flex items-center gap-3 site-header__tools">
           <SiteLinks />

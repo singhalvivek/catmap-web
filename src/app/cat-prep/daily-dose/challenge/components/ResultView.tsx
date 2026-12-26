@@ -4,7 +4,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import type { DailyChallengeResult, DailyTest } from "../../../models/dailyChallenge";
-import SectionSummaryRow from "./SectionSummaryRow";
+import SectionSummaryRow, { sectionTimeSeconds } from "./SectionSummaryRow";
 import Header from "@/app/cat-prep/components/Header";
 import Footer from "@/app/cat-prep/components/Footer";
 import { trackEvent } from "@/app/components/analytics";
@@ -70,7 +70,9 @@ export default function ResultView({
           <span className="nk-result__total"> / {result.totalMarks}</span>
         </p>
         <p className="nk-result__meta">
-          {pct}% of the marks, {formatDuration(result.totalTimeSeconds)} in all
+          {/* The sections' times added up, so the total always matches the rows below; the clock also ran through
+              the submit dialog and the moves between sections, which no row counts. */}
+          {pct}% of the marks, {formatDuration(result.sections.reduce((sum, s) => sum + sectionTimeSeconds(s), 0))} on the questions
         </p>
         {test.source && (
           <p className="nk-result__note">

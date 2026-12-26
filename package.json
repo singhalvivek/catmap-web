@@ -12,6 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check:content": "node scripts/check-content-links.mjs",
+    "content:audit": "node scripts/content-audit.mjs",
+    "content:fix": "node scripts/content-fixes.mjs",
     "shot": "node scripts/screenshot.mjs",
     "contrast": "node scripts/contrast.mjs",
     "email:inactive": "node scripts/email-inactive-segment.mjs",
