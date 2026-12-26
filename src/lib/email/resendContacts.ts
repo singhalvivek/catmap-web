@@ -1,5 +1,6 @@
-// resendContacts — keeps a person's entry in Resend's contact list in step with their updates consent; server-side only
+// resendContacts — keeps a person's entry in Resend's contact list in step with their updates consent (skipped in a local e2e run); server-side only
 import { requiredServerEnv } from "@/config/requireEnv";
+import { serverAuthEmulatorHost } from "@/config/authEmulator";
 
 const CONTACTS_URL = "https://api.resend.com/contacts";
 const REQUEST_TIMEOUT_MS = 8000;
@@ -53,6 +54,8 @@ async function addToSegment(email: string): Promise<void> {
  * marking a contact we don't hold as unsubscribed has nothing to do.
  */
 export async function syncContact(contact: ContactSync): Promise<void> {
+  // Students in a local e2e run are made up: their addresses must never reach the mailing list.
+  if (serverAuthEmulatorHost()) return;
   const fields: { first_name?: string; unsubscribed?: boolean } = {
     first_name: contact.firstName?.split(/\s+/)[0] || undefined,
   };

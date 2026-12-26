@@ -74,6 +74,21 @@ export type PyqTopicPaper = {
   questions: PyqSolvedQuestion[];
 };
 
+/** Where a past-paper question sits and how it is tagged, without its content: enough to choose questions on a topic. */
+export type PyqQuestionPlace = {
+  id: string;
+  paperSlug: string;
+  examYear: number;
+  section: PyqSection;
+  type: PyqQuestionType;
+  questionNumber: number;
+  /** The passage or DILR set it shares with its neighbours; null for a single question. */
+  comprehensionId: string | null;
+  tagSlugs: string[];
+  /** Whether it has an explanation, in words or pictures. */
+  explained: boolean;
+};
+
 /** Topic slug → paper slug → how many of that paper's questions are on the topic. */
 export type PyqTopicPaperCounts = Record<string, Record<string, number>>;
 

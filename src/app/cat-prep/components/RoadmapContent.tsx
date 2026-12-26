@@ -22,6 +22,7 @@ import DailyDoseSection from "./DailyDoseSection";
 import PracticeSurface from "./PracticeSurface";
 import PyqSurface from "./PyqSurface";
 import ContinueLearning from "./ContinueLearning";
+import PlanNudge from "./PlanNudge";
 import DetailsPanel from "./details/DetailsPanel";
 
 import { useProgressContext } from "../lib/ProgressContext";
@@ -32,6 +33,8 @@ import { lineProgress, topicAnchorId } from "../lib/lineProgress";
 import type { PyqPaperSummary } from "../models/pyq";
 import type { Mode } from "../models/mode";
 import RoadmapHero from "./RoadmapHero";
+import RevisitStrip from "./RevisitStrip";
+import { REVIEW_FROM } from "../plan/review/reviewReturn";
 
 export type { Mode };
 
@@ -228,10 +231,15 @@ export default function RoadmapContent({
         pyq={{ solved: pyqSolved.solved, target: pyqSolved.target }}
       />
 
+      <PlanNudge />
+
       {isLearn && aboveSurface}
 
       {/* Main content */}
       <div className="flex-1 nk-surface">
+        {mode === "daily-dose" && <RevisitStrip from={REVIEW_FROM.dailyDose} />}
+        {mode === "practice" && <RevisitStrip from={REVIEW_FROM.practice} />}
+
         {/* Continue Learning strip */}
         {mode === "learn" && (
           <ContinueLearning subjects={subjects} progress={progress} onSelectNode={handleSelectNode} />

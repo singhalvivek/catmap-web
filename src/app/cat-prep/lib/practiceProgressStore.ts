@@ -19,23 +19,6 @@ export function mergeProgress(base: PracticeProgress, incoming: PracticeProgress
   };
 }
 
-// Recorded as the correct answer when a question's key is missing from the source data: it
-// locks the question as checked without matching any real option, number or sequence.
-export const NO_ANSWER_SENTINEL = "—";
-
-function roundTo2dp(n: number): number {
-  return Math.round(n * 100) / 100;
-}
-
-// An option letter or jumble sequence must match exactly; a typed (TITA) number matches when
-// it rounds to the key at 2 decimals, so "12" is right for a key of "12.0".
-export function answersMatch(given: string, key: string): boolean {
-  if (given === key) return true;
-  const g = parseFloat(given);
-  const k = parseFloat(key);
-  return !Number.isNaN(g) && !Number.isNaN(k) && roundTo2dp(g) === roundTo2dp(k);
-}
-
 /*
  * Anything summarising attempts has to know when one is written. Without this the rollup
  * was computed once per mount and never again, so answering a chapter and navigating back
@@ -154,6 +137,38 @@ export function countCheckedAnswers(): number {
 // a shared phone never gets the first person's answers copied into theirs.
 const OWNER_KEY = "sn_practice_owner";
 
+// localStorage: set once a second account has signed in here. Its answers were pulled into this device's
+// storage alongside the owner's, so from then on nothing here can be bulk-uploaded as one person's.
+const SHARED_KEY = "sn_practice_shared";
+
+/**
+ * True when this device's stored answers are all `uid`'s, so they may be bulk-uploaded into that account's
+ * answer log. False once anyone else has signed in here, since sign-out does not clear their answers.
+ */
+export function deviceAnswersBelongTo(uid: string): boolean {
+  try {
+    return readOwner() === uid && localStorage.getItem(SHARED_KEY) === null;
+  } catch {
+    return false;
+  }
+}
+
+function markDeviceShared(): void {
+  try {
+    localStorage.setItem(SHARED_KEY, "1");
+  } catch {
+    // storage unavailable — nothing is stored to upload either
+  }
+}
+
+/** Every chapter this device holds, with its answers, for the one-time upload into the answer log. */
+export function allLocalProgress(): { storageKey: string; progress: PracticeProgress }[] {
+  return localProgressKeys().flatMap((storageKey) => {
+    const progress = loadLocalProgress(storageKey);
+    return progress ? [{ storageKey, progress }] : [];
+  });
+}
+
 function readOwner(): string | null {
   try {
     return localStorage.getItem(OWNER_KEY);
@@ -210,6 +225,7 @@ export async function hydrateLocalFromFirestore(uid: string): Promise<number | n
 
   const owner = readOwner();
   const ownsDevice = owner === null || owner === uid;
+  if (!ownsDevice) markDeviceShared();
   // Read before the pull below, which writes this account's chapters into storage.
   const uploads = ownsDevice
     ? localProgressKeys().flatMap((key) => {

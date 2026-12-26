@@ -4,7 +4,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import type { DailyChallengeResult, DailyTest } from "../../../models/dailyChallenge";
-import SectionSummaryRow from "./SectionSummaryRow";
+import SectionSummaryRow, { sectionTimeSeconds } from "./SectionSummaryRow";
 import Header from "@/app/cat-prep/components/Header";
 import Footer from "@/app/cat-prep/components/Footer";
 import { trackEvent } from "@/app/components/analytics";
@@ -23,6 +23,8 @@ type Props = {
   analyticsEvent?: string;
   reviewHref?: string;
   analysisHref?: string;
+  /** Set when the test was part of the student's plan: the main way on is back to it. */
+  planHref?: string;
 };
 
 export default function ResultView({
@@ -36,6 +38,7 @@ export default function ResultView({
   analyticsEvent = "daily_challenge_result_viewed",
   reviewHref,
   analysisHref,
+  planHref,
 }: Props) {
   const pct = result.totalMarks > 0
     ? Math.round((result.score / result.totalMarks) * 100)
@@ -67,7 +70,9 @@ export default function ResultView({
           <span className="nk-result__total"> / {result.totalMarks}</span>
         </p>
         <p className="nk-result__meta">
-          {pct}% of the marks, {formatDuration(result.totalTimeSeconds)} in all
+          {/* The sections' times added up, so the total always matches the rows below; the clock also ran through
+              the submit dialog and the moves between sections, which no row counts. */}
+          {pct}% of the marks, {formatDuration(result.sections.reduce((sum, s) => sum + sectionTimeSeconds(s), 0))} on the questions
         </p>
         {test.source && (
           <p className="nk-result__note">
@@ -96,10 +101,15 @@ export default function ResultView({
           })}
         </ol>
 
-        {(analysisHref || reviewHref) && (
+        {(planHref || analysisHref || reviewHref) && (
           <div className="nk-result__actions">
+            {planHref && (
+              <Link href={planHref} className="ed-btn nk-btn-lg" data-weight="primary">
+                Continue your plan →
+              </Link>
+            )}
             {analysisHref && (
-              <Link href={analysisHref} className="ed-btn nk-btn-lg" data-weight="primary">
+              <Link href={analysisHref} className="ed-btn nk-btn-lg" data-weight={planHref ? "secondary" : "primary"}>
                 See the full analysis
               </Link>
             )}
@@ -107,7 +117,7 @@ export default function ResultView({
               <Link
                 href={reviewHref}
                 className="ed-btn nk-btn-lg"
-                data-weight={analysisHref ? "secondary" : "primary"}
+                data-weight={analysisHref || planHref ? "secondary" : "primary"}
               >
                 Review your answers
               </Link>
@@ -117,7 +127,7 @@ export default function ResultView({
 
         <p className="nk-result__links">
           <Link href={PROFILE_PATH}>See it on your profile</Link>
-          <Link href={backHref}>{backLabel}</Link>
+          {backHref !== planHref && <Link href={backHref}>{backLabel}</Link>}
         </p>
       </main>
       <Footer />

@@ -1,7 +1,8 @@
-// submit — POST /api/pyq/[paperSlug]/submit grades the signed-in user's mock-test answers server-side and saves the attempt
+// submit — POST /api/pyq/[paperSlug]/submit[?section=] grades the signed-in user's mock-test answers server-side and saves the attempt: the whole paper, or one section of it
 import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/requireUser";
-import { gradeAndSavePyqMockAttempt, DuplicatePyqAttemptError } from "@/lib/pyqQueries";
+import { gradeAndSavePyqMockAttempt, gradeAndSavePyqSectionAttempt, DuplicatePyqAttemptError } from "@/lib/pyqQueries";
+import { SECTION_PARAM, parseSectionParam } from "@/lib/mockScope";
 
 type RequestBody = {
   responses: Record<string, number | null>;
@@ -30,8 +31,10 @@ export async function POST(
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
   }
 
+  const section = parseSectionParam(request.nextUrl.searchParams.get(SECTION_PARAM));
   try {
-    const result = await gradeAndSavePyqMockAttempt({ paperSlug, uid, responses, timings, totalTimeSeconds });
+    const attempt = { paperSlug, uid, responses, timings, totalTimeSeconds };
+    const result = section ? await gradeAndSavePyqSectionAttempt({ ...attempt, section }) : await gradeAndSavePyqMockAttempt(attempt);
     return NextResponse.json({
       ...result,
       completedAt: result.completedAt.toISOString(),

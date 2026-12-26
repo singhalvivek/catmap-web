@@ -8,6 +8,9 @@ export const ANALYTICS_EVENT = {
   signinPromptDismissed: "signin_prompt_dismissed",
   practiceAnswerChecked: "practice_answer_checked",
   clientError: "client_error",
+  planViewed: "plan_viewed",
+  planSettingsSaved: "plan_settings_saved",
+  planItemStarted: "plan_item_started",
 } as const;
 
 export const SIGN_IN_METHOD = { google: "google" } as const;
@@ -36,6 +39,7 @@ export const SIGN_IN_LOCATION = {
   pyqMockReview: "pyq_mock_review",
   pyqAnalysis: "pyq_analysis",
   practiceStrip: "practice_strip",
+  plan: "plan",
 } as const;
 export type SignInLocation = (typeof SIGN_IN_LOCATION)[keyof typeof SIGN_IN_LOCATION];
 

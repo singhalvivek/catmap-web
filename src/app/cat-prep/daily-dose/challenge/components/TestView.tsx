@@ -18,6 +18,7 @@ import SectionHeader from "./SectionHeader";
 import QuestionPalette from "./QuestionPalette";
 import QuestionRenderer from "./QuestionRenderer";
 import ResultView from "./ResultView";
+import { saveStep } from "../lib/testNav";
 
 type Props = {
   test: DailyTest;
@@ -189,21 +190,11 @@ export default function TestView({ test, date, uid, initialState }: Props) {
   if (!section || !question) return null;
 
   const hasPrev = questionIndex > 0;
-  const hasNext = questionIndex < section.questions.length - 1;
   const isLastSection = sectionIndex === test.sections.length - 1;
 
-  // Right nav button state
-  let rightBtnLabel = "Save & Next →";
-  let rightBtnAction = () => goToQuestion(questionIndex + 1);
-  let rightBtnDisabled = false;
-  if (!hasNext) {
-    if (isLastSection) {
-      rightBtnLabel = "Save & Submit";
-      rightBtnAction = () => setShowConfirmModal(true);
-    } else {
-      rightBtnDisabled = true;
-    }
-  }
+  const save = saveStep(questionIndex, section.questions.length, isLastSection);
+  const saveTarget = save.target;
+  const onSave = saveTarget === "submit" ? () => setShowConfirmModal(true) : () => goToQuestion(saveTarget);
 
   // Stats for submit confirm modal
   const answeredCount = section.questions.filter(
@@ -304,20 +295,19 @@ export default function TestView({ test, date, uid, initialState }: Props) {
               </div>
 
               <button
-                onClick={rightBtnAction}
-                disabled={rightBtnDisabled}
+                onClick={onSave}
                 className="font-semibold disabled:opacity-40"
                 style={{
                   padding: "9px 20px",
-                  background: rightBtnDisabled ? "var(--paper-sunk)" : "var(--ink)",
-                  color: rightBtnDisabled ? "var(--ink-faint)" : "var(--paper)",
+                  background: "var(--ink)",
+                  color: "var(--paper)",
                   border: "1px solid var(--rule-firm)",
                   fontSize: 13,
-                  cursor: rightBtnDisabled ? "not-allowed" : "pointer",
+                  cursor: "pointer",
                   fontFamily: "inherit",
                 }}
               >
-                {rightBtnLabel}
+                {save.label}
               </button>
             </div>
 

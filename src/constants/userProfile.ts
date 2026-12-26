@@ -3,6 +3,9 @@ import { yearMonthIST } from "@/lib/dateIST";
 
 export const USER_PROFILES_COLLECTION = "user_profiles";
 
+/** .test is reserved (RFC 2606): no real Google account has such an address, so it marks a made-up e2e student. */
+export const TEST_ADDRESS = /\.test$/i;
+
 export const TARGET_EXAMS = ["CAT", "XAT", "SNAP", "NMAT", "CMAT", "GMAT", "Other"] as const;
 export type TargetExam = (typeof TARGET_EXAMS)[number];
 

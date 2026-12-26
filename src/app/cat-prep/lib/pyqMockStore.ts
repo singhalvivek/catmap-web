@@ -1,46 +1,30 @@
-// pyqMockStore — PYQ mock-test wrapper around the shared sectionedTestStore (key prefix "pyq_mock")
+// pyqMockStore — PYQ mock-test wrapper around the shared sectionedTestStore (key prefix "pyq_mock"); a whole paper or one section of it
 import type { DailyChallengeDraft, DailyChallengeResult } from "../models/dailyChallenge";
-import { pyqPaperApiPath } from "@/constants/routes";
+import { mockApiPath, scopeKey, type MockScope } from "@/lib/mockScope";
 import * as store from "./sectionedTestStore";
 
 const PREFIX = "pyq_mock";
 
-export function saveResultLocally(
-  uid: string,
-  paperSlug: string,
-  result: DailyChallengeResult
-): void {
-  store.saveResultLocally(PREFIX, uid, paperSlug, result);
+export function saveResultLocally(uid: string, scope: MockScope, result: DailyChallengeResult): void {
+  store.saveResultLocally(PREFIX, uid, scopeKey(scope), result);
 }
 
 /**
- * Returns the stored result for a paper's mock attempt.
+ * Returns the stored result for a mock attempt.
  * Checks localStorage first; falls back to the API for cross-device scenarios.
  */
-export async function getPyqMockResult(
-  uid: string,
-  paperSlug: string
-): Promise<DailyChallengeResult | null> {
-  return store.getStoredResult(
-    PREFIX,
-    uid,
-    paperSlug,
-    pyqPaperApiPath(paperSlug, "result")
-  );
+export async function getPyqMockResult(uid: string, scope: MockScope): Promise<DailyChallengeResult | null> {
+  return store.getStoredResult(PREFIX, uid, scopeKey(scope), mockApiPath(scope, "result"));
 }
 
-export function getPyqMockDraft(uid: string, paperSlug: string): DailyChallengeDraft | null {
-  return store.getDraft(PREFIX, uid, paperSlug);
+export function getPyqMockDraft(uid: string, scope: MockScope): DailyChallengeDraft | null {
+  return store.getDraft(PREFIX, uid, scopeKey(scope));
 }
 
-export function savePyqMockDraft(
-  uid: string,
-  paperSlug: string,
-  draft: DailyChallengeDraft
-): void {
-  store.saveDraft(PREFIX, uid, paperSlug, draft);
+export function savePyqMockDraft(uid: string, scope: MockScope, draft: DailyChallengeDraft): void {
+  store.saveDraft(PREFIX, uid, scopeKey(scope), draft);
 }
 
-export function clearPyqMockDraft(uid: string, paperSlug: string): void {
-  store.clearDraft(PREFIX, uid, paperSlug);
+export function clearPyqMockDraft(uid: string, scope: MockScope): void {
+  store.clearDraft(PREFIX, uid, scopeKey(scope));
 }

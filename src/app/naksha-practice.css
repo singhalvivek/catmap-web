@@ -873,3 +873,19 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* =========================================== */
+/* Plan reviews: spaced re-tries of mistakes    */
+/* =========================================== */
+
+.rv-when {
+  margin: -8px 0 16px;
+}
+.rv-para {
+  margin: 0 0 12px;
+}
+.rv-next {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}

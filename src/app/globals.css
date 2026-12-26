@@ -1551,6 +1551,20 @@ mjx-container[display="true"] {
   font-size: 12px;
   color: var(--ink-faint);
 }
+/* The same strip for wrong answers due again: a line of text with its button. */
+.revisit__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+.revisit__body {
+  flex: 1 1 280px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
 
 /* =========================================== */
 /* U002 — Learn surface: layout and motion      */

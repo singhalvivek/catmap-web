@@ -4,11 +4,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-
-type MathJaxInstance = {
-  typesetPromise?: (els: HTMLElement[]) => Promise<void>;
-  startup?: { promise?: Promise<void> };
-};
+import { typesetMath } from "@/app/cat-prep/lib/mathTypeset";
 
 function escapeHtml(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -20,17 +16,7 @@ export default function MathText({ text }: { text: string }) {
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-    const mjax = (window as Window & { MathJax?: MathJaxInstance }).MathJax;
-    if (!mjax) return;
-    const run = () => {
-      if (typeof mjax.typesetPromise === "function") mjax.typesetPromise([el]).catch(() => {});
-    };
-    if (mjax.startup?.promise) {
-      mjax.startup.promise.then(run).catch(() => {});
-    } else {
-      run();
-    }
+    return el ? typesetMath(el) : undefined;
   }, [html]);
 
   return <span ref={ref} dangerouslySetInnerHTML={{ __html: html }} />;

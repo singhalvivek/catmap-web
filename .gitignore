@@ -15,6 +15,9 @@
 
 # next.js
 /.next/
+/.next-e2e/
+# local e2e runs: Auth emulator accounts and screenshots
+/.e2e/
 /out/
 
 # production
@@ -26,6 +29,7 @@
 
 # debug
 npm-debug.log*
+firebase-debug.log
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*

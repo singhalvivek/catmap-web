@@ -4,12 +4,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PracticeQuestion, PracticeQuestionSolution, OptionsMap } from "@/app/cat-prep/models/practice";
 import { usePracticeProgress } from "@/app/cat-prep/lib/usePracticeProgress";
+import { typesetMath } from "@/app/cat-prep/lib/mathTypeset";
 import { PracticeOptionButton, type OptionState } from "@/app/cat-prep/components/practice/PracticeOptionButton";
 import { PracticePalette, type PillState } from "@/app/cat-prep/components/practice/PracticePalette";
 import DifficultyBadge from "@/app/cat-prep/components/practice/DifficultyBadge";
 import KeepAnswersStrip from "@/app/cat-prep/components/practice/KeepAnswersStrip";
 import { answerState } from "@/app/cat-prep/components/practice/answerState";
-import { NO_ANSWER_SENTINEL } from "@/app/cat-prep/lib/practiceProgressStore";
+import { NO_ANSWER_SENTINEL } from "@/lib/answerMatch";
 import type { PracticeFeature } from "@/constants/analyticsEvents";
 
 type OptionKey = keyof OptionsMap;
@@ -25,24 +26,8 @@ function isCompleteSequence(value: string): boolean {
 
 function MathContent({ html, containerRef }: { html: string; containerRef: React.RefObject<HTMLDivElement | null> }) {
   useEffect(() => {
-    if (!containerRef.current) return;
     const el = containerRef.current;
-    type MathJaxInstance = {
-      typesetPromise?: (els: HTMLElement[]) => Promise<void>;
-      startup?: { promise?: Promise<void> };
-    };
-    const mjax = (window as Window & { MathJax?: MathJaxInstance }).MathJax;
-    if (!mjax) return;
-    const run = () => {
-      if (typeof mjax.typesetPromise === "function" && el) {
-        mjax.typesetPromise([el]).catch(() => {});
-      }
-    };
-    if (mjax.startup?.promise) {
-      mjax.startup.promise.then(run).catch(() => {});
-    } else {
-      run();
-    }
+    return el ? typesetMath(el) : undefined;
   }, [html, containerRef]);
   return <span dangerouslySetInnerHTML={{ __html: html }} />;
 }

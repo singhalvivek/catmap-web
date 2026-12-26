@@ -181,3 +181,35 @@ describe("verifyIdToken", () => {
     );
   });
 });
+
+describe("verifyIdToken with the local Auth emulator", () => {
+  const EMULATOR_HOST = "127.0.0.1:9099";
+  const unsigned = (overrides: object = {}) => `${b64url({ alg: "none", typ: "JWT" })}.${b64url(claims(overrides))}.`;
+
+  afterEach(() => {
+    vi.stubEnv("FIREBASE_AUTH_EMULATOR_HOST", "");
+    vi.stubEnv("VERCEL", "");
+    vi.stubEnv("NODE_ENV", "test");
+  });
+
+  it("accepts an unsigned emulator token in a local run, without asking Google for keys", async () => {
+    vi.stubEnv("FIREBASE_AUTH_EMULATOR_HOST", EMULATOR_HOST);
+    await expect(mod.verifyIdToken(unsigned())).resolves.toMatchObject({ uid: "uid-123" });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("still checks the claims of an emulator token", async () => {
+    vi.stubEnv("FIREBASE_AUTH_EMULATOR_HOST", EMULATOR_HOST);
+    await expect(mod.verifyIdToken(unsigned({ aud: "other" }))).rejects.toBeInstanceOf(mod.InvalidTokenError);
+    await expect(mod.verifyIdToken(unsigned({ email_verified: false }))).rejects.toBeInstanceOf(mod.InvalidTokenError);
+  });
+
+  it.each([
+    ["a production build", "NODE_ENV", "production"],
+    ["a Vercel deployment", "VERCEL", "1"],
+  ])("rejects an unsigned token in %s, even with the emulator variable set", async (_label, name, value) => {
+    vi.stubEnv("FIREBASE_AUTH_EMULATOR_HOST", EMULATOR_HOST);
+    vi.stubEnv(name, value);
+    await expect(mod.verifyIdToken(unsigned())).rejects.toBeInstanceOf(mod.InvalidTokenError);
+  });
+});

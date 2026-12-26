@@ -1,9 +1,8 @@
 // inactive-segment — POST /api/admin/email/inactive-segment: refreshes the Resend "Inactive N+ days" segment; for Charlie's Resend connector
-import { timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { requiredServerEnv } from "@/config/requireEnv";
 import { getDb } from "@/lib/mongodb";
-import { BEARER_PREFIX } from "@/constants/auth";
+import { bearerMatches } from "@/lib/bearerSecret";
 import { syncInactiveSegment } from "../../../../../../scripts/lib/inactiveSync.mjs";
 
 // A handful of paced Resend calls per changed member; enough for a list in the hundreds.
@@ -12,20 +11,13 @@ export const maxDuration = 60;
 const MIN_DAYS = 1;
 const MAX_DAYS = 365;
 
-function authorised(header: string | null): boolean {
-  if (!header?.startsWith(BEARER_PREFIX)) return false;
-  const given = Buffer.from(header.slice(BEARER_PREFIX.length));
-  const expected = Buffer.from(requiredServerEnv("ADMIN_SYNC_SECRET"));
-  return given.length === expected.length && timingSafeEqual(given, expected);
-}
-
 /**
  * Machine-to-machine only: the caller holds ADMIN_SYNC_SECRET (Charlie's connector keeps it in
  * its own secrets). It never returns an email address, only counts and the segment to send to.
  */
 export async function POST(request: NextRequest) {
   try {
-    if (!authorised(request.headers.get("authorization"))) {
+    if (!bearerMatches(request.headers.get("authorization"), requiredServerEnv("ADMIN_SYNC_SECRET"))) {
       return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
     }
     const body = (await request.json().catch(() => null)) as { days?: unknown } | null;

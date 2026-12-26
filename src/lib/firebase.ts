@@ -1,8 +1,9 @@
-// firebase — browser Firebase app, auth and Google provider singletons; keeps GA4's user in step with auth
+// firebase — browser Firebase app, auth (or the local Auth emulator in an e2e run) and Google provider singletons; keeps GA4's user in step with auth
 import { initializeApp, getApp, getApps } from "firebase/app";
-import { getAuth, GoogleAuthProvider, onAuthStateChanged } from "firebase/auth";
+import { connectAuthEmulator, getAuth, GoogleAuthProvider, onAuthStateChanged } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 import { ENV } from "@/config/env";
+import { clientAuthEmulatorHost } from "@/config/authEmulator";
 import { setAnalyticsUser } from "@/app/components/analytics";
 
 const firebaseConfig = {
@@ -18,6 +19,8 @@ const firebaseConfig = {
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
+const emulatorHost = clientAuthEmulatorHost();
+if (emulatorHost) connectAuthEmulator(auth, `http://${emulatorHost}`, { disableWarnings: true });
 export const db = getFirestore(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });

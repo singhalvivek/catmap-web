@@ -9,25 +9,33 @@ import type { PercentileSource } from "@/app/cat-prep/models/analysis";
 
 type Anchor = [fraction: number, percentile: number];
 
-// Shared modelled curve: fraction of the maximum score → overall percentile. Shaped like CAT's
-// harsh scaling (a little raw score buys a lot of percentile high up). Replace per-paper with
-// official data in PUBLISHED below as it is sourced.
-const MODELLED_CURVE: Anchor[] = [
-  [0, 10],
-  [0.05, 35],
-  [0.1, 55],
-  [0.15, 68],
-  [0.2, 78],
-  [0.25, 84],
-  [0.3, 88],
-  [0.35, 91],
-  [0.4, 93.5],
-  [0.5, 96.5],
-  [0.6, 98.3],
-  [0.7, 99.2],
-  [0.8, 99.7],
-  [1, 99.95],
+// Shared modelled curve: overall marks in the current 68-question, 204-mark paper → overall percentile.
+// Built from coaching institutes' CAT 2024–2025 score-vs-percentile estimates (Career Launcher, IMS and
+// iQuanta as reported by Careers360, Cracku, CollegeDekho); IIMs publish no official table. Sources agree
+// within a few marks: 99 ≈ 84–88, 98 ≈ 75, 95 ≈ 62–67, 90 ≈ 51–55, 85 ≈ 45, 80 ≈ 40. Stored as a
+// fraction of the maximum so it also reads papers of another size. Replace per paper in PUBLISHED below
+// as official data is sourced.
+const CURVE_MAX_MARKS = 204;
+const MARKS_TO_PERCENTILE: [marks: number, percentile: number][] = [
+  [0, 0],
+  [10, 30],
+  [19, 50],
+  [27, 65],
+  [31, 70],
+  [35, 75],
+  [40, 80],
+  [45, 85],
+  [53, 90],
+  [64, 95],
+  [70, 97],
+  [75, 98],
+  [86, 99],
+  [96, 99.5],
+  [105, 99.8],
+  [115, 99.95],
+  [CURVE_MAX_MARKS, 100],
 ];
+const MODELLED_CURVE: Anchor[] = MARKS_TO_PERCENTILE.map(([marks, percentile]) => [marks / CURVE_MAX_MARKS, percentile]);
 
 // Published official tables keyed by paperSlug go here as they are sourced (currently none,
 // so every paper uses the modelled curve). Each is its own fraction→percentile anchor list.
@@ -44,6 +52,16 @@ function interpolate(anchors: Anchor[], fraction: number): number {
     }
   }
   return anchors[anchors.length - 1][1];
+}
+
+/**
+ * The inverse of the modelled curve: the fraction of the maximum score that a percentile needs. Used by
+ * the personal plan to turn a target percentile into marks, so both directions share one curve.
+ */
+export function fractionForPercentile(percentile: number): number {
+  // The curve is monotonic, so swapping its axes and interpolating again inverts it.
+  const swapped = MODELLED_CURVE.map(([f, p]): Anchor => [p / 100, f * 100]);
+  return Math.max(0, interpolate(swapped, percentile / 100) / 100);
 }
 
 export type PercentileEstimate = {

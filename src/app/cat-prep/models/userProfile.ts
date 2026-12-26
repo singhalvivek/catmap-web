@@ -38,6 +38,8 @@ export type ProfileInput = Omit<ProfileDetails, "whatsapp"> & {
 export type UserProfileDoc = Partial<ProfileDetails> & {
   uid: string;
   email: string;
+  /** The CAT percentile the student is aiming for; asked after the details, and the personal plan works towards it. */
+  targetPercentile?: number;
   consents?: Partial<Record<ConsentChannel, ConsentState>>;
   consentLog?: ConsentEntry[];
   completedAt?: Date;
@@ -60,6 +62,7 @@ export type ProfileView = {
   exists: boolean;
   completed: boolean;
   details: Partial<ProfileDetails>;
+  targetPercentile: number | null;
   updatesConsent: boolean;
   /** The last save has not reached Resend's contact list yet; the browser asks for a retry. */
   emailListSyncPending: boolean;

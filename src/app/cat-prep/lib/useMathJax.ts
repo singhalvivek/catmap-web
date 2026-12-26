@@ -2,11 +2,7 @@
 "use client";
 
 import { useEffect } from "react";
-
-type MathJaxInstance = {
-  typesetPromise?: (els: HTMLElement[]) => Promise<void>;
-  startup?: { promise?: Promise<void> };
-};
+import { typesetMath } from "./mathTypeset";
 
 // Cracku's scraped text is plain (not HTML) but may contain literal "$$...$$" LaTeX.
 // MathJax is loaded globally in layout.tsx and typesets the document on startup, which
@@ -15,16 +11,6 @@ type MathJaxInstance = {
 export function useMathJax(containerRef: React.RefObject<HTMLElement | null>, deps: unknown) {
   useEffect(() => {
     const el = containerRef.current;
-    if (!el) return;
-    const mjax = (window as Window & { MathJax?: MathJaxInstance }).MathJax;
-    if (!mjax) return;
-    const run = () => {
-      if (typeof mjax.typesetPromise === "function") mjax.typesetPromise([el]).catch(() => {});
-    };
-    if (mjax.startup?.promise) {
-      mjax.startup.promise.then(run).catch(() => {});
-    } else {
-      run();
-    }
+    return el ? typesetMath(el) : undefined;
   }, [containerRef, deps]);
 }

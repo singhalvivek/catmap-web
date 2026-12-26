@@ -1,4 +1,4 @@
-// Header — sticky nav for the roadmap pages; Google sign-in (finishing a redirect, preloading the desktop flow), the first-sign-in profile prompt and the open-in-browser prompt
+// Header — sticky site nav for every page, home included; Google sign-in (finishing a redirect, preloading the desktop flow), the account menu, the first-sign-in profile prompt, the open-in-browser prompt and the plan trail
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -20,13 +20,15 @@ import {
   signOutOfGoogle,
 } from "@/app/cat-prep/lib/googleSignIn";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
-import { PROFILE_PATH } from "@/constants/routes";
+import { MY_PLAN_PATH, PROFILE_PATH } from "@/constants/routes";
 import { useProfileSetupPrompt } from "@/app/cat-prep/lib/useProfileSetupPrompt";
 import { usePracticeProgressHydration } from "@/app/cat-prep/lib/usePracticeProgressHydration";
 import ProfileSetupModal from "./ProfileSetupModal";
 import OpenInBrowserDialog from "./OpenInBrowserDialog";
+import PlanTrailBar from "./PlanTrailBar";
 
-export default function Header() {
+/** `wordmark`: the home page shows the name at full size; every other page uses the compact one. */
+export default function Header({ wordmark = "sm" }: { wordmark?: "sm" | "md" } = {}) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -57,13 +59,24 @@ export default function Header() {
     else setTimeout(preloadSignIn, 1500);
   }, [loading, user]);
 
+  // The account menu closes on a click outside it, on Escape, and when the page scrolls (it was left hanging over phones).
   useEffect(() => {
     if (!menuOpen) return;
+    const close = () => setMenuOpen(false);
     const onDown = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) close();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
     };
     document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", close, { passive: true });
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", close);
+    };
   }, [menuOpen]);
 
   const handleGoogleSignIn = async () => {
@@ -85,6 +98,7 @@ export default function Header() {
   };
 
   return (
+    <>
     <header className="site-header site-header--app">
       <style>{`
 .hdr-user{ position:relative; min-width:0; }
@@ -102,7 +116,7 @@ export default function Header() {
         {loading ? "Checking sign-in…" : ""}
       </span>
       <div className="ed-shell site-header__bar">
-        <Wordmark size="sm" />
+        <Wordmark size={wordmark} />
 
         <div className="flex items-center gap-3 site-header__tools">
           <SiteLinks />
@@ -122,6 +136,9 @@ export default function Header() {
               </button>
               <div className="hdr-menu" role="menu">
                 <div className="hdr-menu-box">
+                  <Link href={MY_PLAN_PATH} className="hdr-item" role="menuitem" onClick={() => setMenuOpen(false)}>
+                    My plan
+                  </Link>
                   <Link href={PROFILE_PATH} className="hdr-item" role="menuitem" onClick={() => setMenuOpen(false)}>
                     Profile
                   </Link>
@@ -158,5 +175,8 @@ export default function Header() {
       {/* Every page with a sign-in button has this header, so this one copy serves all of them. */}
       <OpenInBrowserDialog />
     </header>
+    {/* Outside the sticky header, so pages whose own bars stick under the header keep their offset. */}
+    <PlanTrailBar />
+    </>
   );
 }

@@ -86,6 +86,7 @@ export function toProfileView(doc: UserProfileDoc | null): ProfileView {
       currentStatus: doc?.currentStatus,
       whatsapp: doc?.whatsapp ?? null,
     },
+    targetPercentile: doc?.targetPercentile ?? null,
     // One box drives both channels and every withdrawal clears both, so email stands for it.
     updatesConsent: doc?.consents?.email?.granted === true,
     emailListSyncPending: doc?.emailListSyncPending === true,
@@ -193,6 +194,23 @@ export async function skipProfile(user: VerifiedUser): Promise<UserProfileDoc> {
     $set: { email: user.email, updatedAt: now },
     $setOnInsert: { uid: user.uid, createdAt: now, skippedAt: now },
   });
+}
+
+/**
+ * The goal the personal plan works towards. Leaves `updatedAt` alone: the email-list sync matches on it, and a goal
+ * is not a contact detail. Creates the profile only if there is none (a student who never saw the prompt).
+ */
+export async function saveTargetPercentile(user: VerifiedUser, targetPercentile: number): Promise<void> {
+  const now = new Date();
+  await upsertProfile(await profiles(), user.uid, {
+    $set: { targetPercentile },
+    $setOnInsert: { uid: user.uid, email: user.email, createdAt: now, updatedAt: now, skippedAt: now },
+  });
+}
+
+/** Moves a goal saved before it lived on the profile onto the profile, once; an existing goal there is never replaced. */
+export async function adoptLegacyTarget(uid: string, targetPercentile: number): Promise<void> {
+  await (await profiles()).updateOne({ uid, targetPercentile: { $exists: false } }, { $set: { targetPercentile } });
 }
 
 /**

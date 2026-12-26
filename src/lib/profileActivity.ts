@@ -4,6 +4,7 @@
 // percentyl practice) is layered on the client.
 
 import { getDb } from "./mongodb";
+import { PYQ_ATTEMPTS_COLLECTION, PYQ_PRACTICE_SESSIONS_COLLECTION, QUIZ_ATTEMPTS_COLLECTION } from "@/constants/collections";
 import type { DayActivity, ProfileActivity } from "@/app/cat-prep/models/profile";
 
 const dayKey = (d: Date) => d.toISOString().slice(0, 10);
@@ -25,9 +26,9 @@ function countAnswered(sections: Section[] | undefined): number {
 export async function fetchProfileActivity(uid: string): Promise<ProfileActivity> {
   const db = await getDb();
   const [mocks, quizzes, sessions] = await Promise.all([
-    db.collection<MockDoc>("pyq_attempts").find({ userId: uid }, { projection: { createdAt: 1, totalQuestions: 1, "analysis.attempted": 1 } }).toArray(),
-    db.collection<QuizDoc>("quiz_attempts").find({ userId: uid }, { projection: { createdAt: 1, result: 1 } }).toArray(),
-    db.collection<SessDoc>("pyq_practice_sessions").find({ uid }, { projection: { createdAt: 1, events: 1, questionIds: 1 } }).toArray(),
+    db.collection<MockDoc>(PYQ_ATTEMPTS_COLLECTION).find({ userId: uid }, { projection: { createdAt: 1, totalQuestions: 1, "analysis.attempted": 1 } }).toArray(),
+    db.collection<QuizDoc>(QUIZ_ATTEMPTS_COLLECTION).find({ userId: uid }, { projection: { createdAt: 1, result: 1 } }).toArray(),
+    db.collection<SessDoc>(PYQ_PRACTICE_SESSIONS_COLLECTION).find({ uid }, { projection: { createdAt: 1, events: 1, questionIds: 1 } }).toArray(),
   ]);
 
   const map = new Map<string, DayActivity>();
