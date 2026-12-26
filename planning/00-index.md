@@ -129,6 +129,7 @@ See [README.md](./README.md) for the workflow and [instructions.md](./instructio
 |----|--------|------|-------|
 | CI001 | ✅ | [CI001-pr-checks.md](./CI001-pr-checks.md) | GitHub Actions on every PR push: lint, typecheck, tests (`verify`) and `next build` (`build`, needs repo secrets, skipped for fork PRs) |
 | DX001 | ✅ | [DX001-gitattributes-eol.md](./DX001-gitattributes-eol.md) | `.gitattributes` forces LF in every checkout, so the `llms.txt` test that failed only on Windows (`core.autocrlf`) passes on both |
+| DX002 | 🔄 | [DX002-auth-emulator-e2e.md](./DX002-auth-emulator-e2e.md) | Local e2e sign-in without Google: Auth emulator + a second dev server on :3100 (`npm run dev:e2e`), unsigned emulator tokens trusted only outside production and Vercel, Resend skipped, fake `.test` students deleted by `/api/dev/e2e-reset`; Playwright helpers and a new-student plan smoke (`npm run e2e:plan`) |
 
 ---
 

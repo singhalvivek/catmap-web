@@ -1,10 +1,13 @@
-// verifyIdToken — checks a Firebase ID token's signature and claims on the server, without firebase-admin
+// verifyIdToken — checks a Firebase ID token's signature and claims on the server, without firebase-admin (local Auth emulator tokens only in an e2e run)
 import { ENV } from "@/config/env";
+import { serverAuthEmulatorHost } from "@/config/authEmulator";
 
 const JWKS_URL =
   "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 const ISSUER_PREFIX = "https://securetoken.google.com/";
 const EXPECTED_ALG = "RS256";
+/** What the Auth emulator puts in its tokens' header: it signs nothing. */
+const EMULATOR_ALG = "none";
 /** Tolerated difference between our clock and Google's, in seconds. */
 const CLOCK_SKEW_S = 60;
 const FALLBACK_KEY_TTL_MS = 60 * 60 * 1000;
@@ -145,15 +148,19 @@ export async function verifyIdToken(token: string): Promise<VerifiedUser> {
   const [headerPart, payloadPart, signaturePart] = parts;
 
   const header = decodePart<JwtHeader>(headerPart);
-  if (header.alg !== EXPECTED_ALG || !header.kid) throw new InvalidTokenError("Bad header");
-
-  const valid = await crypto.subtle.verify(
-    "RSASSA-PKCS1-v1_5",
-    await signingKey(header.kid),
-    Buffer.from(signaturePart, "base64url"),
-    new TextEncoder().encode(`${headerPart}.${payloadPart}`),
-  );
-  if (!valid) throw new InvalidTokenError("Bad signature");
+  // An unsigned emulator token is let through only where serverAuthEmulatorHost allows it,
+  // and still has to pass every claim check below.
+  const emulatorToken = header.alg === EMULATOR_ALG && serverAuthEmulatorHost() !== null;
+  if (!emulatorToken) {
+    if (header.alg !== EXPECTED_ALG || !header.kid) throw new InvalidTokenError("Bad header");
+    const valid = await crypto.subtle.verify(
+      "RSASSA-PKCS1-v1_5",
+      await signingKey(header.kid),
+      Buffer.from(signaturePart, "base64url"),
+      new TextEncoder().encode(`${headerPart}.${payloadPart}`),
+    );
+    if (!valid) throw new InvalidTokenError("Bad signature");
+  }
 
   const claims = decodePart<JwtClaims>(payloadPart);
   const now = Math.floor(Date.now() / 1000);

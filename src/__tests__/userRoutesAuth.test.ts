@@ -85,6 +85,7 @@ const USER_ROUTES: UserRoute[] = [
 const PUBLIC_ROUTES: Record<string, string> = {
   "admin/email/inactive-segment": "machine-to-machine, guarded by ADMIN_SYNC_SECRET",
   "webhooks/resend": "guarded by the Resend webhook signature",
+  "dev/e2e-reset": "404 unless serverAuthEmulatorHost() (never production or Vercel); deletes only emulator and .test students",
   "daily-quiz": "today's questions, no user data",
   "practice/dilr": "practice content",
   "practice/dilr/[setNumber]": "practice content",
