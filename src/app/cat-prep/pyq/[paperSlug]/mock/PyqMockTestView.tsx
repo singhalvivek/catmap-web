@@ -14,6 +14,7 @@ import { savePyqMockDraft, clearPyqMockDraft, saveResultLocally } from "@/app/ca
 import { authedFetch } from "@/app/cat-prep/lib/authedFetch";
 import { mockApiPath, type MockScope } from "@/lib/mockScope";
 import { mockResultLinks } from "./mockResultLinks";
+import { useCameFromPlan } from "@/app/cat-prep/lib/useCameFromPlan";
 import { trackEvent } from "@/app/components/analytics";
 import SectionHeader from "@/app/cat-prep/daily-dose/challenge/components/SectionHeader";
 import QuestionPalette from "@/app/cat-prep/daily-dose/challenge/components/QuestionPalette";
@@ -41,6 +42,7 @@ const PALETTE_STYLES: Record<VisitStatus | "current", { bg: string; color: strin
 
 export default function PyqMockTestView({ test, scope, paperLabel, uid, initialState }: Props) {
   const { paperSlug, section: scopeSection } = scope;
+  const fromPlan = useCameFromPlan();
   const [result, setResult] = useState<DailyChallengeResult | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
@@ -189,7 +191,7 @@ export default function PyqMockTestView({ test, scope, paperLabel, uid, initialS
         saveError={saveError}
         title={paperLabel}
         analyticsEvent="pyq_mock_result_viewed"
-        {...mockResultLinks(scope)}
+        {...mockResultLinks(scope, fromPlan)}
       />
     );
   }

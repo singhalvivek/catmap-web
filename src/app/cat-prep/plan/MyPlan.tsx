@@ -19,7 +19,8 @@ import { trackEvent } from "@/app/components/analytics";
 import { ANALYTICS_EVENT, SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 import { PICKER_PARAM, PICKER_VALUE, STRATEGY_LABEL } from "@/constants/plan";
 import { MY_PLAN_PATH, PLAN_REVIEW_PATH } from "@/constants/routes";
-import { isEnough } from "@/lib/coverage";
+import { coversGoal, shortSection, supportedPercentile } from "@/lib/coverage";
+import { sectionName } from "./picker/CoverageMeter";
 import { getLearnerTopic } from "@/constants/learnerTopics";
 import { getPyqPaper, pyqPaperLabel } from "@/constants/pyqPapers";
 import { parsePracticeSetKey, practiceSetHref } from "@/lib/learnerTopicMap";
@@ -353,7 +354,9 @@ export default function MyPlan() {
   // Own chapters short of the goal: one line, until the student accepts it for this goal and these chapters.
   const shortKey = `${settings.targetPercentile}|${[...(settings.pickedTopics ?? [])].sort().join(",")}`;
   const ownShort =
-    goal && settings.strategy === "custom" && !goal.coverage.need.ceiling && !isEnough(goal.coverage.count, goal.coverage.need) && shortOk !== shortKey;
+    goal && settings.strategy === "custom" && !coversGoal(goal.coverage.count, goal.coverage.need, goal.coverage.basis.available) && shortOk !== shortKey;
+  const ownMissing = ownShort && goal ? shortSection(goal.coverage.count, goal.coverage.need) : null;
+  const ownReach = ownShort && goal ? supportedPercentile(goal.coverage.count, goal.coverage.basis) : null;
 
   return page(
     <>
@@ -362,11 +365,21 @@ export default function MyPlan() {
       {!higherOffer && ownShort && goal && (
         <div className="pl-fit pl-short" role="status">
           <p>
-            Your chapters cover about {Math.round(goal.coverage.count.total)} questions a paper; {settings.targetPercentile} percentile needs{" "}
-            {goal.coverage.need.need}.
+            <strong>Your chapters can&apos;t get you to {settings.targetPercentile} percentile.</strong>{" "}
+            {ownMissing
+              ? `${sectionName(ownMissing)} has too few chapters to clear its sectional cutoff, and every section needs to.`
+              : goal.coverage.need.ceiling
+                ? `${settings.targetPercentile} needs every chapter, and some are left out.`
+                : `They cover about ${Math.round(goal.coverage.count.total)} questions a paper; ${settings.targetPercentile} needs ${goal.coverage.need.need}.`}
+            {ownReach !== null && ` As they are, they cover a goal of about ${ownReach} percentile.`}
           </p>
           <div className="pl-fit__options">
-            <button type="button" className="ed-btn" data-weight="secondary" onClick={openPicker}>Change chapters</button>
+            <button type="button" className="ed-btn" data-weight="primary" onClick={openPicker}>Change chapters</button>
+            {ownReach !== null && (
+              <button type="button" className="ed-btn" data-weight="secondary" onClick={() => applyChange({ targetPercentile: ownReach })}>
+                Aim for {ownReach} instead
+              </button>
+            )}
             <button
               type="button"
               className="pf-link pl-linkbtn"

@@ -6,7 +6,7 @@ import type { User } from "firebase/auth";
 import type { GoalPlan, PlanSettings, TopicPlan } from "@/app/cat-prep/models/learner";
 import type { PyqSection } from "@/app/cat-prep/models/pyq";
 import { PAPER_QUESTIONS } from "@/constants/plan";
-import { COVERAGE_SECTIONS, isEnough, shortSection, supportedPercentile } from "@/lib/coverage";
+import { COVERAGE_SECTIONS, coversGoal, shortSection, supportedPercentile } from "@/lib/coverage";
 import { getLearnerTopic } from "@/constants/learnerTopics";
 import { saveMyPlan } from "@/app/cat-prep/lib/meApi";
 import { trackEvent } from "@/app/components/analytics";
@@ -41,7 +41,7 @@ export default function TopicPicker({
 
   const { counted, count } = countFor(topics, ticked);
   const short = shortSection(count, coverage.need);
-  const enough = coverage.need.ceiling || isEnough(count, coverage.need);
+  const enough = coversGoal(count, coverage.need, coverage.basis.available);
   const supported = enough ? null : supportedPercentile(count, coverage.basis);
   const chip = bestToAdd(topics, counted, short ?? undefined)[0] ?? null;
 
@@ -65,10 +65,10 @@ export default function TopicPicker({
     });
   const addAll = (list: TopicPlan[]) => setTicked((prev) => new Set([...prev, ...list.map((t) => t.key)]));
 
-  async function save(selection: Set<string>) {
+  async function save(selection: Set<string>, newTarget?: number) {
     setSaving(true);
     setError(null);
-    const patch = savePatch(topics, selection, coverage);
+    const patch = { ...savePatch(topics, selection, coverage), ...(newTarget !== undefined ? { targetPercentile: newTarget } : {}) };
     const result = await saveMyPlan(user, patch).catch(() => ({ ok: false as const, errors: undefined }));
     setSaving(false);
     if (!result.ok) {
@@ -80,14 +80,15 @@ export default function TopicPicker({
       step: "chapters",
       count: after.total,
       need: coverage.need.need,
-      enough: coverage.need.ceiling || isEnough(after, coverage.need),
+      enough: coversGoal(after, coverage.need, coverage.basis.available),
       target,
       preset: patch.strategy && !patch.pickedTopics ? patch.strategy : "custom",
     });
     onSaved();
   }
 
-  const onSave = () => (enough ? save(ticked) : setConfirm(true));
+  // A section below its minimum cannot be saved (the meter says why); short only on the total, the student decides.
+  const onSave = () => (short ? undefined : enough ? save(ticked) : setConfirm(true));
   const fixes = topUp(topics, ticked, coverage);
 
   const sectionTopics = topics.filter((t) => t.section === tab).sort((a, b) => b.perPaper - a.perPaper);
@@ -117,7 +118,7 @@ export default function TopicPicker({
 
       <div className="pk-tabs" role="tablist" aria-label="Sections">
         {COVERAGE_SECTIONS.map((s) => {
-          const below = !coverage.need.ceiling && count.bySection[s] + 1e-9 < coverage.need.minimums[s];
+          const below = count.bySection[s] + 1e-9 < coverage.need.minimums[s];
           return (
             <button key={s} type="button" role="tab" aria-selected={tab === s} className="pk-tab" data-active={tab === s || undefined} onClick={() => setTab(s)}>
               {sectionName(s)} <span className="pk-tab__n">{count.bySection[s]}</span>
@@ -129,7 +130,7 @@ export default function TopicPicker({
 
       <p className="pk-section-line">
         Ticked chapters cover about {Math.round(count.bySection[tab])} of the {PAPER_QUESTIONS[tab]} {tab} questions in a paper
-        {!coverage.need.ceiling && ` · needs ${minimumPhrase(tab, coverage.need.minimums[tab])}`}
+        {` · needs ${minimumPhrase(tab, coverage.need.minimums[tab])}`}
       </p>
 
       {groups.map((g) => (
@@ -164,6 +165,7 @@ export default function TopicPicker({
         need={coverage.need}
         available={coverage.basis.available}
         short={short}
+        enough={enough}
         supported={supported}
         chip={chip}
         onChip={() => chip && addAll([chip])}
@@ -174,8 +176,10 @@ export default function TopicPicker({
       {confirm && (
         <div className="pk-sheet" role="dialog" aria-modal="true" aria-label="Your chapters are short of your goal">
           <p className="pk-sheet__text">
-            Your chapters cover {count.total} of the {coverage.need.need} questions a paper {target} percentile needs
-            {short ? ` (${sectionName(short)} ${count.bySection[short]} of ${Math.ceil(coverage.need.minimums[short])})` : ""}.
+            {coverage.need.ceiling
+              ? `${target} percentile needs every chapter; these cover ${count.total} of the paper's ${coverage.basis.available} questions.`
+              : `Your chapters cover ${count.total} of the ${coverage.need.need} questions a paper ${target} percentile needs.`}
+            {supported !== null ? ` They cover a goal of about ${supported} percentile.` : ""}
           </p>
           <div className="pk-sheet__actions">
             {fixes.length > 0 && (
@@ -189,8 +193,13 @@ export default function TopicPicker({
                 Add {fixes.length === 1 ? fixes[0].name : `${fixes.length} chapters`} and save
               </button>
             )}
+            {supported !== null && (
+              <button type="button" className="ed-btn" data-weight="secondary" disabled={saving} onClick={() => save(ticked, supported)}>
+                Aim for {supported} instead
+              </button>
+            )}
             <button type="button" className="pf-link pl-linkbtn" disabled={saving} onClick={() => save(ticked)}>
-              Save as it is
+              Keep {target} anyway
             </button>
             <button type="button" className="pf-link pl-linkbtn" onClick={() => setConfirm(false)}>
               Keep picking

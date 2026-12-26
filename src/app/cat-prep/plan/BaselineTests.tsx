@@ -6,6 +6,7 @@ import type { Baseline } from "@/app/cat-prep/models/learner";
 import { trackEvent } from "@/app/components/analytics";
 import { ANALYTICS_EVENT } from "@/constants/analyticsEvents";
 import { MINUTES_PER } from "@/constants/plan";
+import { startPlanTrail } from "@/app/cat-prep/lib/planTrail";
 
 export default function BaselineTests({ baseline, fullMockHref }: { baseline: Baseline; fullMockHref: string | null }) {
   const firstOpen = baseline.sections.findIndex((s) => s.result === null);
@@ -30,7 +31,11 @@ export default function BaselineTests({ baseline, fullMockHref }: { baseline: Ba
                 href={s.href}
                 className="ed-btn pl-today__go"
                 data-weight={index === firstOpen ? "primary" : "secondary"}
-                onClick={() => trackEvent(ANALYTICS_EVENT.planItemStarted, { kind: "sectional", topic: s.section, position: index + 1 })}
+                onClick={() => {
+                  // The trail tells the result screen to lead back to the plan.
+                  startPlanTrail([{ title: `${s.section} sectional`, href: s.href! }], 0);
+                  trackEvent(ANALYTICS_EVENT.planItemStarted, { kind: "sectional", topic: s.section, position: index + 1 });
+                }}
               >
                 {index === firstOpen ? "Start" : "Open"}
               </Link>
@@ -42,7 +47,11 @@ export default function BaselineTests({ baseline, fullMockHref }: { baseline: Ba
       </ol>
       {fullMockHref && (
         <p className="pf-foot pl-alt">
-          Have two hours? <Link href={fullMockHref} className="pf-link">Take a full mock instead</Link>. It covers all three sections in one sitting.
+          Have two hours?{" "}
+          <Link href={fullMockHref} className="pf-link" onClick={() => startPlanTrail([{ title: "Full mock", href: fullMockHref }], 0)}>
+            Take a full mock instead
+          </Link>
+          . It covers all three sections in one sitting.
         </p>
       )}
     </>

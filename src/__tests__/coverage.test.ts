@@ -1,6 +1,6 @@
 // coverage.test — how many questions a paper a goal needs, for any target, and how a set of chapters is counted against it
 import { describe, expect, it } from "vitest";
-import { countCoverage, countedTopics, coverageNeed, isEnough, shortSection, supportedPercentile, type CoverageBasis } from "@/lib/coverage";
+import { countCoverage, countedTopics, coverageNeed, coversGoal, isEnough, shortSection, supportedPercentile, type CoverageBasis } from "@/lib/coverage";
 
 // About what the engine's value function gives at "reliable" on recent papers.
 const BASIS: CoverageBasis = { perQuestion: 1.751, sectionPerQuestion: { VARC: 1.7, DILR: 1.806, QA: 1.753 }, available: 68 };
@@ -71,5 +71,27 @@ describe("counting chapters", () => {
     const supported = supportedPercentile(noDilr, BASIS);
     expect(supported === null || isEnough(noDilr, coverageNeed(supported, BASIS))).toBe(true);
     expect(supportedPercentile({ total: 50, bySection: { VARC: 21, DILR: 14.5, QA: 14.5 } }, BASIS)!).toBeGreaterThanOrEqual(98);
+  });
+});
+
+describe("coversGoal", () => {
+  const count = (VARC: number, DILR: number, QA: number) => ({ total: VARC + DILR + QA, bySection: { VARC, DILR, QA } });
+
+  it("never covers a goal with a section below its minimum, however high the total", () => {
+    const need = coverageNeed(95, BASIS);
+    expect(coversGoal(count(24, 22, 0), need, BASIS.available)).toBe(false);
+  });
+
+  it("asks for every chapter when the goal is beyond what the paper offers", () => {
+    const small = { ...BASIS, available: 60 };
+    const need = coverageNeed(99.8, small);
+    expect(need.ceiling).toBe(true);
+    expect(coversGoal(count(24, 22, 10), need, small.available)).toBe(false);
+    expect(coversGoal(count(22, 20, 18), need, small.available)).toBe(true);
+  });
+
+  it("covers a reachable goal once the total and every section are there", () => {
+    const need = coverageNeed(90, BASIS);
+    expect(coversGoal(count(16, 14, 14), need, BASIS.available)).toBe(isEnough(count(16, 14, 14), need));
   });
 });

@@ -74,6 +74,19 @@ export function shortSection(count: CoverageCount, need: CoverageNeed): PyqSecti
 
 export const isEnough = (count: CoverageCount, need: CoverageNeed) => count.total >= need.need && shortSection(count, need) === null;
 
+/** Rounding on the shown rows can leave "every chapter" a hair under the paper's total. */
+const ALL_IN_SLACK = 0.05;
+
+/**
+ * Whether these chapters reach the goal. Every section must reach its minimum (IIMs cut off each section, so no total
+ * makes up for a missing one); then the total must reach the need, or, for a goal beyond what the paper offers, every
+ * chapter must be in.
+ */
+export function coversGoal(count: CoverageCount, need: CoverageNeed, available: number): boolean {
+  if (shortSection(count, need)) return false;
+  return need.ceiling ? count.total + ALL_IN_SLACK >= available : count.total >= need.need;
+}
+
 const PERCENTILE_STEP = 0.1;
 
 /**

@@ -23,6 +23,7 @@ export default function CoverageMeter({
   need,
   available,
   short,
+  enough,
   supported,
   chip,
   onChip,
@@ -34,6 +35,8 @@ export default function CoverageMeter({
   need: CoverageNeed;
   available: number;
   short: PyqSection | null;
+  /** The chapters reach the goal (see coversGoal). */
+  enough: boolean;
   supported: number | null;
   chip: TopicPlan | null;
   onChip: () => void;
@@ -42,13 +45,15 @@ export default function CoverageMeter({
 }) {
   const fill = Math.min(100, (count.total / available) * 100);
   const tick = Math.min(100, (need.need / available) * 100);
-  const enough = !need.ceiling && count.total >= need.need && !short;
+  const covers = supported !== null ? ` These cover a goal of about ${supported}.` : "";
 
   let message: string;
-  if (need.ceiling) {
-    message = `For ${target} percentile every chapter counts. What's left is accuracy and speed.`;
-  } else if (short) {
-    message = `${sectionName(short)} needs ${minimumPhrase(short, need.minimums[short])}.`;
+  if (short) {
+    message = `${sectionName(short)} needs ${minimumPhrase(short, need.minimums[short])}: IIMs cut off every section, so no goal is met without it.`;
+  } else if (need.ceiling && enough) {
+    message = `Every chapter is in, as ${target} percentile needs. What's left is accuracy and speed.`;
+  } else if (need.ceiling) {
+    message = `${target} percentile needs every chapter; ${Math.round((available - count.total) * 10) / 10} questions a paper are left out.${covers}`;
   } else if (!enough) {
     const more = Math.ceil(need.need - count.total);
     message = `About ${more} more for ${target}${supported !== null ? ` · these cover a goal of about ${supported}` : ""}.`;
@@ -68,14 +73,14 @@ export default function CoverageMeter({
       </p>
       <div className="pk-meter__row">
         <p className="pk-meter__msg">{message}</p>
-        {chip && !enough && !need.ceiling && (
+        {chip && !enough && (
           <button type="button" className="pk-chip" onClick={onChip}>
             + {chip.name} {chip.perPaper}
           </button>
         )}
       </div>
-      <button type="button" className="ed-btn pk-meter__save" data-weight="primary" onClick={onSave} disabled={saving}>
-        {saving ? "Saving…" : "Use these chapters"}
+      <button type="button" className="ed-btn pk-meter__save" data-weight="primary" onClick={onSave} disabled={saving || short !== null}>
+        {saving ? "Saving…" : short ? `Add ${sectionName(short)} chapters first` : "Use these chapters"}
       </button>
     </div>
   );

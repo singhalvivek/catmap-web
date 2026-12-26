@@ -19,6 +19,7 @@ import { signInErrorMessage, signInWithGoogle } from "@/app/cat-prep/lib/googleS
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 import type { MockScope } from "@/lib/mockScope";
 import { mockResultLinks } from "./mockResultLinks";
+import { useCameFromPlan } from "@/app/cat-prep/lib/useCameFromPlan";
 
 type Props = {
   test: DailyTest;
@@ -31,6 +32,7 @@ type PageStatus = "loading" | "unauthenticated" | "checking" | "ready" | "resume
 export default function PyqMockPageClient({ test, scope, paperLabel }: Props) {
   const { paperSlug, section } = scope;
   const [user, setUser] = useState<User | null>(null);
+  const fromPlan = useCameFromPlan();
   const [status, setStatus] = useState<PageStatus>("loading");
   const [priorResult, setPriorResult] = useState<DailyChallengeResult | null>(null);
   const [draft, setDraft] = useState<DailyChallengeDraft | null>(null);
@@ -141,7 +143,7 @@ export default function PyqMockPageClient({ test, scope, paperLabel }: Props) {
         is_returning={true}
         title={paperLabel}
         analyticsEvent="pyq_mock_result_viewed"
-        {...mockResultLinks(scope)}
+        {...mockResultLinks(scope, fromPlan)}
       />
     );
   }
