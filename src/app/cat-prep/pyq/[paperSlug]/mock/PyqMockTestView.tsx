@@ -12,7 +12,9 @@ import type {
 import { useSectionedTest, type TestHook } from "@/app/cat-prep/lib/useSectionedTest";
 import { savePyqMockDraft, clearPyqMockDraft, saveResultLocally } from "@/app/cat-prep/lib/pyqMockStore";
 import { authedFetch } from "@/app/cat-prep/lib/authedFetch";
-import { pyqPaperApiPath } from "@/constants/routes";
+import { mockApiPath, type MockScope } from "@/lib/mockScope";
+import { mockResultLinks } from "./mockResultLinks";
+import { useCameFromPlan } from "@/app/cat-prep/lib/useCameFromPlan";
 import { trackEvent } from "@/app/components/analytics";
 import SectionHeader from "@/app/cat-prep/daily-dose/challenge/components/SectionHeader";
 import QuestionPalette from "@/app/cat-prep/daily-dose/challenge/components/QuestionPalette";
@@ -21,7 +23,7 @@ import ResultView from "@/app/cat-prep/daily-dose/challenge/components/ResultVie
 
 type Props = {
   test: DailyTest;
-  paperSlug: string;
+  scope: MockScope;
   paperLabel: string;
   uid: string;
   initialState?: DailyChallengeDraft;
@@ -38,7 +40,9 @@ const PALETTE_STYLES: Record<VisitStatus | "current", { bg: string; color: strin
   current:           { bg: "var(--ink)", color: "var(--paper)", border: "var(--ink)" },
 };
 
-export default function PyqMockTestView({ test, paperSlug, paperLabel, uid, initialState }: Props) {
+export default function PyqMockTestView({ test, scope, paperLabel, uid, initialState }: Props) {
+  const { paperSlug, section: scopeSection } = scope;
+  const fromPlan = useCameFromPlan();
   const [result, setResult] = useState<DailyChallengeResult | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
@@ -101,7 +105,7 @@ export default function PyqMockTestView({ test, paperSlug, paperLabel, uid, init
   useEffect(() => {
     if (isComplete) return;
     const id = setTimeout(() => {
-      savePyqMockDraft(uid, paperSlug, {
+      savePyqMockDraft(uid, { paperSlug, section: scopeSection }, {
         testId: test.testId,
         sectionIndex,
         questionIndex: questionIndexRef.current,
@@ -111,7 +115,7 @@ export default function PyqMockTestView({ test, paperSlug, paperLabel, uid, init
       });
     }, 1000);
     return () => clearTimeout(id);
-  }, [responses, sectionIndex, isComplete, paperSlug, uid, test.testId]);
+  }, [responses, sectionIndex, isComplete, paperSlug, scopeSection, uid, test.testId]);
 
   // When the test ends: submit to API, save result to localStorage
   useEffect(() => {
@@ -122,18 +126,19 @@ export default function PyqMockTestView({ test, paperSlug, paperLabel, uid, init
       setSaveError(false);
       try {
         const { timings, totalTimeSeconds } = collectTimingRef.current!();
-        const res = await authedFetch(pyqPaperApiPath(paperSlug, "submit"), {
+        const attemptScope = { paperSlug, section: scopeSection };
+        const res = await authedFetch(mockApiPath(attemptScope, "submit"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ responses: responsesRef.current, timings, totalTimeSeconds }),
         });
 
         if (res.status === 409) {
-          const stored = await authedFetch(pyqPaperApiPath(paperSlug, "result"));
+          const stored = await authedFetch(mockApiPath(attemptScope, "result"));
           if (stored.ok) {
             const data = (await stored.json()) as SerializedDailyChallengeResult;
             const computed: DailyChallengeResult = { ...data, completedAt: new Date(data.completedAt) };
-            saveResultLocally(uid, paperSlug, computed);
+            saveResultLocally(uid, attemptScope, computed);
             setResult(computed);
           }
           return;
@@ -143,12 +148,13 @@ export default function PyqMockTestView({ test, paperSlug, paperLabel, uid, init
 
         const data = (await res.json()) as SerializedDailyChallengeResult;
         const computed: DailyChallengeResult = { ...data, completedAt: new Date(data.completedAt) };
-        saveResultLocally(uid, paperSlug, computed);
-        clearPyqMockDraft(uid, paperSlug);
+        saveResultLocally(uid, attemptScope, computed);
+        clearPyqMockDraft(uid, attemptScope);
         setResult(computed);
         const correct = computed.sections.reduce((n, s) => n + Object.values(s.responses).filter((r) => r.correct).length, 0);
         trackEvent("pyq_mock_submitted", {
           paper_slug: paperSlug,
+          section: scopeSection ?? "all",
           total_questions: totalQuestions,
           correct_count: correct,
           score_percent: Math.round((correct / totalQuestions) * 100),
@@ -163,7 +169,7 @@ export default function PyqMockTestView({ test, paperSlug, paperLabel, uid, init
     }
 
     finalise();
-  }, [isComplete, paperSlug, uid, totalQuestions]);
+  }, [isComplete, paperSlug, scopeSection, uid, totalQuestions]);
 
   // --- Completed state ---
   if (isComplete) {
@@ -184,11 +190,8 @@ export default function PyqMockTestView({ test, paperSlug, paperLabel, uid, init
         test={test}
         saveError={saveError}
         title={paperLabel}
-        backHref="/cat-prep/pyq"
-        backLabel="Back to past papers"
         analyticsEvent="pyq_mock_result_viewed"
-        analysisHref={`/cat-prep/pyq/${paperSlug}/analysis`}
-        reviewHref={`/cat-prep/pyq/${paperSlug}/mock/review`}
+        {...mockResultLinks(scope, fromPlan)}
       />
     );
   }
@@ -470,7 +473,7 @@ export default function PyqMockTestView({ test, paperSlug, paperLabel, uid, init
             onClick={(e) => e.stopPropagation()}
           >
             <p className="font-semibold text-ink" style={{ fontSize: 18, marginBottom: 16 }}>
-              Submit Mock Test?
+              {scopeSection ? `Submit the ${scopeSection} sectional?` : "Submit Mock Test?"}
             </p>
 
             {/* Attempt summary */}

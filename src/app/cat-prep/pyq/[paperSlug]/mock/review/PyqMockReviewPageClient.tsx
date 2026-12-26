@@ -34,7 +34,7 @@ export default function PyqMockReviewPageClient({ test, paperSlug, paperLabel }:
       }
       setStatus("checking");
       try {
-        const stored = await getPyqMockResult(nextUser.uid, paperSlug);
+        const stored = await getPyqMockResult(nextUser.uid, { paperSlug, section: null });
         if (stored) {
           setResult(stored);
           setStatus("ready");

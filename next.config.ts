@@ -1,4 +1,4 @@
-// next.config — Next.js config: compiler, image hosts, redirects (with the tagged short links), indexing headers and the Firebase auth proxy
+// next.config — Next.js config: compiler, e2e build folder, image hosts, redirects (with the tagged short links), indexing headers and the Firebase auth proxy
 import type { NextConfig } from "next";
 import { ENV } from "./src/config/env";
 import { shortLinkRedirects } from "./src/constants/shortLinks";
@@ -16,8 +16,14 @@ const NOINDEX_HEADER = { key: "X-Robots-Tag", value: "noindex, nofollow" };
 const VERCEL_ENV = process.env.VERCEL_ENV;
 const IS_NON_PRODUCTION_DEPLOY = VERCEL_ENV !== undefined && VERCEL_ENV !== "production";
 
+// A local e2e server (scripts/e2e/dev.mjs) runs beside the everyday dev server, so it builds
+// into its own folder instead of fighting over .next.
+const E2E_DIST_DIR = ".next-e2e";
+const IS_E2E_SERVER = Boolean(process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST);
+
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  ...(IS_E2E_SERVER ? { distDir: E2E_DIST_DIR } : {}),
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "img.youtube.com" },

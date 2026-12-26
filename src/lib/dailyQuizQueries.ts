@@ -2,6 +2,8 @@
 import { ObjectId, type Db } from "mongodb";
 import { getDb } from "./mongodb";
 import { dayNumber, orderForDay, subjectForDay } from "./dailyPool";
+import { recordGradedResponsesSafely } from "./answerLog";
+import { PYQ_QUESTIONS_COLLECTION, QUIZ_ATTEMPTS_COLLECTION } from "@/constants/collections";
 import { DAILY_CHALLENGE_SECONDS, DAILY_MARKS, DAILY_POOL_COLLECTION } from "@/constants/dailyChallenge";
 import { PYQ_PAPERS } from "@/constants/pyqPapers";
 import type { PyqSection } from "@/app/cat-prep/models/pyq";
@@ -98,7 +100,7 @@ export async function fetchDailyTest(
   if (!quiz) return null;
 
   const questionDocs = await db
-    .collection<QuestionDoc>("cracku_pyq_questions")
+    .collection<QuestionDoc>(PYQ_QUESTIONS_COLLECTION)
     .find({ _id: { $in: quiz.questionIds } })
     .toArray();
 
@@ -196,7 +198,7 @@ const MAX_PICK_TRIES = 5;
 // A unit is usable only while every question (and its passage) still exists: a re-scrape gives questions new ids,
 // and a day saved with missing ones would serve half a passage, or nothing, for good.
 async function isUnitIntact(db: Db, unit: PoolDoc): Promise<boolean> {
-  const found = await db.collection<QuestionDoc>("cracku_pyq_questions").countDocuments({ _id: { $in: unit.questionIds } });
+  const found = await db.collection<QuestionDoc>(PYQ_QUESTIONS_COLLECTION).countDocuments({ _id: { $in: unit.questionIds } });
   if (found !== unit.questionIds.length) return false;
   return !unit.comprehensionId
     || (await db.collection<ComprehensionDoc>("cracku_pyq_comprehensions").countDocuments({ _id: unit.comprehensionId })) === 1;
@@ -279,7 +281,7 @@ export async function gradeAndSaveAttempt(params: {
 
   // Guard: reject duplicate attempts
   const existing = await db
-    .collection<AttemptDoc>("quiz_attempts")
+    .collection<AttemptDoc>(QUIZ_ATTEMPTS_COLLECTION)
     .findOne({ date, userId: uid }, { projection: { _id: 1 } });
   if (existing) throw new DuplicateAttemptError();
 
@@ -287,7 +289,7 @@ export async function gradeAndSaveAttempt(params: {
   if (!quiz) throw new Error(`No quiz found for date: ${date}`);
 
   const questionDocs = await db
-    .collection<QuestionDoc>("cracku_pyq_questions")
+    .collection<QuestionDoc>(PYQ_QUESTIONS_COLLECTION)
     .find({ _id: { $in: quiz.questionIds } })
     .toArray();
 
@@ -361,7 +363,7 @@ export async function gradeAndSaveAttempt(params: {
     ],
   };
 
-  await db.collection("quiz_attempts").insertOne({
+  await db.collection(QUIZ_ATTEMPTS_COLLECTION).insertOne({
     date,
     userId: uid,
     score: totalScore,
@@ -371,6 +373,8 @@ export async function gradeAndSaveAttempt(params: {
     createdAt: completedAt,
     result: { ...result, completedAt: completedAt.toISOString() },
   });
+
+  await recordGradedResponsesSafely({ uid, source: "daily", setKey: date, responses: sectionResponses, at: completedAt });
 
   return result;
 }
@@ -384,7 +388,7 @@ export async function getStoredResult(
 ): Promise<DailyChallengeResult | null> {
   const db = await getDb();
   const doc = await db
-    .collection<AttemptDoc>("quiz_attempts")
+    .collection<AttemptDoc>(QUIZ_ATTEMPTS_COLLECTION)
     .findOne({ date, userId: uid });
   if (!doc) return null;
 

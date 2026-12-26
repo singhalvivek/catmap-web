@@ -1,9 +1,12 @@
-// YourDetails — the Profile page section for editing profile details and email/WhatsApp consent
+// YourDetails — the Profile page section for editing profile details and email/WhatsApp consent, with the plan's target percentile
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { MY_PLAN_PATH } from "@/constants/routes";
 import type { User } from "firebase/auth";
 import ProfileForm from "@/app/cat-prep/components/ProfileForm";
+import TargetForm from "@/app/cat-prep/plan/TargetForm";
 import { fetchMyProfile } from "@/app/cat-prep/lib/meApi";
 import { CONSENT_SOURCE } from "@/constants/userProfile";
 import type { ProfileView } from "@/app/cat-prep/models/userProfile";
@@ -16,6 +19,7 @@ type LoadState =
 export default function YourDetails({ user }: { user: User }) {
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [reloadedAfterConflict, setReloadedAfterConflict] = useState(false);
+  const [goalSaved, setGoalSaved] = useState(false);
 
   const load = useCallback(
     (isCancelled: () => boolean = () => false) =>
@@ -56,6 +60,22 @@ export default function YourDetails({ user }: { user: User }) {
           Your update choices were changed somewhere else, for example from an unsubscribe link,
           so nothing was saved. This shows them as they are now; make your changes and save again.
         </p>
+      )}
+      {state.status === "ready" && (
+        <div className="pl-goal-form">
+          <TargetForm
+            key={`goal-${state.profile.targetPercentile ?? "none"}`}
+            user={user}
+            initial={state.profile.targetPercentile}
+            submitLabel="Save target"
+            onSaved={() => {
+              setGoalSaved(true);
+              load();
+            }}
+          />
+          {goalSaved && <p className="pform-saved" role="status">Target saved. Your plan has been updated.</p>}
+          <p className="pform-why">Your <Link href={MY_PLAN_PATH} className="pf-link">plan</Link> works towards this.</p>
+        </div>
       )}
       {state.status === "ready" && (
         <ProfileForm

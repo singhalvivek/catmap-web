@@ -23,6 +23,8 @@ type Props = {
   analyticsEvent?: string;
   reviewHref?: string;
   analysisHref?: string;
+  /** Set when the test was part of the student's plan: the main way on is back to it. */
+  planHref?: string;
 };
 
 export default function ResultView({
@@ -36,6 +38,7 @@ export default function ResultView({
   analyticsEvent = "daily_challenge_result_viewed",
   reviewHref,
   analysisHref,
+  planHref,
 }: Props) {
   const pct = result.totalMarks > 0
     ? Math.round((result.score / result.totalMarks) * 100)
@@ -96,10 +99,15 @@ export default function ResultView({
           })}
         </ol>
 
-        {(analysisHref || reviewHref) && (
+        {(planHref || analysisHref || reviewHref) && (
           <div className="nk-result__actions">
+            {planHref && (
+              <Link href={planHref} className="ed-btn nk-btn-lg" data-weight="primary">
+                Continue your plan →
+              </Link>
+            )}
             {analysisHref && (
-              <Link href={analysisHref} className="ed-btn nk-btn-lg" data-weight="primary">
+              <Link href={analysisHref} className="ed-btn nk-btn-lg" data-weight={planHref ? "secondary" : "primary"}>
                 See the full analysis
               </Link>
             )}
@@ -107,7 +115,7 @@ export default function ResultView({
               <Link
                 href={reviewHref}
                 className="ed-btn nk-btn-lg"
-                data-weight={analysisHref ? "secondary" : "primary"}
+                data-weight={analysisHref || planHref ? "secondary" : "primary"}
               >
                 Review your answers
               </Link>

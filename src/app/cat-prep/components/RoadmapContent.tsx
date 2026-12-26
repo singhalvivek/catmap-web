@@ -22,6 +22,7 @@ import DailyDoseSection from "./DailyDoseSection";
 import PracticeSurface from "./PracticeSurface";
 import PyqSurface from "./PyqSurface";
 import ContinueLearning from "./ContinueLearning";
+import PlanNudge from "./PlanNudge";
 import DetailsPanel from "./details/DetailsPanel";
 
 import { useProgressContext } from "../lib/ProgressContext";
@@ -227,6 +228,8 @@ export default function RoadmapContent({
         practice={{ done: practiceMastery.done, total: practiceMastery.total }}
         pyq={{ solved: pyqSolved.solved, target: pyqSolved.target }}
       />
+
+      <PlanNudge />
 
       {isLearn && aboveSurface}
 

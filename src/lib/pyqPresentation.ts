@@ -1,5 +1,6 @@
 // pyqPresentation — pure display helpers shared by the PYQ browse player and the server-rendered paper
-import type { PyqComprehension } from "@/app/cat-prep/models/pyq";
+import type { PyqComprehension, PyqSolvedQuestion } from "@/app/cat-prep/models/pyq";
+import { NO_ANSWER_SENTINEL } from "./answerMatch";
 
 type Groupable = { questionNumber: number; comprehension: PyqComprehension | null };
 
@@ -48,4 +49,12 @@ export function indexGroupsByQuestionNumber<Q extends Groupable>(
 
 export function letterFromIndex(index: number): string {
   return String.fromCharCode(65 + index);
+}
+
+/** The answer as a student would give it: the option letter of an MCQ, the typed value of a TITA, a dash when the key is missing. */
+export function pyqAnswerKey(question: Pick<PyqSolvedQuestion, "type" | "correctOptionIndex" | "correctAnswer">): string {
+  if (question.type === "mcq") {
+    return question.correctOptionIndex != null ? letterFromIndex(question.correctOptionIndex) : NO_ANSWER_SENTINEL;
+  }
+  return question.correctAnswer ?? NO_ANSWER_SENTINEL;
 }

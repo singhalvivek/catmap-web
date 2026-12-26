@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:e2e": "node scripts/e2e/dev.mjs",
+    "e2e:plan": "node scripts/e2e/plan-flow.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

@@ -119,6 +119,10 @@ See [README.md](./README.md) for the workflow and [instructions.md](./instructio
 | ID | Status | Spec | Notes |
 |----|--------|------|-------|
 | A001 | 🔄 | [A001-analysis-system.md](./A001-analysis-system.md) | Mock analysis to beat Career Launcher, same stack (Vercel + Mongo + Firebase, no new infra, no LLM), phone + desktop. Phase 0 + Phase-1 UI built: pure `analysis` engine + `question_stats` layer, `analysis` block stored on submit, responsive `AnalysisView` (Overview/Strategy/Topics/Compare) with the live Ideal-Net what-if, preview at `/cat-prep/analysis-preview`, rollup script, engine tests. Next: wire into the per-user review flow, backfill script, Phase 2–3 |
+| PERS001 | 🔄 | [PERS001-personalization-system.md](./PERS001-personalization-system.md) | Personal plan v1 at `/cat-prep/plan`: every graded answer (practice, PYQ mocks, daily sets) goes to one `answer_log`, graded server-side; Rasch ability per topic; target percentile → section marks → topics ranked by marks per hour → Must/Bonus/Skip by strategy, with a fits-the-time check; Today list that opens the exact next question. Deterministic, no LLM, no new infra. Reminders (P3), colleges and profile (v2) not built |
+| PERS002 | 🔄 | [PERS002-topic-picker.md](./PERS002-topic-picker.md) | Pick your own chapters: each shows questions a paper; a meter says how many a goal needs (any percentile; 98 → 48 questions, 144 marks' worth), section minimums (DILR + one set), ceiling above ~99.85. "Best chapters" now follows the same meter; foundations in by default. Designed by a designer agent and a critic agent; recalibrating the value function deferred |
+| PERS003 | 🔄 | [PERS003-adaptive-plan.md](./PERS003-adaptive-plan.md) | All eight fixes from the personalization audit (3/10): Bayesian Elo with uncertainty and a section prior, ability-ranked topics and a posterior "done", honest practice-since (residuals), Up next that reacts (comeback after a bad set, level-matched questions, timed drills, counted drills), speed flags, spaced re-tries in a review player, daily email reminders with a 10% holdout, cohort-learned difficulty calibration, hours and pace (daily cron) |
+| PERS004 | 🔄 | [PERS004-learn-step.md](./PERS004-learn-step.md) | Learning in the plan: a new Focus topic asks "Learn it" (lesson page, then a worked example for DILR/VARC) or "I know this"; "Done, start practising" records it; a bad set comes back as "Revise the concept", then an easier set; the review player links the topic lesson; worked-example page at `/cat-prep/plan/example/[topic]` |
 
 ---
 
@@ -127,6 +131,7 @@ See [README.md](./README.md) for the workflow and [instructions.md](./instructio
 |----|--------|------|-------|
 | CI001 | ✅ | [CI001-pr-checks.md](./CI001-pr-checks.md) | GitHub Actions on every PR push: lint, typecheck, tests (`verify`) and `next build` (`build`, needs repo secrets, skipped for fork PRs) |
 | DX001 | ✅ | [DX001-gitattributes-eol.md](./DX001-gitattributes-eol.md) | `.gitattributes` forces LF in every checkout, so the `llms.txt` test that failed only on Windows (`core.autocrlf`) passes on both |
+| DX002 | 🔄 | [DX002-auth-emulator-e2e.md](./DX002-auth-emulator-e2e.md) | Local e2e sign-in without Google: Auth emulator + a second dev server on :3100 (`npm run dev:e2e`), unsigned emulator tokens trusted only outside production and Vercel, Resend skipped, fake `.test` students deleted by `/api/dev/e2e-reset`; Playwright helpers and a new-student plan smoke (`npm run e2e:plan`) |
 
 ---
 

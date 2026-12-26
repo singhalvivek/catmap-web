@@ -11,6 +11,7 @@ import {
 } from "firebase/auth";
 import { FirebaseError } from "firebase/app";
 import { auth, googleProvider } from "@/lib/firebase";
+import { clientAuthEmulatorHost } from "@/config/authEmulator";
 import { trackEvent } from "@/app/components/analytics";
 import { forgetPracticePull } from "./usePracticeProgressHydration";
 import { InAppBrowserError, detectInAppBrowser, openInBrowserPrompt } from "./inAppBrowser";
@@ -91,7 +92,7 @@ function reportCompleted(result: UserCredential, location: SignInLocation, flow:
 
 /** Gets the desktop sign-in ready before the click (see preloadGoogleIdentity). Phones redirect and need nothing. */
 export function preloadSignIn(): void {
-  if (!prefersRedirect()) preloadGoogleIdentity();
+  if (!prefersRedirect() && !clientAuthEmulatorHost()) preloadGoogleIdentity();
 }
 
 // Firebase's signInWithRedirect never resolves (the page leaves), so it isn't awaited: the
@@ -148,17 +149,22 @@ async function signInWithFirebasePopup(location: SignInLocation): Promise<void> 
  * Which way, in order: an app's own browser gets the open-in-browser prompt (Google blocks
  * sign-in there); a phone or tablet goes to Google full-page; a desktop uses Google Identity
  * Services when it has loaded (it doesn't need apis.google.com, which blockers stop), else
- * Firebase's popup. A blocked popup falls back to the redirect.
+ * Firebase's popup. A blocked popup falls back to the redirect. A local e2e run against the
+ * Auth emulator always takes the popup.
  */
 export async function signInWithGoogle(location: SignInLocation): Promise<void> {
   const inApp = detectInAppBrowser(navigator.userAgent, navigator.maxTouchPoints);
+  // The Auth emulator answers Firebase's popup itself, on any screen size; GIS and the
+  // redirect go to the real Google.
   const flow: SignInFlow = inApp
     ? SIGN_IN_FLOW.inApp
-    : prefersRedirect()
-      ? SIGN_IN_FLOW.redirect
-      : isGoogleIdentityReady()
-        ? SIGN_IN_FLOW.gis
-        : SIGN_IN_FLOW.popup;
+    : clientAuthEmulatorHost()
+      ? SIGN_IN_FLOW.popup
+      : prefersRedirect()
+        ? SIGN_IN_FLOW.redirect
+        : isGoogleIdentityReady()
+          ? SIGN_IN_FLOW.gis
+          : SIGN_IN_FLOW.popup;
   trackEvent(ANALYTICS_EVENT.signinClicked, { trigger_location: location, flow });
 
   if (inApp) {
