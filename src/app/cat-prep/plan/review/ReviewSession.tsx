@@ -14,6 +14,7 @@ import { LEARN_INDEX, MY_PLAN_PATH } from "@/constants/routes";
 import type { ReviewItem } from "@/app/cat-prep/models/review";
 import ReviewQuestion, { type ReviewOutcome } from "./ReviewQuestion";
 import { fetchMyReviews } from "./reviewApi";
+import { reviewReturn, type ReviewReturn } from "./reviewReturn";
 
 type Status = "loading" | "unauthenticated" | "error" | "ready";
 
@@ -33,11 +34,11 @@ function summaryLine(outcomes: ReviewOutcome[]): string {
   return `${head} ${back} back tomorrow; the rest come back later, a longer gap each time.`;
 }
 
-function BackToPlan() {
+function BackLink({ back }: { back: ReviewReturn }) {
   return (
     <div className="gate__actions">
-      <Link href={MY_PLAN_PATH} className="ed-btn" data-weight="primary">
-        Back to your plan
+      <Link href={back.href} className="ed-btn" data-weight="primary">
+        {back.label}
       </Link>
     </div>
   );
@@ -49,6 +50,8 @@ export default function ReviewSession() {
   const [items, setItems] = useState<ReviewItem[]>([]);
   const [outcomes, setOutcomes] = useState<ReviewOutcome[]>([]);
   const [signInError, setSignInError] = useState<string | null>(null);
+  // Read once the page is in the browser: Daily Dose and Practice link here with ?from= so the way back returns there.
+  const [back, setBack] = useState<ReviewReturn>(() => reviewReturn(""));
 
   const load = useCallback(async (u: User) => {
     try {
@@ -64,6 +67,7 @@ export default function ReviewSession() {
 
   useEffect(() => {
     return onAuthStateChanged(auth, (u) => {
+      setBack(reviewReturn(window.location.search));
       setUser(u);
       if (!u) {
         setStatus("unauthenticated");
@@ -121,8 +125,8 @@ export default function ReviewSession() {
           reason={`${SCHEDULE_LINE} Sign in to see the ones due today.`}
           error={signInError}
           onSignIn={() => void handleSignIn()}
-          backHref={MY_PLAN_PATH}
-          backLabel="Back to your plan"
+          backHref={back.href}
+          backLabel={back.label}
         />
         <Footer />
       </div>
@@ -138,7 +142,7 @@ export default function ReviewSession() {
       <div className="gate">
         <h2 className="display gate__title">No reviews due</h2>
         <p className="gate__reason">{SCHEDULE_LINE}</p>
-        <BackToPlan />
+        <BackLink back={back} />
       </div>
     );
   }
@@ -149,7 +153,7 @@ export default function ReviewSession() {
       <div className="gate">
         <h2 className="display gate__title">Done for today</h2>
         <p className="gate__reason">{summaryLine(outcomes)}</p>
-        <BackToPlan />
+        <BackLink back={back} />
       </div>
     );
   }

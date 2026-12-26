@@ -33,6 +33,8 @@ import { lineProgress, topicAnchorId } from "../lib/lineProgress";
 import type { PyqPaperSummary } from "../models/pyq";
 import type { Mode } from "../models/mode";
 import RoadmapHero from "./RoadmapHero";
+import RevisitStrip from "./RevisitStrip";
+import { REVIEW_FROM } from "../plan/review/reviewReturn";
 
 export type { Mode };
 
@@ -235,6 +237,9 @@ export default function RoadmapContent({
 
       {/* Main content */}
       <div className="flex-1 nk-surface">
+        {mode === "daily-dose" && <RevisitStrip from={REVIEW_FROM.dailyDose} />}
+        {mode === "practice" && <RevisitStrip from={REVIEW_FROM.practice} />}
+
         {/* Continue Learning strip */}
         {mode === "learn" && (
           <ContinueLearning subjects={subjects} progress={progress} onSelectNode={handleSelectNode} />
