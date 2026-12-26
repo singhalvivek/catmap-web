@@ -6,8 +6,8 @@ import type {
 } from "@/app/cat-prep/models/userProfile";
 import type { ProfileErrors } from "@/lib/userProfileInput";
 import type { ConsentSource } from "@/constants/userProfile";
-import { ME_PLAN_API_PATH, ME_PLAN_NEXT_API_PATH, ME_PROFILE_API_PATH } from "@/constants/routes";
-import type { MyPlanResponse, NextStep } from "@/app/cat-prep/models/learner";
+import { ME_LEARNING_API_PATH, ME_PLAN_API_PATH, ME_PLAN_NEXT_API_PATH, ME_PROFILE_API_PATH } from "@/constants/routes";
+import type { LearningMode, MyPlanResponse, NextStep } from "@/app/cat-prep/models/learner";
 import type { PlanSettingsErrors, PlanSettingsPatch } from "@/lib/planSettingsInput";
 import { bearerHeader } from "./authedFetch";
 
@@ -64,4 +64,10 @@ export async function saveMyPlan(user: User, patch: PlanSettingsPatch): Promise<
   if (res.ok) return { ok: true };
   const body = (await res.json().catch(() => ({}))) as { errors?: PlanSettingsErrors };
   return { ok: false, errors: body.errors };
+}
+
+/** Records that the student learned, already knows, or revised a plan topic. */
+export async function saveMyLearning(user: User, topicKey: string, mode: LearningMode): Promise<boolean> {
+  const res = await fetch(ME_LEARNING_API_PATH, { method: "POST", headers: await authHeaders(user), body: JSON.stringify({ topicKey, mode }) });
+  return res.ok;
 }

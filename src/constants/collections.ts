@@ -13,6 +13,8 @@ export const ANSWER_LOG_COLLECTION = "answer_log";
 export const LEARNER_META_COLLECTION = "learner_meta";
 export const STUDY_PLANS_COLLECTION = "study_plans";
 export const PYQ_PRACTICE_SESSIONS_COLLECTION = "pyq_practice_sessions";
+/** One row per student and topic: when they learned it from the plan's lessons, said they knew it, or revised it. */
+export const TOPIC_LEARNING_COLLECTION = "topic_learning";
 /** One document: what the whole cohort's log teaches the plan (difficulty calibration, hours per topic). No personal data. */
 export const COHORT_STATS_COLLECTION = "cohort_stats";
 /** One row per plan reminder email decided (sent or held out), for spacing them and measuring their effect. */
@@ -33,4 +35,5 @@ export const USER_DATA_COLLECTIONS: readonly { name: string; uidField: string }[
   { name: QUIZ_ATTEMPTS_COLLECTION, uidField: "userId" },
   { name: PYQ_PRACTICE_SESSIONS_COLLECTION, uidField: "uid" },
   { name: PLAN_REMINDERS_COLLECTION, uidField: "uid" },
+  { name: TOPIC_LEARNING_COLLECTION, uidField: "uid" },
 ];

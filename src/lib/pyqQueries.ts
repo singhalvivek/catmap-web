@@ -16,6 +16,7 @@ import type {
   PyqPaperSummary,
   PyqTopicPaper,
   PyqTopicPaperCounts,
+  PyqQuestionPlace,
 } from "@/app/cat-prep/models/pyq";
 import type {
   DailyTest,
@@ -232,17 +233,30 @@ export async function fetchPyqPaperSolutions(paperSlug: string): Promise<PyqSolv
   };
 }
 
-/** Questions by id from any papers, answer-free at the query level, each with its comprehension; unknown ids are left out. */
-export async function fetchPyqQuestionsByIds(ids: string[]): Promise<PyqQuestion[]> {
+async function loadDocsByIds(
+  ids: string[],
+  includeAnswers: boolean
+): Promise<{ questionDocs: PyqQuestionDoc[]; compMap: Map<string, PyqComprehensionDoc> }> {
   const valid = ids.filter((id) => ObjectId.isValid(id));
-  if (valid.length === 0) return [];
+  if (valid.length === 0) return { questionDocs: [], compMap: new Map() };
   const db = await getDb();
   const questionDocs = await db
     .collection<PyqQuestionDoc>(QUESTIONS_COLLECTION)
-    .find({ _id: { $in: valid.map((id) => new ObjectId(id)) } }, { projection: ANSWER_FIELDS })
+    .find({ _id: { $in: valid.map((id) => new ObjectId(id)) } }, includeAnswers ? {} : { projection: ANSWER_FIELDS })
     .toArray();
-  const compMap = await fetchComprehensionMap(questionDocs);
+  return { questionDocs, compMap: await fetchComprehensionMap(questionDocs) };
+}
+
+/** Questions by id from any papers, answer-free at the query level, each with its comprehension; unknown ids are left out. */
+export async function fetchPyqQuestionsByIds(ids: string[]): Promise<PyqQuestion[]> {
+  const { questionDocs, compMap } = await loadDocsByIds(ids, false);
   return questionDocs.map((doc) => toPyqQuestion(doc, compMap));
+}
+
+/** The same with answer keys and explanations attached. */
+export async function fetchPyqSolvedQuestionsByIds(ids: string[]): Promise<PyqSolvedQuestion[]> {
+  const { questionDocs, compMap } = await loadDocsByIds(ids, true);
+  return questionDocs.map((doc) => toPyqSolvedQuestion(doc, compMap));
 }
 
 /** One question with its answer key and explanation, for showing the solution once an answer is graded. */
@@ -327,6 +341,54 @@ export async function fetchPyqTopicPapers(
       : [];
   });
 }
+
+type PlaceDoc = Omit<PyqQuestionPlace, "id" | "comprehensionId" | "tagSlugs"> & {
+  _id: ObjectId;
+  comprehensionId: ObjectId | null;
+  topics?: { slug: string }[];
+};
+
+/**
+ * Every question in the offered years with its place and tags but none of its content, so a page can choose
+ * questions on a topic without reading whole papers. Changes only when the scraper re-tags.
+ */
+export const fetchPyqQuestionPlaces = unstable_cache(
+  async (): Promise<PyqQuestionPlace[]> => {
+    const papers = PYQ_PAPERS.filter((p) => PYQ_TOPIC_YEARS.includes(p.examYear)).map((p) => p.slug);
+    const db = await getDb();
+    const docs = await db
+      .collection<PyqQuestionDoc>(QUESTIONS_COLLECTION)
+      .aggregate<PlaceDoc>([
+        { $match: { paperSlug: { $in: papers } } },
+        {
+          $project: {
+            paperSlug: 1,
+            examYear: 1,
+            section: 1,
+            type: 1,
+            questionNumber: 1,
+            comprehensionId: 1,
+            "topics.slug": 1,
+            explained: {
+              $or: [
+                { $gt: [{ $strLenCP: { $ifNull: ["$explanation.text", ""] } }, 0] },
+                { $gt: [{ $size: { $ifNull: ["$explanation.imageUrls", []] } }, 0] },
+              ],
+            },
+          },
+        },
+      ])
+      .toArray();
+    return docs.map(({ _id, comprehensionId, topics, ...rest }) => ({
+      ...rest,
+      id: _id.toString(),
+      comprehensionId: comprehensionId?.toString() ?? null,
+      tagSlugs: (topics ?? []).map((t) => t.slug),
+    }));
+  },
+  ["pyq-question-places"],
+  { revalidate: PYQ_TOPIC_COUNTS_REVALIDATE_SECONDS }
+);
 
 // ---- Mock test ----
 

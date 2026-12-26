@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
 import type { User } from "firebase/auth";
 import type { ReviewGradeResult, ReviewItem } from "@/app/cat-prep/models/review";
 import { PracticeOptionButton, type OptionState } from "@/app/cat-prep/components/practice/PracticeOptionButton";
@@ -121,13 +122,24 @@ export default function ReviewQuestion({
         This one was already checked today, so it is skipped here.
       </p>
     ) : result ? (
-      <p className="np-verdict" data-state={result.correct ? "correct" : "wrong"}>
-        {result.correct
-          ? "Correct"
-          : item.answerKind === "jumble"
-            ? `Not quite. The correct order is ${result.correctAnswer}`
-            : `Not quite. The answer is ${result.correctAnswer}`}
-      </p>
+      <>
+        <p className="np-verdict" data-state={result.correct ? "correct" : "wrong"}>
+          {result.correct
+            ? "Correct"
+            : item.answerKind === "jumble"
+              ? `Not quite. The correct order is ${result.correctAnswer}`
+              : `Not quite. The answer is ${result.correctAnswer}`}
+        </p>
+        {!result.correct && item.lessonHref && (
+          <p className="pf-foot">
+            Still unsure of the idea?{" "}
+            <Link href={item.lessonHref} className="pf-link" target="_blank">
+              Revise this topic
+            </Link>{" "}
+            (opens in a new tab, so you keep your place here).
+          </p>
+        )}
+      </>
     ) : null;
 
   const questionBlock = (

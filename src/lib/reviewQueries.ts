@@ -1,6 +1,7 @@
-// reviewQueries — server: a student's due spaced re-tries with what to show for each (never the answer), and grading one re-try
+// reviewQueries — server: a student's due spaced re-tries with what to show for each (never the answer), grading one re-try, and how a past-paper question and its explanation are shown
 import { fetchAnswerLog, recordReviewAnswer } from "./answerLog";
 import { buildReviewCards, dueReviews, reviewsLeftToday } from "./reviews";
+import { lessonHref } from "./topicLessons";
 import { parsePracticeSetKey, type PracticeSet } from "./learnerTopicMap";
 import {
   fetchDilrSet,
@@ -14,7 +15,7 @@ import { fetchPyqQuestionsByIds, fetchPyqSolvedQuestion } from "./pyqQueries";
 import { letterFromIndex } from "./pyqPresentation";
 import type { AnswerLogEntry, ReviewCard } from "@/app/cat-prep/models/learner";
 import type { DilrSet, OptionsMap, PracticeQuestion, RcPassage } from "@/app/cat-prep/models/practice";
-import type { PyqQuestion } from "@/app/cat-prep/models/pyq";
+import type { PyqExplanation, PyqQuestion } from "@/app/cat-prep/models/pyq";
 import type {
   ReviewContent,
   ReviewGradeRequest,
@@ -92,6 +93,25 @@ async function loadContent(located: Located[]): Promise<Loaded> {
 
 type ItemBody = Pick<ReviewItem, "material" | "question" | "answerKind" | "options">;
 
+/** What to show for a past-paper question: its passage or set, the question and its options; null for an MCQ with none. */
+export function pyqItemBody(q: PyqQuestion): ItemBody | null {
+  if (q.type === "mcq" && !q.options) return null;
+  const comp = q.comprehension;
+  return {
+    material: comp
+      ? { label: q.section === "DILR" ? SET_LABEL : PASSAGE_LABEL, content: textContent(comp.text, comp.imageUrls, comp.imagePositions) }
+      : null,
+    question: textContent(q.text, q.imageUrls, q.imagePositions),
+    answerKind: q.type === "mcq" ? "mcq" : "tita",
+    options: q.options?.map((o) => ({ key: letterFromIndex(o.index), content: textContent(o.text, o.imageUrls) })) ?? null,
+  };
+}
+
+/** A past-paper explanation, or null when it has neither words nor pictures. */
+export function pyqSolutionContent(e: PyqExplanation | undefined): ReviewContent | null {
+  return e && (e.text || e.imageUrls.length > 0) ? textContent(e.text, e.imageUrls, e.imagePositions) : null;
+}
+
 /** What to show for one card, or null when its question is gone (or was re-imported under another id). */
 function itemBody({ card, set, qNum }: Located, loaded: Loaded): ItemBody | null {
   switch (set.kind) {
@@ -132,16 +152,7 @@ function itemBody({ card, set, qNum }: Located, loaded: Loaded): ItemBody | null
     }
     case "pyq": {
       const q = loaded.pyq.get(card.qid);
-      if (!q || (q.type === "mcq" && !q.options)) return null;
-      const comp = q.comprehension;
-      return {
-        material: comp
-          ? { label: q.section === "DILR" ? SET_LABEL : PASSAGE_LABEL, content: textContent(comp.text, comp.imageUrls, comp.imagePositions) }
-          : null,
-        question: textContent(q.text, q.imageUrls, q.imagePositions),
-        answerKind: q.type === "mcq" ? "mcq" : "tita",
-        options: q.options?.map((o) => ({ key: letterFromIndex(o.index), content: textContent(o.text, o.imageUrls) })) ?? null,
-      };
+      return q ? pyqItemBody(q) : null;
     }
   }
 }
@@ -166,7 +177,7 @@ export async function fetchDueReviews(uid: string, now: Date = new Date()): Prom
     const body = itemBody(l, loaded);
     if (!body) return [];
     const { qid, source, section, topicKey, retries, lastAt } = l.card;
-    return [{ qid, source, section, topicKey, retries, lastAt, ...body }];
+    return [{ qid, source, section, topicKey, retries, lastAt, lessonHref: topicKey ? lessonHref(topicKey) : null, ...body }];
   });
   return { count: items.length, items };
 }
@@ -186,11 +197,8 @@ async function fetchSolution({ card, set, qNum }: Located): Promise<ReviewConten
       const sol = await fetchDilrSolution(set.chapterName, set.setNumber);
       return sol ? textContent(sol.solution_text, [], undefined, sol.solution_svg) : null;
     }
-    case "pyq": {
-      const sol = await fetchPyqSolvedQuestion(card.qid);
-      const e = sol?.explanation;
-      return e && (e.text || e.imageUrls.length > 0) ? textContent(e.text, e.imageUrls, e.imagePositions) : null;
-    }
+    case "pyq":
+      return pyqSolutionContent((await fetchPyqSolvedQuestion(card.qid))?.explanation);
   }
 }
 

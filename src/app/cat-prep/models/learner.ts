@@ -177,7 +177,17 @@ export type GoalPlan = {
   estimated: boolean;
 };
 
-export type UpNextKind = "review" | "continue" | "drill" | "timed" | "rc" | "dilr" | "mock" | "sectional";
+export type UpNextKind = "review" | "learn" | "revise" | "continue" | "drill" | "timed" | "rc" | "dilr" | "mock" | "sectional";
+
+export const LEARNING_MODES = ["learned", "known", "revised"] as const;
+/** learned: finished the plan's lessons; known: said they already know it; revised: went back over it after a bad set. */
+export type LearningMode = (typeof LEARNING_MODES)[number];
+
+/** When the student learned, claimed or revised each topic, by topic key (ISO times). */
+export type TopicLearning = Record<string, Partial<Record<LearningMode, string>>>;
+
+/** One page of a topic's learn steps: its lesson page or a worked example. */
+export type LearnStepLink = { title: string; href: string };
 
 /** One thing to do, in order: the student works down the list for as long as they have, today or any day. */
 export type UpNextItem = {
@@ -188,6 +198,8 @@ export type UpNextItem = {
   href: string;
   /** For a drill in a practice chapter: the set to count answers in, and how many make it done. */
   drill?: { setKey: string; questions: number };
+  /** For a learn or revise item: the steps to walk, what marks them done, and the practice that follows. */
+  learn?: { topicKey: string; mode: Extract<LearningMode, "learned" | "revised">; steps: LearnStepLink[]; then: UpNextItem | null };
 };
 
 /**
@@ -271,4 +283,5 @@ export type MyPlanResponse = {
   progress: ProgressTrack | null;
   startingMockHref: string | null;
   doneToday: DoneToday;
+  learning: TopicLearning;
 };

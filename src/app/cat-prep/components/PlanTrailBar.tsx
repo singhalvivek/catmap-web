@@ -1,9 +1,11 @@
-// PlanTrailBar — a slim bar under the header on a page opened from the plan: what this is, how far a drill has got, the next item, and the way back
+// PlanTrailBar — a slim bar under the header on a page opened from the plan: what this is, how far a drill has got, "Done, start practising" after a topic's lessons, the next item, and the way back
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { auth } from "@/lib/firebase";
+import { saveMyLearning } from "@/app/cat-prep/lib/meApi";
 import { MY_PLAN_PATH } from "@/constants/routes";
 import { checkedInSet, parsePlanTrail, readPlanTrailRaw, startPlanTrail, subscribePlanTrail, trailPath, type PlanTrail } from "@/app/cat-prep/lib/planTrail";
 import { subscribePracticeProgress } from "@/app/cat-prep/lib/practiceProgressStore";
@@ -25,6 +27,8 @@ function currentOf(trail: PlanTrail | null, pathname: string) {
 
 export default function PlanTrailBar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const [saving, setSaving] = useState(false);
   // Both reads go through the store hook: the React Compiler would otherwise keep a stale trail or count.
   const trail = parsePlanTrail(useSyncExternalStore(subscribePlanTrail, readPlanTrailRaw, SERVER_TRAIL));
   const current = currentOf(trail, pathname);
@@ -35,9 +39,26 @@ export default function PlanTrailBar() {
   const drill = current.drill;
   const done = drill ? Math.min(drill.questions, Math.max(0, checked - trail.startChecked)) : 0;
   const finished = drill !== undefined && done >= drill.questions;
+  const finish = current.finish;
+
+  // The topic's lessons are done: record it (signed in), then on to the practice that follows, or back to the plan.
+  const finishLearning = async () => {
+    if (!finish) return;
+    setSaving(true);
+    const user = auth.currentUser;
+    if (user) await saveMyLearning(user, finish.topicKey, finish.mode).catch(() => false);
+    if (next) {
+      startPlanTrail(trail.items, trail.index + 1);
+      router.push(next.href);
+    } else {
+      router.push(MY_PLAN_PATH);
+    }
+    // The bar lives in the header, which stays mounted across pages: clear the state for the next one.
+    setSaving(false);
+  };
 
   return (
-    <nav className="pl-trail" aria-label="Your plan" data-finished={finished || undefined}>
+    <nav className="pl-trail" aria-label="Your plan" data-finished={finished || undefined} data-float={current.step || undefined}>
       <div className="ed-shell pl-trail__inner">
         <span className="pl-trail__what">
           <span className="pl-trail__label">From your plan</span> {current.title}
@@ -48,7 +69,11 @@ export default function PlanTrailBar() {
           )}
         </span>
         <span className="pl-trail__links">
-          {next && (
+          {finish ? (
+            <button type="button" className="pl-trail__next pl-trail__finish" disabled={saving} onClick={finishLearning}>
+              {saving ? "Saving…" : next ? "Done, start practising →" : "Done: back to plan"}
+            </button>
+          ) : next && (
             <Link href={next.href} className="pl-trail__next" onClick={() => startPlanTrail(trail.items, trail.index + 1)}>
               Next: {next.title} →
             </Link>

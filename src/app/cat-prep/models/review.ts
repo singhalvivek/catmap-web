@@ -32,6 +32,8 @@ export type ReviewItem = {
   retries: number;
   /** When the student last answered it, ISO. */
   lastAt: string;
+  /** The topic's lesson page, offered after a wrong answer; null when the topic has none. */
+  lessonHref: string | null;
 };
 
 export type ReviewsResponse = { count: number; items: ReviewItem[] };

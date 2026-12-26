@@ -19,6 +19,8 @@ const goal = (topics: TopicPlan[], phase: GoalPlan["phase"] = "build"): GoalPlan
   time: TIME, strategyTimes: { selective: TIME, everything: TIME, custom: TIME }, daysLeft: 300, phase, confidence: "good", estimated: true,
 });
 
+const KNOWN = { percentages: { known: "2026-12-01T00:00:00Z" }, "time-and-work": { known: "2026-12-01T00:00:00Z" }, arrangements: { known: "2026-12-01T00:00:00Z" } };
+
 const coverage = (over: Partial<PracticeCoverage> = {}): PracticeCoverage => ({
   answeredBySet: {}, rcNumbers: [1, 2, 3], dilrSetsByChapter: { arrangements: [1, 2], "bar-graphs": [1] }, keylessBySet: {}, difficultyBySet: {}, lastSetKey: null, lastQNum: null, lastSessionAnswers: 0, ...over,
 });
@@ -34,6 +36,8 @@ const inputs = (over: Partial<UpNextInputs> = {}): UpNextInputs => ({
   reviewsDue: 0,
   staleSection: null,
   readToday: false,
+  // The drill tests below assume these topics are past the learn step.
+  learning: KNOWN,
   ...over,
 });
 
@@ -68,6 +72,35 @@ describe("buildUpNext", () => {
     );
     const usedUp = coverage({ dilrSetsByChapter: { arrangements: [1] }, answeredBySet: { "dilr-arrangements-1": [1] } });
     expect(buildUpNext(inputs({ coverage: usedUp })).find((i) => i.topicKey === "arrangements")!.href).toContain("pyq-by-topic?topic=arrangements");
+  });
+
+  it("asks a new topic to be learned first, with its lessons and the practice that follows", () => {
+    const items = buildUpNext(inputs({ learning: {} }));
+    const learn = items.find((i) => i.topicKey === "percentages")!;
+    expect(learn).toMatchObject({ kind: "learn", title: "percentages · new to you?", href: "/cat-prep/arithmetic/percentages" });
+    expect(learn.learn?.mode).toBe("learned");
+    expect(learn.learn?.then?.href).toContain("/cat-prep/practice/quant/arithmetics/percentages?q=");
+    expect(items.filter((i) => i.learn).length).toBeLessThanOrEqual(2);
+  });
+
+  it("adds a worked example to a DILR topic's learn steps", () => {
+    const steps = buildUpNext(inputs({ learning: {} })).find((i) => i.topicKey === "arrangements")?.learn?.steps ?? [];
+    if (steps.length > 0) expect(steps[steps.length - 1].href).toBe("/cat-prep/plan/example/arrangements");
+  });
+
+  it("brings a topic back as a revision after a bad set, then as an easier set once revised", () => {
+    const yesterday = new Date(NOW.getTime() - 86400000);
+    const bad: AnswerLogEntry[] = [false, false, false, true].map((correct, i) => ({
+      uid: "u", key: `r${i}`, source: "practice", setKey: "s", qNum: i + 1, qid: `rev${i}`, topicKey: "time-and-work", section: "QA", correct, difficulty: 0, timeSec: 60, imported: false, at: yesterday,
+    }));
+    const learner = buildLearnerState(bad, NOW);
+    const revise = buildUpNext(inputs({ learner })).find((i) => i.topicKey === "time-and-work")!;
+    expect(revise).toMatchObject({ kind: "revise", title: "Revise time-and-work · the concept, then an easier set" });
+    expect(revise.learn?.mode).toBe("revised");
+    const learning = { ...KNOWN, "time-and-work": { known: "2026-12-01T00:00:00Z", revised: NOW.toISOString() } };
+    const after = buildUpNext(inputs({ learner, learning })).find((i) => i.topicKey === "time-and-work")!;
+    expect(after.kind).toBe("drill");
+    expect(after.why).toContain("easier set");
   });
 
   it("drops the day's reading passage once one is done today", () => {

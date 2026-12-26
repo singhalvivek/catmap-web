@@ -44,6 +44,10 @@ export const MY_PLAN_PATH = "/cat-prep/plan";
 
 /** The spaced re-try player: questions first answered wrong, back after 1, 3, 7 and 21 days. */
 export const PLAN_REVIEW_PATH = "/cat-prep/plan/review";
+/** One solved past-paper question or set on a topic, solution open from the start: the plan's worked example. */
+export const PLAN_EXAMPLE_PATH = "/cat-prep/plan/example";
+export const planExampleHref = (topicKey: string) => `${PLAN_EXAMPLE_PATH}/${topicKey}`;
+export const ME_LEARNING_API_PATH = "/api/me/learning";
 
 /** Today's due re-tries (GET) and grading one (POST). */
 export const ME_REVIEWS_API_PATH = "/api/me/reviews";

@@ -6,6 +6,7 @@ import { buildLearnerState } from "./learnerModel";
 import { buildGoalPlan, estimateCurrentMarks, type GoalInputs, type TopicWeight } from "./goalEngine";
 import { calibrateEntries, calibratedBand, fetchCohortStats, learnedHours, studentPace, type CohortStats } from "./cohortStats";
 import { showableDue } from "./reviewQueries";
+import { fetchTopicLearning } from "./learningQueries";
 import { buildUpNext, topicPracticeHref, type PracticeCoverage } from "./upNext";
 import { parsePracticeSetKey, practiceChapterStorageKey, pyqQuestionTopic } from "./learnerTopicMap";
 import { fetchDilrSetNumbersByChapter } from "./practiceQueries";
@@ -431,7 +432,7 @@ export async function getMyPlan(uid: string, now: Date = new Date(), opts: { lig
   // Older attempts only refine the plan; failing to copy them must not take the page down. It retries next visit.
   await backfillAttemptsOnce(uid).catch((err) => console.error("[planQueries] attempt backfill failed", err));
   const today = dateIST(now);
-  const [rawEntries, plan, weights, results, inventory, seen, exam, cohort] = await Promise.all([
+  const [rawEntries, plan, weights, results, inventory, seen, exam, cohort, learning] = await Promise.all([
     fetchAnswerLog(uid),
     fetchPlan(uid),
     fetchTopicWeights(),
@@ -443,6 +444,7 @@ export async function getMyPlan(uid: string, now: Date = new Date(), opts: { lig
       console.error("[planQueries] cohort stats unavailable; using typical values", err);
       return null;
     }),
+    fetchTopicLearning(uid),
   ]);
   const entries = cohort ? calibrateEntries(rawEntries, cohort.bandOffsets) : rawEntries;
   const modelAt = modelBuilder(entries);
@@ -451,7 +453,7 @@ export async function getMyPlan(uid: string, now: Date = new Date(), opts: { lig
   const unseen = newestUnseenPaper(seen);
   const startingMockHref = unseen ? mockHrefFor(unseen.slug) : null;
   const doneToday = doneTodayFrom(entries, today);
-  const empty = { upNext: [], progress: null, startingMockHref, doneToday };
+  const empty = { upNext: [], progress: null, startingMockHref, doneToday, learning };
   if (!plan) return { settings: null, learner, baseline, goal: null, ...empty };
   const { settings, startedAt } = plan;
 
@@ -482,6 +484,7 @@ export async function getMyPlan(uid: string, now: Date = new Date(), opts: { lig
     daysSinceMock: results.latestMock ? daysBetween(dateIST(results.latestMock.at), today) : null,
     reviewsDue: showableDue(entries, now).length,
     staleSection: staleSectionFrom(results, seen, today),
+    learning,
     readToday: entries.some((e) => e.source === "practice" && !e.imported && dateIST(e.at) === today && parsePracticeSetKey(e.setKey)?.kind === "varc_rc"),
   });
   const progress = progressTrack({
@@ -496,5 +499,5 @@ export async function getMyPlan(uid: string, now: Date = new Date(), opts: { lig
     examDate: exam,
     modelAt,
   });
-  return { settings, learner, baseline, goal: withLinks, upNext, progress, startingMockHref, doneToday };
+  return { settings, learner, baseline, goal: withLinks, upNext, progress, startingMockHref, doneToday, learning };
 }

@@ -861,6 +861,13 @@
   min-width: 88px;
   text-align: center;
 }
+/* A learn item carries two choices: Learn it, or I know this. */
+.pl-today__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
 @media (max-width: 639px) {
   .pl-today__item {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -875,7 +882,8 @@
   .pl-today__meta {
     grid-area: meta;
   }
-  .pl-today__go {
+  .pl-today__go,
+  .pl-today__actions {
     grid-area: go;
   }
 }
@@ -1412,11 +1420,49 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* On a learn step the lesson opens in a drawer over the page (z 200): the bar floats at the foot, above it. */
+.pl-trail[data-float] {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 210;
+  border-top: 1px solid var(--rule);
+  box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.12);
+}
+.pl-trail__finish {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pl-trail__finish:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
 .pl-trail__count {
   font-family: var(--nk-mono);
   color: var(--ink-soft);
 }
-.pl-trail[data-finished] .pl-trail__count {
+.pl-trail[data-finished] .pl-trail__finish {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pl-trail__finish:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+.pl-trail__count {
   color: var(--correct-text);
   font-weight: 600;
 }

@@ -1,16 +1,19 @@
 // upNext — pure: the ordered list of what to do next, each one tap from the exact question to start on
 //
-// No daily budget: the student works down the list for as long as they have. First, re-tries that are due; then
+// No daily budget: the student works down the list for as long as they have. A topic is learned before it is drilled:
+// a new one asks "learn it first, or do you know it?", and one that went badly comes back as a revision before an
+// easier set. First, re-tries that are due; then
 // whatever they left unfinished; then one reading passage (reading needs a steady habit); then the Focus topics,
 // the ones most in need first: weak lately, high value, long untouched, and back the day after a bad set. A drill
 // opens on a run of questions pitched at the student's level. A section whose latest test is old gets a fresh
 // sectional. In the last weeks before CAT, the next mock leads.
-import type { GoalPlan, LearnerState, TopicPlan, UpNextItem } from "@/app/cat-prep/models/learner";
+import type { GoalPlan, LearnerState, TopicLearning, TopicPlan, UpNextItem } from "@/app/cat-prep/models/learner";
 import type { PyqSection } from "@/app/cat-prep/models/pyq";
 import { DRILL_QUESTIONS, NEGLIGIBLE_GAIN, SECTION_PACE_SECONDS } from "@/constants/plan";
 import { PLAN_REVIEW_PATH } from "@/constants/routes";
 import { dateIST, daysBetween } from "./dateIST";
 import { logit, pCorrect, topicAbility } from "./learnerModel";
+import { learnSteps } from "./topicLessons";
 import {
   dilrPracticeHref,
   dilrStorageKey,
@@ -54,6 +57,8 @@ export type UpNextInputs = {
   reviewsDue: number;
   /** A reading passage was practised today: the day's passage is done. */
   readToday: boolean;
+  /** When the student learned, claimed or revised each topic. */
+  learning: TopicLearning;
   /** A section whose latest timed result is old, and the sectional to take for it. */
   staleSection: { section: PyqSection; href: string } | null;
 };
@@ -79,6 +84,10 @@ const RECENT_WEIGHT = 0.5;
 /** Open a drill at a question the student gets right about this often: hard enough to learn from, not a wall. */
 const TARGET_P = 0.7;
 const TARGET_OFFSET = logit(TARGET_P);
+/** Straight after revising a topic that went badly, the set is easier: a few right answers rebuild it. */
+const REVISED_TARGET_P = 0.8;
+/** Learn and revise items at most, so the list still has practice in it. */
+const MAX_LEARN_ITEMS = 2;
 
 const isOpen = (q: number, answered: number[] | undefined, keyless: number[] | undefined) => !(answered ?? []).includes(q) && !(keyless ?? []).includes(q);
 
@@ -97,10 +106,11 @@ export function questionAtLevel(
   count: number,
   answered: number[] | undefined,
   keyless: number[] | undefined,
-  difficulty: Record<number, number> | undefined
+  difficulty: Record<number, number> | undefined,
+  targetOffset: number = TARGET_OFFSET
 ): number | null {
   if (!difficulty) return firstUnanswered(answered, keyless, count);
-  const target = theta - TARGET_OFFSET;
+  const target = theta - targetOffset;
   const open: number[] = [];
   for (let q = 1; q <= count; q++) if (isOpen(q, answered, keyless)) open.push(q);
   let best: number | null = null;
@@ -205,21 +215,23 @@ function drillTitle(topic: TopicPlan, learner: LearnerState, pastPaper: boolean)
 }
 
 type TopicContext = Pick<UpNextInputs, "coverage" | "pyqYears" | "learner" | "today">;
+type DrillOptions = { easier?: boolean };
 
 /** Where to practise a topic next: a question at the student's level, its next DILR set, or its past-paper questions. */
 export function topicPracticeHref(topic: TopicPlan, inputs: TopicContext): string | null {
   return topicItem(topic, inputs)?.href ?? null;
 }
 
-function topicItem(topic: TopicPlan, inputs: TopicContext): UpNextItem | null {
+function topicItem(topic: TopicPlan, inputs: TopicContext, options: DrillOptions = {}): UpNextItem | null {
   const { coverage, learner } = inputs;
-  const why = whyFor(topic, learner, inputs.today);
+  const why = options.easier ? "Straight after revising: an easier set, so a few right answers rebuild it." : whyFor(topic, learner, inputs.today);
   const { theta } = topicAbility(learner, topic.key, topic.section);
+  const targetOffset = options.easier ? logit(REVISED_TARGET_P) : TARGET_OFFSET;
 
   for (const chapter of topicPracticeChapters(topic.key)) {
     if (chapter.kind === "single") {
       const key = chapter.storageKey;
-      const q = questionAtLevel(theta, chapter.questionCount, coverage.answeredBySet[key], coverage.keylessBySet[key], coverage.difficultyBySet[key]);
+      const q = questionAtLevel(theta, chapter.questionCount, coverage.answeredBySet[key], coverage.keylessBySet[key], coverage.difficultyBySet[key], targetOffset);
       if (q === null) continue;
       const left = chapter.questionCount - (coverage.answeredBySet[key]?.length ?? 0) - (coverage.keylessBySet[key]?.length ?? 0);
       return {
@@ -268,6 +280,39 @@ export function focusOrder(topics: TopicPlan[], learner: LearnerState, today: st
     .map((x) => x.t);
 }
 
+/**
+ * What a Focus topic needs next. A topic never practised, with lessons and no record, asks to be learned first. One that
+ * went badly and was not revised since comes back as a revision. Just revised: an easier set. Otherwise a drill.
+ */
+function nextForTopic(topic: TopicPlan, inputs: UpNextInputs): UpNextItem | null {
+  const record = inputs.learning[topic.key] ?? {};
+  const bad = badSet(inputs.learner, topic.key, inputs.today);
+  const revisedSinceBad = bad !== null && record.revised !== undefined && dateIST(new Date(record.revised)) >= bad.date;
+  const steps = learnSteps(topic.key);
+  if (bad && !revisedSinceBad && steps.length > 0) {
+    return {
+      kind: "revise",
+      topicKey: topic.key,
+      title: `Revise ${topic.name} · the concept, then an easier set`,
+      why: `${bad.correct} of ${bad.answered} right ${daysBetween(bad.date, inputs.today) === 1 ? "yesterday" : "last time"}. A quick look at the concept first makes the next set count.`,
+      href: steps[0].href,
+      learn: { topicKey: topic.key, mode: "revised", steps, then: topicItem(topic, inputs, { easier: true }) },
+    };
+  }
+  const untouched = (inputs.learner.topics[topic.key]?.answered ?? 0) === 0;
+  if (untouched && steps.length > 0 && !record.learned && !record.known) {
+    return {
+      kind: "learn",
+      topicKey: topic.key,
+      title: `${topic.name} · new to you?`,
+      why: "Learn it first with short lessons, or if you know it already, go straight to practice.",
+      href: steps[0].href,
+      learn: { topicKey: topic.key, mode: "learned", steps, then: topicItem(topic, inputs) },
+    };
+  }
+  return topicItem(topic, inputs, { easier: revisedSinceBad });
+}
+
 export function buildUpNext(inputs: UpNextInputs): UpNextItem[] {
   const { goal, learner, today, mockHref, daysSinceMock } = inputs;
   const items: UpNextItem[] = [];
@@ -299,11 +344,16 @@ export function buildUpNext(inputs: UpNextInputs): UpNextItem[] {
   const open = goal.topics.filter((t) => t.key !== RC_TOPIC && t.key !== cont?.topicKey && t.decision !== "done" && t.decision !== "skip");
   const focus = open.filter((t) => t.decision === "must");
   let added = 0;
+  let learning = 0;
   for (const topic of focusOrder(focus.length > 0 ? focus : open, learner, today)) {
     if (added >= FOCUS_ITEMS) break;
-    const item = topicItem(topic, inputs);
+    const item = nextForTopic(topic, inputs);
     // Two topics can share a chapter (Plane Geometry and Mensuration): one link is enough.
     if (!item || items.some((i) => i.href === item.href)) continue;
+    if (item.learn) {
+      if (learning >= MAX_LEARN_ITEMS) continue;
+      learning += 1;
+    }
     items.push(item);
     added += 1;
   }

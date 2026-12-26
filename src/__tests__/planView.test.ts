@@ -19,6 +19,7 @@ const goal = { currentMarks: 50, nowPercentile: 88 } as GoalPlan;
 const plan = (over: Partial<MyPlanResponse>): MyPlanResponse => ({
   settings: { targetPercentile: 95, strategy: "selective", pickedTopics: null },
   doneToday: { topics: [], tests: 0, reviews: 0 },
+  learning: {},
   learner,
   baseline: baseline(3),
   goal,

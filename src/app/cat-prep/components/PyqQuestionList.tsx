@@ -4,7 +4,7 @@
 import { Fragment } from "react";
 import type { PyqSolvedQuestion } from "@/app/cat-prep/models/pyq";
 import { interleaveImages } from "@/lib/interleaveImages";
-import { buildComprehensionGroups, letterFromIndex } from "@/lib/pyqPresentation";
+import { buildComprehensionGroups, letterFromIndex, pyqAnswerKey } from "@/lib/pyqPresentation";
 import type { usePracticeProgress } from "@/app/cat-prep/lib/usePracticeProgress";
 import { PracticeOptionButton, type OptionState } from "@/app/cat-prep/components/practice/PracticeOptionButton";
 import TITAInput from "@/app/cat-prep/daily-dose/challenge/components/TITAInput";
@@ -45,15 +45,6 @@ function InlineContent({
       )}
     </>
   );
-}
-
-function resolveCorrectKey(question: PyqSolvedQuestion): string {
-  if (question.type === "mcq") {
-    return question.correctOptionIndex != null
-      ? letterFromIndex(question.correctOptionIndex)
-      : NO_ANSWER_SENTINEL;
-  }
-  return question.correctAnswer ?? NO_ANSWER_SENTINEL;
 }
 
 function QuestionBlock({
@@ -151,7 +142,7 @@ function QuestionBlock({
         <summary className="nk-pq__summary">Answer and explanation</summary>
         <div className="nk-read nk-pq__explain">
           <p className="nk-pq__answer">
-            Answer: <span className="nk-pq__key">{resolveCorrectKey(question)}</span>
+            Answer: <span className="nk-pq__key">{pyqAnswerKey(question)}</span>
           </p>
           {question.explanation.text || question.explanation.imageUrls.length > 0 ? (
             <InlineContent
@@ -218,7 +209,7 @@ export default function PyqQuestionList({
                   correctKey={correctAnswers[question.questionNumber]}
                   onAnswer={(value) => setAnswer(question.questionNumber, value)}
                   onCheck={() => {
-                    setCorrectAnswer(question.questionNumber, resolveCorrectKey(question));
+                    setCorrectAnswer(question.questionNumber, pyqAnswerKey(question));
                     markChecked(anchorId);
                   }}
                 />

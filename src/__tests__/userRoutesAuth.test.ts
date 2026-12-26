@@ -27,6 +27,7 @@ const { verifyIdToken, InvalidTokenError, KeysUnavailableError, queries } = vi.h
       savePlanSettings: vi.fn().mockResolvedValue(true),
       fetchDueReviews: vi.fn().mockResolvedValue({ count: 0, items: [] }),
       gradeReview: vi.fn().mockResolvedValue({ ok: true, result: { correct: true, correctAnswer: "A", solution: null } }),
+      saveTopicLearning: vi.fn().mockResolvedValue(undefined),
     },
   };
 });
@@ -49,6 +50,7 @@ vi.mock("@/lib/dailyDoseQueries", () => ({ getDailyDoseStreak: queries.getDailyD
 vi.mock("@/lib/profileActivity", () => ({ fetchProfileActivity: queries.fetchProfileActivity }));
 vi.mock("@/lib/answerLog", () => ({ recordPracticeAnswers: queries.recordPracticeAnswers }));
 vi.mock("@/lib/planQueries", () => ({ getMyPlan: queries.getMyPlan, savePlanSettings: queries.savePlanSettings }));
+vi.mock("@/lib/learningQueries", () => ({ saveTopicLearning: queries.saveTopicLearning }));
 vi.mock("@/lib/reviewQueries", () => ({
   fetchDueReviews: queries.fetchDueReviews,
   gradeReview: queries.gradeReview,
@@ -86,6 +88,7 @@ const USER_ROUTES: UserRoute[] = [
   { file: "me/answers", load: () => import("../app/api/me/answers/route") as Promise<RouteModule>, method: "POST", url: "/api/me/answers", body: { answers: [{ setKey: "varc-rc-1", qNum: 1, given: "A", timeSec: null }] }, query: "recordPracticeAnswers" },
   { file: "me/plan", load: () => import("../app/api/me/plan/route") as Promise<RouteModule>, method: "GET", url: "/api/me/plan", query: "getMyPlan" },
   { file: "me/plan", load: () => import("../app/api/me/plan/route") as Promise<RouteModule>, method: "PUT", url: "/api/me/plan", body: { targetPercentile: 95 }, query: "savePlanSettings" },
+  { file: "me/learning", load: () => import("../app/api/me/learning/route") as Promise<RouteModule>, method: "POST", url: "/api/me/learning", body: { topicKey: "percentages", mode: "known" }, query: "saveTopicLearning" },
   { file: "me/reviews", load: () => import("../app/api/me/reviews/route") as Promise<RouteModule>, method: "GET", url: "/api/me/reviews", query: "fetchDueReviews" },
   { file: "me/reviews", load: () => import("../app/api/me/reviews/route") as Promise<RouteModule>, method: "POST", url: "/api/me/reviews", body: { qid: "507f1f77bcf86cd799439011", given: "A", timeSec: 20 }, query: "gradeReview" },
 ];
