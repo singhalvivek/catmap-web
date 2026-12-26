@@ -122,11 +122,34 @@ type Candidate = {
   gain: number;
   hours: number;
   done: boolean;
+  /** Strong on average but not yet on the evidence: a few more answers confirm it. It counts as covered. */
+  confirm: boolean;
 };
+
+/** A shift of every topic's ability in a section, so the model agrees with what the section's tests say. */
+type SectionShift = Partial<Record<PyqSection, number>>;
 
 /** Marks a section is worth by practice alone: each topic's expected marks per paper at the student's ability and speed. */
 function practiceSectionMarks(cands: Candidate[], s: PyqSection): number {
   return cands.filter((c) => c.topic.section === s).reduce((sum, c) => sum + c.perPaper * c.nowPerQuestion, 0);
+}
+
+const ANCHOR_RANGE = 6;
+const ANCHOR_STEPS = 40;
+
+/**
+ * The shift of a section's topic abilities that makes the model's marks for the section equal `marks` (bisection: marks
+ * rise with ability). Tests set the level, practice keeps each topic's place relative to the others.
+ */
+function anchorShift(learner: LearnerState, weights: Record<string, TopicWeight>, pace: Pace, s: PyqSection, marks: number): number {
+  let low = -ANCHOR_RANGE;
+  let high = ANCHOR_RANGE;
+  for (let i = 0; i < ANCHOR_STEPS; i++) {
+    const mid = (low + high) / 2;
+    if (practiceSectionMarks(candidates(learner, weights, pace, { [s]: mid }), s) < marks) low = mid;
+    else high = mid;
+  }
+  return (low + high) / 2;
 }
 
 /** In a timed paper a slow topic's questions are partly left unattempted: its marks scale with the pace it keeps. */
@@ -139,26 +162,29 @@ function speedFactor(learner: LearnerState, key: string): number {
 type Pace = Pick<GoalInputs, "topicHours" | "learningRate">;
 const TYPICAL_PACE: Pace = { topicHours: {}, learningRate: 1 };
 
-function candidates(learner: LearnerState, weights: Record<string, TopicWeight>, pace: Pace): Candidate[] {
+function candidates(learner: LearnerState, weights: Record<string, TopicWeight>, pace: Pace, shift: SectionShift = {}): Candidate[] {
   return SECTIONS.flatMap((section) => {
     const topics = LEARNER_TOPICS.filter((t) => t.section === section);
     const total = topics.reduce((sum, t) => sum + (weights[t.key]?.perPaper ?? 0), 0);
     const scale = total > 0 ? PAPER_QUESTIONS[section] / total : 0;
     return topics.map((topic) => {
-      const { theta, sigma } = topicAbility(learner, topic.key, topic.section);
+      const own = topicAbility(learner, topic.key, topic.section);
+      const { sigma } = own;
+      const theta = own.theta + (shift[section] ?? 0);
       const w = weights[topic.key] ?? { perPaper: 0, mcqShare: 1 };
       const perPaper = w.perPaper * scale;
       const nowPerQuestion = expectedMarksPerQuestion(theta, w.mcqShare) * speedFactor(learner, topic.key);
       // The section's ability stands in for an untouched topic's when estimating marks, but a topic is only called
       // done on its own answers, and only once even the low end of its estimate is reliable.
-      const done = (learner.topics[topic.key]?.answered ?? 0) > 0 && isReliable(theta, sigma) && speedFactor(learner, topic.key) === 1;
+      const done = (learner.topics[topic.key]?.answered ?? 0) > 0 && isReliable(own.theta, sigma) && speedFactor(learner, topic.key) === 1;
+      const confirm = !done && theta >= THETA_RELIABLE;
       const gain = done ? 0 : Math.max(0, perPaper * (expectedMarksPerQuestion(THETA_RELIABLE, w.mcqShare) - nowPerQuestion));
       // A first pass through a chapter costs about the same whoever does it; only the rest scales with the gap. Gain
       // grows with the gap too, so without the fixed part the two cancelled and ability never reordered topics.
       const gapShare = Math.min(MAX_GAP_SHARE, Math.max(MIN_HOURS_SHARE, (THETA_RELIABLE - theta) / (THETA_RELIABLE - THETA_SCRATCH)));
       const base = (pace.topicHours[topic.key] ?? topic.baseHours) / pace.learningRate;
       const hours = done ? 0 : base * (FIRST_PASS_SHARE + (1 - FIRST_PASS_SHARE) * gapShare);
-      return { topic, theta, nowPerQuestion, perPaper, mcqShare: w.mcqShare, gain, hours, done };
+      return { topic, theta, nowPerQuestion, perPaper, mcqShare: w.mcqShare, gain, hours, done, confirm };
     });
   });
 }
@@ -174,7 +200,9 @@ function countedScores(inputs: GoalInputs, s: PyqSection): { scores: number[]; f
   const all = inputs.evidence.filter((e) => e.section === s && e.totalMarks > 0).sort((a, b) => b.at.localeCompare(a.at));
   const fresh = all.filter((e) => evidenceAge(e, inputs.today) <= MOCK_FRESH_DAYS).slice(0, RECENT_TESTS);
   const used = fresh.length > 0 ? fresh : all.slice(0, 1);
-  return { scores: used.map((e) => Math.max(0, (e.score / e.totalMarks) * sectionMaxMarks(s))), fresh: fresh.length };
+  // Negative marking can take a test below zero; it counts as it is (the section's "now" is floored later), so the
+  // "latest tests say" figure matches the result page.
+  return { scores: used.map((e) => (e.score / e.totalMarks) * sectionMaxMarks(s)), fresh: fresh.length };
 }
 
 /**
@@ -227,6 +255,8 @@ export function practiceSince(inputs: Pick<GoalInputs, "learnerAtTest" | "answer
 
 type Current = {
   bySection: Record<PyqSection, number>;
+  /** Sections whose marks come from a timed test (recent, or the latest when all are old). */
+  tested: Set<PyqSection>;
   tests: Record<PyqSection, number>;
   latest: Record<PyqSection, number | null>;
   source: GoalPlan["currentSource"];
@@ -237,30 +267,34 @@ function currentMarks(inputs: GoalInputs, cands: Candidate[]): Current {
   const bySection = {} as Record<PyqSection, number>;
   const tests = {} as Record<PyqSection, number>;
   const latest = {} as Record<PyqSection, number | null>;
-  let anchored = 0;
+  const tested = new Set<PyqSection>();
   for (const s of SECTIONS) {
     const { scores, fresh } = countedScores(inputs, s);
     tests[s] = fresh;
     latest[s] = fresh > 0 ? scores[0] : null;
-    if (scores.length > 0) anchored += 1;
+    if (scores.length > 0) tested.add(s);
     const marks = scores.length > 0 ? countedSectionMarks(scores, s) + practiceSince(inputs, s) : practiceSectionMarks(cands, s);
     bySection[s] = Math.min(sectionMaxMarks(s), Math.max(0, marks));
   }
-  const fromTests = anchored;
-  const source = fromTests === SECTIONS.length ? "tests" : learner.totalAnswered >= MIN_ANSWERS_FOR_ESTIMATE || fromTests > 0 ? "practice" : "none";
-  return { bySection, tests, latest, source };
+  const source = tested.size === SECTIONS.length ? "tests" : learner.totalAnswered >= MIN_ANSWERS_FOR_ESTIMATE || tested.size > 0 ? "practice" : "none";
+  return { bySection, tested, tests, latest, source };
 }
 
 /** Marks on the current paper as an estimated percentile, to one decimal. */
-export const percentileOf = (marks: number) => Math.round((estimatePercentile("", marks, PAPER_MAX_MARKS).value ?? 0) * 10) / 10;
+/** Shown percentiles stop here: "100 percentile" claims more than any estimate can. */
+const MAX_SHOWN_PERCENTILE = 99.9;
+export const percentileOf = (marks: number) =>
+  Math.min(MAX_SHOWN_PERCENTILE, Math.round((estimatePercentile("", marks, PAPER_MAX_MARKS).value ?? 0) * 10) / 10);
 
-/** When the counted marks already reach the target: the percentile they stand for and the next two targets up. */
-function aboveTarget(current: Current, targetMarks: number, targetPercentile: number): GoalPlan["aboveTarget"] {
+/**
+ * When the counted marks already reach the target, and every section clears its minimum (a total past the target with a
+ * section below its cutoff is not above the target): the percentile they stand for and the next two goals above it.
+ */
+function aboveTarget(current: Current, targetMarks: number, minimums: Record<PyqSection, number>): GoalPlan["aboveTarget"] {
   const total = SECTIONS.reduce((sum, s) => sum + current.bySection[s], 0);
-  if (current.source === "none" || total < targetMarks) return null;
+  if (current.source === "none" || total < targetMarks || SECTIONS.some((s) => current.bySection[s] < minimums[s])) return null;
   const percentile = percentileOf(total);
-  const higher = TARGET_STEPS.filter((p) => p > targetPercentile && p > percentile).slice(0, 2);
-  return { percentile, suggestions: higher.length > 0 ? higher : TARGET_STEPS.filter((p) => p > targetPercentile).slice(0, 2) };
+  return { percentile, suggestions: TARGET_STEPS.filter((p) => p > percentile).slice(0, 2) };
 }
 
 type Selection = { must: Candidate[]; minimumPicks: Set<string>; projected: Record<PyqSection, number> };
@@ -282,13 +316,24 @@ function coverageBasis(cands: Candidate[]): CoverageBasis {
 const coverageRows = (cands: Candidate[]) => cands.map((c) => ({ key: c.topic.key, section: c.topic.section, perPaper: c.perPaper }));
 
 /** Always counted and never ticked: topics already strong, and the daily reading. */
-const alwaysCounted = (cands: Candidate[]) => cands.filter((c) => c.done || c.topic.daily).map((c) => c.topic.key);
+const alwaysCounted = (cands: Candidate[]) => cands.filter((c) => c.done || c.confirm || c.topic.daily).map((c) => c.topic.key);
+
+/** The marks a plan's sections reach: each section's marks now plus its Focus topics' gains, up to the section's total. */
+const reachOf = (projected: Record<PyqSection, number>) => SECTIONS.reduce((sum, s) => sum + Math.min(sectionMaxMarks(s), projected[s]), 0);
 
 /**
  * "Best chapters": the foundations first, then the best value in each section until it reaches its minimum, then the
- * best value overall until the chapters cover the need. The same rule the picker's meter applies, so the two agree.
+ * best value overall until the chapters cover the need (the picker's meter applies the same rule, so the two agree).
+ * Then on, while what the chapters can add still falls short: each section to its minimum marks, then the target.
+ * Covering enough questions is not enough when this student would gain too little from them.
  */
-function selectByCoverage(cands: Candidate[], current: Record<PyqSection, number>, need: CoverageNeed): Selection {
+function selectByCoverage(
+  cands: Candidate[],
+  current: Record<PyqSection, number>,
+  need: CoverageNeed,
+  targetMarks: number,
+  minimumMarks: Record<PyqSection, number>
+): Selection {
   const byKey = new Map(cands.map((c) => [c.topic.key, c]));
   const rows = coverageRows(cands);
   const counted = new Set(alwaysCounted(cands));
@@ -325,6 +370,16 @@ function selectByCoverage(cands: Candidate[], current: Record<PyqSection, number
   }
   for (const c of open) {
     if (isEnough(countCoverage(rows, counted), need)) break;
+    pick(c, false);
+  }
+  for (const s of SECTIONS) {
+    for (const c of open.filter((x) => x.topic.section === s)) {
+      if (projected[s] >= minimumMarks[s]) break;
+      pick(c, true);
+    }
+  }
+  for (const c of open) {
+    if (reachOf(projected) >= targetMarks) break;
     pick(c, false);
   }
   return { must, minimumPicks, projected };
@@ -367,20 +422,25 @@ export function estimateCurrentMarks(
 }
 
 function core(inputs: GoalInputs, percentile: number): Core {
-  const cands = candidates(inputs.learner, inputs.weights, inputs);
-  const current = currentMarks(inputs, cands);
+  const current = currentMarks(inputs, candidates(inputs.learner, inputs.weights, inputs));
+  // A tested section's topics are moved to agree with its test: a student who scored nothing has everything ahead,
+  // whatever a few practice answers suggested.
+  const shift = Object.fromEntries(
+    [...current.tested].map((s) => [s, anchorShift(inputs.learner, inputs.weights, inputs, s, current.bySection[s])])
+  ) as SectionShift;
+  const cands = candidates(inputs.learner, inputs.weights, inputs, shift);
   const fraction = fractionForPercentile(percentile);
   const targetMarks = Math.min(PAPER_MAX_MARKS, fraction * PAPER_MAX_MARKS * (1 + TARGET_BUFFER));
   const minimums = Object.fromEntries(SECTIONS.map((s) => [s, SECTION_MIN_SHARE * fraction * sectionMaxMarks(s)])) as Record<PyqSection, number>;
   const basis = coverageBasis(cands);
   const need = coverageNeed(percentile, basis);
-  const selection = selectByCoverage(cands, current.bySection, need);
+  const selection = selectByCoverage(cands, current.bySection, need, targetMarks, minimums);
   const picked = inputs.pickedTopics?.length ? selectPicked(cands, current.bySection, inputs.pickedTopics) : null;
   return { fraction, targetMarks, minimums, selection, picked, basis, need, cands, current };
 }
 
-/** "Prepare everything" means every topic recent papers actually ask; one that never comes up is still skipped. */
-const everyTopic = (c: Core) => c.cands.filter((x) => !x.done && x.gain > 0);
+/** "Prepare everything" means every topic recent papers actually ask, those to confirm included; one never asked is skipped. */
+const everyTopic = (c: Core) => c.cands.filter((x) => !x.done && x.perPaper > 0 && (x.gain > 0 || x.confirm));
 
 /**
  * The Focus list. "Best chapters" is the cheapest topics that reach the target, widened with the next best until the
@@ -409,14 +469,44 @@ function focusList(c: Core, strategy: PlanStrategy, daysLeft: number): { list: C
 const mustHours = (c: Core, strategy: PlanStrategy, daysLeft: number) =>
   focusList(c, strategy, daysLeft).list.reduce((sum, x) => sum + x.hours, 0);
 
+/** The goal a plan reaching `marks` can honestly aim for: its target carries the buffer, so the buffer comes off first. */
+const reachablePercentile = (marks: number) => Math.floor(percentileOf(marks / (1 + TARGET_BUFFER)) / PERCENTILE_STEP) * PERCENTILE_STEP;
+
+/** Rounding of gains: a plan this close to the target counts as reaching it. */
+const REACH_SLACK = 0.5;
+
+/** Each section's marks if the student makes every topic on `list` reliable. */
+function projectedFor(c: Core, list: Candidate[]): Record<PyqSection, number> {
+  return Object.fromEntries(
+    SECTIONS.map((s) => [s, c.current.bySection[s] + list.filter((x) => x.topic.section === s).reduce((sum, x) => sum + x.gain, 0)])
+  ) as Record<PyqSection, number>;
+}
+
+/** What a list of Focus topics can reach: its marks, and the sections it leaves below their minimum. */
+function reachFor(c: Core, list: Candidate[]): { marks: number; short: PyqSection[] } {
+  const projected = projectedFor(c, list);
+  return { marks: reachOf(projected), short: SECTIONS.filter((s) => Math.min(sectionMaxMarks(s), projected[s]) + REACH_SLACK < c.minimums[s]) };
+}
+
+const reaches = (c: Core, list: Candidate[]) => {
+  const r = reachFor(c, list);
+  return r.marks + REACH_SLACK >= c.targetMarks && r.short.length === 0;
+};
+
 const PERCENTILE_STEP = 0.5;
+/** Fewer questions a paper than this reads as "rarely asked". */
+const RARE_PER_PAPER = 0.5;
 /** A section known only from practice is counted as if half a test backed it: its swing is twice a test's. */
 const PRACTICE_ONLY_SWING_DIVISOR = 0.5;
 
-/** Minutes a day the hours need until the exam, after mocks and reviews take their share. */
+/**
+ * Minutes a day the hours need before the mock weeks (the path promises the target by then), after reviews take their
+ * share.
+ */
 function minutesPerDay(hours: number, daysLeft: number): number {
-  if (daysLeft <= 0) return Infinity;
-  return Math.max(MIN_DAILY_MINUTES, Math.ceil(((hours * 60) / (daysLeft * STUDY_SHARE)) / MINUTES_STEP) * MINUTES_STEP);
+  const studyDays = daysLeft - MOCK_FROM_DAYS;
+  if (studyDays <= 0) return Infinity;
+  return Math.max(MIN_DAILY_MINUTES, Math.ceil(((hours * 60) / (studyDays * STUDY_SHARE)) / MINUTES_STEP) * MINUTES_STEP);
 }
 
 function planTime(inputs: GoalInputs, c: Core, strategy: PlanStrategy, daysLeft: number): PlanTime {
@@ -427,12 +517,13 @@ function planTime(inputs: GoalInputs, c: Core, strategy: PlanStrategy, daysLeft:
   const minutes = minutesPerDay(hoursNeeded, daysLeft);
   const fits = minutes <= MAX_DAILY_MINUTES;
   // Under "everything" the hours do not depend on the target, so a lower target is no option there. A goal far below
-  // the student's own is no answer either: offered only within MAX_FIT_DROP points.
+  // the student's own is no answer either: offered only within MAX_FIT_DROP points, and only one the plan can reach.
   let fittingPercentile: number | null = null;
   if (!fits && strategy === "selective" && daysLeft > 0) {
     const lowest = Math.max(TARGET_PERCENTILE_MIN, inputs.targetPercentile - MAX_FIT_DROP);
     for (let p = inputs.targetPercentile - PERCENTILE_STEP; p >= lowest; p -= PERCENTILE_STEP) {
-      if (minutesPerDay(mustHours(core(inputs, p), strategy, daysLeft), daysLeft) <= MAX_DAILY_MINUTES) {
+      const at = core(inputs, p);
+      if (minutesPerDay(mustHours(at, strategy, daysLeft), daysLeft) <= MAX_DAILY_MINUTES && reaches(at, focusList(at, strategy, daysLeft).list)) {
         fittingPercentile = round1(p);
         break;
       }
@@ -442,7 +533,10 @@ function planTime(inputs: GoalInputs, c: Core, strategy: PlanStrategy, daysLeft:
 }
 
 
-function whyFor(c: Candidate, decision: TopicDecision, forMinimum: boolean, widened: boolean, strategy: PlanStrategy): string {
+/** How a topic came onto the Focus list, for its reason. */
+type FocusReason = { forMinimum: boolean; widened: boolean; strategy: PlanStrategy };
+
+function whyFor(c: Candidate, decision: TopicDecision, { forMinimum, widened, strategy }: FocusReason): string {
   const gain = round1(c.gain);
   const small = c.gain < NEGLIGIBLE_GAIN;
   const hours = c.hours < 1 ? "under an hour" : `~${Math.round(c.hours)} h`;
@@ -451,40 +545,43 @@ function whyFor(c: Candidate, decision: TopicDecision, forMinimum: boolean, wide
     case "done":
       return "Already reliable. Reviews keep it that way.";
     case "must":
-      if (strategy === "custom") return `In your chapters: about ${perPaper} questions a paper, ${hours} to make it reliable.`;
+      if (c.confirm) return "Looks strong already: a few more answers will confirm it.";
+      if (strategy === "custom") {
+        return c.perPaper < RARE_PER_PAPER ? "In your chapters, though rarely asked in recent papers." : `In your chapters: about ${perPaper} questions a paper, ${hours} to make it reliable.`;
+      }
       if (c.topic.foundation) {
         return small
           ? `A foundation other chapters build on: you are nearly there, so a little practice keeps it solid.`
           : `A foundation other chapters build on: worth about ${gain} more marks in a CAT paper, ${hours}.`;
       }
-      if (forMinimum) return `Keeps ${c.topic.section} above its floor: worth about ${gain} more marks in a CAT paper, ${hours} of work.`;
+      if (small) return "Nearly reliable already: a little practice keeps it there.";
+      if (forMinimum) return `Lifts ${c.topic.section} towards its cutoff: worth about ${gain} more marks in a CAT paper, ${hours} of work.`;
       if (widened) return `Builds your base while there is time: worth about ${gain} more marks in a CAT paper, ${hours}.`;
       return `Worth about ${gain} more marks in a CAT paper once you are reliable at it, ${hours} of work.`;
     case "bonus":
+      if (c.confirm) return "Looks strong already: a few more answers will confirm it.";
       return `Next best value: +${gain} marks for ${hours}. Add it once your Focus topics are going well.`;
     case "skip":
-      return perPaper < 0.5
+      if (c.confirm) return "Looks strong already. A few answers will confirm it when you have time.";
+      return perPaper < RARE_PER_PAPER
         ? `Rarely asked in recent papers (${perPaper} a paper), so it waits.`
         : `Not now: more hours per mark than your Focus topics. It comes in once they are strong.`;
   }
 }
 
 /**
- * Each section's marks now, its floor and what the plan aims for, adding up to the plan's target: scaled down above the
- * floors when the topics promise more, filled up by room to grow when they promise less.
+ * Each section's marks now, its floor and what the plan aims for. A plan that reaches its target aims for it, scaled
+ * down above the floors when the topics promise more. One that cannot shows what its topics really reach, so the table
+ * says the same as the warning above it.
  */
-function sectionGoals(c: Core, projected: Record<PyqSection, number>): SectionGoal[] {
+function sectionGoals(c: Core, projected: Record<PyqSection, number>, reachable: boolean): SectionGoal[] {
   const aim = (s: PyqSection) => Math.min(sectionMaxMarks(s), Math.max(c.minimums[s], projected[s]));
   const total = SECTIONS.reduce((sum, s) => sum + aim(s), 0);
   const floors = SECTIONS.reduce((sum, s) => sum + Math.max(c.minimums[s], c.current.bySection[s]), 0);
   const scale = total > c.targetMarks && total > floors ? Math.max(0, (c.targetMarks - floors) / (total - floors)) : 1;
-  // Below the target, the shortfall is spread over each section's room to grow, so the aims add up to the plan's
-  // target instead of quietly promising less than the line above them.
-  const headroom = SECTIONS.reduce((sum, s) => sum + (sectionMaxMarks(s) - aim(s)), 0);
-  const fill = total < c.targetMarks && headroom > 0 ? Math.min(1, (c.targetMarks - total) / headroom) : 0;
   return SECTIONS.map((s) => {
     const base = Math.max(c.minimums[s], c.current.bySection[s]);
-    const target = total > c.targetMarks ? base + Math.max(0, aim(s) - base) * scale : aim(s) + (sectionMaxMarks(s) - aim(s)) * fill;
+    const target = !reachable ? projected[s] : total > c.targetMarks ? base + Math.max(0, aim(s) - base) * scale : aim(s);
     return {
       section: s,
       maxMarks: sectionMaxMarks(s),
@@ -506,7 +603,7 @@ export function buildGoalPlan(inputs: GoalInputs): GoalPlan {
   const focus = focusList(c, strategy, daysLeft);
   const mustKeys = new Set(focus.list.map((x) => x.topic.key));
   const rest = c.cands
-    .filter((x) => !x.done && x.gain > 0 && !mustKeys.has(x.topic.key))
+    .filter((x) => !x.done && (x.gain > 0 || x.confirm) && !mustKeys.has(x.topic.key))
     .sort((a, b) => b.gain / b.hours - a.gain / a.hours);
   const bonusKeys = new Set(rest.slice(0, BONUS_COUNT).map((x) => x.topic.key));
 
@@ -525,14 +622,20 @@ export function buildGoalPlan(inputs: GoalInputs): GoalPlan {
       perPaper: round1(x.perPaper),
       gain: round1(x.gain),
       hours: round1(x.hours),
-      why: whyFor(x, decision, c.selection.minimumPicks.has(x.topic.key), focus.widened.has(x.topic.key), strategy),
+      why: whyFor(x, decision, {
+        // "Towards its cutoff" only while the section really is below it.
+        forMinimum: c.selection.minimumPicks.has(x.topic.key) && c.current.bySection[x.topic.section] < c.minimums[x.topic.section],
+        widened: focus.widened.has(x.topic.key),
+        strategy,
+      }),
     };
   });
 
-  const projected = Object.fromEntries(
-    SECTIONS.map((s) => [s, c.current.bySection[s] + focus.list.filter((x) => x.topic.section === s).reduce((sum, x) => sum + x.gain, 0)])
-  ) as Record<PyqSection, number>;
-  const sections: SectionGoal[] = sectionGoals(c, projected);
+  const projected = projectedFor(c, focus.list);
+  const planReach = reachFor(c, focus.list);
+  const reachable = reaches(c, focus.list);
+  const bestReach = reachFor(c, everyTopic(c));
+  const sections: SectionGoal[] = sectionGoals(c, projected, reachable);
   const coverageKeys = new Set([...alwaysCounted(c.cands), ...focus.list.map((x) => x.topic.key)]);
   const coverage: GoalCoverage = {
     basis: c.basis,
@@ -575,7 +678,14 @@ export function buildGoalPlan(inputs: GoalInputs): GoalPlan {
     nowPercentileRange: [percentileOf(Math.max(0, currentTotal - band)), percentileOf(Math.min(PAPER_MAX_MARKS, currentTotal + band))],
     latestPercentile: latestMarks === null ? null : percentileOf(latestMarks),
     fewestTests: Math.min(...SECTIONS.map((s) => c.current.tests[s])),
-    aboveTarget: aboveTarget(c.current, c.targetMarks, inputs.targetPercentile),
+    aboveTarget: aboveTarget(c.current, c.targetMarks, c.minimums),
+    reach: {
+      reachable,
+      marks: Math.round(planReach.marks),
+      percentile: reachablePercentile(planReach.marks),
+      short: planReach.short,
+      bestPercentile: reachablePercentile(bestReach.marks),
+    },
     sections,
     topics,
     coverage,

@@ -17,7 +17,11 @@ describe("mockResultLinks", () => {
     expect(mockResultLinks({ paperSlug: PAPER, section: null }, false).planHref).toBeUndefined();
   });
 
-  it("always leads a starting sectional back to the plan", () => {
-    expect(mockResultLinks({ paperSlug: PAPER, section: "QA" }, false)).toMatchObject({ planHref: "/cat-prep/plan", backHref: "/cat-prep/plan" });
+  it("always leads a starting sectional back to the plan, with a review of that section's answers", () => {
+    expect(mockResultLinks({ paperSlug: PAPER, section: "QA" }, false)).toMatchObject({
+      planHref: "/cat-prep/plan",
+      backHref: "/cat-prep/plan",
+      reviewHref: `/cat-prep/pyq/${PAPER}/mock/review?section=QA`,
+    });
   });
 });

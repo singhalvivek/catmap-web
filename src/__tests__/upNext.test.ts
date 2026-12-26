@@ -14,7 +14,7 @@ const topic = (key: string, section: TopicPlan["section"], decision: TopicPlan["
 
 const goal = (topics: TopicPlan[], phase: GoalPlan["phase"] = "build"): GoalPlan => ({
   targetPercentile: 95, strategy: "selective", examDate: "2027-11-28", targetMarks: 70, maxMarks: 204, currentMarks: 50,
-  currentSource: "tests", latestMarks: 55, nowPercentile: 88, nowPercentileRange: [85, 91], latestPercentile: 90, fewestTests: 1, aboveTarget: null, sections: [], topics,
+  currentSource: "tests", latestMarks: 55, nowPercentile: 88, nowPercentileRange: [85, 91], latestPercentile: 90, fewestTests: 1, aboveTarget: null, reach: { reachable: true, marks: 70, percentile: 95, short: [], bestPercentile: 99 }, sections: [], topics,
   coverage: { basis: { perQuestion: 1.75, sectionPerQuestion: { VARC: 1.7, DILR: 1.8, QA: 1.75 }, available: 68 }, need: { need: 40, minimums: { VARC: 8, DILR: 12, QA: 8 }, ceiling: false }, count: { total: 40, bySection: { VARC: 20, DILR: 12, QA: 8 } }, suggested: [] },
   time: TIME, strategyTimes: { selective: TIME, everything: TIME, custom: TIME }, daysLeft: 300, phase, confidence: "good", estimated: true,
 });
@@ -38,6 +38,7 @@ const inputs = (over: Partial<UpNextInputs> = {}): UpNextInputs => ({
   readToday: false,
   // The drill tests below assume these topics are past the learn step.
   learning: KNOWN,
+  exampleTopics: new Set(["arrangements"]),
   ...over,
 });
 

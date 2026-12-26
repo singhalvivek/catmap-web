@@ -7,6 +7,8 @@ import { buildGoalPlan, estimateCurrentMarks, type GoalInputs, type TopicWeight 
 import { calibrateEntries, calibratedBand, fetchCohortStats, learnedHours, studentPace, type CohortStats } from "./cohortStats";
 import { showableDue } from "./reviewQueries";
 import { fetchTopicLearning } from "./learningQueries";
+import { topicsWithExample } from "./workedExample";
+import { fetchPyqQuestionPlaces } from "./pyqQueries";
 import { buildUpNext, topicPracticeHref, type PracticeCoverage } from "./upNext";
 import { parsePracticeSetKey, practiceChapterStorageKey, pyqQuestionTopic } from "./learnerTopicMap";
 import { fetchDilrSetNumbersByChapter } from "./practiceQueries";
@@ -17,9 +19,8 @@ import { cleanPickedTopics, examDateFor, type PlanSettingsPatch } from "./planSe
 import { mockPageHref } from "./mockScope";
 import { pathMarksOn } from "./progressPath";
 import { PYQ_PAPERS, getPyqPaper, pyqPaperLabel } from "@/constants/pyqPapers";
-import { PYQ_TOPIC_YEARS } from "@/constants/pyqTopics";
 import { PRACTICE_SUBJECTS } from "@/constants/practiceChapters";
-import { BAND_DIFFICULTY, MOCK_FROM_DAYS, WEIGHT_YEARS_COUNT, type DifficultyBand } from "@/constants/plan";
+import { BAND_DIFFICULTY, MOCK_FROM_DAYS, PLAN_WEIGHT_YEARS, type DifficultyBand } from "@/constants/plan";
 import {
   PRACTICE_QUESTIONS_COLLECTION,
   PRACTICE_RCS_COLLECTION,
@@ -34,6 +35,7 @@ import type {
   AnswerLogEntry,
   Baseline,
   DoneToday,
+  GoalPlan,
   MyPlanResponse,
   PlanSettings,
   SectionEvidence,
@@ -130,7 +132,7 @@ async function examDate(uid: string, today: string): Promise<string> {
 
 // ---- Content facts, shared by every student and cached ----
 
-export const PLAN_WEIGHT_YEARS = PYQ_TOPIC_YEARS.slice(0, WEIGHT_YEARS_COUNT);
+
 
 type WeightDoc = { section: PyqSection; type: PyqQuestionType; topics?: { slug: string }[] };
 
@@ -312,6 +314,19 @@ function estimateAt(entries: AnswerLogEntry[], evidence: SectionEvidence[], weig
   });
 }
 
+/** Answers in one passage that make it the day's read passage (a passage has four to six questions). */
+const PASSAGE_READ_ANSWERS = 3;
+
+/** Whether the student has read a passage today: most of one passage's questions answered, not a glance at one. */
+function readPassageToday(entries: AnswerLogEntry[], today: string): boolean {
+  const perPassage = new Map<string, number>();
+  for (const e of entries) {
+    if (e.source !== "practice" || e.imported || dateIST(e.at) !== today || parsePracticeSetKey(e.setKey)?.kind !== "varc_rc") continue;
+    perPassage.set(e.setKey, (perPassage.get(e.setKey) ?? 0) + 1);
+  }
+  return [...perPassage.values()].some((n) => n >= PASSAGE_READ_ANSWERS);
+}
+
 /** Today's work, from the log: practice answers per topic (first meetings, live), timed tests taken, re-tries done. */
 function doneTodayFrom(entries: AnswerLogEntry[], today: string): DoneToday {
   const seenBefore = new Set<string>();
@@ -415,16 +430,25 @@ function buildBaseline(results: TimedResults, seen: Set<string>): Baseline {
 
 const mockHrefFor = (paperSlug: string) => mockPageHref({ paperSlug, section: null });
 
-/** The section whose latest timed result is oldest, once it is STALE_TEST_DAYS old, with a sectional to take for it. */
-function staleSectionFrom(results: TimedResults, seen: Set<string>, today: string): { section: PyqSection; href: string } | null {
+/**
+ * A sectional to take: for the section whose latest timed result is oldest, once it is STALE_TEST_DAYS old; or, when
+ * practice says every topic is strong but the tests still fall short (`testsShort`), for the weakest section, since
+ * only a test can settle which is right.
+ */
+function staleSectionFrom(results: TimedResults, seen: Set<string>, today: string, goal: GoalPlan): { section: PyqSection; href: string } | null {
   const paper = newestUnseenPaper(seen);
   if (!paper) return null;
+  const href = (section: PyqSection) => ({ section, href: mockPageHref({ paperSlug: paper.slug, section }) });
   const ages = SECTIONS.flatMap((section) => {
     const latest = results.evidence.find((e) => e.section === section);
     return latest ? [{ section, age: daysBetween(dateIST(new Date(latest.at)), today) }] : [];
   });
   const oldest = ages.filter((a) => a.age >= STALE_TEST_DAYS).sort((a, b) => b.age - a.age)[0];
-  return oldest ? { section: oldest.section, href: mockPageHref({ paperSlug: paper.slug, section: oldest.section }) } : null;
+  if (oldest) return href(oldest.section);
+  const testsShort = goal.currentMarks < goal.targetMarks && !goal.topics.some((t) => t.decision === "must");
+  if (!testsShort) return null;
+  const weakest = [...goal.sections].sort((a, b) => a.current / a.maxMarks - b.current / b.maxMarks)[0];
+  return weakest ? href(weakest.section) : null;
 }
 
 /** The whole plan; `light` skips the weekly progress history, for the next-step card on other pages. */
@@ -432,7 +456,7 @@ export async function getMyPlan(uid: string, now: Date = new Date(), opts: { lig
   // Older attempts only refine the plan; failing to copy them must not take the page down. It retries next visit.
   await backfillAttemptsOnce(uid).catch((err) => console.error("[planQueries] attempt backfill failed", err));
   const today = dateIST(now);
-  const [rawEntries, plan, weights, results, inventory, seen, exam, cohort, learning] = await Promise.all([
+  const [rawEntries, plan, weights, results, inventory, seen, exam, cohort, learning, places] = await Promise.all([
     fetchAnswerLog(uid),
     fetchPlan(uid),
     fetchTopicWeights(),
@@ -445,6 +469,11 @@ export async function getMyPlan(uid: string, now: Date = new Date(), opts: { lig
       return null;
     }),
     fetchTopicLearning(uid),
+    // Only to know which topics have a worked example; a failure just leaves the example step out.
+    fetchPyqQuestionPlaces().catch((err) => {
+      console.error("[planQueries] question places unavailable; no worked examples offered", err);
+      return [];
+    }),
   ]);
   const entries = cohort ? calibrateEntries(rawEntries, cohort.bandOffsets) : rawEntries;
   const modelAt = modelBuilder(entries);
@@ -453,7 +482,7 @@ export async function getMyPlan(uid: string, now: Date = new Date(), opts: { lig
   const unseen = newestUnseenPaper(seen);
   const startingMockHref = unseen ? mockHrefFor(unseen.slug) : null;
   const doneToday = doneTodayFrom(entries, today);
-  const empty = { upNext: [], progress: null, startingMockHref, doneToday, learning };
+  const empty = { upNext: [], progress: null, startingMockHref, doneToday };
   if (!plan) return { settings: null, learner, baseline, goal: null, ...empty };
   const { settings, startedAt } = plan;
 
@@ -483,21 +512,27 @@ export async function getMyPlan(uid: string, now: Date = new Date(), opts: { lig
     mockHref: startingMockHref,
     daysSinceMock: results.latestMock ? daysBetween(dateIST(results.latestMock.at), today) : null,
     reviewsDue: showableDue(entries, now).length,
-    staleSection: staleSectionFrom(results, seen, today),
+    staleSection: staleSectionFrom(results, seen, today, goal),
     learning,
-    readToday: entries.some((e) => e.source === "practice" && !e.imported && dateIST(e.at) === today && parsePracticeSetKey(e.setKey)?.kind === "varc_rc"),
+    exampleTopics: topicsWithExample(places, PLAN_WEIGHT_YEARS),
+    readToday: readPassageToday(entries, today),
   });
+  // The path starts once every section has a timed result: before that, "now" is a guess from practice alone, and
+  // measuring against it read as "60 behind" for a student whose first tests scored nothing.
+  const baselineAt = Math.max(
+    ...SECTIONS.map((s) => Math.min(...results.evidence.filter((e) => e.section === s).map((e) => Date.parse(e.at))))
+  );
   const progress = progressTrack({
     withHistory: !opts.light,
     entries,
     evidence: results.evidence,
     weights,
-    startedAt,
+    startedAt: new Date(Math.max(startedAt.getTime(), baselineAt)),
     now,
     nowMarks: goal.currentMarks,
     targetMarks: goal.targetMarks,
     examDate: exam,
     modelAt,
   });
-  return { settings, learner, baseline, goal: withLinks, upNext, progress, startingMockHref, doneToday, learning };
+  return { settings, learner, baseline, goal: withLinks, upNext, progress, startingMockHref, doneToday };
 }

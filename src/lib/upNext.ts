@@ -59,6 +59,8 @@ export type UpNextInputs = {
   readToday: boolean;
   /** When the student learned, claimed or revised each topic. */
   learning: TopicLearning;
+  /** Topics with a worked example (see workedExample.topicsWithExample). */
+  exampleTopics: ReadonlySet<string>;
   /** A section whose latest timed result is old, and the sectional to take for it. */
   staleSection: { section: PyqSection; href: string } | null;
 };
@@ -160,7 +162,7 @@ function continueItem(inputs: UpNextInputs): UpNextItem | null {
   for (let n = (coverage.lastQNum ?? 0) + 1; n <= chapter.questionCount && q === null; n++) if (isOpen(n, answered, keyless)) q = n;
   q ??= firstUnanswered(answered, keyless, chapter.questionCount);
   if (q === null) return null;
-  const left = chapter.questionCount - (answered?.length ?? 0);
+  const left = chapter.questionCount - (answered?.length ?? 0) - (keyless?.length ?? 0);
   return {
     kind: "continue",
     topicKey,
@@ -253,7 +255,7 @@ function topicItem(topic: TopicPlan, inputs: TopicContext, options: DrillOptions
   const href = learnerTopicPyqHref(topic.key, inputs.pyqYears);
   if (!href) return null;
   if (topic.section === "DILR") return { kind: "dilr", topicKey: topic.key, title: `${topic.name} · one past-paper set`, why, href };
-  return { ...drillTitle(topic, learner, true), topicKey: topic.key, why, href };
+  return { ...drillTitle(topic, learner, true), topicKey: topic.key, why, href, drill: { setKey: null, questions: DRILL_QUESTIONS } };
 }
 
 /**
@@ -287,8 +289,10 @@ export function focusOrder(topics: TopicPlan[], learner: LearnerState, today: st
 function nextForTopic(topic: TopicPlan, inputs: UpNextInputs): UpNextItem | null {
   const record = inputs.learning[topic.key] ?? {};
   const bad = badSet(inputs.learner, topic.key, inputs.today);
-  const revisedSinceBad = bad !== null && record.revised !== undefined && dateIST(new Date(record.revised)) >= bad.date;
-  const steps = learnSteps(topic.key);
+  // Revised after the topic's last answer: a revision earlier the same day as a later bad set does not count.
+  const lastAt = inputs.learner.topics[topic.key]?.lastAt;
+  const revisedSinceBad = bad !== null && record.revised !== undefined && lastAt != null && record.revised > lastAt;
+  const steps = learnSteps(topic.key, inputs.exampleTopics.has(topic.key));
   if (bad && !revisedSinceBad && steps.length > 0) {
     return {
       kind: "revise",
@@ -300,7 +304,8 @@ function nextForTopic(topic: TopicPlan, inputs: UpNextInputs): UpNextItem | null
     };
   }
   const untouched = (inputs.learner.topics[topic.key]?.answered ?? 0) === 0;
-  if (untouched && steps.length > 0 && !record.learned && !record.known) {
+  // In the mock weeks there is no time to start a topic from its lessons.
+  if (untouched && steps.length > 0 && !record.learned && !record.known && inputs.goal.phase !== "mock") {
     return {
       kind: "learn",
       topicKey: topic.key,
@@ -347,13 +352,15 @@ export function buildUpNext(inputs: UpNextInputs): UpNextItem[] {
   let learning = 0;
   for (const topic of focusOrder(focus.length > 0 ? focus : open, learner, today)) {
     if (added >= FOCUS_ITEMS) break;
-    const item = nextForTopic(topic, inputs);
+    let item = nextForTopic(topic, inputs);
+    // Past the cap: a revision falls back to the topic's easier drill; a new topic waits its turn to be learned, so a
+    // topic is never offered first as practice and then, a moment later, as "new to you?".
+    if (item?.learn) {
+      if (learning < MAX_LEARN_ITEMS) learning += 1;
+      else item = item.kind === "revise" ? item.learn.then : null;
+    }
     // Two topics can share a chapter (Plane Geometry and Mensuration): one link is enough.
     if (!item || items.some((i) => i.href === item.href)) continue;
-    if (item.learn) {
-      if (learning >= MAX_LEARN_ITEMS) continue;
-      learning += 1;
-    }
     items.push(item);
     added += 1;
   }

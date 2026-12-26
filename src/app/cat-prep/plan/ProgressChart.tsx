@@ -35,9 +35,9 @@ export default function ProgressChart({
 
   const actual = history.map((h) => `${x(h.date).toFixed(1)},${y(h.marks).toFixed(1)}`).join(" ");
   const path = [
-    [start, progress.startMarks],
-    [pathEnd, targetMarks],
-    [examDate, targetMarks],
+    [start, pathMarksOn(start, progress, targetMarks)],
+    [pathEnd, pathMarksOn(pathEnd, progress, targetMarks)],
+    [examDate, pathMarksOn(examDate, progress, targetMarks)],
   ].map(([d, m]) => `${x(d as string).toFixed(1)},${y(m as number).toFixed(1)}`).join(" ");
   const last = history[history.length - 1];
 

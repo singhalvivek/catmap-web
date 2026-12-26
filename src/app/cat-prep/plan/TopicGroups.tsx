@@ -11,7 +11,7 @@ const FOCUS_SHOWN = 8;
 
 const FOLDED: { decision: TopicDecision; hint: string; ownHint: string }[] = [
   { decision: "bonus", hint: "worth adding once your Focus topics are going well", ownHint: "worth adding once your chapters are going well" },
-  { decision: "skip", hint: "not now: they cost more hours per mark", ownHint: "not in your chapters: add any of them any time" },
+  { decision: "skip", hint: "not now: each says why", ownHint: "not in your chapters: add any of them any time" },
   { decision: "done", hint: "already reliable", ownHint: "already reliable" },
 ];
 
@@ -42,7 +42,18 @@ function TopicRow({ topic, actionable }: { topic: TopicPlan; actionable: boolean
   );
 }
 
-export default function TopicGroups({ topics, own, onChangeChapters }: { topics: TopicPlan[]; own: boolean; onChangeChapters: () => void }) {
+export default function TopicGroups({
+  topics,
+  own,
+  marksShort,
+  onChangeChapters,
+}: {
+  topics: TopicPlan[];
+  own: boolean;
+  /** Marks the counted score is still below the target; 0 or less when it reaches it. */
+  marksShort: number;
+  onChangeChapters: () => void;
+}) {
   const byGain = (a: TopicPlan, b: TopicPlan) => b.gain - a.gain;
   const focus = topics.filter((t) => t.decision === "must").sort(byGain);
   return (
@@ -74,7 +85,11 @@ export default function TopicGroups({ topics, own, onChangeChapters }: { topics:
           )}
         </>
       ) : (
-        <p className="pf-note">No Focus topics: your tests already reach your target.</p>
+        <p className="pf-note">
+          {marksShort > 0
+            ? `Every topic looks strong in your practice, but your tests are about ${Math.round(marksShort)} marks short of your goal. A fresh timed test, first in Up next, shows where.`
+            : "No Focus topics: your tests already reach your target."}
+        </p>
       )}
       {FOLDED.map(({ decision, hint, ownHint }) => {
         const group = topics.filter((t) => t.decision === decision).sort(byGain);

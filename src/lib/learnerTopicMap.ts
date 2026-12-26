@@ -152,7 +152,10 @@ export const dilrStorageKey = (chapterSlug: string, setNumber: number) => `dilr-
 
 /** Past-paper questions on a learner topic, or null for a catch-all topic the catalogue has no page for. */
 export function learnerTopicPyqHref(topicKey: string, years: number[]): string | null {
-  return PYQ_TOPICS.some((t) => t.slug === topicKey) ? pyqTopicHref(topicKey, years) : null;
+  if (PYQ_TOPICS.some((t) => t.slug === topicKey)) return pyqTopicHref(topicKey, years);
+  // A catch-all topic (Plane Geometry, Other Arithmetic) has no page of its own: its group's page holds its questions.
+  const umbrella = Object.keys(UMBRELLA_TOPIC).find((slug) => UMBRELLA_TOPIC[slug] === topicKey && PYQ_TOPICS.some((t) => t.slug === slug));
+  return umbrella ? pyqTopicHref(umbrella, years) : null;
 }
 
 /** Where to see a logged answer again: the practice set at that question, or the past paper. Null for a daily set. */

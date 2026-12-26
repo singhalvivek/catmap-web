@@ -125,7 +125,7 @@ export default function ResultView({
 
         <p className="nk-result__links">
           <Link href={PROFILE_PATH}>See it on your profile</Link>
-          <Link href={backHref}>{backLabel}</Link>
+          {backHref !== planHref && <Link href={backHref}>{backLabel}</Link>}
         </p>
       </main>
       <Footer />

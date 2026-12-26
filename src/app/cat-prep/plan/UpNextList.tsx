@@ -13,17 +13,25 @@ import { auth } from "@/lib/firebase";
 
 function KnowItButton({ topicKey }: { topicKey: string }) {
   const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
   const onClick = async () => {
     const user = auth.currentUser;
     if (!user) return;
     setSaving(true);
-    // The plan reloads with the topic's practice in place of this item.
-    if (await saveMyLearning(user, topicKey, "known")) window.dispatchEvent(new Event(PLAN_CHANGED_EVENT));
-    setSaving(false);
+    setFailed(false);
+    try {
+      // The plan reloads with the topic's practice in place of this item.
+      if (await saveMyLearning(user, topicKey, "known")) window.dispatchEvent(new Event(PLAN_CHANGED_EVENT));
+      else setFailed(true);
+    } catch {
+      setFailed(true);
+    } finally {
+      setSaving(false);
+    }
   };
   return (
     <button type="button" className="ed-btn pl-today__go" data-weight="secondary" disabled={saving} onClick={onClick}>
-      {saving ? "Saving…" : "I know this"}
+      {saving ? "Saving…" : failed ? "Couldn't save: try again" : "I know this"}
     </button>
   );
 }

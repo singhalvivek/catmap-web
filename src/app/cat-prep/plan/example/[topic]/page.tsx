@@ -9,7 +9,7 @@ import { getPyqPaper, pyqPaperLabel } from "@/constants/pyqPapers";
 import { PYQ_TOPIC_YEARS } from "@/constants/pyqTopics";
 import { LEARN_INDEX, MY_PLAN_PATH } from "@/constants/routes";
 import { fetchPyqQuestionPlaces, fetchPyqSolvedQuestionsByIds } from "@/lib/pyqQueries";
-import { PLAN_WEIGHT_YEARS } from "@/lib/planQueries";
+import { PLAN_WEIGHT_YEARS } from "@/constants/plan";
 import { pyqItemBody, pyqSolutionContent } from "@/lib/reviewQueries";
 import { pickWorkedExample } from "@/lib/workedExample";
 import { learnerTopicPyqHref } from "@/lib/learnerTopicMap";
@@ -48,6 +48,21 @@ async function loadExample(topicKey: string) {
   });
 }
 
+type ExampleItem = Awaited<ReturnType<typeof loadExample>>[number];
+const solutionText = (item: ExampleItem | undefined) => item?.q.explanation?.text?.trim() || null;
+
+/**
+ * A DILR set's questions often carry the set's whole write-up as each one's explanation. A run of identical solutions
+ * is shown once, under its last question; the others point there. Null when this question shows its own.
+ */
+function sharedSolutionAt(items: ExampleItem[], i: number): number | null {
+  const text = solutionText(items[i]);
+  if (!text || solutionText(items[i + 1]) !== text) return null;
+  let last = i + 1;
+  while (solutionText(items[last + 1]) === text) last += 1;
+  return items[last].q.questionNumber;
+}
+
 export default async function WorkedExamplePage({ params }: Props) {
   const topic = getLearnerTopic((await params).topic);
   if (!topic) notFound();
@@ -69,7 +84,7 @@ export default async function WorkedExamplePage({ params }: Props) {
             <li aria-current="page">Worked example</li>
           </ol>
           <h1 className="display nk-head__title">{exampleTitle(topic.name)}</h1>
-          <p className="nk-head__meta">Read how this one is solved, then try new ones yourself.</p>
+          <p className="nk-head__meta">Read how {items.length > 1 ? "these are" : "this one is"} solved, then try new ones yourself.</p>
         </div>
       </header>
 
@@ -91,7 +106,7 @@ export default async function WorkedExamplePage({ params }: Props) {
                 </section>
               )}
               <div className="nk-pq-list">
-                {items.map(({ q, body, paper }) => (
+                {items.map(({ q, body, paper }, i) => (
                   <WorkedQuestion
                     key={q.id}
                     heading={`Question ${q.questionNumber}`}
@@ -100,6 +115,7 @@ export default async function WorkedExamplePage({ params }: Props) {
                     options={body.options}
                     answer={pyqAnswerKey(q)}
                     solution={pyqSolutionContent(q.explanation)}
+                    sharedSolutionAt={sharedSolutionAt(items, i)}
                     inSet={material !== null}
                   />
                 ))}

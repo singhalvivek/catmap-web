@@ -33,7 +33,7 @@ export default function BaselineTests({ baseline, fullMockHref }: { baseline: Ba
                 data-weight={index === firstOpen ? "primary" : "secondary"}
                 onClick={() => {
                   // The trail tells the result screen to lead back to the plan.
-                  startPlanTrail([{ title: `${s.section} sectional`, href: s.href! }], 0);
+                  if (s.href) startPlanTrail([{ title: `${s.section} sectional`, href: s.href }], 0);
                   trackEvent(ANALYTICS_EVENT.planItemStarted, { kind: "sectional", topic: s.section, position: index + 1 });
                 }}
               >

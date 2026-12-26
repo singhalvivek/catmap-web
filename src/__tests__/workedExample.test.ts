@@ -1,7 +1,7 @@
 // workedExample.test — a topic's worked example comes from older papers when it can, whole for a set or passage, and the same every time
 import { describe, expect, it } from "vitest";
 import type { PyqQuestionPlace } from "@/app/cat-prep/models/pyq";
-import { WORKED_EXAMPLE_SINGLES, pickWorkedExample } from "@/lib/workedExample";
+import { WORKED_EXAMPLE_SINGLES, pickWorkedExample, topicsWithExample } from "@/lib/workedExample";
 
 const ARRANGEMENT = "cat-lr-arrangement-questions";
 const RC = "cat-reading-comprehension-questions";
@@ -67,9 +67,11 @@ describe("pickWorkedExample", () => {
     ]);
   });
 
-  it("falls back to the plan's test years only when the topic has nothing older", () => {
+  it("never takes an example from the plan's test years, even when the topic has nothing older", () => {
     const places = [dilr(PAPER_2025, 30, "recent")];
-    expect(pickWorkedExample(places, "arrangements", AVOID).map((p) => p.questionNumber)).toEqual([30]);
+    expect(pickWorkedExample(places, "arrangements", AVOID)).toEqual([]);
+    expect(topicsWithExample(places, AVOID).has("arrangements")).toBe(false);
+    expect(topicsWithExample([dilr(PAPER_2021, 70, "old")], AVOID).has("arrangements")).toBe(true);
   });
 
   it("skips questions with no explanation, and gives nothing for a topic with none", () => {

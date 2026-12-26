@@ -2,7 +2,7 @@
 import type { GoalCoverage, PlanSettings, TopicPlan } from "@/app/cat-prep/models/learner";
 import type { PyqSection } from "@/app/cat-prep/models/pyq";
 import { getLearnerTopic } from "@/constants/learnerTopics";
-import { countCoverage, countedTopics, isEnough, shortSection, type CoverageCount } from "@/lib/coverage";
+import { countCoverage, countedTopics, type CoverageCount, coversGoal, shortSection } from "@/lib/coverage";
 import type { PlanSettingsPatch } from "@/lib/planSettingsInput";
 
 /** At most this many chapters are offered to close a gap in one tap. */
@@ -22,7 +22,8 @@ export function initialTicks(topics: TopicPlan[], coverage: GoalCoverage, settin
   const tickable = (k: string) => !always.has(k);
   if (settings.strategy === "custom" && settings.pickedTopics) return new Set(settings.pickedTopics.filter(tickable));
   if (settings.strategy === "everything") return new Set(topics.filter((t) => t.perPaper > 0 && tickable(t.key)).map((t) => t.key));
-  return new Set(coverage.suggested.filter(tickable));
+  // The plan's actual Focus list, widened past the suggested chapters to keep a steady pace.
+  return new Set(topics.filter((t) => t.decision === "must" && tickable(t.key)).map((t) => t.key));
 }
 
 export function countFor(topics: TopicPlan[], ticked: Set<string>): { counted: Set<string>; count: CoverageCount } {
@@ -44,7 +45,7 @@ export function topUp(topics: TopicPlan[], ticked: Set<string>, coverage: GoalCo
   const next = new Set(ticked);
   while (added.length < TOP_UP_MAX) {
     const { counted, count } = countFor(topics, next);
-    if (isEnough(count, coverage.need)) break;
+    if (coversGoal(count, coverage.need, coverage.basis.available)) break;
     const candidate = bestToAdd(topics, counted, shortSection(count, coverage.need) ?? undefined)[0];
     if (!candidate) break;
     added.push(candidate);
@@ -66,7 +67,9 @@ export function savePatch(topics: TopicPlan[], ticked: Set<string>, coverage: Go
   const chosen = new Set([...counted].filter((k) => listed.has(k) && !always.has(k)));
   const suggested = new Set(coverage.suggested.filter((k) => !always.has(k)));
   const everything = new Set(topics.filter((t) => t.perPaper > 0 && !always.has(t.key)).map((t) => t.key));
-  if (sameSet(chosen, suggested)) return { strategy: "selective" };
+  // "Everything" first: under that approach the Focus list is every chapter, so it would also match the Focus list.
   if (sameSet(chosen, everything)) return { strategy: "everything" };
+  const focus = new Set(topics.filter((t) => t.decision === "must" && !always.has(t.key)).map((t) => t.key));
+  if (sameSet(chosen, suggested) || sameSet(chosen, focus)) return { strategy: "selective" };
   return { pickedTopics: [...ticked] };
 }

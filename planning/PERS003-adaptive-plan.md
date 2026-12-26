@@ -180,3 +180,40 @@ Unit tests per module. The audit's simulations are re-run against the new code. 
 - The review player still can't show the earlier answer: the log doesn't store it.
 - The reminder's stop link is not one-click.
 - The cohort-stats cron scans the whole log in one run. That is fine at today's size; it needs batching later.
+
+## Second review round (2026-12-26): consistency audit and code review
+
+A consistency audit built 4,550 plans: 13 kinds of student, 10 targets, every strategy, 5 exam dates. Fixed:
+- **Tests anchor the model.** A tested section's topic abilities shift together until the model's marks equal the counted test marks, so gains and hours follow the test. Same 15 chapters at 95: 205 h after blank sectionals, 111 h at 20 marks a section, 71 h at 40.
+- **Reach is reported honestly.** `GoalPlan.reach` holds what the Focus topics can reach, the sections left below their cutoff, and what every topic would reach. An unreachable plan says so ("This plan can't get you to X yet…") with Prepare everything / Aim for X. Its section aims show what the topics really reach instead of being filled up to the target. "Best chapters" keeps adding topics until each section reaches its minimum marks and the total reaches the target. The smaller-goal offer must be reachable, not just fit the time.
+- **Time** is budgeted over the days before the mock weeks, where the path promises the target. Weekly hours come from the same figure.
+- **The progress path** starts once every section has a timed result, not when the goal was saved; that start read as "60 behind" for a blank-test student. At or above the target the status reads "At or above your target". The chart draws the same path as the table.
+- **Topics strong on average but not yet confirmed** count as covered, are included under "everything", and say "Looks strong already: a few more answers will confirm it", never "Later" with a false reason.
+- **Above-target offer:** needs every section above its minimum, and offers only goals above the student's level, up to 99.9. Percentiles shown cap at 99.9.
+- **Wording:**
+  - the "you now" sentence follows the actual comparison (lower, same or higher);
+  - old tests are named as old;
+  - the mock weeks get their own progress line;
+  - the "floor" reason appears only below the cutoff;
+  - no "worth about 0 marks".
+- **Focus empty while the tests are short:** the plan says so and Up next offers a sectional for the weakest section.
+- **Catch-all topics** (Plane Geometry, Other Arithmetic) link to their group's past-paper page.
+- **Smaller fixes:** no learn items in the mock weeks, and Continue counts only questions with an answer key.
+- **Picker:**
+  - it opens with the plan's real Focus list ticked;
+  - saving it unchanged keeps "best chapters";
+  - the total reads 68.
+
+A code review of the picker, learn-step and result-link commits, fixed:
+- a CSS edit that made every drill counter green;
+- the lesson drawer's URL change hiding the plan bar (a lesson step now also matches its topic page and sibling subtopics);
+- the plan nudge opening learn items without their steps;
+- a stale sectional trail matching the paper's full mock (sections compared);
+- worked examples drawn from the plan's test years (now never: topics without an older example get no example step);
+- the learn-item cap dropping topics instead of falling back to their drill;
+- "revised since" compared by date instead of time;
+- "I know this" stuck on Saving…;
+- "OK, keep them" offered for chapters that miss a cutoff;
+- top-up using the old rule;
+- lesson titles counting other pages' videos;
+- "Revise this topic" opening a worked example.

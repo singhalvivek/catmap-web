@@ -17,7 +17,10 @@ export default function AboveTarget({
 }) {
   return (
     <div className="pl-fit pl-above" data-fits="above" role="status">
-      <p>You are above your target: your recent tests count as about {Math.round(above.percentile * 10) / 10} percentile. Aim higher?</p>
+      <p>
+        You are above your target: your tests, with your practice since, count as about {Math.round(above.percentile * 10) / 10} percentile
+        {above.suggestions.length > 0 ? ". Aim higher?" : ", as high as the plan goes. Keep it up."}
+      </p>
       <div className="pl-fit__options">
         {above.suggestions.map((p) => (
           <button key={p} type="button" className="ed-btn" data-weight="primary" onClick={() => onApply({ targetPercentile: p })}>

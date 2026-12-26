@@ -91,8 +91,9 @@ describe("where a topic is practised", () => {
     expect(topicPracticeChapters("games-and-tournaments")).toEqual([]);
   });
 
-  it("links a catalogue topic to its past-paper questions, and nothing else", () => {
+  it("links a catalogue topic to its past-paper questions, and a catch-all topic to its group's", () => {
     expect(learnerTopicPyqHref("games-and-tournaments", [2025, 2024])).toBe("/cat-prep/practice/pyq-by-topic?topic=games-and-tournaments&year=2025&year=2024");
-    expect(learnerTopicPyqHref("plane-geometry", [2025])).toBeNull();
+    expect(learnerTopicPyqHref("plane-geometry", [2025])).toBe("/cat-prep/practice/pyq-by-topic?topic=geometry&year=2025");
+    expect(learnerTopicPyqHref("nope", [2025])).toBeNull();
   });
 });

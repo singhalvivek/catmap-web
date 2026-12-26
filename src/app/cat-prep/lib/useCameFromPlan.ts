@@ -3,13 +3,13 @@
 
 import { useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import { parsePlanTrail, readPlanTrailRaw, subscribePlanTrail, trailPath } from "./planTrail";
+import { parseTrailSnapshot, readTrailSnapshot, subscribePlanTrail, trailMatches } from "./planTrail";
 
 const SERVER_TRAIL = () => null;
 
 export function useCameFromPlan(): boolean {
   const pathname = usePathname();
-  const trail = parsePlanTrail(useSyncExternalStore(subscribePlanTrail, readPlanTrailRaw, SERVER_TRAIL));
-  const current = trail?.items[trail.index];
-  return current !== undefined && trailPath(current.href) === pathname;
+  const state = parseTrailSnapshot(useSyncExternalStore(subscribePlanTrail, readTrailSnapshot, SERVER_TRAIL));
+  const current = state?.trail.items[state.trail.index];
+  return current !== undefined && trailMatches(current, pathname, state?.search ?? "");
 }

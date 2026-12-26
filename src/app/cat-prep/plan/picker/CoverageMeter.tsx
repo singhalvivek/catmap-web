@@ -68,7 +68,7 @@ export default function CoverageMeter({
         {!need.ceiling && <span className="pk-meter__tick" style={{ left: `${tick}%` }} />}
       </div>
       <p className="pk-meter__count">
-        <strong>{count.total}</strong> of {available} questions a paper
+        <strong>{count.total}</strong> of {Math.round(available)} questions a paper
         {need.ceiling ? ` · ${target}: every chapter` : ` · ${target} needs ${need.need}`}
       </p>
       <div className="pk-meter__row">

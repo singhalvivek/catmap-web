@@ -164,6 +164,11 @@ export type GoalPlan = {
   fewestTests: number;
   /** Set when the counted marks already reach the target: what they stand for, and higher targets to offer. */
   aboveTarget: { percentile: number; suggestions: number[] } | null;
+  /**
+   * What this plan's Focus topics can get the student to, made reliable: whether that reaches the target and clears
+   * every section's minimum, the marks and the goal it supports, the sections left short, and the goal every topic supports.
+   */
+  reach: { reachable: boolean; marks: number; percentile: number; short: PyqSection[]; bestPercentile: number };
   sections: SectionGoal[];
   topics: TopicPlan[];
   coverage: GoalCoverage;
@@ -196,8 +201,8 @@ export type UpNextItem = {
   title: string;
   why: string;
   href: string;
-  /** For a drill in a practice chapter: the set to count answers in, and how many make it done. */
-  drill?: { setKey: string; questions: number };
+  /** For a drill: the practice set to count answers in (null: any, for past-paper questions spread over papers), and how many make it done. */
+  drill?: { setKey: string | null; questions: number };
   /** For a learn or revise item: the steps to walk, what marks them done, and the practice that follows. */
   learn?: { topicKey: string; mode: Extract<LearningMode, "learned" | "revised">; steps: LearnStepLink[]; then: UpNextItem | null };
 };
@@ -283,5 +288,4 @@ export type MyPlanResponse = {
   progress: ProgressTrack | null;
   startingMockHref: string | null;
   doneToday: DoneToday;
-  learning: TopicLearning;
 };

@@ -104,7 +104,8 @@ export default function TopicPicker({
       <button type="button" className="pf-link pl-linkbtn pk__back" onClick={onClose}>← Back to your plan</button>
       <h2 className="pf-sec__title pk__title">Pick your chapters for {target} percentile</h2>
       <p className="pf-foot pk__lede">
-        Each chapter shows how many questions it brings to a CAT paper. We ticked the ones that get you there fastest; change anything.
+        Each chapter shows how many questions it brings to a CAT paper.{" "}
+        {settings.strategy === "custom" ? "Your own chapters are ticked; change anything." : "Your plan's current chapters are ticked; change anything."}
       </p>
       <p className="pk__presets">
         <button type="button" className="pf-link pl-linkbtn" onClick={() => setTicked(initialTicks(topics, coverage, { ...settings, strategy: "selective" }))}>
@@ -121,7 +122,7 @@ export default function TopicPicker({
           const below = count.bySection[s] + 1e-9 < coverage.need.minimums[s];
           return (
             <button key={s} type="button" role="tab" aria-selected={tab === s} className="pk-tab" data-active={tab === s || undefined} onClick={() => setTab(s)}>
-              {sectionName(s)} <span className="pk-tab__n">{count.bySection[s]}</span>
+              {sectionName(s)} <span className="pk-tab__n">{Math.round(count.bySection[s])}</span>
               {below && <span className="pk-tab__warn" aria-label="below its minimum">!</span>}
             </button>
           );
@@ -129,7 +130,7 @@ export default function TopicPicker({
       </div>
 
       <p className="pk-section-line">
-        Ticked chapters cover about {Math.round(count.bySection[tab])} of the {PAPER_QUESTIONS[tab]} {tab} questions in a paper
+        Ticked chapters cover about {Math.round(count.bySection[tab])} of the {PAPER_QUESTIONS[tab]} {sectionName(tab)} questions in a paper
         {` · needs ${minimumPhrase(tab, coverage.need.minimums[tab])}`}
       </p>
 

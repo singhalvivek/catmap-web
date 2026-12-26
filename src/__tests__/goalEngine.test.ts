@@ -262,13 +262,14 @@ describe("buildGoalPlan", () => {
 
   it("offers higher targets when recent tests already reach the target", () => {
     const strong: SectionEvidence[] = (["VARC", "DILR", "QA"] as const).flatMap((section) =>
-      [1, 2, 3].map((d) => ({ section, score: section === "VARC" ? 45 : 40, totalMarks: section === "VARC" ? 72 : 66, at: `2026-12-2${d}T10:00:00Z` }))
+      [1, 2, 3].map((d) => ({ section, score: section === "VARC" ? 27 : 24, totalMarks: section === "VARC" ? 72 : 66, at: `2026-12-2${d}T10:00:00Z` }))
     );
     const g = buildGoalPlan(inputs({ targetPercentile: 85, evidence: strong }));
     expect(g.aboveTarget).not.toBeNull();
     expect(g.aboveTarget!.percentile).toBeGreaterThan(85);
     expect(g.aboveTarget!.suggestions.length).toBeGreaterThan(0);
-    expect(g.aboveTarget!.suggestions.every((p) => p > 85)).toBe(true);
+    // Only goals above where the student already is, never ones between the target and their level.
+    expect(g.aboveTarget!.suggestions.every((p) => p > g.aboveTarget!.percentile)).toBe(true);
     expect(buildGoalPlan(inputs({ targetPercentile: 99.9, evidence: strong })).aboveTarget).toBeNull();
   });
 
@@ -286,5 +287,34 @@ describe("buildGoalPlan", () => {
 
   it("gives every topic a reason", () => {
     for (const t of buildGoalPlan(inputs()).topics) expect(t.why.length).toBeGreaterThan(10);
+  });
+});
+
+describe("honest reach", () => {
+  const blankTests: SectionEvidence[] = (["VARC", "DILR", "QA"] as const).map((section) => ({ section, score: 0, totalMarks: section === "VARC" ? 72 : 66, at: "2026-12-20T10:00:00Z" }));
+  const noQuant = LEARNER_TOPICS.filter((t) => t.section !== "QA").map((t) => t.key);
+
+  it("never presents own chapters with no Quant as reaching the goal, and does not pad the section aims", () => {
+    const g = buildGoalPlan(inputs({ targetPercentile: 95, strategy: "custom", pickedTopics: noQuant, evidence: blankTests }));
+    expect(g.reach.reachable).toBe(false);
+    expect(g.reach.short).toContain("QA");
+    const qa = g.sections.find((s) => s.section === "QA")!;
+    expect(qa.target).toBeLessThan(qa.minimum);
+  });
+
+  it("asks more work of a student whose tests scored nothing than of a strong one, and says what the plan reaches", () => {
+    const strongTests: SectionEvidence[] = (["VARC", "DILR", "QA"] as const).map((section) => ({ section, score: 40, totalMarks: section === "VARC" ? 72 : 66, at: "2026-12-20T10:00:00Z" }));
+    const blank = buildGoalPlan(inputs({ targetPercentile: 95, evidence: blankTests }));
+    const strong = buildGoalPlan(inputs({ targetPercentile: 95, evidence: strongTests }));
+    // Tests set the level: the same chapters cost far more hours when the tests say little is known yet.
+    expect(blank.strategyTimes.selective.hoursNeeded).toBeGreaterThan(strong.strategyTimes.selective.hoursNeeded * 1.3);
+    expect(blank.reach.marks).toBeGreaterThan(blank.currentMarks);
+    if (blank.reach.reachable) expect(blank.sections.reduce((sum, s) => sum + s.target, 0)).toBeGreaterThanOrEqual(blank.targetMarks - 2);
+  });
+
+  it("budgets the topic hours over the days before the mock weeks, where the path promises the target", () => {
+    const g = buildGoalPlan(inputs({ targetPercentile: 95, examDate: "2027-04-02" }));
+    const studyDays = g.daysLeft - 45;
+    expect(g.time.minutesPerDay * studyDays * STUDY_SHARE).toBeGreaterThanOrEqual(g.time.hoursNeeded * 60 - MINUTES_STEP * studyDays);
   });
 });

@@ -67,9 +67,14 @@ export function countCoverage(topics: { key: string; section: PyqSection; perPap
   return { total: round(COVERAGE_SECTIONS.reduce((sum, s) => sum + bySection[s], 0)), bySection };
 }
 
+/** Every section still below its minimum. */
+export function shortSections(count: CoverageCount, need: CoverageNeed): PyqSection[] {
+  return COVERAGE_SECTIONS.filter((s) => count.bySection[s] + 1e-9 < need.minimums[s]);
+}
+
 /** The first section still below its minimum, or null. */
 export function shortSection(count: CoverageCount, need: CoverageNeed): PyqSection | null {
-  return COVERAGE_SECTIONS.find((s) => count.bySection[s] + 1e-9 < need.minimums[s]) ?? null;
+  return shortSections(count, need)[0] ?? null;
 }
 
 export const isEnough = (count: CoverageCount, need: CoverageNeed) => count.total >= need.need && shortSection(count, need) === null;

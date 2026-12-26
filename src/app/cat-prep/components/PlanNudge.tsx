@@ -10,7 +10,7 @@ import { MY_PLAN_PATH } from "@/constants/routes";
 import { SIGN_IN_LOCATION, ANALYTICS_EVENT } from "@/constants/analyticsEvents";
 import type { NextStep, NextStepState } from "@/app/cat-prep/models/learner";
 import { fetchMyNextStep, fetchMyProfile } from "@/app/cat-prep/lib/meApi";
-import { startPlanTrail } from "@/app/cat-prep/lib/planTrail";
+import { learnTrail, startPlanTrail } from "@/app/cat-prep/lib/planTrail";
 import { hasPlanIntent, setPlanIntent, takePlanIntent } from "@/app/cat-prep/lib/planIntent";
 import { signInErrorMessage, signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
 import { useIsHydrated } from "@/app/cat-prep/lib/useIsHydrated";
@@ -71,7 +71,7 @@ function copyFor(step: NextStep): Copy {
           [step.goalPercentile !== null ? `Goal ${step.goalPercentile} percentile` : null, step.nowPercentile !== null ? `you're around ${step.nowPercentile}` : null]
             .filter(Boolean)
             .join(" · ") || null,
-        cta: step.item?.kind === "continue" ? "Continue" : "Start",
+        cta: step.item?.kind === "continue" ? "Continue" : step.item?.kind === "learn" ? "Learn it" : step.item?.kind === "revise" ? "Revise" : "Start",
         href: step.item?.href ?? MY_PLAN_PATH,
         note: null,
         pill: "Up next",
@@ -194,7 +194,8 @@ export default function PlanNudge() {
   }
 
   const onCta = () => {
-    if (view.kind === "plan" && view.step.item) startPlanTrail([view.step.item], 0);
+    // A learn or revise item walks its lesson steps, so the lesson page offers "Done, start practising".
+    if (view.kind === "plan" && view.step.item) startPlanTrail(learnTrail(view.step.item, []), 0);
     trackEvent(ANALYTICS_EVENT.planItemStarted, { kind: view.kind === "plan" ? view.step.item?.kind ?? state : state, topic: "", position: 0 });
   };
 

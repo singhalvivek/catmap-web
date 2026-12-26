@@ -15,6 +15,7 @@ export default function WorkedQuestion({
   options,
   answer,
   solution,
+  sharedSolutionAt,
   inSet,
 }: {
   heading: string;
@@ -25,6 +26,8 @@ export default function WorkedQuestion({
   options: ReviewOption[] | null;
   answer: string;
   solution: ReviewContent | null;
+  /** The question whose solution this one shares (a DILR set's one write-up), shown there instead of repeated here. */
+  sharedSolutionAt: number | null;
   /** Under a passage or set, where the question reads in the players' compact type. */
   inSet: boolean;
 }) {
@@ -53,7 +56,9 @@ export default function WorkedQuestion({
         <h3 className="np-solution__title">
           Answer: <span className="nk-pq__key">{answer}</span>
         </h3>
-        {solution ? (
+        {sharedSolutionAt !== null ? (
+          <p className="np-solution__text">The worked solution for the set follows question {sharedSolutionAt}.</p>
+        ) : solution ? (
           <ReviewContentView content={solution} textClass="np-solution__text" />
         ) : (
           <p className="np-solution__text np-solution__text--none">No explanation is available for this question.</p>

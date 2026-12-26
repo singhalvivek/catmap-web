@@ -13,8 +13,8 @@ const byPaperThenNumber = (a: PyqQuestionPlace, b: PyqQuestionPlace) =>
 
 /**
  * The questions of a topic's worked example, in reading order; empty when the topic has no explained question.
- * Taken from papers outside `avoidYears` (the years the plan's own tests come from, so they are not spoiled),
- * newest first, falling back to any paper when the topic has nothing older. The same for every student: the
+ * Taken only from papers outside `avoidYears` (the years the plan's own tests come from, so they are not spoiled),
+ * newest first; none when the topic has nothing older. The same for every student: the
  * first explained question on the topic decides. On a passage or DILR set, the example is the whole set; on a
  * single question, it is the first few single questions.
  */
@@ -25,12 +25,22 @@ export function pickWorkedExample(
 ): PyqQuestionPlace[] {
   const inOrder = places.filter((p) => PAPER_RANK.has(p.paperSlug)).sort(byPaperThenNumber);
   const onTopic = inOrder.filter((p) => p.explained && pyqQuestionTopic(p) === topicKey);
-  const older = onTopic.filter((p) => !avoidYears.includes(p.examYear));
-  const pool = older.length > 0 ? older : onTopic;
+  const pool = onTopic.filter((p) => !avoidYears.includes(p.examYear));
   const first = pool[0];
   if (!first) return [];
   if (first.comprehensionId) {
     return inOrder.filter((p) => p.paperSlug === first.paperSlug && p.comprehensionId === first.comprehensionId);
   }
   return pool.filter((p) => !p.comprehensionId).slice(0, WORKED_EXAMPLE_SINGLES);
+}
+
+/** The topics that have a worked example: an explained question on them in a paper outside `avoidYears`. */
+export function topicsWithExample(places: PyqQuestionPlace[], avoidYears: readonly number[]): Set<string> {
+  const topics = new Set<string>();
+  for (const p of places) {
+    if (!p.explained || avoidYears.includes(p.examYear) || !PAPER_RANK.has(p.paperSlug)) continue;
+    const key = pyqQuestionTopic(p);
+    if (key) topics.add(key);
+  }
+  return topics;
 }

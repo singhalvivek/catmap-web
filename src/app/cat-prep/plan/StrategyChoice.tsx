@@ -3,13 +3,14 @@
 
 import { useState } from "react";
 import type { User } from "firebase/auth";
-import { PRESET_STRATEGIES, type GoalPlan, type PlanStrategy } from "@/app/cat-prep/models/learner";
-import { STRATEGY_LABEL, STUDY_SHARE } from "@/constants/plan";
+import { PRESET_STRATEGIES, type GoalPlan, type PlanStrategy, type PlanTime } from "@/app/cat-prep/models/learner";
+import { STRATEGY_LABEL } from "@/constants/plan";
 import { saveMyPlan } from "@/app/cat-prep/lib/meApi";
 import { trackEvent } from "@/app/components/analytics";
 import { ANALYTICS_EVENT } from "@/constants/analyticsEvents";
-/** Weekly hours the topic work needs until CAT, with time for mocks and reviews on top (STUDY_SHARE). */
-const perWeek = (hours: number, daysLeft: number) => `${Math.max(1, Math.round(hours / STUDY_SHARE / Math.max(1, daysLeft / 7)))} h`;
+/** Weekly hours the topic work needs before the mock weeks, with time for reviews on top. */
+/** The plan's one time figure: minutes a day until the mock weeks, reviewing included. */
+const perDay = (t: PlanTime) => `about ${t.minutesPerDay} minutes a day`;
 
 export default function StrategyChoice({
   user,
@@ -55,7 +56,7 @@ export default function StrategyChoice({
               <p className="pl-choice__time">
                 {goal.phase === "mock"
                   ? "These last weeks are for full mocks: the chapters are what to fix between them."
-                  : `About ${Math.round(t.hoursNeeded)} hours of topic work: roughly ${perWeek(t.hoursNeeded, goal.daysLeft)} a week until CAT.`}
+                  : `About ${Math.round(t.hoursNeeded)} hours of topic work: ${perDay(t)} until the mock weeks, reviewing included.`}
                 {!t.fits && " That is a lot to keep up."}
               </p>
               <button type="button" className="ed-btn" data-weight={s === "selective" ? "primary" : "secondary"} disabled={saving !== null} onClick={() => choose(s)}>
@@ -69,8 +70,8 @@ export default function StrategyChoice({
           <p className="pl-today__why">{STRATEGY_LABEL.custom.detail}</p>
           {current === "custom" && (
             <p className="pl-choice__time">
-              About {Math.round(goal.strategyTimes.custom.hoursNeeded)} hours of topic work: roughly{" "}
-              {perWeek(goal.strategyTimes.custom.hoursNeeded, goal.daysLeft)} a week until CAT.
+              About {Math.round(goal.strategyTimes.custom.hoursNeeded)} hours of topic work: {perDay(goal.strategyTimes.custom)} until the mock
+              weeks, reviewing included.
             </p>
           )}
           <button type="button" className="ed-btn" data-weight="secondary" disabled={saving !== null} onClick={onPickOwn}>

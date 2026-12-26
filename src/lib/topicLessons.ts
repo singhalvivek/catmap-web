@@ -1,34 +1,38 @@
-// topicLessons — pure: a plan topic's learn steps, its lesson page (with how many video lessons it has) and, where lessons are thin, a worked example
+// topicLessons — pure: a plan topic's learn steps, its lesson page (with how many video lessons that page has) and, where lessons are thin, a worked example
 import videoSeries from "@/app/cat-prep/videoSeries.json";
-import { syllabusNodeHref } from "@/app/cat-prep/lib/nodeMetadata";
+import { findNodeById, syllabusNodeHref } from "@/app/cat-prep/lib/nodeMetadata";
 import { TOPIC_LESSON_NODES } from "@/constants/learnerLessons";
 import { getLearnerTopic } from "@/constants/learnerTopics";
 import { planExampleHref } from "@/constants/routes";
 import type { LearnStepLink } from "@/app/cat-prep/models/learner";
 
-export type LearnStep = LearnStepLink;
-
 const VIDEOS_BY_NODE = new Map<number, number>(videoSeries.series.map((s) => [s.id, s.items.length]));
+
+/** The topic's own lesson page, or null when it has none: what a "revise this topic" link opens. */
+export function lessonHref(topicKey: string): string | null {
+  const first = TOPIC_LESSON_NODES[topicKey]?.[0];
+  return (first !== undefined && syllabusNodeHref(first)) || null;
+}
 
 /**
  * The lesson page first, then a worked example for DILR and VARC topics (their lessons are a few videos, so seeing one
- * real question solved carries most of the teaching) or for a topic with no lesson page. Empty: nothing to learn from.
+ * real question solved carries most of the teaching) or for a topic with no lesson page, when it has one
+ * (`hasExample`: an explained question in a paper the plan's tests don't use). Empty: nothing to learn from.
  */
-export function learnSteps(topicKey: string): LearnStep[] {
+export function learnSteps(topicKey: string, hasExample: boolean): LearnStepLink[] {
   const topic = getLearnerTopic(topicKey);
   if (!topic) return [];
-  const nodes = TOPIC_LESSON_NODES[topicKey] ?? [];
-  const lessonHref = nodes.length > 0 ? syllabusNodeHref(nodes[0]) : undefined;
-  const steps: LearnStep[] = [];
-  if (lessonHref) {
-    const videos = nodes.reduce((sum, id) => sum + (VIDEOS_BY_NODE.get(id) ?? 0), 0);
-    steps.push({ title: videos > 0 ? `Learn ${topic.name} · ${videos} short video lessons` : `Learn ${topic.name} · lessons and notes`, href: lessonHref });
+  const page = lessonHref(topicKey);
+  const steps: LearnStepLink[] = [];
+  if (page) {
+    // Only the page the step opens: the topic's other pages have their own videos.
+    const node = TOPIC_LESSON_NODES[topicKey][0];
+    const videos = VIDEOS_BY_NODE.get(node) ?? 0;
+    // The syllabus may call the page something else (Sentence Placement is taught under Para Completion): name it.
+    const pageName = findNodeById(node)?.title;
+    const where = pageName && pageName.toLowerCase() !== topic.name.toLowerCase() ? ` (${pageName})` : "";
+    steps.push({ title: videos > 0 ? `Learn ${topic.name}${where} · ${videos} short video lessons` : `Learn ${topic.name}${where} · lessons and notes`, href: page });
   }
-  if (topic.section !== "QA" || !lessonHref) steps.push({ title: `${topic.name} · a worked example`, href: planExampleHref(topicKey) });
+  if (hasExample && (topic.section !== "QA" || !page)) steps.push({ title: `${topic.name} · a worked example`, href: planExampleHref(topicKey) });
   return steps;
-}
-
-/** The topic's lesson page alone, for a "revise this topic" link. */
-export function lessonHref(topicKey: string): string | null {
-  return learnSteps(topicKey)[0]?.href ?? null;
 }

@@ -19,7 +19,7 @@ import { trackEvent } from "@/app/components/analytics";
 import { ANALYTICS_EVENT, SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 import { PICKER_PARAM, PICKER_VALUE, STRATEGY_LABEL } from "@/constants/plan";
 import { MY_PLAN_PATH, PLAN_REVIEW_PATH } from "@/constants/routes";
-import { coversGoal, shortSection, supportedPercentile } from "@/lib/coverage";
+import { coversGoal, shortSections, supportedPercentile } from "@/lib/coverage";
 import { sectionName } from "./picker/CoverageMeter";
 import { getLearnerTopic } from "@/constants/learnerTopics";
 import { getPyqPaper, pyqPaperLabel } from "@/constants/pyqPapers";
@@ -348,14 +348,14 @@ export default function MyPlan() {
   }
 
   // The plan.
-  const trackLine = goal && progress ? trackStatus(goal.currentMarks, progress) : null;
+  const trackLine = goal && progress ? trackStatus(goal.currentMarks, progress, goal.targetMarks) : null;
   const meta = [goal ? `You're around ${goal.nowPercentile} percentile` : null, trackLine].filter(Boolean).join(" · ");
   const hasChart = (progress?.history.length ?? 0) >= CHART_MIN_POINTS;
   // Own chapters short of the goal: one line, until the student accepts it for this goal and these chapters.
   const shortKey = `${settings.targetPercentile}|${[...(settings.pickedTopics ?? [])].sort().join(",")}`;
   const ownShort =
     goal && settings.strategy === "custom" && !coversGoal(goal.coverage.count, goal.coverage.need, goal.coverage.basis.available) && shortOk !== shortKey;
-  const ownMissing = ownShort && goal ? shortSection(goal.coverage.count, goal.coverage.need) : null;
+  const ownMissing = ownShort && goal ? shortSections(goal.coverage.count, goal.coverage.need) : [];
   const ownReach = ownShort && goal ? supportedPercentile(goal.coverage.count, goal.coverage.basis) : null;
 
   return page(
@@ -366,8 +366,8 @@ export default function MyPlan() {
         <div className="pl-fit pl-short" role="status">
           <p>
             <strong>Your chapters can&apos;t get you to {settings.targetPercentile} percentile.</strong>{" "}
-            {ownMissing
-              ? `${sectionName(ownMissing)} has too few chapters to clear its sectional cutoff, and every section needs to.`
+            {ownMissing.length > 0
+              ? `${ownMissing.map(sectionName).join(" and ")} ${ownMissing.length > 1 ? "have" : "has"} too few chapters to clear the sectional cutoff, and every section needs to.`
               : goal.coverage.need.ceiling
                 ? `${settings.targetPercentile} needs every chapter, and some are left out.`
                 : `They cover about ${Math.round(goal.coverage.count.total)} questions a paper; ${settings.targetPercentile} needs ${goal.coverage.need.need}.`}
@@ -380,16 +380,19 @@ export default function MyPlan() {
                 Aim for {ownReach} instead
               </button>
             )}
-            <button
-              type="button"
-              className="pf-link pl-linkbtn"
-              onClick={() => {
-                writeShortOk(shortKey);
-                setShortOk(shortKey);
-              }}
-            >
-              OK, keep them
-            </button>
+            {/* No keeping a selection that misses a section's cutoff: the picker would not save it either. */}
+            {ownMissing.length === 0 && (
+              <button
+                type="button"
+                className="pf-link pl-linkbtn"
+                onClick={() => {
+                  writeShortOk(shortKey);
+                  setShortOk(shortKey);
+                }}
+              >
+                OK, keep them
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -408,13 +411,17 @@ export default function MyPlan() {
             Your progress <span className="pf-hint">{trackLine}</span>
           </h2>
           <p className="pf-foot pl-lede">
-            Around {goal.nowPercentile} percentile now. The plan gets you to {settings.targetPercentile} by {formatISTDate(progress.pathEnd)}, leaving the
-            last weeks before CAT for mocks.
+            Around {goal.nowPercentile} percentile now.{" "}
+            {goal.phase === "mock"
+              ? "These are the mock weeks: full mocks now, and the topics they show up in between."
+              : !goal.reach.reachable
+                ? `As it stands the plan reaches about ${goal.reach.percentile}; see above for how to close the gap.`
+                : `The plan gets you to ${settings.targetPercentile} by ${formatISTDate(progress.pathEnd)}, leaving the last weeks before CAT for mocks.`}
           </p>
           {hasChart ? (
             <ProgressChart progress={progress} targetMarks={goal.targetMarks} targetPercentile={settings.targetPercentile} examDate={goal.examDate} />
           ) : (
-            <p className="pf-note">Your progress chart starts once you have two weeks of practice.</p>
+            <p className="pf-note">Your progress chart starts two weeks after your starting tests.</p>
           )}
         </section>
       )}
@@ -424,7 +431,12 @@ export default function MyPlan() {
           <h2 id="pl-topics" className="pf-sec__title">
             Focus topics <span className="pf-hint">what to work on now, best value first</span>
           </h2>
-          <TopicGroups topics={goal.topics} own={settings.strategy === "custom"} onChangeChapters={openPicker} />
+          <TopicGroups
+            topics={goal.topics}
+            own={settings.strategy === "custom"}
+            marksShort={goal.targetMarks - goal.currentMarks}
+            onChangeChapters={openPicker}
+          />
         </section>
       )}
 
@@ -442,7 +454,11 @@ export default function MyPlan() {
           </summary>
           <p className="pf-foot">
             Each one returns a day after you miss it, then after 3, 7 and 21 days, until you get it right.{" "}
-            <Link href={PLAN_REVIEW_PATH} className="pf-link">Try the ones due now</Link>
+            {upNext.some((i) => i.kind === "review") ? (
+              <Link href={PLAN_REVIEW_PATH} className="pf-link">Try the ones due now</Link>
+            ) : (
+              "None is due today."
+            )}
           </p>
           <ul className="pl-mistakes">
             {learner.mistakes.map((m) => {

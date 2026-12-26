@@ -12,16 +12,18 @@ import SignInPanel from "@/app/cat-prep/components/SignInPanel";
 import MockNoAttempt from "../../../MockNoAttempt";
 import { signInErrorMessage, signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
+import { mockPageHref, type MockScope } from "@/lib/mockScope";
 
 type Props = {
   test: DailyTest;
-  paperSlug: string;
+  scope: MockScope;
   paperLabel: string;
 };
 
 type PageStatus = "loading" | "unauthenticated" | "checking" | "no_result" | "ready";
 
-export default function PyqMockReviewPageClient({ test, paperSlug, paperLabel }: Props) {
+export default function PyqMockReviewPageClient({ test, scope, paperLabel }: Props) {
+  const { paperSlug, section } = scope;
   const [status, setStatus] = useState<PageStatus>("loading");
   const [result, setResult] = useState<DailyChallengeResult | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -34,7 +36,7 @@ export default function PyqMockReviewPageClient({ test, paperSlug, paperLabel }:
       }
       setStatus("checking");
       try {
-        const stored = await getPyqMockResult(nextUser.uid, { paperSlug, section: null });
+        const stored = await getPyqMockResult(nextUser.uid, { paperSlug, section });
         if (stored) {
           setResult(stored);
           setStatus("ready");
@@ -47,7 +49,7 @@ export default function PyqMockReviewPageClient({ test, paperSlug, paperLabel }:
       }
     });
     return () => unsubscribe();
-  }, [paperSlug]);
+  }, [paperSlug, section]);
 
   const handleLogin = async () => {
     setAuthError(null);
@@ -99,7 +101,7 @@ export default function PyqMockReviewPageClient({ test, paperSlug, paperLabel }:
       test={test}
       result={result!}
       title={`${paperLabel} · Review`}
-      backHref={`/cat-prep/pyq/${paperSlug}/mock`}
+      backHref={mockPageHref(scope)}
     />
   );
 }

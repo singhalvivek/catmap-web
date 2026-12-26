@@ -1,5 +1,6 @@
 // plan — the personal plan's fixed numbers: the paper's shape, the planning thresholds and the onboarding choices
 import type { PyqSection } from "@/app/cat-prep/models/pyq";
+import { PYQ_TOPIC_YEARS } from "./pyqTopics";
 import type { PlanConfidence, PlanStrategy, TopicDecision, TopicLevel, TopicSpeed } from "@/app/cat-prep/models/learner";
 
 /** DILR comes as about this many sets a paper (22 questions, so about 4.4 each). */
@@ -11,6 +12,8 @@ export const MARKS_PER_QUESTION = 3;
 
 /** The exam years a topic's weight is counted over: the latest three, the current pattern. */
 export const WEIGHT_YEARS_COUNT = 3;
+/** Those years: the plan's tests and weights come from them, so worked examples never do. */
+export const PLAN_WEIGHT_YEARS = PYQ_TOPIC_YEARS.slice(0, WEIGHT_YEARS_COUNT);
 
 /** The practice bank's difficulty bands and the step each sits at on the Rasch scale (before the cohort calibration). */
 export const BAND_DIFFICULTY = { Easy: -1, Medium: 0, "Medium-Hard": 0.5, Hard: 1 } as const;
@@ -87,7 +90,7 @@ export const PRACTICE_SHIFT_ANCHOR_ANSWERS = 12;
 /** Tests in every section before the plan calls itself sharp. */
 export const SHARP_TESTS_PER_SECTION = 2;
 /** Higher targets offered when the student's recent tests are already above theirs. */
-export const TARGET_STEPS = [85, 90, 92.5, 95, 97, 98, 99, 99.5];
+export const TARGET_STEPS = [85, 90, 92.5, 95, 97, 98, 99, 99.5, 99.8, 99.9];
 /** Answers in the log after which the plan is no longer a rough guess. */
 export const GOOD_CONFIDENCE_ANSWERS = 60;
 /** Answers below which practice alone does not say where the student stands. */
