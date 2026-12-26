@@ -128,7 +128,7 @@ export default function TopicPicker({
       </div>
 
       <p className="pk-section-line">
-        {count.bySection[tab]} of {PAPER_QUESTIONS[tab]} ticked
+        Ticked chapters cover about {Math.round(count.bySection[tab])} of the {PAPER_QUESTIONS[tab]} {tab} questions in a paper
         {!coverage.need.ceiling && ` · needs ${minimumPhrase(tab, coverage.need.minimums[tab])}`}
       </p>
 

@@ -23,6 +23,6 @@ export function toNextStep(plan: MyPlanResponse): NextStep {
     state: "ready",
     item: upNext[0] ?? null,
     nowPercentile,
-    status: goal && progress ? trackStatus(goal.currentMarks, progress.expectedNow) : null,
+    status: goal && progress ? trackStatus(goal.currentMarks, progress) : null,
   };
 }

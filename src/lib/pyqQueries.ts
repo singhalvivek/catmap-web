@@ -232,6 +232,27 @@ export async function fetchPyqPaperSolutions(paperSlug: string): Promise<PyqSolv
   };
 }
 
+/** Questions by id from any papers, answer-free at the query level, each with its comprehension; unknown ids are left out. */
+export async function fetchPyqQuestionsByIds(ids: string[]): Promise<PyqQuestion[]> {
+  const valid = ids.filter((id) => ObjectId.isValid(id));
+  if (valid.length === 0) return [];
+  const db = await getDb();
+  const questionDocs = await db
+    .collection<PyqQuestionDoc>(QUESTIONS_COLLECTION)
+    .find({ _id: { $in: valid.map((id) => new ObjectId(id)) } }, { projection: ANSWER_FIELDS })
+    .toArray();
+  const compMap = await fetchComprehensionMap(questionDocs);
+  return questionDocs.map((doc) => toPyqQuestion(doc, compMap));
+}
+
+/** One question with its answer key and explanation, for showing the solution once an answer is graded. */
+export async function fetchPyqSolvedQuestion(id: string): Promise<PyqSolvedQuestion | null> {
+  if (!ObjectId.isValid(id)) return null;
+  const db = await getDb();
+  const doc = await db.collection<PyqQuestionDoc>(QUESTIONS_COLLECTION).findOne({ _id: new ObjectId(id) });
+  return doc ? toPyqSolvedQuestion(doc, await fetchComprehensionMap([doc])) : null;
+}
+
 // ---- By topic ----
 
 // Topic counts only change when the scraper re-tags, so an hour of staleness costs nothing.

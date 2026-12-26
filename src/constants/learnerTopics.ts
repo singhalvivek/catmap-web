@@ -120,3 +120,12 @@ export const PRACTICE_CHAPTER_TOPIC: Record<string, string> = {
   "varc/para-jumbles": "para-jumbles",
   "varc/para-summary": "para-summary",
 };
+
+/**
+ * Practice chapters that also drill a second topic, which has no chapter of its own: the chapter becomes that
+ * topic's practice link, and its answers move the topic at a lower weight (the chapter mixes both).
+ */
+export const PRACTICE_CHAPTER_ALSO: Record<string, string[]> = {
+  "quant/linear-quadratic-equations": ["linear-equations"],
+  "quant/geometry": ["mensuration"],
+};

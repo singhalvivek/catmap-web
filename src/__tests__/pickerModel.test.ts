@@ -6,7 +6,7 @@ import { coverageNeed } from "@/lib/coverage";
 import type { GoalCoverage, PlanSettings, TopicPlan } from "@/app/cat-prep/models/learner";
 
 const topic = (key: string, section: TopicPlan["section"], perPaper: number, decision: TopicPlan["decision"] = "skip", gain = 1, hours = 5): TopicPlan => ({
-  key, href: null, name: key, section, group: "g", level: "weak", decision, perPaper, gain, hours, why: "",
+  key, href: null, name: key, section, group: "g", level: "weak", speed: null, decision, perPaper, gain, hours, why: "",
 });
 
 // Real learner-topic keys, so prerequisites and the daily RC flag come from the constants.

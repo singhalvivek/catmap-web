@@ -18,11 +18,12 @@ const baseline = (done: number): Baseline => ({
 const goal = { currentMarks: 50, nowPercentile: 88 } as GoalPlan;
 const plan = (over: Partial<MyPlanResponse>): MyPlanResponse => ({
   settings: { targetPercentile: 95, strategy: "selective", pickedTopics: null },
+  doneToday: { topics: [], tests: 0, reviews: 0 },
   learner,
   baseline: baseline(3),
   goal,
   upNext: [{ kind: "continue", topicKey: "percentages", title: "Continue Percentages · question 4 of 20", why: "", href: "/x?q=4" }],
-  progress: { start: "2026-12-01", startMarks: 40, pathEnd: "2027-10-14", history: [], expectedNow: 49 },
+  progress: { start: "2026-12-01", startMarks: 40, pathEnd: "2027-10-14", history: [{ date: "2026-12-20", marks: 50 }], expectedNow: 49 },
   startingMockHref: null,
   ...over,
 });

@@ -42,6 +42,12 @@ export const ME_PROFILE_API_PATH = "/api/me/profile";
 /** The personal plan page: today's plan, the goal and every topic's level. */
 export const MY_PLAN_PATH = "/cat-prep/plan";
 
+/** The spaced re-try player: questions first answered wrong, back after 1, 3, 7 and 21 days. */
+export const PLAN_REVIEW_PATH = "/cat-prep/plan/review";
+
+/** Today's due re-tries (GET) and grading one (POST). */
+export const ME_REVIEWS_API_PATH = "/api/me/reviews";
+
 /** Graded practice answers for the personal plan (POST), one as it is checked or many after sign-in. */
 export const ME_ANSWERS_API_PATH = "/api/me/answers";
 

@@ -1,11 +1,16 @@
 // upNext — pure: the ordered list of what to do next, each one tap from the exact question to start on
 //
-// No daily budget: the student works down the list for as long as they have. First, whatever they left
-// unfinished; then one reading passage (reading needs a steady habit); then the Focus topics, the least
-// recently practised first. In the last weeks before CAT, the next mock leads.
+// No daily budget: the student works down the list for as long as they have. First, re-tries that are due; then
+// whatever they left unfinished; then one reading passage (reading needs a steady habit); then the Focus topics,
+// the ones most in need first: weak lately, high value, long untouched, and back the day after a bad set. A drill
+// opens on a run of questions pitched at the student's level. A section whose latest test is old gets a fresh
+// sectional. In the last weeks before CAT, the next mock leads.
 import type { GoalPlan, LearnerState, TopicPlan, UpNextItem } from "@/app/cat-prep/models/learner";
-import { DRILL_QUESTIONS } from "@/constants/plan";
+import type { PyqSection } from "@/app/cat-prep/models/pyq";
+import { DRILL_QUESTIONS, NEGLIGIBLE_GAIN, SECTION_PACE_SECONDS } from "@/constants/plan";
+import { PLAN_REVIEW_PATH } from "@/constants/routes";
 import { dateIST, daysBetween } from "./dateIST";
+import { logit, pCorrect, topicAbility } from "./learnerModel";
 import {
   dilrPracticeHref,
   dilrStorageKey,
@@ -26,8 +31,13 @@ export type PracticeCoverage = {
   dilrSetsByChapter: Record<string, number[]>;
   /** Question numbers with no answer key, by storage key: never logged, so never "answered". */
   keylessBySet: Record<string, number[]>;
-  /** The practice set the student answered in most recently, if any. */
+  /** Each single-question chapter's question difficulties (Rasch scale, calibrated), by storage key then question number. */
+  difficultyBySet: Record<string, Record<number, number>>;
+  /** The practice set the student answered in most recently, if any, the last question answered there, and how
+   * many questions they answered there on that day. */
   lastSetKey: string | null;
+  lastQNum: number | null;
+  lastSessionAnswers: number;
 };
 
 export type UpNextInputs = {
@@ -40,48 +50,119 @@ export type UpNextInputs = {
   mockHref: string | null;
   /** Days since the student's latest full mock, or null if none. */
   daysSinceMock: number | null;
+  /** Spaced re-tries due today (see reviews.ts). */
+  reviewsDue: number;
+  /** A reading passage was practised today: the day's passage is done. */
+  readToday: boolean;
+  /** A section whose latest timed result is old, and the sectional to take for it. */
+  staleSection: { section: PyqSection; href: string } | null;
 };
 
-const MAX_ITEMS = 5;
+const MAX_ITEMS = 6;
 const FOCUS_ITEMS = 3;
 const RC_TOPIC = "reading-comprehension";
 /** In the mock phase, a mock leads the list once the last one is this old. */
 const MOCK_EVERY_DAYS = 4;
-/** A topic practised this many days ago or more counts as the stalest. */
-const STALE_DAYS = 7;
+/** How much a topic's need counts by days since it was last practised: rest the same day, back the next... */
+const REST_BY_DAYS = [0.35, 0.8, 1] as const;
+/** ...then growing by this much a day untouched, up to REST_MAX, so every Focus topic comes round in turn. */
+const REST_GROWTH_PER_DAY = 0.15;
+const REST_MAX = 3;
+/** A topic never practised counts as this long untouched. */
+const NEVER_PRACTISED_DAYS = 10;
+/** A day on a topic with at least this many answers and under half right brings it back first, for a few days. */
+const BAD_SET_MIN_ANSWERS = 3;
+const BAD_SET_BELOW = 0.5;
+const BAD_SET_DAYS = 3;
+/** Last-ten accuracy counts this much against the model's estimate in how weak a topic looks now. */
+const RECENT_WEIGHT = 0.5;
+/** Open a drill at a question the student gets right about this often: hard enough to learn from, not a wall. */
+const TARGET_P = 0.7;
+const TARGET_OFFSET = logit(TARGET_P);
+
+const isOpen = (q: number, answered: number[] | undefined, keyless: number[] | undefined) => !(answered ?? []).includes(q) && !(keyless ?? []).includes(q);
 
 const firstUnanswered = (answered: number[] | undefined, keyless: number[] | undefined, count: number) => {
-  const done = new Set([...(answered ?? []), ...(keyless ?? [])]);
-  for (let q = 1; q <= count; q++) if (!done.has(q)) return q;
+  for (let q = 1; q <= count; q++) if (isOpen(q, answered, keyless)) return q;
   return null;
 };
+
+/**
+ * Where to start a drill: the players step on question by question from it, so this picks the run of the next
+ * DRILL_QUESTIONS open questions whose difficulties sit nearest the student's level on average (b near θ − logit(0.7)),
+ * the lowest start among equals; the first unanswered question when the chapter's difficulties are unknown.
+ */
+export function questionAtLevel(
+  theta: number,
+  count: number,
+  answered: number[] | undefined,
+  keyless: number[] | undefined,
+  difficulty: Record<number, number> | undefined
+): number | null {
+  if (!difficulty) return firstUnanswered(answered, keyless, count);
+  const target = theta - TARGET_OFFSET;
+  const open: number[] = [];
+  for (let q = 1; q <= count; q++) if (isOpen(q, answered, keyless)) open.push(q);
+  let best: number | null = null;
+  let bestGap = Infinity;
+  for (let i = 0; i < open.length; i++) {
+    const run = open.slice(i, i + DRILL_QUESTIONS);
+    const gap = run.reduce((sum, q) => sum + Math.abs((difficulty[q] ?? 0) - target), 0) / run.length;
+    if (gap < bestGap) {
+      best = open[i];
+      bestGap = gap;
+    }
+  }
+  return best;
+}
 
 const firstUntouched = (numbers: number[], key: (n: number) => string, coverage: PracticeCoverage) =>
   numbers.find((n) => (coverage.answeredBySet[key(n)]?.length ?? 0) === 0) ?? null;
 
-/** The chapter the student was last in, if questions are left in it. RC passages and DILR sets are one sitting each. */
+function reviewItem(reviewsDue: number): UpNextItem | null {
+  if (reviewsDue <= 0) return null;
+  return {
+    kind: "review",
+    topicKey: null,
+    title: reviewsDue === 1 ? "1 question to try again" : `${reviewsDue} questions to try again`,
+    why: "Ones you got wrong, back after a gap: getting them right now is what makes them stick.",
+    href: PLAN_REVIEW_PATH,
+  };
+}
+
+/**
+ * The chapter the student was last in, from the question after the last one answered, if questions are left and the
+ * sitting stopped short of a drill: a finished drill is done, and the topic comes round again in its turn. RC passages
+ * and DILR sets are one sitting each.
+ */
 function continueItem(inputs: UpNextInputs): UpNextItem | null {
   const { coverage } = inputs;
   const setKey = coverage.lastSetKey;
-  if (!setKey) return null;
+  if (!setKey || coverage.lastSessionAnswers >= DRILL_QUESTIONS) return null;
   const set = parsePracticeSetKey(setKey);
   if (!set || (set.kind !== "quant" && set.kind !== "varc")) return null;
   const topicKey = practiceSetTopic(set);
   const chapter = topicPracticeChapters(topicKey ?? "").find((c) => c.kind === "single" && c.storageKey === setKey);
   if (!chapter || chapter.kind !== "single") return null;
-  const q = firstUnanswered(coverage.answeredBySet[setKey], coverage.keylessBySet[setKey], chapter.questionCount);
+  const answered = coverage.answeredBySet[setKey];
+  const keyless = coverage.keylessBySet[setKey];
+  let q: number | null = null;
+  for (let n = (coverage.lastQNum ?? 0) + 1; n <= chapter.questionCount && q === null; n++) if (isOpen(n, answered, keyless)) q = n;
+  q ??= firstUnanswered(answered, keyless, chapter.questionCount);
   if (q === null) return null;
-  const left = chapter.questionCount - (coverage.answeredBySet[setKey]?.length ?? 0);
+  const left = chapter.questionCount - (answered?.length ?? 0);
   return {
     kind: "continue",
     topicKey,
     title: `Continue ${set.chapterName} · ${left} questions left`,
     why: `Where you left off: question ${q} of ${chapter.questionCount}.`,
     href: practiceSetHref(setKey, q) ?? chapter.href,
+    drill: { setKey, questions: Math.min(DRILL_QUESTIONS - coverage.lastSessionAnswers, left) },
   };
 }
 
 function rcItem(inputs: UpNextInputs): UpNextItem | null {
+  if (inputs.readToday) return null;
   const n = firstUntouched(inputs.coverage.rcNumbers, rcStorageKey, inputs.coverage);
   if (n === null) return null;
   return {
@@ -93,30 +174,61 @@ function rcItem(inputs: UpNextInputs): UpNextItem | null {
   };
 }
 
-/** Where to practise a topic next: its first unanswered question, its next DILR set, or its past-paper questions. */
-export function topicPracticeHref(topic: TopicPlan, inputs: Pick<UpNextInputs, "coverage" | "pyqYears">): string | null {
-  return topicItem(topic, { ...inputs, learner: EMPTY_LEARNER })?.href ?? null;
+/** The topic's last practice day, when it went badly enough to bring the topic back: from the next day, for a few days. */
+function badSet(learner: LearnerState, key: string, today: string): { answered: number; correct: number; date: string } | null {
+  const day = learner.topics[key]?.lastDay;
+  if (!day || day.answered < BAD_SET_MIN_ANSWERS || day.correct / day.answered >= BAD_SET_BELOW) return null;
+  const ago = daysBetween(day.date, today);
+  return ago >= 1 && ago <= BAD_SET_DAYS ? day : null;
 }
 
-const EMPTY_LEARNER: LearnerState = {
-  topics: {},
-  sections: { VARC: { section: "VARC", theta: 0, answered: 0, correct: 0 }, DILR: { section: "DILR", theta: 0, answered: 0, correct: 0 }, QA: { section: "QA", theta: 0, answered: 0, correct: 0 } },
-  mistakes: [],
-  habit: { activeDays14: 0, streak: 0 },
-  totalAnswered: 0,
-};
-
-function topicItem(topic: TopicPlan, inputs: Pick<UpNextInputs, "coverage" | "pyqYears" | "learner">): UpNextItem | null {
-  const { coverage, learner } = inputs;
+function whyFor(topic: TopicPlan, learner: LearnerState, today: string): string {
   const state = learner.topics[topic.key];
-  const record = state && state.recentAnswered > 0 ? ` So far on this topic: ${state.recentCorrect} of your last ${state.recentAnswered} right.` : "";
-  const why = `Worth about ${topic.gain} more marks in a CAT paper.${record}`;
+  const bad = badSet(learner, topic.key, today);
+  const daysSince = bad ? daysBetween(bad.date, today) : 0;
+  if (bad) {
+    return `Back after a tough set: ${bad.correct} of ${bad.answered} right ${daysSince === 1 ? "yesterday" : "last time"}. A second go now is worth more than a new topic.`;
+  }
+  if (state?.speed === "slow") return `You get these right, but take about ${Math.round((state.medianTimeSec ?? 0) / 60)} min each. Timed practice brings that down.`;
+  if (state?.speed === "careless") return "Fast, but often wrong: slow down, read every option, and check before you answer.";
+  const record = state && state.recentAnswered > 0 ? ` So far: ${state.recentCorrect} of your last ${state.recentAnswered} right.` : "";
+  return topic.gain >= NEGLIGIBLE_GAIN ? `Worth about ${topic.gain} more marks in a CAT paper.${record}` : `Keeps a topic you need solid.${record}`;
+}
+
+function drillTitle(topic: TopicPlan, learner: LearnerState, pastPaper: boolean): Pick<UpNextItem, "kind" | "title"> {
+  const source = pastPaper ? " past-paper" : "";
+  if (learner.topics[topic.key]?.speed === "slow") {
+    const minutes = Math.round(SECTION_PACE_SECONDS[topic.section] / 60);
+    return { kind: "timed", title: `${topic.name} · timed: ${DRILL_QUESTIONS}${source} questions, about ${minutes} min each` };
+  }
+  return { kind: "drill", title: `${topic.name} · ${DRILL_QUESTIONS}${source} questions` };
+}
+
+type TopicContext = Pick<UpNextInputs, "coverage" | "pyqYears" | "learner" | "today">;
+
+/** Where to practise a topic next: a question at the student's level, its next DILR set, or its past-paper questions. */
+export function topicPracticeHref(topic: TopicPlan, inputs: TopicContext): string | null {
+  return topicItem(topic, inputs)?.href ?? null;
+}
+
+function topicItem(topic: TopicPlan, inputs: TopicContext): UpNextItem | null {
+  const { coverage, learner } = inputs;
+  const why = whyFor(topic, learner, inputs.today);
+  const { theta } = topicAbility(learner, topic.key, topic.section);
 
   for (const chapter of topicPracticeChapters(topic.key)) {
     if (chapter.kind === "single") {
-      const q = firstUnanswered(coverage.answeredBySet[chapter.storageKey], coverage.keylessBySet[chapter.storageKey], chapter.questionCount);
+      const key = chapter.storageKey;
+      const q = questionAtLevel(theta, chapter.questionCount, coverage.answeredBySet[key], coverage.keylessBySet[key], coverage.difficultyBySet[key]);
       if (q === null) continue;
-      return { kind: "drill", topicKey: topic.key, title: `${topic.name} · ${DRILL_QUESTIONS} questions`, why, href: `${chapter.href}?q=${q}` };
+      const left = chapter.questionCount - (coverage.answeredBySet[key]?.length ?? 0) - (coverage.keylessBySet[key]?.length ?? 0);
+      return {
+        ...drillTitle(topic, learner, false),
+        topicKey: topic.key,
+        why,
+        href: `${chapter.href}?q=${q}`,
+        drill: { setKey: key, questions: Math.max(1, Math.min(DRILL_QUESTIONS, left)) },
+      };
     }
     if (chapter.kind === "dilr") {
       const sets = coverage.dilrSetsByChapter[chapter.chapterSlug] ?? [];
@@ -128,18 +240,32 @@ function topicItem(topic: TopicPlan, inputs: Pick<UpNextInputs, "coverage" | "py
 
   const href = learnerTopicPyqHref(topic.key, inputs.pyqYears);
   if (!href) return null;
-  const isSet = topic.section === "DILR";
-  return { kind: isSet ? "dilr" : "drill", topicKey: topic.key, title: isSet ? `${topic.name} · one past-paper set` : `${topic.name} · ${DRILL_QUESTIONS} past-paper questions`, why, href };
+  if (topic.section === "DILR") return { kind: "dilr", topicKey: topic.key, title: `${topic.name} · one past-paper set`, why, href };
+  return { ...drillTitle(topic, learner, true), topicKey: topic.key, why, href };
 }
 
-/** Least recently practised first, then best value; a topic never practised counts as the stalest. */
-function focusOrder(topics: TopicPlan[], learner: LearnerState, today: string): TopicPlan[] {
-  const staleness = (t: TopicPlan) => {
-    const last = learner.topics[t.key]?.lastAt;
-    return Math.min(STALE_DAYS, last ? daysBetween(dateIST(new Date(last)), today) : STALE_DAYS);
+/**
+ * Most in need first: how weak the topic looks lately (the model's chance on a medium question, blended with the
+ * last ten answers), times its value per hour, times how rested it is. A bad set brings a topic back first the next
+ * day; the same day it rests, so a student is not sent straight back into what just went wrong.
+ */
+export function focusOrder(topics: TopicPlan[], learner: LearnerState, today: string): TopicPlan[] {
+  const need = (t: TopicPlan) => {
+    const state = learner.topics[t.key];
+    const days = Math.max(0, state?.lastAt ? daysBetween(dateIST(new Date(state.lastAt)), today) : NEVER_PRACTISED_DAYS);
+    const settled = REST_BY_DAYS.length - 1;
+    const rest = days < settled ? REST_BY_DAYS[days] : Math.min(REST_MAX, REST_BY_DAYS[settled] + (days - settled) * REST_GROWTH_PER_DAY);
+    const model = pCorrect(topicAbility(learner, t.key, t.section).theta);
+    const recent = state && state.recentAnswered > 0 ? state.recentCorrect / state.recentAnswered : model;
+    const weakness = 1 - (RECENT_WEIGHT * recent + (1 - RECENT_WEIGHT) * model);
+    const value = t.hours > 0 ? t.gain / t.hours : 0;
+    const comeback = badSet(learner, t.key, today) ? 1 : 0;
+    return { comeback, score: rest * weakness * value };
   };
-  const value = (t: TopicPlan) => (t.hours > 0 ? t.gain / t.hours : 0);
-  return [...topics].sort((a, b) => staleness(b) - staleness(a) || value(b) - value(a));
+  return topics
+    .map((t) => ({ t, ...need(t) }))
+    .sort((a, b) => b.comeback - a.comeback || b.score - a.score)
+    .map((x) => x.t);
 }
 
 export function buildUpNext(inputs: UpNextInputs): UpNextItem[] {
@@ -148,6 +274,20 @@ export function buildUpNext(inputs: UpNextInputs): UpNextItem[] {
 
   if (goal.phase === "mock" && mockHref && (daysSinceMock === null || daysSinceMock >= MOCK_EVERY_DAYS)) {
     items.push({ kind: "mock", topicKey: null, title: "Next mock · a past CAT paper you have not seen", why: "The last weeks are for full mocks.", href: mockHref });
+  }
+
+  const review = reviewItem(inputs.reviewsDue);
+  if (review) items.push(review);
+
+  if (inputs.staleSection && goal.phase !== "mock") {
+    const { section, href } = inputs.staleSection;
+    items.push({
+      kind: "sectional",
+      topicKey: null,
+      title: `${section} sectional · 40 minutes`,
+      why: `Your last ${section} test is a while back. A fresh one shows how far your practice has taken you.`,
+      href,
+    });
   }
 
   const cont = continueItem(inputs);
@@ -162,7 +302,8 @@ export function buildUpNext(inputs: UpNextInputs): UpNextItem[] {
   for (const topic of focusOrder(focus.length > 0 ? focus : open, learner, today)) {
     if (added >= FOCUS_ITEMS) break;
     const item = topicItem(topic, inputs);
-    if (!item) continue;
+    // Two topics can share a chapter (Plane Geometry and Mensuration): one link is enough.
+    if (!item || items.some((i) => i.href === item.href)) continue;
     items.push(item);
     added += 1;
   }

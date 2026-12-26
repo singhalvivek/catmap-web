@@ -972,6 +972,12 @@
 .pl-topic__level[data-level="strong"] {
   color: var(--correct-text);
 }
+.pl-topic__speed {
+  margin-left: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
 .pl-topic__section {
   font-size: 12px;
   font-weight: 400;
@@ -1406,6 +1412,21 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.pl-trail__count {
+  font-family: var(--nk-mono);
+  color: var(--ink-soft);
+}
+.pl-trail[data-finished] .pl-trail__count {
+  color: var(--correct-text);
+  font-weight: 600;
+}
+.pl-trail[data-finished] .pl-trail__next {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper);
+  text-decoration: none;
+}
 
 /* The plan's settings at the top: goal and approach, each with its own Change. */
 .pl-settings {
@@ -1658,4 +1679,16 @@
 }
 .pl-fit.pl-short {
   margin: 0 0 32px;
+}
+
+/* Today's work, ticked off: one quiet line above Up next. */
+.pl-done-today {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.pl-done-today strong {
+  color: var(--correct-text);
+  font-weight: 600;
 }

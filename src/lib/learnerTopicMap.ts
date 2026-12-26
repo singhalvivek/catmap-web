@@ -3,7 +3,7 @@ import type { PyqQuestionType, PyqSection } from "@/app/cat-prep/models/pyq";
 import { PYQ_TOPICS } from "@/constants/pyqTopics";
 import { getPyqPaper } from "@/constants/pyqPapers";
 import { PRACTICE_SUBJECTS, RC_CHAPTER_SLUG } from "@/constants/practiceChapters";
-import { PRACTICE_CHAPTER_TOPIC, UMBRELLA_TOPIC, UNION_UMBRELLAS } from "@/constants/learnerTopics";
+import { PRACTICE_CHAPTER_ALSO, PRACTICE_CHAPTER_TOPIC, UMBRELLA_TOPIC, UNION_UMBRELLAS } from "@/constants/learnerTopics";
 import { PRACTICE_INDEX, PYQ_INDEX } from "@/constants/routes";
 import { pyqTopicHref } from "./pyqTopicQuery";
 
@@ -33,6 +33,17 @@ const DILR_KEY = /^dilr-(.+)-(\d+)$/;
 
 /** The players' storage keys (`quant-<topic>-<chapter>`, `varc-<chapter>`, `varc-rc-<n>`, `dilr-<chapter>-<set>`, `<paperSlug>`). */
 export function parsePracticeSetKey(storageKey: string): PracticeSet | null {
+  // The plan parses the same few keys for every answer in a log, many times a request.
+  const cached = PARSED.get(storageKey);
+  if (cached !== undefined) return cached;
+  const parsed = parseUncached(storageKey);
+  PARSED.set(storageKey, parsed);
+  return parsed;
+}
+
+const PARSED = new Map<string, PracticeSet | null>();
+
+function parseUncached(storageKey: string): PracticeSet | null {
   const quant = QUANT_KEYS.get(storageKey);
   if (quant) return quant;
 
@@ -61,6 +72,13 @@ export function practiceChapterStorageKey(section: string, topicName: string, ch
   }
   const chapter = VARC_CHAPTERS.find((c) => c.name === chapterName);
   return section === "VARC" && chapter ? `varc-${chapter.slug}` : null;
+}
+
+/** Topics a practice set also drills besides its own (see PRACTICE_CHAPTER_ALSO); none for most sets. */
+export function alsoTopicsForSet(storageKey: string): string[] {
+  const set = parsePracticeSetKey(storageKey);
+  if (!set || (set.kind !== "quant" && set.kind !== "varc")) return [];
+  return PRACTICE_CHAPTER_ALSO[`${set.kind}/${set.chapterSlug}`] ?? [];
 }
 
 /** The learner topic a practice (non-PYQ) set drills. PYQ questions are mapped one by one from their tags. */
@@ -103,12 +121,13 @@ export type TopicPracticeChapter =
   | { kind: "rc" }
   | { kind: "dilr"; chapterSlug: string };
 
-/** The practice chapters for a topic, in the order the constants list them. */
+/** The practice chapters for a topic (its own, then shared ones), in the order the constants list them. */
 export function topicPracticeChapters(topicKey: string): TopicPracticeChapter[] {
   const out: TopicPracticeChapter[] = [];
   for (const t of subject("Quant")?.topics ?? []) {
     for (const c of t.chapters) {
-      if (PRACTICE_CHAPTER_TOPIC[`quant/${c.slug}`] !== topicKey) continue;
+      const chapterKey = `quant/${c.slug}`;
+      if (PRACTICE_CHAPTER_TOPIC[chapterKey] !== topicKey && !PRACTICE_CHAPTER_ALSO[chapterKey]?.includes(topicKey)) continue;
       out.push({ kind: "single", storageKey: `quant-${t.slug}-${c.slug}`, href: quantChapterHref(t.slug, c.slug), questionCount: c.questionCount });
     }
   }
@@ -153,4 +172,15 @@ export function practiceSetHref(setKey: string, qNum: number | null): string | n
     case "pyq":
       return `${PYQ_INDEX}/${set.paperSlug}`;
   }
+}
+
+/**
+ * Whether a logged answer is to a practice-bank question (or a re-try of one), whose difficulty is a band step;
+ * past-paper answers carry a difficulty on the crowd scale instead.
+ */
+export function isPracticeQuestion(e: { source: string; setKey: string }): boolean {
+  if (e.source !== "practice" && e.source !== "review") return false;
+  // Practising a past paper one question at a time is still a past-paper question, on the crowd scale.
+  const kind = parsePracticeSetKey(e.setKey)?.kind;
+  return kind !== undefined && kind !== "pyq";
 }

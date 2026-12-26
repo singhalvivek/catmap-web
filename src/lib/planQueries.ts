@@ -1,11 +1,13 @@
-// planQueries — server-side reads and writes behind the personal plan: settings, topic weights from real papers, the starting sectionals, the student's mocks and coverage
+// planQueries — server-side reads and writes behind the personal plan: settings, topic weights from real papers, the starting sectionals, the student's mocks, coverage, re-tries and pace
 import { unstable_cache } from "next/cache";
 import { getDb } from "./mongodb";
 import { backfillAttemptsOnce, fetchAnswerLog, fetchSeenPaperSlugs } from "./answerLog";
 import { buildLearnerState } from "./learnerModel";
-import { buildGoalPlan, estimateCurrentMarks, type TopicWeight } from "./goalEngine";
+import { buildGoalPlan, estimateCurrentMarks, type GoalInputs, type TopicWeight } from "./goalEngine";
+import { calibrateEntries, calibratedBand, fetchCohortStats, learnedHours, studentPace, type CohortStats } from "./cohortStats";
+import { showableDue } from "./reviewQueries";
 import { buildUpNext, topicPracticeHref, type PracticeCoverage } from "./upNext";
-import { practiceChapterStorageKey, pyqQuestionTopic } from "./learnerTopicMap";
+import { parsePracticeSetKey, practiceChapterStorageKey, pyqQuestionTopic } from "./learnerTopicMap";
 import { fetchDilrSetNumbersByChapter } from "./practiceQueries";
 import { adoptLegacyTarget, getProfileDoc, saveTargetPercentile } from "./userProfileQueries";
 import type { VerifiedUser } from "./verifyIdToken";
@@ -16,18 +18,21 @@ import { pathMarksOn } from "./progressPath";
 import { PYQ_PAPERS, getPyqPaper, pyqPaperLabel } from "@/constants/pyqPapers";
 import { PYQ_TOPIC_YEARS } from "@/constants/pyqTopics";
 import { PRACTICE_SUBJECTS } from "@/constants/practiceChapters";
-import { MOCK_FROM_DAYS, WEIGHT_YEARS_COUNT } from "@/constants/plan";
+import { BAND_DIFFICULTY, MOCK_FROM_DAYS, WEIGHT_YEARS_COUNT, type DifficultyBand } from "@/constants/plan";
 import {
   PRACTICE_QUESTIONS_COLLECTION,
   PRACTICE_RCS_COLLECTION,
   PYQ_ATTEMPTS_COLLECTION,
   PYQ_QUESTIONS_COLLECTION,
   PYQ_SECTION_ATTEMPTS_COLLECTION,
+  STUDY_PLANS_COLLECTION,
 } from "@/constants/collections";
 import { PLAN_STRATEGIES } from "@/app/cat-prep/models/learner";
+import { getLearnerTopic } from "@/constants/learnerTopics";
 import type {
   AnswerLogEntry,
   Baseline,
+  DoneToday,
   MyPlanResponse,
   PlanSettings,
   SectionEvidence,
@@ -37,7 +42,6 @@ import type {
 import { SECTIONS } from "./learnerModel";
 import type { PyqQuestionType, PyqSection } from "@/app/cat-prep/models/pyq";
 
-const PLANS_COLLECTION = "study_plans";
 const DAY_SECONDS = 86400;
 
 /** The plan's own record: when it began and the approach chosen. The goal lives on the profile (older plans kept it here). */
@@ -56,7 +60,7 @@ let plansIndexReady: Promise<void> | null = null;
 /** One plan per user: the unique index makes two first saves at once update one document. */
 async function plans() {
   const db = await getDb();
-  const collection = db.collection<PlanDoc>(PLANS_COLLECTION);
+  const collection = db.collection<PlanDoc>(STUDY_PLANS_COLLECTION);
   plansIndexReady ??= collection
     .createIndex({ uid: 1 }, { unique: true, name: "uid_unique" })
     .then(() => undefined)
@@ -156,10 +160,11 @@ export const fetchTopicWeights = unstable_cache(
 );
 
 type KeylessDoc = { section: string; topic: string; chapter: string; question_number: number };
+type LevelDoc = KeylessDoc & { difficulty?: string };
 const NO_KEY = { $in: [null, ""] };
 
 const fetchPracticeInventory = unstable_cache(
-  async (): Promise<Pick<PracticeCoverage, "rcNumbers" | "dilrSetsByChapter" | "keylessBySet">> => {
+  async (): Promise<Pick<PracticeCoverage, "rcNumbers" | "dilrSetsByChapter" | "keylessBySet" | "difficultyBySet">> => {
     const db = await getDb();
     const rcNumbers = ((await db.collection(PRACTICE_RCS_COLLECTION).distinct("rc_number")) as number[]).sort((a, b) => a - b);
     const byName = await fetchDilrSetNumbersByChapter();
@@ -175,9 +180,19 @@ const fetchPracticeInventory = unstable_cache(
       const key = practiceChapterStorageKey(d.section, d.topic, d.chapter);
       if (key) (keylessBySet[key] ??= []).push(d.question_number);
     }
-    return { rcNumbers, dilrSetsByChapter, keylessBySet };
+
+    const levels = await db
+      .collection<LevelDoc>(PRACTICE_QUESTIONS_COLLECTION)
+      .find({ difficulty: { $in: Object.keys(BAND_DIFFICULTY) } }, { projection: { section: 1, topic: 1, chapter: 1, question_number: 1, difficulty: 1 } })
+      .toArray();
+    const difficultyBySet: Record<string, Record<number, number>> = {};
+    for (const d of levels) {
+      const key = practiceChapterStorageKey(d.section, d.topic, d.chapter);
+      if (key && d.difficulty && d.difficulty in BAND_DIFFICULTY) (difficultyBySet[key] ??= {})[d.question_number] = BAND_DIFFICULTY[d.difficulty as DifficultyBand];
+    }
+    return { rcNumbers, dilrSetsByChapter, keylessBySet, difficultyBySet };
   },
-  ["plan-practice-inventory"],
+  ["plan-practice-inventory-v2"],
   { revalidate: DAY_SECONDS }
 );
 
@@ -223,46 +238,121 @@ async function fetchTimedResults(uid: string): Promise<TimedResults> {
   return { evidence, sectionals, latestMock };
 }
 
-function coverageFrom(entries: AnswerLogEntry[]): Pick<PracticeCoverage, "answeredBySet" | "lastSetKey"> {
+function coverageFrom(entries: AnswerLogEntry[]): Pick<PracticeCoverage, "answeredBySet" | "lastSetKey" | "lastQNum" | "lastSessionAnswers"> {
   const answeredBySet: Record<string, number[]> = {};
-  let lastSetKey: string | null = null;
+  let last: AnswerLogEntry | null = null;
   for (const e of entries) {
     if (e.source !== "practice" || e.qNum === null) continue;
     (answeredBySet[e.setKey] ??= []).push(e.qNum);
-    if (!e.imported) lastSetKey = e.setKey;
+    if (!e.imported) last = e;
   }
-  return { answeredBySet, lastSetKey };
+  if (!last) return { answeredBySet, lastSetKey: null, lastQNum: null, lastSessionAnswers: 0 };
+  const day = dateIST(last.at);
+  const setKey = last.setKey;
+  const lastSessionAnswers = entries.filter((e) => e.source === "practice" && !e.imported && e.setKey === setKey && dateIST(e.at) === day).length;
+  return { answeredBySet, lastSetKey: setKey, lastQNum: last.qNum, lastSessionAnswers };
 }
 
 // ---- Progress, measured as it would have been on each past day ----
 
-/** Each tested section's learner model just after its latest test (up to `at`), for measuring practice since. */
-function learnerAfterTests(entries: AnswerLogEntry[], evidence: SectionEvidence[]): Partial<Record<PyqSection, LearnerState>> {
-  const out: Partial<Record<PyqSection, LearnerState>> = {};
+/**
+ * Each tested section's learner model just after its latest test, and the new questions answered in that section
+ * since: the practice-since estimate judges the second against the first.
+ */
+function sinceTests(entries: AnswerLogEntry[], evidence: SectionEvidence[], modelAt: ModelAt): Pick<GoalInputs, "learnerAtTest" | "answersSinceTest"> {
+  const learnerAtTest: Partial<Record<PyqSection, LearnerState>> = {};
+  const answersSinceTest: Partial<Record<PyqSection, AnswerLogEntry[]>> = {};
   for (const section of SECTIONS) {
     const latest = evidence.find((e) => e.section === section);
     if (!latest) continue;
     const at = new Date(latest.at);
-    out[section] = buildLearnerState(entries.filter((x) => x.at <= at), at);
+    const before = entries.filter((x) => x.at <= at);
+    const seen = new Set(before.map((x) => x.qid));
+    learnerAtTest[section] = modelAt(at);
+    answersSinceTest[section] = entries.filter((x) => {
+      if (x.at <= at || x.section !== section || x.source === "review" || seen.has(x.qid)) return false;
+      seen.add(x.qid);
+      return true;
+    });
   }
-  return out;
+  return { learnerAtTest, answersSinceTest };
+}
+
+/** The learner model from the log up to a moment, built once per moment in a request. */
+type ModelAt = (at: Date) => LearnerState;
+
+/**
+ * One request's model builder. The progress history and the practice-since estimate ask for the model at the same few
+ * test times again and again; each build replays the log, so each moment is built once.
+ */
+function modelBuilder(entries: AnswerLogEntry[]): ModelAt {
+  const built = new Map<number, LearnerState>();
+  return (at) => {
+    const key = at.getTime();
+    let model = built.get(key);
+    if (!model) {
+      model = buildLearnerState(entries.filter((x) => x.at <= at), at);
+      built.set(key, model);
+    }
+    return model;
+  };
 }
 
 /** The marks the plan would have counted the student at on a given day, from what was known by then. */
-function estimateAt(entries: AnswerLogEntry[], evidence: SectionEvidence[], weights: Record<string, TopicWeight>, at: Date): number {
+function estimateAt(entries: AnswerLogEntry[], evidence: SectionEvidence[], weights: Record<string, TopicWeight>, at: Date, modelAt: ModelAt): number {
   const known = entries.filter((x) => x.at <= at);
   const tests = evidence.filter((e) => e.at <= at.toISOString());
   return estimateCurrentMarks({
-    learner: buildLearnerState(known, at),
+    learner: modelAt(at),
     weights,
     evidence: tests,
-    learnerAtTest: learnerAfterTests(known, tests),
+    ...sinceTests(known, tests, modelAt),
     today: dateIST(at),
   });
 }
 
+/** Today's work, from the log: practice answers per topic (first meetings, live), timed tests taken, re-tries done. */
+function doneTodayFrom(entries: AnswerLogEntry[], today: string): DoneToday {
+  const seenBefore = new Set<string>();
+  const byTopic = new Map<string, { answered: number; correct: number }>();
+  const tests = new Set<string>();
+  let reviews = 0;
+  for (const e of entries) {
+    const first = !seenBefore.has(e.qid);
+    seenBefore.add(e.qid);
+    if (e.imported || dateIST(e.at) !== today) continue;
+    if (e.source === "review") {
+      reviews += 1;
+      continue;
+    }
+    // A sectional or mock is one sitting, not practice spread over its topics.
+    if (e.source === "pyq_section" || e.source === "pyq_mock") {
+      tests.add(e.source === "pyq_section" ? `${e.setKey}|${e.section}` : e.setKey);
+      continue;
+    }
+    if (!first || !e.topicKey) continue;
+    const t = byTopic.get(e.topicKey) ?? { answered: 0, correct: 0 };
+    t.answered += 1;
+    if (e.correct) t.correct += 1;
+    byTopic.set(e.topicKey, t);
+  }
+  const topics = [...byTopic].map(([key, t]) => ({ key, name: getLearnerTopic(key)?.name ?? key, ...t })).sort((a, b) => b.answered - a.answered);
+  return { topics, tests: tests.size, reviews };
+}
+
+/** Practice chapters' band difficulties moved onto the crowd scale, the same as the answers the model learns from. */
+function calibratedDifficulties(bySet: PracticeCoverage["difficultyBySet"], cohort: CohortStats): PracticeCoverage["difficultyBySet"] {
+  return Object.fromEntries(
+    Object.entries(bySet).map(([key, qs]) => [key, Object.fromEntries(Object.entries(qs).map(([q, b]) => [q, calibratedBand(b, cohort.bandOffsets)]))])
+  );
+}
+
 const WEEK_MS = 7 * 86400000;
 const HISTORY_WEEKS = 26;
+/** Each point rebuilds the model from the log up to its day, so a long plan is drawn from at most this many. */
+const MAX_HISTORY_POINTS = 10;
+/** A section whose latest timed result is this old gets a fresh sectional in Up next. */
+const STALE_TEST_DAYS = 30;
 
 function progressTrack(params: {
   /** Weekly points for the chart; without them only the start and today are measured (cheap, for the next-step card). */
@@ -275,15 +365,16 @@ function progressTrack(params: {
   nowMarks: number;
   targetMarks: number;
   examDate: string;
+  modelAt: ModelAt;
 }): ProgressTrack {
-  const { withHistory, entries, evidence, weights, startedAt, now, nowMarks, targetMarks, examDate } = params;
+  const { withHistory, entries, evidence, weights, startedAt, now, nowMarks, targetMarks, examDate, modelAt } = params;
   const today = dateIST(now);
   const first = new Date(Math.max(startedAt.getTime(), now.getTime() - HISTORY_WEEKS * WEEK_MS));
-  const step = withHistory ? WEEK_MS : Infinity;
+  const step = withHistory ? Math.max(WEEK_MS, Math.ceil((now.getTime() - first.getTime()) / MAX_HISTORY_POINTS / WEEK_MS) * WEEK_MS) : Infinity;
   const history: ProgressTrack["history"] = [];
   // One point per day: a weekly point that falls on today is today's point, measured now.
   for (let t = first.getTime(); t < now.getTime() && dateIST(new Date(t)) !== today; t += step) {
-    history.push({ date: dateIST(new Date(t)), marks: Math.round(estimateAt(entries, evidence, weights, new Date(t))) });
+    history.push({ date: dateIST(new Date(t)), marks: Math.round(estimateAt(entries, evidence, weights, new Date(t), modelAt)) });
   }
   history.push({ date: today, marks: Math.round(nowMarks) });
 
@@ -323,12 +414,24 @@ function buildBaseline(results: TimedResults, seen: Set<string>): Baseline {
 
 const mockHrefFor = (paperSlug: string) => mockPageHref({ paperSlug, section: null });
 
+/** The section whose latest timed result is oldest, once it is STALE_TEST_DAYS old, with a sectional to take for it. */
+function staleSectionFrom(results: TimedResults, seen: Set<string>, today: string): { section: PyqSection; href: string } | null {
+  const paper = newestUnseenPaper(seen);
+  if (!paper) return null;
+  const ages = SECTIONS.flatMap((section) => {
+    const latest = results.evidence.find((e) => e.section === section);
+    return latest ? [{ section, age: daysBetween(dateIST(new Date(latest.at)), today) }] : [];
+  });
+  const oldest = ages.filter((a) => a.age >= STALE_TEST_DAYS).sort((a, b) => b.age - a.age)[0];
+  return oldest ? { section: oldest.section, href: mockPageHref({ paperSlug: paper.slug, section: oldest.section }) } : null;
+}
+
 /** The whole plan; `light` skips the weekly progress history, for the next-step card on other pages. */
 export async function getMyPlan(uid: string, now: Date = new Date(), opts: { light?: boolean } = {}): Promise<MyPlanResponse> {
   // Older attempts only refine the plan; failing to copy them must not take the page down. It retries next visit.
   await backfillAttemptsOnce(uid).catch((err) => console.error("[planQueries] attempt backfill failed", err));
   const today = dateIST(now);
-  const [entries, plan, weights, results, inventory, seen, exam] = await Promise.all([
+  const [rawEntries, plan, weights, results, inventory, seen, exam, cohort] = await Promise.all([
     fetchAnswerLog(uid),
     fetchPlan(uid),
     fetchTopicWeights(),
@@ -336,12 +439,19 @@ export async function getMyPlan(uid: string, now: Date = new Date(), opts: { lig
     fetchPracticeInventory(),
     fetchSeenPaperSlugs(uid),
     examDate(uid, today),
+    fetchCohortStats().catch((err) => {
+      console.error("[planQueries] cohort stats unavailable; using typical values", err);
+      return null;
+    }),
   ]);
-  const learner = buildLearnerState(entries, now);
+  const entries = cohort ? calibrateEntries(rawEntries, cohort.bandOffsets) : rawEntries;
+  const modelAt = modelBuilder(entries);
+  const learner = modelAt(now);
   const baseline = buildBaseline(results, seen);
   const unseen = newestUnseenPaper(seen);
   const startingMockHref = unseen ? mockHrefFor(unseen.slug) : null;
-  const empty = { upNext: [], progress: null, startingMockHref };
+  const doneToday = doneTodayFrom(entries, today);
+  const empty = { upNext: [], progress: null, startingMockHref, doneToday };
   if (!plan) return { settings: null, learner, baseline, goal: null, ...empty };
   const { settings, startedAt } = plan;
 
@@ -354,21 +464,25 @@ export async function getMyPlan(uid: string, now: Date = new Date(), opts: { lig
     learner,
     weights,
     evidence: results.evidence,
-    learnerAtTest: learnerAfterTests(entries, results.evidence),
+    ...sinceTests(entries, results.evidence, modelAt),
+    topicHours: cohort ? learnedHours(cohort) : {},
+    learningRate: cohort ? studentPace(entries, learner, cohort, now) : 1,
     today,
   });
   if (!baseline.complete || !settings.strategy) return { settings, learner, baseline, goal, ...empty };
 
-  const coverage: PracticeCoverage = { ...coverageFrom(entries), ...inventory };
-  const withLinks = { ...goal, topics: goal.topics.map((t) => ({ ...t, href: topicPracticeHref(t, { coverage, pyqYears: PLAN_WEIGHT_YEARS }) })) };
+  const difficultyBySet = cohort ? calibratedDifficulties(inventory.difficultyBySet, cohort) : inventory.difficultyBySet;
+  const coverage: PracticeCoverage = { ...coverageFrom(entries), ...inventory, difficultyBySet };
+  const context = { coverage, pyqYears: PLAN_WEIGHT_YEARS, learner, today };
+  const withLinks = { ...goal, topics: goal.topics.map((t) => ({ ...t, href: topicPracticeHref(t, context) })) };
   const upNext = buildUpNext({
+    ...context,
     goal,
-    learner,
-    coverage,
-    today,
-    pyqYears: PLAN_WEIGHT_YEARS,
     mockHref: startingMockHref,
     daysSinceMock: results.latestMock ? daysBetween(dateIST(results.latestMock.at), today) : null,
+    reviewsDue: showableDue(entries, now).length,
+    staleSection: staleSectionFrom(results, seen, today),
+    readToday: entries.some((e) => e.source === "practice" && !e.imported && dateIST(e.at) === today && parsePracticeSetKey(e.setKey)?.kind === "varc_rc"),
   });
   const progress = progressTrack({
     withHistory: !opts.light,
@@ -380,6 +494,7 @@ export async function getMyPlan(uid: string, now: Date = new Date(), opts: { lig
     nowMarks: goal.currentMarks,
     targetMarks: goal.targetMarks,
     examDate: exam,
+    modelAt,
   });
-  return { settings, learner, baseline, goal: withLinks, upNext, progress, startingMockHref };
+  return { settings, learner, baseline, goal: withLinks, upNext, progress, startingMockHref, doneToday };
 }

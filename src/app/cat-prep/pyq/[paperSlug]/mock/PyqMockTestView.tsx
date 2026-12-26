@@ -471,7 +471,7 @@ export default function PyqMockTestView({ test, scope, paperLabel, uid, initialS
             onClick={(e) => e.stopPropagation()}
           >
             <p className="font-semibold text-ink" style={{ fontSize: 18, marginBottom: 16 }}>
-              Submit Mock Test?
+              {scopeSection ? `Submit the ${scopeSection} sectional?` : "Submit Mock Test?"}
             </p>
 
             {/* Attempt summary */}

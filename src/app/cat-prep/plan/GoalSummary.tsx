@@ -29,21 +29,20 @@ export default function GoalSummary({
           little above what that percentile usually needs, because papers vary.
         </li>
         <li>
-          <strong>You now: around {goal.nowPercentile} percentile</strong> ({goal.currentMarks} marks).
+          <strong>You now: around {goal.nowPercentile} percentile</strong> ({goal.currentMarks} marks; likely {goal.nowPercentileRange[0]}–
+          {goal.nowPercentileRange[1]}).
           {oneTest && goal.latestPercentile !== null
             ? goal.latestPercentile >= settings.targetPercentile
-              ? ` Your last test alone said ${goal.latestPercentile} (${goal.latestMarks} marks), already above your goal. One test can swing, so the plan counts you lower until another test or more practice agrees.`
-              : ` Your last test alone said ${goal.latestPercentile} (${goal.latestMarks} marks); one test can swing, so the plan counts you a little lower until another test agrees.`
+              ? ` Your latest tests, taken at face value, say ${goal.latestPercentile} (${goal.latestMarks} marks), already above your goal. One test can swing, so the plan counts you lower until another test or more practice agrees.`
+              : ` Your latest tests, taken at face value, say ${goal.latestPercentile} (${goal.latestMarks} marks); one test can swing, so the plan counts you a little lower until another test agrees.`
             : goal.currentSource === "tests"
               ? " From your recent tests, allowing for normal swings, plus your practice since."
               : " Partly estimated from your practice."}
         </li>
         {!goal.coverage.need.ceiling && (
           <li>
-            <strong>
-              Your chapters cover {goal.coverage.count.total} of the {goal.coverage.need.need} questions a paper
-            </strong>{" "}
-            your goal needs, out of the paper&apos;s 68.
+            <strong>Your chapters cover about {Math.round(goal.coverage.count.total)} questions a paper.</strong> Your goal needs{" "}
+            {goal.coverage.need.need} of the paper&apos;s 68.
           </li>
         )}
         <li>
@@ -56,7 +55,9 @@ export default function GoalSummary({
           <p>
             {goal.daysLeft <= 0
               ? "This year's exam date has passed. The plan moves to next year's CAT on your next visit."
-              : `This plan is a lot: about ${Math.round(t.hoursNeeded)} hours of topic work, more than ${hoursPerWeek(MAX_DAILY_MINUTES)} a week. Choose one:`}
+              : `This plan is a lot: about ${Math.round(t.hoursNeeded)} hours of topic work, more than ${hoursPerWeek(MAX_DAILY_MINUTES)} a week.${
+                  t.fittingPercentile !== null || other ? " Choose one:" : " Fewer chapters would make it lighter."
+                }`}
           </p>
           {goal.daysLeft > 0 && (t.fittingPercentile !== null || other) && (
             <div className="pl-fit__options">

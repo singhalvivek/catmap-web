@@ -18,7 +18,7 @@ import { signInErrorMessage, signInWithGoogle } from "@/app/cat-prep/lib/googleS
 import { trackEvent } from "@/app/components/analytics";
 import { ANALYTICS_EVENT, SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 import { PICKER_PARAM, PICKER_VALUE, STRATEGY_LABEL } from "@/constants/plan";
-import { MY_PLAN_PATH } from "@/constants/routes";
+import { MY_PLAN_PATH, PLAN_REVIEW_PATH } from "@/constants/routes";
 import { isEnough } from "@/lib/coverage";
 import { getLearnerTopic } from "@/constants/learnerTopics";
 import { getPyqPaper, pyqPaperLabel } from "@/constants/pyqPapers";
@@ -32,6 +32,7 @@ import BaselineTests from "./BaselineTests";
 import StrategyChoice from "./StrategyChoice";
 import AboveTarget from "./AboveTarget";
 import UpNextList from "./UpNextList";
+import DoneToday from "./DoneToday";
 import ProgressChart from "./ProgressChart";
 import GoalSummary from "./GoalSummary";
 import TopicGroups from "./TopicGroups";
@@ -92,8 +93,9 @@ function mistakeLabel(m: MistakeEntry): string {
   if (ISO_DATE.test(m.setKey)) return `Daily challenge, ${formatISTDate(m.setKey)} · ${m.section}`;
   const paper = getPyqPaper(m.setKey);
   const set = parsePracticeSetKey(m.setKey);
+  const topic = m.topicKey ? getLearnerTopic(m.topicKey)?.name : undefined;
   const where = paper
-    ? `${pyqPaperLabel(paper)} · ${m.section}`
+    ? `${topic ?? m.section} · ${pyqPaperLabel(paper)}`
     : set && "chapterName" in set
       ? set.chapterName
       : (m.topicKey && getLearnerTopic(m.topicKey)?.name) || m.section;
@@ -345,7 +347,7 @@ export default function MyPlan() {
   }
 
   // The plan.
-  const trackLine = goal && progress ? trackStatus(goal.currentMarks, progress.expectedNow) : null;
+  const trackLine = goal && progress ? trackStatus(goal.currentMarks, progress) : null;
   const meta = [goal ? `You're around ${goal.nowPercentile} percentile` : null, trackLine].filter(Boolean).join(" · ");
   const hasChart = (progress?.history.length ?? 0) >= CHART_MIN_POINTS;
   // Own chapters short of the goal: one line, until the student accepts it for this goal and these chapters.
@@ -360,8 +362,8 @@ export default function MyPlan() {
       {!higherOffer && ownShort && goal && (
         <div className="pl-fit pl-short" role="status">
           <p>
-            Your chapters cover {goal.coverage.count.total} of the {goal.coverage.need.need} questions a paper {settings.targetPercentile} percentile
-            needs.
+            Your chapters cover about {Math.round(goal.coverage.count.total)} questions a paper; {settings.targetPercentile} percentile needs{" "}
+            {goal.coverage.need.need}.
           </p>
           <div className="pl-fit__options">
             <button type="button" className="ed-btn" data-weight="secondary" onClick={openPicker}>Change chapters</button>
@@ -383,6 +385,7 @@ export default function MyPlan() {
         <h2 id="pl-next" className="pf-sec__title">
           Up next <span className="pf-hint">work down the list for as long as you have{learner.habit.streak > 1 ? ` · ${learner.habit.streak}-day streak` : ""}</span>
         </h2>
+        <DoneToday done={plan.doneToday} />
         <UpNextList items={upNext} />
       </section>
 
@@ -421,7 +424,13 @@ export default function MyPlan() {
 
       {learner.mistakes.length > 0 && (
         <details className="pl-fold pl-fold--section">
-          <summary>Questions to revisit ({learner.mistakes.length}) <span className="pf-hint">ones you got wrong; read the solution again</span></summary>
+          <summary>
+            Questions to revisit ({learner.mistakes.length}) <span className="pf-hint">ones you got wrong: each comes back to try again</span>
+          </summary>
+          <p className="pf-foot">
+            Each one returns a day after you miss it, then after 3, 7 and 21 days, until you get it right.{" "}
+            <Link href={PLAN_REVIEW_PATH} className="pf-link">Try the ones due now</Link>
+          </p>
           <ul className="pl-mistakes">
             {learner.mistakes.map((m) => {
               const href = practiceSetHref(m.setKey, m.qNum);

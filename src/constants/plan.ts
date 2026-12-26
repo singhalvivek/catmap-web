@@ -1,6 +1,6 @@
 // plan — the personal plan's fixed numbers: the paper's shape, the planning thresholds and the onboarding choices
 import type { PyqSection } from "@/app/cat-prep/models/pyq";
-import type { PlanConfidence, PlanStrategy, TopicDecision, TopicLevel } from "@/app/cat-prep/models/learner";
+import type { PlanConfidence, PlanStrategy, TopicDecision, TopicLevel, TopicSpeed } from "@/app/cat-prep/models/learner";
 
 /** DILR comes as about this many sets a paper (22 questions, so about 4.4 each). */
 export const DILR_SETS_PER_PAPER = 5;
@@ -12,12 +12,35 @@ export const MARKS_PER_QUESTION = 3;
 /** The exam years a topic's weight is counted over: the latest three, the current pattern. */
 export const WEIGHT_YEARS_COUNT = 3;
 
+/** The practice bank's difficulty bands and the step each sits at on the Rasch scale (before the cohort calibration). */
+export const BAND_DIFFICULTY = { Easy: -1, Medium: 0, "Medium-Hard": 0.5, Hard: 1 } as const;
+export type DifficultyBand = keyof typeof BAND_DIFFICULTY;
+
+/** Below this many marks a topic's gain reads as nothing: its reason talks about keeping the topic, not about marks. */
+export const NEGLIGIBLE_GAIN = 0.1;
+
 /** Chance of a medium question once a topic counts as reliable. */
 export const RELIABLE_P = 0.8;
 /** Chance of a medium question that counts as starting from scratch, for scaling a topic's hours. */
 export const SCRATCH_P = 0.3;
 /** Smallest share of a topic's hours still needed when the student is close to reliable. */
 export const MIN_HOURS_SHARE = 0.25;
+/**
+ * Share of a topic's hours that is a first pass through it, the same for everyone; the rest scales with how far the
+ * student is from reliable. Without it, gain and hours both scaled with the gap and ability never changed the order.
+ */
+export const FIRST_PASS_SHARE = 0.4;
+/** A slow topic's marks are scaled by benchmark ÷ the student's pace, but never below this share. */
+export const MIN_SPEED_FACTOR = 0.6;
+/**
+ * A question's pace in a timed section, in seconds: 40 minutes over the section's questions, with DILR's set reading
+ * spread over its questions. Against these, "slow" and "careless" are judged (OVERTIME_RATIO, FAST_RATIO).
+ */
+export const SECTION_PACE_SECONDS: Record<PyqSection, number> = { VARC: 100, DILR: 150, QA: 110 };
+/** How far beyond "from scratch" a topic's hours may grow for a student well below it (1 = capped at scratch). */
+export const MAX_GAP_SHARE = 2;
+/** A smaller goal that would fit is offered only this many percentile points below the student's own. */
+export const MAX_FIT_DROP = 10;
 
 /** Question difficulties a typical paper spreads over, on the Rasch scale; CAT leans hard. */
 export const PAPER_DIFFICULTIES = [-1, 0, 1, 2];
@@ -50,8 +73,17 @@ export const RECENT_TESTS = 3;
  * score, three tests much closer to their average.
  */
 export const SCORE_SWING_SHARE = 0.1;
+/** However few the tests, a section is counted at no less than this share of their average. */
+export const MIN_COUNTED_SHARE = 0.75;
 /** The most practice since a section's latest test may move it, as a share of the section's marks (about ±10 of 72). */
 export const PRACTICE_SHIFT_CAP = 0.15;
+/**
+ * How strongly practice since a test is held to "no change": about this much information (≈20 answers at even odds)
+ * before the surprises count at half their face value.
+ */
+export const PRACTICE_SHIFT_PRIOR_PRECISION = 5;
+/** The first practice answers after a test that set the student's own baseline on the practice band scale. */
+export const PRACTICE_SHIFT_ANCHOR_ANSWERS = 12;
 /** Tests in every section before the plan calls itself sharp. */
 export const SHARP_TESTS_PER_SECTION = 2;
 /** Higher targets offered when the student's recent tests are already above theirs. */
@@ -87,6 +119,12 @@ export const MINUTES_PER = { qaQuestion: 3, vaQuestion: 2.5, rcPassage: 12, dilr
 export const DRILL_QUESTIONS = 5;
 /** Questions in a typical DILR set, the target for a past-paper set drill. */
 export const DILR_SET_QUESTIONS = 4;
+
+/** A topic's pace in plain words, beside its level. */
+export const SPEED_LABEL: Record<NonNullable<TopicSpeed>, string> = {
+  slow: "right, but slow",
+  careless: "fast, often wrong",
+};
 
 export const LEVEL_LABEL: Record<TopicLevel, string> = {
   not_started: "No practice yet",

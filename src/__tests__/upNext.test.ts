@@ -1,26 +1,26 @@
-// upNext.test — the ordered list of what to do next: continue where left off, one passage, the Focus topics, a mock in the last weeks
+// upNext.test — the ordered list of what to do next: re-tries due, continue where left off, one passage, the Focus topics most in need at the student's level, a mock in the last weeks
 import { describe, expect, it } from "vitest";
-import { buildUpNext, type PracticeCoverage, type UpNextInputs } from "@/lib/upNext";
+import { buildUpNext, questionAtLevel, type PracticeCoverage, type UpNextInputs } from "@/lib/upNext";
 import { buildLearnerState } from "@/lib/learnerModel";
-import type { GoalPlan, TopicPlan } from "@/app/cat-prep/models/learner";
+import type { AnswerLogEntry, GoalPlan, TopicPlan } from "@/app/cat-prep/models/learner";
 
 const TODAY = "2026-12-23";
 const NOW = new Date(`${TODAY}T12:00:00+05:30`);
 const TIME = { hoursNeeded: 1, minutesPerDay: 30, fits: true, fittingPercentile: null };
 
 const topic = (key: string, section: TopicPlan["section"], decision: TopicPlan["decision"], gain = 2, hours = 5): TopicPlan => ({
-  key, href: null, name: key, section, group: "g", level: "weak", decision, perPaper: 1, gain, hours, why: "because",
+  key, href: null, name: key, section, group: "g", level: "weak", speed: null, decision, perPaper: 1, gain, hours, why: "because",
 });
 
 const goal = (topics: TopicPlan[], phase: GoalPlan["phase"] = "build"): GoalPlan => ({
   targetPercentile: 95, strategy: "selective", examDate: "2027-11-28", targetMarks: 70, maxMarks: 204, currentMarks: 50,
-  currentSource: "tests", latestMarks: 55, nowPercentile: 88, latestPercentile: 90, fewestTests: 1, aboveTarget: null, sections: [], topics,
+  currentSource: "tests", latestMarks: 55, nowPercentile: 88, nowPercentileRange: [85, 91], latestPercentile: 90, fewestTests: 1, aboveTarget: null, sections: [], topics,
   coverage: { basis: { perQuestion: 1.75, sectionPerQuestion: { VARC: 1.7, DILR: 1.8, QA: 1.75 }, available: 68 }, need: { need: 40, minimums: { VARC: 8, DILR: 12, QA: 8 }, ceiling: false }, count: { total: 40, bySection: { VARC: 20, DILR: 12, QA: 8 } }, suggested: [] },
   time: TIME, strategyTimes: { selective: TIME, everything: TIME, custom: TIME }, daysLeft: 300, phase, confidence: "good", estimated: true,
 });
 
 const coverage = (over: Partial<PracticeCoverage> = {}): PracticeCoverage => ({
-  answeredBySet: {}, rcNumbers: [1, 2, 3], dilrSetsByChapter: { arrangements: [1, 2], "bar-graphs": [1] }, keylessBySet: {}, lastSetKey: null, ...over,
+  answeredBySet: {}, rcNumbers: [1, 2, 3], dilrSetsByChapter: { arrangements: [1, 2], "bar-graphs": [1] }, keylessBySet: {}, difficultyBySet: {}, lastSetKey: null, lastQNum: null, lastSessionAnswers: 0, ...over,
 });
 
 const inputs = (over: Partial<UpNextInputs> = {}): UpNextInputs => ({
@@ -31,6 +31,9 @@ const inputs = (over: Partial<UpNextInputs> = {}): UpNextInputs => ({
   pyqYears: [2025, 2024, 2023],
   mockHref: "/cat-prep/pyq/cat-2025-slot-1-question-paper-solved/mock",
   daysSinceMock: null,
+  reviewsDue: 0,
+  staleSection: null,
+  readToday: false,
   ...over,
 });
 
@@ -65,6 +68,62 @@ describe("buildUpNext", () => {
     );
     const usedUp = coverage({ dilrSetsByChapter: { arrangements: [1] }, answeredBySet: { "dilr-arrangements-1": [1] } });
     expect(buildUpNext(inputs({ coverage: usedUp })).find((i) => i.topicKey === "arrangements")!.href).toContain("pyq-by-topic?topic=arrangements");
+  });
+
+  it("drops the day's reading passage once one is done today", () => {
+    expect(buildUpNext(inputs({ readToday: true })).some((i) => i.kind === "rc")).toBe(false);
+  });
+
+  it("leads with re-tries when any are due, linking to the review player", () => {
+    const items = buildUpNext(inputs({ reviewsDue: 4 }));
+    expect(items[0]).toMatchObject({ kind: "review", title: "4 questions to try again", href: "/cat-prep/plan/review" });
+    expect(buildUpNext(inputs()).some((i) => i.kind === "review")).toBe(false);
+  });
+
+  it("brings a topic back first the day after a bad set, and says so", () => {
+    const yesterday = new Date(NOW.getTime() - 86400000);
+    const bad: AnswerLogEntry[] = [true, false, false, false].map((correct, i) => ({
+      uid: "u", key: `k${i}`, source: "practice", setKey: "s", qNum: i + 1, qid: `bad${i}`, topicKey: "time-and-work", section: "QA", correct, difficulty: 0, timeSec: 60, imported: false, at: yesterday,
+    }));
+    const topics = buildUpNext(inputs({ learner: buildLearnerState(bad, NOW) })).filter((i) => i.kind !== "rc");
+    expect(topics[0].topicKey).toBe("time-and-work");
+    expect(topics[0].why).toContain("1 of 4 right yesterday");
+  });
+
+  it("continues after the last question answered, and leaves a finished drill to come round in turn", () => {
+    const key = "quant-arithmetics-percentages";
+    const mid = buildUpNext(inputs({ coverage: coverage({ lastSetKey: key, lastQNum: 10, lastSessionAnswers: 2, answeredBySet: { [key]: [9, 10] } }) }));
+    expect(mid[0]).toMatchObject({ kind: "continue", href: "/cat-prep/practice/quant/arithmetics/percentages?q=11", drill: { setKey: key, questions: 3 } });
+    const done = buildUpNext(inputs({ coverage: coverage({ lastSetKey: key, lastQNum: 13, lastSessionAnswers: 5, answeredBySet: { [key]: [9, 10, 11, 12, 13] } }) }));
+    expect(done.some((i) => i.kind === "continue")).toBe(false);
+  });
+
+  it("offers a fresh sectional for a section whose latest test is old, except in the mock weeks", () => {
+    const staleSection = { section: "QA" as const, href: "/cat-prep/pyq/p/mock?section=QA" };
+    expect(buildUpNext(inputs({ staleSection })).find((i) => i.kind === "sectional")).toMatchObject({ href: staleSection.href });
+    expect(buildUpNext(inputs({ staleSection, goal: goal([topic("percentages", "QA", "must")], "mock") })).some((i) => i.kind === "sectional")).toBe(false);
+  });
+
+  it("does not let a tough set from long ago keep a topic at the front", () => {
+    const old = new Date(NOW.getTime() - 6 * 86400000);
+    const bad: AnswerLogEntry[] = [false, false, false].map((correct, i) => ({
+      uid: "u", key: `o${i}`, source: "practice", setKey: "s", qNum: i + 1, qid: `old${i}`, topicKey: "time-and-work", section: "QA", correct, difficulty: 0, timeSec: 60, imported: false, at: old,
+    }));
+    const item = buildUpNext(inputs({ learner: buildLearnerState(bad, NOW) })).find((i) => i.topicKey === "time-and-work");
+    expect(item?.why ?? "").not.toContain("tough set");
+  });
+
+  it("counts a drill: the set to watch and how many questions finish it", () => {
+    const item = buildUpNext(inputs()).find((i) => i.topicKey === "percentages")!;
+    expect(item.drill).toEqual({ setKey: "quant-arithmetics-percentages", questions: 5 });
+  });
+
+  it("opens a topic at a question pitched at the student's level", () => {
+    const difficulty = { 1: -1, 2: -1, 3: 0, 4: 0.5, 5: 1 };
+    expect(questionAtLevel(-0.3, 5, [], [], difficulty)).toBe(1);
+    expect(questionAtLevel(1.5, 5, [], [], difficulty)).toBe(4);
+    expect(questionAtLevel(1.5, 5, [4], [], difficulty)).toBe(5);
+    expect(questionAtLevel(1.5, 5, [2], [], undefined)).toBe(1);
   });
 
   it("puts the least recently practised Focus topic first among the topics", () => {

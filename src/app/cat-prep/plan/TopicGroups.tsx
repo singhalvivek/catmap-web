@@ -3,8 +3,11 @@
 
 import Link from "next/link";
 import type { TopicDecision, TopicPlan } from "@/app/cat-prep/models/learner";
-import { DECISION_LABEL, LEVEL_LABEL } from "@/constants/plan";
+import { DECISION_LABEL, LEVEL_LABEL, SPEED_LABEL } from "@/constants/plan";
 import { startPlanTrail } from "@/app/cat-prep/lib/planTrail";
+
+/** Focus topics listed open; the rest fold away, so "Prepare everything" is not a wall of 30. */
+const FOCUS_SHOWN = 8;
 
 const FOLDED: { decision: TopicDecision; hint: string; ownHint: string }[] = [
   { decision: "bonus", hint: "worth adding once your Focus topics are going well", ownHint: "worth adding once your chapters are going well" },
@@ -18,6 +21,7 @@ function TopicRow({ topic, actionable }: { topic: TopicPlan; actionable: boolean
       <div className="pl-topic__body">
         <p className="pl-topic__name">
           {topic.name} <span className="pl-topic__level" data-level={topic.level}>{LEVEL_LABEL[topic.level]}</span>
+          {topic.speed && <span className="pl-topic__speed"> · {SPEED_LABEL[topic.speed]}</span>}
           <span className="pl-topic__section"> · {topic.section}</span>
         </p>
         <p className="pl-topic__why">{topic.why}</p>
@@ -50,11 +54,25 @@ export default function TopicGroups({ topics, own, onChangeChapters }: { topics:
         <span className="pf-hint"> · see how many questions a paper each one brings</span>
       </p>
       {focus.length > 0 ? (
-        <ul className="pl-topics__list">
-          {focus.map((t) => (
-            <TopicRow key={t.key} topic={t} actionable />
-          ))}
-        </ul>
+        <>
+          <ul className="pl-topics__list">
+            {focus.slice(0, FOCUS_SHOWN).map((t) => (
+              <TopicRow key={t.key} topic={t} actionable />
+            ))}
+          </ul>
+          {focus.length > FOCUS_SHOWN && (
+            <details className="pl-fold">
+              <summary>
+                {focus.length - FOCUS_SHOWN} more Focus topics <span className="pf-hint">Up next brings each one round in turn</span>
+              </summary>
+              <ul className="pl-topics__list">
+                {focus.slice(FOCUS_SHOWN).map((t) => (
+                  <TopicRow key={t.key} topic={t} actionable />
+                ))}
+              </ul>
+            </details>
+          )}
+        </>
       ) : (
         <p className="pf-note">No Focus topics: your tests already reach your target.</p>
       )}

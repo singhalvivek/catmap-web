@@ -71,6 +71,15 @@ type RcPassageDoc = {
 
 // ---- Practice Questions ----
 
+function toPracticeQuestion({ _id, correct_answer, correct_text, explanation, solution_svg, ...rest }: PracticeQuestionDoc): PracticeQuestion {
+  return {
+    ...rest,
+    _id: _id.toString(),
+    section: rest.section as PracticeQuestion["section"],
+    difficulty: rest.difficulty as PracticeQuestion["difficulty"],
+  };
+}
+
 export async function fetchPracticeQuestions(
   section: string,
   topic: string,
@@ -83,12 +92,19 @@ export async function fetchPracticeQuestions(
     .sort({ question_number: 1 })
     .toArray();
 
-  return docs.map(({ _id, correct_answer, correct_text, explanation, solution_svg, ...rest }) => ({
-    ...rest,
-    _id: _id.toString(),
-    section: rest.section as PracticeQuestion["section"],
-    difficulty: rest.difficulty as PracticeQuestion["difficulty"],
-  }));
+  return docs.map(toPracticeQuestion);
+}
+
+/** Single practice questions by id, from any chapter, without their answers; unknown ids are left out. */
+export async function fetchPracticeQuestionsByIds(ids: string[]): Promise<PracticeQuestion[]> {
+  const valid = ids.filter((id) => ObjectId.isValid(id));
+  if (valid.length === 0) return [];
+  const db = await getDb();
+  const docs = await db
+    .collection<PracticeQuestionDoc>(PRACTICE_QUESTIONS_COLLECTION)
+    .find({ _id: { $in: valid.map((id) => new ObjectId(id)) } })
+    .toArray();
+  return docs.map(toPracticeQuestion);
 }
 
 export async function fetchPracticeQuestionSolution(

@@ -140,14 +140,16 @@ export default function PlanNudge() {
         setView({ kind: "signed_out" });
         return;
       }
-      // Back from signing in for the plan: a returning student goes straight there; a new one gets the profile window,
-      // which asks the goal and then goes there itself.
+      // Back from signing in for the plan: always to the plan page. A returning student is done; a new one keeps the
+      // intent for the profile window, which only the site's own header shows (not the home page's), and which asks
+      // the goal there.
       if (hasPlanIntent()) {
         fetchMyProfile(u)
           .then((profile) => {
-            if (profile.exists && takePlanIntent()) router.push(MY_PLAN_PATH);
+            if (profile.exists) takePlanIntent();
           })
-          .catch(() => undefined);
+          .catch(() => undefined)
+          .finally(() => router.push(MY_PLAN_PATH));
       }
       fetchMyNextStep(u)
         .then((step) => setView({ kind: "plan", step }))

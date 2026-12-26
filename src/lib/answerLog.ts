@@ -10,9 +10,10 @@ import { MAX_TIME_SEC } from "./answerReportInput";
 import { letterFromIndex } from "./pyqPresentation";
 import { fetchQuestionStats } from "./questionStats";
 import { parsePracticeSetKey, practiceSetTopic, pyqQuestionTopic, type PracticeSet } from "./learnerTopicMap";
-import type { AnswerLogEntry, AnswerSource, PracticeAnswerReport } from "@/app/cat-prep/models/learner";
+import { REVIEW_SOURCE, reviewKey } from "./reviews";
+import type { AnswerLogEntry, AnswerSource, PracticeAnswerReport, ReviewCard } from "@/app/cat-prep/models/learner";
 import type { PyqQuestionType, PyqSection } from "@/app/cat-prep/models/pyq";
-import type { Difficulty, Level } from "@/app/cat-prep/models/practice";
+import { BAND_DIFFICULTY, type DifficultyBand } from "@/constants/plan";
 import {
   PRACTICE_DILR_SETS_COLLECTION,
   PRACTICE_QUESTIONS_COLLECTION,
@@ -21,18 +22,15 @@ import {
   PYQ_QUESTIONS_COLLECTION,
   PYQ_SECTION_ATTEMPTS_COLLECTION,
   QUIZ_ATTEMPTS_COLLECTION,
+  ANSWER_LOG_COLLECTION,
+  LEARNER_META_COLLECTION,
 } from "@/constants/collections";
 import type { QuestionStats } from "@/app/cat-prep/models/analysis";
 import type { QuestionResponse } from "@/app/cat-prep/models/dailyChallenge";
 
-export const ANSWER_LOG_COLLECTION = "answer_log";
-const META_COLLECTION = "learner_meta";
-
-
 // ---- Difficulty on the Rasch scale ----
 
-const BAND_DIFFICULTY: Record<Difficulty | Level, number> = { Easy: -1, Medium: 0, "Medium-Hard": 0.5, Hard: 1 };
-const bandDifficulty = (band: string | undefined) => BAND_DIFFICULTY[band as Difficulty | Level] ?? 0;
+const bandDifficulty = (band: string | undefined) => (band && band in BAND_DIFFICULTY ? BAND_DIFFICULTY[band as DifficultyBand] : 0);
 const DIFFICULTY_LIMIT = 3;
 
 /** −logit of the crowd's accuracy when there is one, else the band's step, else 0. */
@@ -265,6 +263,45 @@ export async function recordGradedResponsesSafely(params: Parameters<typeof reco
   }
 }
 
+/**
+ * Grades and logs one spaced re-try of a due card. The question is found and graded the way a checked
+ * practice answer is: a past-paper card's setKey is its paper slug, which resolves as a practice set too,
+ * and an option letter or a rounded number matches exactly when the mock's index or number would.
+ * Returns null when the question or its key can no longer be found.
+ */
+export async function recordReviewAnswer(params: {
+  uid: string;
+  card: ReviewCard;
+  given: string;
+  timeSec: number | null;
+  now: Date;
+}): Promise<{ correct: boolean; key: string } | null> {
+  const { uid, card, given, timeSec, now } = params;
+  const set = parsePracticeSetKey(card.setKey);
+  if (!set || card.qNum === null) return null;
+  const db = await getDb();
+  const q = (await resolvePracticeSet(db, set, [card.qNum])).get(card.qNum);
+  if (!q || q.qid !== card.qid || !q.key || q.key === NO_ANSWER_SENTINEL) return null;
+
+  const correct = answersMatch(given, q.key);
+  await insertEntries(db, [{
+    uid,
+    key: reviewKey(card.qid, card.retries + 1),
+    source: REVIEW_SOURCE,
+    setKey: card.setKey,
+    qNum: card.qNum,
+    qid: card.qid,
+    topicKey: card.topicKey,
+    section: card.section,
+    correct,
+    difficulty: card.difficulty,
+    timeSec,
+    imported: false,
+    at: now,
+  }]);
+  return { correct, key: q.key };
+}
+
 // ---- One-time backfill of attempts made before the log existed ----
 
 type StoredAttempt = { createdAt: Date; result?: { sections?: { responses: Record<string, QuestionResponse> }[] } };
@@ -275,7 +312,7 @@ type StoredAttempt = { createdAt: Date; result?: { sections?: { responses: Recor
  */
 export async function backfillAttemptsOnce(uid: string): Promise<void> {
   const db = await getDb();
-  const meta = db.collection<{ _id: string; attemptsBackfilledAt: Date }>(META_COLLECTION);
+  const meta = db.collection<{ _id: string; attemptsBackfilledAt: Date }>(LEARNER_META_COLLECTION);
   if (await meta.findOne({ _id: uid })) return;
 
   const mocks = await db

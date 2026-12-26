@@ -1,6 +1,6 @@
 // goalEngine.test — a target turns into section marks and a Must/Bonus/Skip list that respects minimums, strategy and the time left
 import { describe, expect, it } from "vitest";
-import { buildGoalPlan, countedSectionMarks, expectedMarksPerQuestion, type GoalInputs, type TopicWeight } from "@/lib/goalEngine";
+import { buildGoalPlan, practiceSince, countedSectionMarks, expectedMarksPerQuestion, type GoalInputs, type TopicWeight } from "@/lib/goalEngine";
 import { buildLearnerState } from "@/lib/learnerModel";
 import { LEARNER_TOPICS } from "@/constants/learnerTopics";
 import { MAX_DAILY_MINUTES, MIN_WEEKLY_TOPIC_HOURS, MINUTES_STEP, PAPER_QUESTIONS, STUDY_SHARE } from "@/constants/plan";
@@ -26,6 +26,17 @@ function answers(topicKey: string, section: PyqSection, right: number, wrong: nu
   });
 }
 
+/** n QA practice answers right at rate p, spread evenly through the run rather than bunched. */
+function interleaved(topicKey: string, n: number, p: number): AnswerLogEntry[] {
+  return Array.from({ length: n }, (_, i) => answers(topicKey, "QA", Math.floor((i + 1) * p) > Math.floor(i * p) ? 1 : 0, Math.floor((i + 1) * p) > Math.floor(i * p) ? 0 : 1)[0]);
+}
+
+/** Strong in QA, middling elsewhere. */
+function strongInQa(): LearnerState {
+  const entries = LEARNER_TOPICS.flatMap((t) => (t.section === "QA" ? answers(t.key, t.section, 8, 2) : answers(t.key, t.section, 5, 5)));
+  return buildLearnerState(entries, NOW);
+}
+
 /** Strong in VARC and DILR, weak in QA. */
 function weakInQa(): LearnerState {
   const entries = LEARNER_TOPICS.flatMap((t) => (t.section === "QA" ? answers(t.key, t.section, 2, 8) : answers(t.key, t.section, 8, 2)));
@@ -41,6 +52,9 @@ const inputs = (over: Partial<GoalInputs> = {}): GoalInputs => ({
   weights: WEIGHTS,
   evidence: [],
   learnerAtTest: {},
+  answersSinceTest: {},
+  topicHours: {},
+  learningRate: 1,
   today: TODAY,
   ...over,
 });
@@ -63,15 +77,24 @@ describe("buildGoalPlan", () => {
     }
   });
 
-  it("weak in QA: QA is lifted to its minimum and the other sections carry the rest", () => {
+  it("weak in QA: QA's aim is lifted to its minimum, and the Focus work goes where this student's marks are", () => {
     const g = buildGoalPlan(inputs());
     const qa = g.sections.find((s) => s.section === "QA")!;
     expect(qa.target).toBeGreaterThanOrEqual(qa.minimum);
     expect(qa.target).toBeLessThan(qa.minimum + 12);
-    const qaMust = g.topics.filter((t) => t.section === "QA" && t.decision === "must");
-    const qaSkip = g.topics.filter((t) => t.section === "QA" && t.decision === "skip");
-    expect(qaMust.length).toBeGreaterThan(0);
-    expect(qaSkip.length).toBeGreaterThan(0);
+    const strong = buildGoalPlan(inputs({ learner: strongInQa() }));
+    const qaFocus = (plan: typeof g) => plan.topics.filter((t) => t.section === "QA" && t.decision === "must").length;
+    expect(qaFocus(g)).toBeGreaterThan(qaFocus(strong));
+  });
+
+  it("gives students of different ability at the same target different Focus lists", () => {
+    const focus = (learner: LearnerState) => new Set(buildGoalPlan(inputs({ learner })).topics.filter((t) => t.decision === "must").map((t) => t.key));
+    const weak = focus(weakInQa());
+    const strong = focus(strongInQa());
+    const none = focus(buildLearnerState([], NOW));
+    const same = (a: Set<string>, b: Set<string>) => a.size === b.size && [...a].every((k) => b.has(k));
+    expect(same(weak, strong)).toBe(false);
+    expect(same(weak, none)).toBe(false);
   });
 
   it("selective skips topics on purpose; everything skips none", () => {
@@ -108,18 +131,29 @@ describe("buildGoalPlan", () => {
   });
 
   it("says when a plan is too big for the days left, and offers no lower target under everything", () => {
-    const g = buildGoalPlan(inputs({ examDate: "2027-01-20", strategy: "everything" }));
+    const g = buildGoalPlan(inputs({ examDate: "2027-03-01", strategy: "everything" }));
     expect(g.time.fits).toBe(false);
     expect(g.time.minutesPerDay).toBeGreaterThan(MAX_DAILY_MINUTES);
     expect(g.time.fittingPercentile).toBeNull();
   });
 
+  it("asks for no topic quota in the mock weeks, and offers no smaller goal there", () => {
+    const g = buildGoalPlan(inputs({ examDate: "2027-01-20", strategy: "everything" }));
+    expect(g.phase).toBe("mock");
+    expect(g.time).toMatchObject({ fits: true, minutesPerDay: 0, fittingPercentile: null });
+  });
+
   it("offers the highest target that fits when a selective plan is too big", () => {
     // Enough runway that a lower goal fits; the foundations and daily reading alone take a few weeks.
-    const g = buildGoalPlan(inputs({ targetPercentile: 99.5, examDate: "2027-02-25" }));
-    expect(g.time.fits).toBe(false);
-    expect(g.time.fittingPercentile).not.toBeNull();
-    expect(g.time.fittingPercentile!).toBeLessThan(99.5);
+    let found = false;
+    for (const examDate of ["2027-02-25", "2027-03-20", "2027-04-15", "2027-05-10"]) {
+      const g = buildGoalPlan(inputs({ targetPercentile: 99.5, examDate }));
+      if (g.time.fits || g.time.fittingPercentile === null) continue;
+      found = true;
+      expect(g.time.fittingPercentile).toBeLessThan(99.5);
+      expect(g.time.fittingPercentile).toBeGreaterThanOrEqual(99.5 - 10);
+    }
+    expect(found).toBe(true);
   });
 
   it("never puts a topic recent papers do not ask on the Must list, even under everything", () => {
@@ -138,7 +172,8 @@ describe("buildGoalPlan", () => {
   it("counts one test well below its score, and three tests close to their average", () => {
     expect(countedSectionMarks([36], "VARC")).toBeCloseTo(36 - 7.2);
     expect(countedSectionMarks([36, 36, 36], "VARC")).toBeCloseTo(36 - 7.2 / Math.sqrt(3));
-    expect(countedSectionMarks([3], "QA")).toBe(0);
+    // A low score is not wiped out by the swing: it keeps three quarters of itself.
+    expect(countedSectionMarks([3], "QA")).toBeCloseTo(2.25);
   });
 
   it("builds 'now' from each section's recent tests, not from one lucky score", () => {
@@ -171,11 +206,21 @@ describe("buildGoalPlan", () => {
     const evidence: SectionEvidence[] = [{ section: "QA", score: 20, totalMarks: 66, at: "2026-12-01T10:00:00Z" }];
     const atTest = buildLearnerState(answers("percentages", "QA", 2, 8), NOW);
     const improved = buildLearnerState([...answers("percentages", "QA", 2, 8), ...answers("percentages", "QA", 30, 0)], NOW);
+    // Steady at first (this sets the student's own baseline on the practice scale), then clearly better.
+    const since = [...interleaved("percentages", 12, 0.3), ...answers("percentages", "QA", 24, 0)];
     const before = buildGoalPlan(inputs({ evidence, learner: atTest, learnerAtTest: { QA: atTest } }));
-    const after = buildGoalPlan(inputs({ evidence, learner: improved, learnerAtTest: { QA: atTest } }));
+    const after = buildGoalPlan(inputs({ evidence, learner: improved, learnerAtTest: { QA: atTest }, answersSinceTest: { QA: since } }));
     const qa = (g: typeof before) => g.sections.find((s) => s.section === "QA")!.current;
     expect(qa(after)).toBeGreaterThan(qa(before));
     expect(qa(after) - qa(before)).toBeLessThanOrEqual(Math.round(0.15 * 66) + 1);
+  });
+
+  it("does not read the estimate settling as progress: answers at the predicted rate leave a section where its test put it", () => {
+    const atTest = buildLearnerState(answers("percentages", "QA", 2, 8), NOW);
+    const p = 1 / (1 + Math.exp(-atTest.topics.percentages.theta));
+    const since = interleaved("percentages", 40, p);
+    const shift = practiceSince({ learnerAtTest: { QA: atTest }, answersSinceTest: { QA: since }, weights: WEIGHTS, topicHours: {}, learningRate: 1 }, "QA");
+    expect(Math.abs(shift)).toBeLessThan(1);
   });
 
   it("keeps a steady weekly pace for a close target far from CAT, yet best chapters still leaves topics for later", () => {
@@ -206,7 +251,7 @@ describe("buildGoalPlan", () => {
     const g = buildGoalPlan(inputs({ strategy: "custom", pickedTopics: ["profit-and-loss", "puzzles"] }));
     const focus = g.topics.filter((t) => t.decision === "must").map((t) => t.key).sort();
     expect(focus).toEqual(["percentages", "profit-and-loss", "puzzles", "reading-comprehension"]);
-    expect(g.topics.find((t) => t.key === "puzzles")!.why).toContain("You picked this");
+    expect(g.topics.find((t) => t.key === "puzzles")!.why).toContain("In your chapters");
   });
 
   it("never lets the section aims add up to more than the plan's target", () => {

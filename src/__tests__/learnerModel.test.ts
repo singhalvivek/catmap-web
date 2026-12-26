@@ -1,6 +1,6 @@
-// learnerModel.test — answers move topic ability the right way, levels, mistakes and habit
+// learnerModel.test — answers move topic ability the right way with honest uncertainty, levels, re-tries, shared chapters, speed, mistakes and habit
 import { describe, expect, it } from "vitest";
-import { buildLearnerState, levelFor, pCorrect } from "@/lib/learnerModel";
+import { THETA_RELIABLE, buildLearnerState, isReliable, levelFor, pCorrect, speedFor } from "@/lib/learnerModel";
 import type { AnswerLogEntry } from "@/app/cat-prep/models/learner";
 
 const NOW = new Date("2026-12-25T12:00:00+05:30");
@@ -48,16 +48,78 @@ describe("topic ability", () => {
 });
 
 describe("levelFor", () => {
-  it("does not judge a topic on fewer than five answers", () => {
-    expect(levelFor(3, 0)).toBe("not_started");
-    expect(levelFor(3, 4)).toBe("just_started");
+  it("does not judge a topic while its estimate is still wide", () => {
+    expect(levelFor(3, 0.3, 0)).toBe("not_started");
+    expect(levelFor(1, 0.9, 4)).toBe("just_started");
+    // Reliable even at the low end of a wide estimate (a strong section behind it) is strong, not a guess.
+    expect(levelFor(3, 0.9, 2)).toBe("strong");
   });
 
-  it("labels by the chance of a medium question", () => {
-    expect(levelFor(-1, 10)).toBe("weak");
-    expect(levelFor(0, 10)).toBe("getting_there");
-    expect(levelFor(1.5, 10)).toBe("strong");
+  it("labels by the chance of a medium question, and calls a topic strong only on the low end of its estimate", () => {
+    expect(levelFor(-1, 0.4, 10)).toBe("weak");
+    expect(levelFor(0, 0.4, 10)).toBe("getting_there");
+    expect(levelFor(THETA_RELIABLE + 0.1, 0.5, 10)).toBe("getting_there");
+    expect(levelFor(THETA_RELIABLE + 0.5, 0.5, 10)).toBe("strong");
     expect(pCorrect(1.5)).toBeGreaterThan(0.7);
+  });
+});
+
+describe("prior and uncertainty", () => {
+  const sectional = (n: number, correct: (i: number) => boolean) =>
+    Array.from({ length: n }, (_, i) => entry({ topicKey: null, source: "pyq_section", correct: correct(i), key: `pyq_section:p:s${i}`, qid: `s${i}` }));
+
+  it("starts a topic's first answer from its section, so a right answer never lowers it", () => {
+    const strongSection = sectional(20, (i) => i % 5 !== 0);
+    const before = buildLearnerState(strongSection, NOW).sections.QA.theta;
+    const after = buildLearnerState([...strongSection, entry({ correct: true })], NOW).topics.percentages.theta;
+    expect(before).toBeGreaterThan(0.5);
+    expect(after).toBeGreaterThan(before);
+  });
+
+  it("narrows the estimate with each answer", () => {
+    const one = buildLearnerState([entry()], NOW).topics.percentages.sigma;
+    const ten = buildLearnerState(Array.from({ length: 10 }, () => entry()), NOW).topics.percentages.sigma;
+    expect(ten).toBeLessThan(one);
+  });
+
+  it("lets a student strong in the section make a topic reliable on fewer answers than one with no section evidence", () => {
+    const run = (prefix: ReturnType<typeof entry>[]) => {
+      for (let n = 1; n <= 30; n++) {
+        const t = buildLearnerState([...prefix, ...Array.from({ length: n }, () => entry({ correct: true }))], NOW).topics.percentages;
+        if (isReliable(t.theta, t.sigma)) return n;
+      }
+      return Infinity;
+    };
+    expect(run(sectional(22, (i) => i % 6 !== 0))).toBeLessThan(run([]));
+  });
+});
+
+describe("re-tries and shared chapters", () => {
+  it("never takes a re-try as evidence of ability, but a re-try put right is no longer a mistake", () => {
+    const first = entry({ qid: "r", correct: false, at: new Date(NOW.getTime() - 10 * 86400000) });
+    const base = buildLearnerState([first], NOW).topics.percentages.theta;
+    const later = buildLearnerState([first, entry({ qid: "r", source: "review", key: "review:r:1", correct: true, at: new Date(first.at.getTime() + 4 * 86400000) })], NOW);
+    expect(later.topics.percentages.theta).toBe(base);
+    expect(later.topics.percentages.answered).toBe(1);
+    expect(later.mistakes).toHaveLength(0);
+  });
+
+  it("moves Linear Equations from the Linear & Quadratic chapter as well as Quadratic Equations", () => {
+    const s = buildLearnerState([entry({ setKey: "quant-algebra-linear-quadratic-equations", topicKey: "quadratic-equations" })], NOW);
+    expect(s.topics["quadratic-equations"].answered).toBe(1);
+    expect(s.topics["linear-equations"].answered).toBe(1);
+    expect(s.topics["linear-equations"].recentAnswered).toBe(0);
+  });
+});
+
+describe("speedFor", () => {
+  const right = Array.from({ length: 10 }, () => true);
+  it("flags accurate but slow, and fast but careless, with enough timed answers", () => {
+    expect(speedFor([200, 220, 180, 210, 190], right, "QA").speed).toBe("slow");
+    expect(speedFor([30, 40, 35, 25, 45], [false, false, true, false, false], "QA").speed).toBe("careless");
+    expect(speedFor([200, 220], right, "QA").speed).toBeNull();
+    expect(speedFor([90, 100, 95, 110, 85], right, "QA").speed).toBeNull();
+    expect(speedFor([200, 220, 180, 210, 190], right, "DILR").speed).toBeNull();
   });
 });
 

@@ -2,12 +2,14 @@
 import type { PyqSection } from "./pyq";
 import type { CoverageBasis, CoverageCount, CoverageNeed } from "@/lib/coverage";
 
-export type AnswerSource = "practice" | "pyq_mock" | "pyq_section" | "daily";
+export type AnswerSource = "practice" | "pyq_mock" | "pyq_section" | "daily" | "review";
+/** Where a question can come back from as a spaced re-try (daily sets are left out: they are drawn from the same papers). */
+export type ReviewableSource = Extract<AnswerSource, "practice" | "pyq_mock" | "pyq_section">;
 
 /** One graded answer in `answer_log`. Practice keeps a question's first checked answer; mocks and daily sets keep each attempt. */
 export type AnswerLogEntry = {
   uid: string;
-  /** Unique per user: `practice:<qid>`, `pyq_mock:<paperSlug>:<qid>`, `pyq_section:<paperSlug>:<qid>` or `daily:<date>:<qid>`. */
+  /** Unique per user: `practice:<qid>`, `pyq_mock:<paperSlug>:<qid>`, `pyq_section:<paperSlug>:<qid>`, `daily:<date>:<qid>` or `review:<qid>:<n>`. */
   key: string;
   source: AnswerSource;
   /** The player's storage key (practice) or the paper slug / date (mocks, daily). */
@@ -36,11 +38,16 @@ export type PracticeAnswerReport = {
 
 export type TopicLevel = "not_started" | "just_started" | "weak" | "getting_there" | "strong";
 
+/** Against a timed paper's pace: right but too slow to attempt in time, or fast and often wrong. */
+export type TopicSpeed = "slow" | "careless" | null;
+
 export type TopicState = {
   key: string;
   section: PyqSection;
   /** Rasch ability; P(correct on a medium question) = 1 / (1 + e^−theta). */
   theta: number;
+  /** Uncertainty of theta (sd, logits): wide on a new topic, narrowing with each answer. */
+  sigma: number;
   answered: number;
   correct: number;
   /** Correct among the last ten answers on this topic. */
@@ -48,9 +55,14 @@ export type TopicState = {
   recentAnswered: number;
   level: TopicLevel;
   lastAt: string | null;
+  /** The last day this topic was practised and how it went, to bring it back after a bad set. */
+  lastDay: { date: string; answered: number; correct: number } | null;
+  /** Median seconds a question over the latest timed answers. */
+  medianTimeSec: number | null;
+  speed: TopicSpeed;
 };
 
-export type SectionState = { section: PyqSection; theta: number; answered: number; correct: number };
+export type SectionState = { section: PyqSection; theta: number; sigma: number; answered: number; correct: number };
 
 export type MistakeEntry = { qid: string; topicKey: string | null; section: PyqSection; setKey: string; qNum: number | null; at: string };
 
@@ -90,6 +102,8 @@ export type TopicPlan = {
   section: PyqSection;
   group: string;
   level: TopicLevel;
+  /** Slow or careless against a timed paper's pace, from the student's own solve times. */
+  speed: TopicSpeed;
   decision: TopicDecision;
   /** Questions per paper on this topic, from recent real CAT papers. */
   perPaper: number;
@@ -143,6 +157,8 @@ export type GoalPlan = {
   latestMarks: number | null;
   /** currentMarks and latestMarks as estimated percentiles: the student's own language. */
   nowPercentile: number;
+  /** Where "now" likely lies, low to high: one number would claim more precision than a test or two give. */
+  nowPercentileRange: [number, number];
   latestPercentile: number | null;
   /** Recent tests in the section with the fewest (0–3). */
   fewestTests: number;
@@ -161,7 +177,7 @@ export type GoalPlan = {
   estimated: boolean;
 };
 
-export type UpNextKind = "continue" | "drill" | "rc" | "dilr" | "mock" | "sectional";
+export type UpNextKind = "review" | "continue" | "drill" | "timed" | "rc" | "dilr" | "mock" | "sectional";
 
 /** One thing to do, in order: the student works down the list for as long as they have, today or any day. */
 export type UpNextItem = {
@@ -170,6 +186,30 @@ export type UpNextItem = {
   title: string;
   why: string;
   href: string;
+  /** For a drill in a practice chapter: the set to count answers in, and how many make it done. */
+  drill?: { setKey: string; questions: number };
+};
+
+/**
+ * A question first answered wrong, coming back on a schedule: box 0–3 waits 1, 3, 7 or 21 days after the last
+ * attempt. A right re-try moves it up a box, a wrong one sends it back to box 0; right in the last box retires it.
+ */
+export type ReviewCard = {
+  qid: string;
+  /** Where it was first met, which says how to show it again. */
+  source: ReviewableSource;
+  setKey: string;
+  qNum: number | null;
+  topicKey: string | null;
+  section: PyqSection;
+  difficulty: number;
+  box: number;
+  /** IST date it is due on. */
+  dueOn: string;
+  /** Re-tries so far; the next one is logged as `review:<qid>:<retries + 1>`. */
+  retries: number;
+  /** When it was last attempted (the first answer or the latest re-try). */
+  lastAt: string;
 };
 
 /** The student's estimated marks over time against the path to the target. */
@@ -212,6 +252,15 @@ export type NextStep = {
   testsDone: number;
 };
 
+/** What the student has done today, from the log: shown so finished work is visibly ticked off. */
+export type DoneToday = {
+  topics: { key: string; name: string; answered: number; correct: number }[];
+  /** Timed sittings taken today: sectionals and full mocks. */
+  tests: number;
+  /** Re-tries answered today. */
+  reviews: number;
+};
+
 export type MyPlanResponse = {
   settings: PlanSettings | null;
   learner: LearnerState;
@@ -221,4 +270,5 @@ export type MyPlanResponse = {
   upNext: UpNextItem[];
   progress: ProgressTrack | null;
   startingMockHref: string | null;
+  doneToday: DoneToday;
 };

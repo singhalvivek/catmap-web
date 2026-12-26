@@ -53,7 +53,9 @@ export default function StrategyChoice({
               <p className="pl-today__title">{STRATEGY_LABEL[s].title}</p>
               <p className="pl-today__why">{STRATEGY_LABEL[s].detail}</p>
               <p className="pl-choice__time">
-                About {Math.round(t.hoursNeeded)} hours of topic work: roughly {perWeek(t.hoursNeeded, goal.daysLeft)} a week until CAT.
+                {goal.phase === "mock"
+                  ? "These last weeks are for full mocks: the chapters are what to fix between them."
+                  : `About ${Math.round(t.hoursNeeded)} hours of topic work: roughly ${perWeek(t.hoursNeeded, goal.daysLeft)} a week until CAT.`}
                 {!t.fits && " That is a lot to keep up."}
               </p>
               <button type="button" className="ed-btn" data-weight={s === "selective" ? "primary" : "secondary"} disabled={saving !== null} onClick={() => choose(s)}>
