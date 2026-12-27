@@ -29,6 +29,7 @@ import type {
 import type { AnalysisInput, AttemptAnalysis, MockTrendPoint } from "@/app/cat-prep/models/analysis";
 import { deriveAttemptAnalysis } from "./analysis";
 import { fetchQuestionStats } from "./questionStats";
+import { deliveryUrls } from "./imageCdn";
 
 const SECTION_ORDER: PyqSection[] = ["VARC", "DILR", "QA"];
 
@@ -86,13 +87,13 @@ function toPyqQuestion(
     section: doc.section,
     type: doc.type,
     text: doc.text,
-    imageUrls: doc.imageUrls,
+    imageUrls: deliveryUrls(doc.imageUrls),
     imagePositions: doc.imagePositions,
     options: doc.options
-      ? doc.options.map(({ index, text, imageUrls }) => ({ index, text, imageUrls }))
+      ? doc.options.map(({ index, text, imageUrls }) => ({ index, text, imageUrls: deliveryUrls(imageUrls) }))
       : null,
     comprehension: comp
-      ? { id: comp._id.toString(), text: comp.text, imageUrls: comp.imageUrls, imagePositions: comp.imagePositions }
+      ? { id: comp._id.toString(), text: comp.text, imageUrls: deliveryUrls(comp.imageUrls), imagePositions: comp.imagePositions }
       : null,
   };
 }
@@ -105,7 +106,9 @@ function toPyqSolvedQuestion(
     ...toPyqQuestion(doc, compMap),
     correctOptionIndex: doc.correctOptionIndex ?? null,
     correctAnswer: doc.correctAnswer ?? null,
-    explanation: doc.explanation ?? { text: null, imageUrls: [] },
+    explanation: doc.explanation
+      ? { ...doc.explanation, imageUrls: deliveryUrls(doc.explanation.imageUrls) }
+      : { text: null, imageUrls: [] },
   };
 }
 
@@ -375,15 +378,17 @@ export async function fetchPyqMockReviewTest(paperSlug: string): Promise<DailyTe
       order: doc.questionNumber,
       type: doc.type,
       text: doc.text ?? "",
-      imageUrls: doc.imageUrls,
+      imageUrls: deliveryUrls(doc.imageUrls),
       imagePositions: doc.imagePositions,
       options: doc.options
-        ? doc.options.map((o) => ({ index: o.index, text: o.text, imageUrls: o.imageUrls }))
+        ? doc.options.map((o) => ({ index: o.index, text: o.text, imageUrls: deliveryUrls(o.imageUrls) }))
         : null,
       timeLimitSeconds: null,
-      comprehension: comp ? { text: comp.text ?? "", imageUrls: comp.imageUrls, imagePositions: comp.imagePositions } : null,
+      comprehension: comp
+        ? { text: comp.text ?? "", imageUrls: deliveryUrls(comp.imageUrls), imagePositions: comp.imagePositions }
+        : null,
       explanation: doc.explanation
-        ? { text: doc.explanation.text, imageUrls: doc.explanation.imageUrls, imagePositions: doc.explanation.imagePositions }
+        ? { text: doc.explanation.text, imageUrls: deliveryUrls(doc.explanation.imageUrls), imagePositions: doc.explanation.imagePositions }
         : null,
     });
   }
