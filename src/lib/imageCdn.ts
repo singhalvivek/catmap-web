@@ -45,12 +45,15 @@ export function deliveryUrl(url: string): string {
   if (!url.startsWith(S3_IMAGE_ORIGIN)) return url;
   const known = signedByS3Url.get(url);
   if (known) return known;
-  const cdnUrl = IMAGE_CDN_ORIGIN + url.slice(S3_IMAGE_ORIGIN.length);
+  // The signature must cover the exact URL the browser requests, so a raw space or non-ASCII
+  // character in an older stored key is percent-encoded the way the browser will encode it.
+  const cdnUrl = new URL(IMAGE_CDN_ORIGIN + url.slice(S3_IMAGE_ORIGIN.length)).href;
   const signed = signCloudFrontUrl(cdnUrl, IMAGE_CDN_KEY_PAIR_ID, IMAGE_CDN_LINK_EXPIRES_EPOCH_S, privateKey());
   signedByS3Url.set(url, signed);
   return signed;
 }
 
-export function deliveryUrls(urls: string[]): string[] {
-  return urls.map(deliveryUrl);
+// Some older docs have no imageUrls field; the client already treats that as no images.
+export function deliveryUrls(urls: readonly string[] | undefined): string[] {
+  return (urls ?? []).map(deliveryUrl);
 }

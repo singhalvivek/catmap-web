@@ -63,7 +63,7 @@ abuse. Nothing in this item may add a recurring cost.
 
 - `src/constants/imageCdn.ts` (new): origin prefix, CloudFront domain, key pair id, expiry.
 - `src/lib/imageCdn.ts` (new): `deliveryUrl(url)` / `deliveryUrls(urls)`, memoised signing.
-- `src/lib/imageCdn.test.ts` (new): signature verifies with the public key, URL-safe encoding,
+- `src/__tests__/imageCdn.test.ts` (new): signature verifies with the public key, URL-safe encoding,
   non-S3 links untouched, missing key throws.
 - `src/lib/pyqQueries.ts`, `src/lib/dailyQuizQueries.ts`: map every `imageUrls` through it.
 - `src/app/cat-prep/components/PyqQuestionList.tsx`: render explanation only when open.

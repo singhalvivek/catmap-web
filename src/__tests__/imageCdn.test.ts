@@ -52,11 +52,29 @@ describe("signCloudFrontUrl", () => {
 describe("deliveryUrl", () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  it("rewrites our bucket's links to a signed CDN link for the same key", () => {
-    vi.stubEnv(IMAGE_CDN_PRIVATE_KEY_ENV, privateKey);
-    const out = deliveryUrl(`${S3_IMAGE_ORIGIN}cracku_pyq/p/a.png`);
-    expect(out.startsWith(`${IMAGE_CDN_ORIGIN}cracku_pyq/p/a.png?Expires=${IMAGE_CDN_LINK_EXPIRES_EPOCH_S}&`)).toBe(true);
+  // Each case uses its own key: deliveryUrl memoises per process, so a reused key would skip signing.
+  function expectSignedFor(out: string, cdnUrl: string) {
+    expect(out.startsWith(`${cdnUrl}?Expires=${IMAGE_CDN_LINK_EXPIRES_EPOCH_S}&`)).toBe(true);
     expect(out.endsWith(`&Key-Pair-Id=${IMAGE_CDN_KEY_PAIR_ID}`)).toBe(true);
+    const signature = fromCloudFrontBase64(new URL(out).searchParams.get("Signature") ?? "");
+    const policy = cannedPolicy(cdnUrl, IMAGE_CDN_LINK_EXPIRES_EPOCH_S);
+    expect(createVerify("RSA-SHA1").update(policy).verify(publicKey, signature)).toBe(true);
+  }
+
+  it("rewrites our bucket's links to a CDN link signed for that exact CDN URL", () => {
+    vi.stubEnv(IMAGE_CDN_PRIVATE_KEY_ENV, privateKey);
+    const key = "cracku_pyq/p/Import%20tariff%20chart.png";
+    expectSignedFor(deliveryUrl(`${S3_IMAGE_ORIGIN}${key}`), `${IMAGE_CDN_ORIGIN}${key}`);
+  });
+
+  it("signs a raw space the way the browser will request it", () => {
+    vi.stubEnv(IMAGE_CDN_PRIVATE_KEY_ENV, privateKey);
+    const out = deliveryUrl(`${S3_IMAGE_ORIGIN}cracku_pyq/p/Screenshot 3.11 PM.png`);
+    expectSignedFor(out, `${IMAGE_CDN_ORIGIN}cracku_pyq/p/Screenshot%203.11%20PM.png`);
+  });
+
+  it("treats a missing list as no images", () => {
+    expect(deliveryUrls(undefined)).toEqual([]);
   });
 
   it("accepts a PEM stored with literal \\n", () => {
