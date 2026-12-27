@@ -4,7 +4,7 @@ import { unstable_cache } from "next/cache";
 import { getDb } from "./mongodb";
 import { deliveryUrls } from "./imageCdn";
 import { dayNumber, orderForDay, subjectForDay } from "./dailyPool";
-import { DAILY_CHALLENGE_SECONDS, DAILY_MARKS, DAILY_POOL_COLLECTION } from "@/constants/dailyChallenge";
+import { DAILY_CHALLENGE_SECONDS, DAILY_MARKS, DAILY_POOL_COLLECTION, DAILY_QUIZZES_COLLECTION } from "@/constants/dailyChallenge";
 import { PYQ_PAPERS } from "@/constants/pyqPapers";
 import type { PyqSection } from "@/app/cat-prep/models/pyq";
 import type {
@@ -72,7 +72,9 @@ type AttemptDoc = {
   result: SerializedDailyChallengeResult;
 };
 
-const DAILY_TEST_CACHE_SECONDS = 60 * 60 * 24;
+// Short enough that a hand-fixed quiz (or a re-scrape that renumbers its questions) reaches the page the same day,
+// long enough that the page almost never waits on the database.
+const DAILY_TEST_CACHE_SECONDS = 15 * 60;
 
 // ---- Time limit helpers ----
 
@@ -97,7 +99,7 @@ export async function fetchDailyTest(
   opts: { includeExplanation?: boolean } = {}
 ): Promise<DailyTest | null> {
   const db = await getDb();
-  const quiz = await db.collection<QuizDoc>("daily_quizzes").findOne({ date });
+  const quiz = await db.collection<QuizDoc>(DAILY_QUIZZES_COLLECTION).findOne({ date });
   return quiz ? buildDailyTest(db, quiz, opts) : null;
 }
 
@@ -187,7 +189,7 @@ function sourceLabel(slugs: string[] | undefined): string | null {
 let quizIndexReady: Promise<void> | null = null;
 function ensureQuizIndex(db: Db): Promise<void> {
   quizIndexReady ??= db
-    .collection("daily_quizzes")
+    .collection(DAILY_QUIZZES_COLLECTION)
     .createIndex({ date: 1 }, { unique: true })
     .then(() => undefined)
     .catch((err: unknown) => {
@@ -239,15 +241,14 @@ async function pickUnit(db: Db, date: string): Promise<PoolDoc | null> {
  */
 async function fetchOrPickDailyTest(date: string): Promise<DailyTest | null> {
   const db = await getDb();
-  const quizzes = db.collection<QuizDoc>("daily_quizzes");
-  const saved = await quizzes.findOne({ date });
+  const saved = await db.collection<QuizDoc>(DAILY_QUIZZES_COLLECTION).findOne({ date });
   if (saved) return buildDailyTest(db, saved, {});
 
   await ensureQuizIndex(db);
   const unit = await pickUnit(db, date);
   if (!unit) return null;
   try {
-    await db.collection<Omit<QuizDoc, "_id">>("daily_quizzes").updateOne(
+    await db.collection<Omit<QuizDoc, "_id">>(DAILY_QUIZZES_COLLECTION).updateOne(
       { date },
       {
         $setOnInsert: {
@@ -273,8 +274,7 @@ async function fetchOrPickDailyTest(date: string): Promise<DailyTest | null> {
 // cached for the day.
 class NoDailyTestError extends Error {}
 
-// A day's quiz never changes once it is saved, so after the first visit of the day the page needs no database
-// round trip at all. Keyed by date; hand-editing a saved quiz shows up once this window passes.
+// A saved quiz rarely changes, so the page reads the database at most once per cache window. Keyed by date.
 const cachedTodaysTest = unstable_cache(
   async (date: string): Promise<DailyTest> => {
     const test = await fetchOrPickDailyTest(date);
@@ -315,7 +315,7 @@ export async function gradeAndSaveAttempt(params: {
     .findOne({ date, userId: uid }, { projection: { _id: 1 } });
   if (existing) throw new DuplicateAttemptError();
 
-  const quiz = await db.collection<QuizDoc>("daily_quizzes").findOne({ date });
+  const quiz = await db.collection<QuizDoc>(DAILY_QUIZZES_COLLECTION).findOne({ date });
   if (!quiz) throw new Error(`No quiz found for date: ${date}`);
 
   const questionDocs = await db
