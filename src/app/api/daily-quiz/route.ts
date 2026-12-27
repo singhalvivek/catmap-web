@@ -1,6 +1,6 @@
 // daily-quiz — GET /api/daily-quiz[?date=YYYY-MM-DD]; returns DailyTest (testId is its date) or 404; no date means today
 import { NextRequest, NextResponse } from "next/server";
-import { fetchDailyTest, fetchOrPickDailyTest } from "@/lib/dailyQuizQueries";
+import { fetchDailyTest, getTodaysDailyTest } from "@/lib/dailyQuizQueries";
 import { getTodayIST } from "@/lib/dateIST";
 
 export async function GET(request: NextRequest) {
@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
 
   try {
     // Only today may pick and save a quiz; any other date is read as it is.
-    const test = date === today ? await fetchOrPickDailyTest(date) : await fetchDailyTest(date);
+    const test = date === today ? await getTodaysDailyTest(date) : await fetchDailyTest(date);
     if (!test) {
       return NextResponse.json({ error: "No quiz scheduled for this date" }, { status: 404 });
     }
