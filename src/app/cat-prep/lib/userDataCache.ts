@@ -1,5 +1,6 @@
 // userDataCache — the last data each signed-in section loaded, per user, so a return visit shows it before Firebase answers (P013)
 import { USER_CACHE_PREFIX, USER_CACHE_VERSION, type UserCacheName } from "@/constants/userCache";
+import { removeLocalStorageKeys } from "./localStorageKeys";
 
 /** Versioned, so an entry written before a shape changed is ignored rather than misread. */
 type Envelope = { v: number; data: unknown };
@@ -35,23 +36,13 @@ export function writeUserCache(name: UserCacheName, uid: string, data: unknown, 
   }
 }
 
-function removeKeys(matches: (key: string) => boolean): void {
-  try {
-    Object.keys(localStorage)
-      .filter(matches)
-      .forEach((k) => localStorage.removeItem(k));
-  } catch {
-    // storage unavailable: nothing was cached
-  }
-}
-
 /** Drops one section's entries for a user (every key of it), after a change that makes them stale. */
 export function forgetUserCache(name: UserCacheName, uid: string): void {
   const base = cacheKey(name, uid);
-  removeKeys((k) => k === base || k.startsWith(`${base}_`));
+  removeLocalStorageKeys((k) => k === base || k.startsWith(`${base}_`));
 }
 
 /** Drops every user's cached data; run on sign-out, so the next person on the browser sees none of it. */
 export function clearUserCaches(): void {
-  removeKeys((k) => k.startsWith(USER_CACHE_PREFIX));
+  removeLocalStorageKeys((k) => k.startsWith(USER_CACHE_PREFIX));
 }
