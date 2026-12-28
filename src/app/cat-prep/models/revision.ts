@@ -1,0 +1,40 @@
+// revision — short revision notes per syllabus subtopic, and which notes each past-paper question leans on (P019)
+import type { PyqSection } from "./pyq";
+
+/** One thing to remember: a rule, shortcut or approach, with a worked example. */
+export type RevisionRule = {
+  /** Unique across all notes: `<subtopicId>-<kebab-slug>`, e.g. `16-successive-change`. Never reused. */
+  id: string;
+  /** A few words, shown bold: "Successive change". */
+  title: string;
+  /** One or two plain sentences. Unicode for maths (×, ÷, ², √, ≤); no TeX here. */
+  body: string;
+  /** Optional display formula in MathJax TeX, without the $$ delimiters. */
+  formula?: string;
+  /** One short worked example with the writer's own numbers, never copied from a question. */
+  example?: string;
+  /** Optional: the usual mistake this rule prevents. */
+  trap?: string;
+};
+
+/** The revision notes for one learning-page subtopic (an id from cat-prep/data.json). */
+export type SubtopicRevision = {
+  subtopicId: number;
+  /** One line: the single most useful thing to remember for this subtopic. */
+  summary: string;
+  /** Optional block of the subtopic's key formulas (MathJax TeX, no delimiters), shown before the rules. */
+  formulas?: string[];
+  rules: RevisionRule[];
+};
+
+/** The note rules a past-paper question leans on: shown as "Concept behind" with its explanation. */
+export type QuestionConcept = {
+  /** cracku_pyq_questions _id, as the site's PyqQuestion.id. */
+  q: string;
+  paper: string;
+  /** Question number within its section on the paper page (anchor `#q-<section lowercase>-<n>`). */
+  n: number;
+  section: PyqSection;
+  /** One to three RevisionRule ids, most important first. */
+  rules: string[];
+};
