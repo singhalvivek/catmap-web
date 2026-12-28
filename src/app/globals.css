@@ -1300,6 +1300,9 @@ textarea.ed-field {
   color: var(--ink-soft);
   margin: 0 0 22px;
 }
+.sign-in-modal__error {
+  margin: 0 0 16px;
+}
 /* OpenInBrowserDialog: the iOS fallback steps and the page's URL, for copying by hand */
 .sign-in-modal .in-app-steps__lead {
   font-size: 13px;

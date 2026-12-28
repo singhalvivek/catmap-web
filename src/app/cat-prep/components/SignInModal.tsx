@@ -1,9 +1,9 @@
 // SignInModal — reusable Google sign-in prompt modal
 "use client";
 
-import { useId, useState } from "react";
+import { useId } from "react";
 import { useDialog } from "../lib/useDialog";
-import { signInWithGoogle } from "../lib/googleSignIn";
+import { useSignInAction } from "../lib/useSignInAction";
 import { InAppBrowserError } from "../lib/inAppBrowser";
 import { SIGN_IN_LOCATION, type SignInLocation } from "@/constants/analyticsEvents";
 
@@ -18,22 +18,19 @@ export default function SignInModal({
   onSuccess?: () => void;
   triggerLocation?: SignInLocation;
 }) {
-  const [signing, setSigning] = useState(false);
+  const { error, signing, signIn } = useSignInAction(triggerLocation);
   const titleId = useId();
   const dialogRef = useDialog(onClose);
 
   async function handleSignIn() {
-    setSigning(true);
-    try {
-      await signInWithGoogle(triggerLocation);
+    const outcome = await signIn();
+    if (outcome.ok) {
       onClose();
       onSuccess?.();
-    } catch (err) {
-      // The open-in-browser prompt replaces this one; any other failure leaves it open to retry.
-      if (err instanceof InAppBrowserError) onClose();
-    } finally {
-      setSigning(false);
+      return;
     }
+    // The open-in-browser prompt replaces this one; any other failure leaves it open to retry.
+    if (outcome.error instanceof InAppBrowserError) onClose();
   }
 
   return (
@@ -55,6 +52,11 @@ export default function SignInModal({
           Sign in to practice
         </p>
         <p className="sign-in-modal__body">{message}</p>
+        {error && (
+          <p className="ed-notice sign-in-modal__error" data-state="wrong" role="alert">
+            {error}
+          </p>
+        )}
         <button
           onClick={handleSignIn}
           disabled={signing}

@@ -76,6 +76,7 @@ See [README.md](./README.md) for the workflow and [instructions.md](./instructio
 | P014 | ✅ | [P014-attempt-page-shared.md](./P014-attempt-page-shared.md) | Daily Challenge and PYQ mock pages share one attempt-page hook (useAttemptPage), one review-page hook (useReviewPage), one sign-in action and one loading screen; behaviour and analytics unchanged, page clients 148/148/79/78 → 94/99/62/61 lines |
 | P015 | ✅ | [P015-clear-tests-on-sign-out.md](./P015-clear-tests-on-sign-out.md) | Signing out clears this browser's saved Daily Challenge and PYQ mock results and drafts (every account, legacy keys too) in every tab, via a sign-out marker; an expired session clears nothing; practice answers stay on the device by design |
 | P016 | ✅ | [P016-sign-in-loading-shared.md](./P016-sign-in-loading-shared.md) | Every other Sign in button (Daily Dose card, header, practice strip, profile, PYQ analysis) uses useSignInAction, and the PYQ analysis page uses PageLoading; behaviour unchanged, SignInModal deliberately left as is |
+| P017 | ✅ | [P017-sign-in-modal-hook.md](./P017-sign-in-modal-hook.md) | SignInModal uses useSignInAction, whose signIn() now reports the outcome so the modal still closes on success or the open-in-browser prompt; the one visible change: the modal now shows why a real sign-in failure failed |
 
 ---
 
