@@ -1,9 +1,10 @@
 // dailyQuizQueries — server-side functions: fetch or pick the day's quiz, grade attempt, retrieve result
 import { ObjectId, type Db } from "mongodb";
+import { unstable_cache } from "next/cache";
 import { getDb } from "./mongodb";
 import { deliveryUrls } from "./imageCdn";
 import { dayNumber, orderForDay, subjectForDay } from "./dailyPool";
-import { DAILY_CHALLENGE_SECONDS, DAILY_MARKS, DAILY_POOL_COLLECTION } from "@/constants/dailyChallenge";
+import { DAILY_CHALLENGE_SECONDS, DAILY_MARKS, DAILY_POOL_COLLECTION, DAILY_QUIZZES_COLLECTION } from "@/constants/dailyChallenge";
 import { PYQ_PAPERS } from "@/constants/pyqPapers";
 import type { PyqSection } from "@/app/cat-prep/models/pyq";
 import type {
@@ -71,6 +72,10 @@ type AttemptDoc = {
   result: SerializedDailyChallengeResult;
 };
 
+// Short enough that a hand-fixed quiz (or a re-scrape that renumbers its questions) reaches the page the same day,
+// long enough that the page almost never waits on the database.
+const DAILY_TEST_CACHE_SECONDS = 15 * 60;
+
 // ---- Time limit helpers ----
 
 function getQuestionTimeLimitSeconds(): number | null {
@@ -94,14 +99,23 @@ export async function fetchDailyTest(
   opts: { includeExplanation?: boolean } = {}
 ): Promise<DailyTest | null> {
   const db = await getDb();
+  const quiz = await db.collection<QuizDoc>(DAILY_QUIZZES_COLLECTION).findOne({ date });
+  return quiz ? buildDailyTest(db, quiz, opts) : null;
+}
 
-  const quiz = await db.collection<QuizDoc>("daily_quizzes").findOne({ date });
-  if (!quiz) return null;
-
-  const questionDocs = await db
-    .collection<QuestionDoc>("cracku_pyq_questions")
-    .find({ _id: { $in: quiz.questionIds } })
-    .toArray();
+async function buildDailyTest(
+  db: Db,
+  quiz: QuizDoc,
+  opts: { includeExplanation?: boolean }
+): Promise<DailyTest | null> {
+  const { date } = quiz;
+  // Questions and passage in parallel: each Mongo round trip is the bulk of this page's server time.
+  const [questionDocs, comp] = await Promise.all([
+    db.collection<QuestionDoc>("cracku_pyq_questions").find({ _id: { $in: quiz.questionIds } }).toArray(),
+    quiz.isComprehension && quiz.comprehensionId
+      ? db.collection<ComprehensionDoc>("cracku_pyq_comprehensions").findOne({ _id: quiz.comprehensionId })
+      : Promise.resolve(null),
+  ]);
 
   // Treat a quiz with no resolvable questions as "no challenge today" rather than
   // returning an empty test (an empty question set crashes the test player).
@@ -117,15 +131,9 @@ export async function fetchDailyTest(
       (questionOrder.get(b._id.toString()) ?? 0)
   );
 
-  let comprehension: { text: string; imageUrls: string[]; imagePositions?: number[] } | null = null;
-  if (quiz.isComprehension && quiz.comprehensionId) {
-    const comp = await db
-      .collection<ComprehensionDoc>("cracku_pyq_comprehensions")
-      .findOne({ _id: quiz.comprehensionId });
-    if (comp) {
-      comprehension = { text: comp.text, imageUrls: deliveryUrls(comp.imageUrls), imagePositions: comp.imagePositions };
-    }
-  }
+  const comprehension = comp
+    ? { text: comp.text, imageUrls: deliveryUrls(comp.imageUrls), imagePositions: comp.imagePositions }
+    : null;
 
   const questionTimeLimit = getQuestionTimeLimitSeconds();
 
@@ -181,7 +189,7 @@ function sourceLabel(slugs: string[] | undefined): string | null {
 let quizIndexReady: Promise<void> | null = null;
 function ensureQuizIndex(db: Db): Promise<void> {
   quizIndexReady ??= db
-    .collection("daily_quizzes")
+    .collection(DAILY_QUIZZES_COLLECTION)
     .createIndex({ date: 1 }, { unique: true })
     .then(() => undefined)
     .catch((err: unknown) => {
@@ -229,39 +237,62 @@ async function pickUnit(db: Db, date: string): Promise<PoolDoc | null> {
  * the date (hand-set or picked) is used as it is.
  *
  * Writes on a miss, so only ever call this with today's IST date: any other date would save a pick under that
- * day. Use `fetchDailyTest` everywhere else.
+ * day. Use `fetchDailyTest` everywhere else; callers go through `getTodaysDailyTest`.
  */
-export async function fetchOrPickDailyTest(
-  date: string,
-  opts: { includeExplanation?: boolean } = {}
-): Promise<DailyTest | null> {
+async function fetchOrPickDailyTest(date: string): Promise<DailyTest | null> {
   const db = await getDb();
-  if (!(await db.collection<QuizDoc>("daily_quizzes").findOne({ date }, { projection: { _id: 1 } }))) {
-    await ensureQuizIndex(db);
-    const unit = await pickUnit(db, date);
-    if (!unit) return null;
-    try {
-      await db.collection<Omit<QuizDoc, "_id">>("daily_quizzes").updateOne(
-        { date },
-        {
-          $setOnInsert: {
-            date,
-            subject: unit.subject,
-            isComprehension: unit.comprehensionId !== null,
-            ...(unit.comprehensionId ? { comprehensionId: unit.comprehensionId } : {}),
-            questionIds: unit.questionIds,
-            sourceSlugs: unit.sourceSlugs,
-            poolOrder: unit.order,
-          },
+  const saved = await db.collection<QuizDoc>(DAILY_QUIZZES_COLLECTION).findOne({ date });
+  if (saved) return buildDailyTest(db, saved, {});
+
+  await ensureQuizIndex(db);
+  const unit = await pickUnit(db, date);
+  if (!unit) return null;
+  try {
+    await db.collection<Omit<QuizDoc, "_id">>(DAILY_QUIZZES_COLLECTION).updateOne(
+      { date },
+      {
+        $setOnInsert: {
+          date,
+          subject: unit.subject,
+          isComprehension: unit.comprehensionId !== null,
+          ...(unit.comprehensionId ? { comprehensionId: unit.comprehensionId } : {}),
+          questionIds: unit.questionIds,
+          sourceSlugs: unit.sourceSlugs,
+          poolOrder: unit.order,
         },
-        { upsert: true }
-      );
-    } catch (err) {
-      // Another request inserted between the read and the write: use theirs.
-      if ((err as { code?: number }).code !== 11000) throw err;
-    }
+      },
+      { upsert: true }
+    );
+  } catch (err) {
+    // Another request inserted between the read and the write: use theirs.
+    if ((err as { code?: number }).code !== 11000) throw err;
   }
-  return fetchDailyTest(date, opts);
+  return fetchDailyTest(date);
+}
+
+// unstable_cache never stores a throw, so "no challenge today" is retried by the next visit instead of being
+// cached for the day.
+class NoDailyTestError extends Error {}
+
+// A saved quiz rarely changes, so the page reads the database at most once per cache window. Keyed by date.
+const cachedTodaysTest = unstable_cache(
+  async (date: string): Promise<DailyTest> => {
+    const test = await fetchOrPickDailyTest(date);
+    if (!test) throw new NoDailyTestError();
+    return test;
+  },
+  ["daily-test"],
+  { revalidate: DAILY_TEST_CACHE_SECONDS }
+);
+
+/** Today's quiz (no explanations) from the data cache; same contract as `fetchOrPickDailyTest`. */
+export async function getTodaysDailyTest(date: string): Promise<DailyTest | null> {
+  try {
+    return await cachedTodaysTest(date);
+  } catch (err) {
+    if (err instanceof NoDailyTestError) return null;
+    throw err;
+  }
 }
 
 /**
@@ -284,7 +315,7 @@ export async function gradeAndSaveAttempt(params: {
     .findOne({ date, userId: uid }, { projection: { _id: 1 } });
   if (existing) throw new DuplicateAttemptError();
 
-  const quiz = await db.collection<QuizDoc>("daily_quizzes").findOne({ date });
+  const quiz = await db.collection<QuizDoc>(DAILY_QUIZZES_COLLECTION).findOne({ date });
   if (!quiz) throw new Error(`No quiz found for date: ${date}`);
 
   const questionDocs = await db
