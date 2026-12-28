@@ -1,13 +1,15 @@
 // profilePayload — everything the profile page loads, as one copy kept for its next visit (P013)
 import type { User } from "firebase/auth";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { getDocs } from "firebase/firestore";
 import { PROFILE_ACTIVITY_API_PATH, PYQ_MOCK_TREND_API_PATH } from "@/constants/routes";
+import { USER_CACHE } from "@/constants/userCache";
 import type { ProfileActivity } from "../models/profile";
 import type { MockTrendPoint } from "../models/analysis";
 import { ProgressStatus } from "../models/progress";
 import { authedFetch } from "./authedFetch";
 import { getAllProgressStatuses } from "./progressStore";
+import { practiceProgressCollection } from "./practiceProgressStore";
+import { readUserCache } from "./userDataCache";
 import { isProgressMap, type ProgressMap } from "./progressMap";
 
 export type ProfileExtra = { completed: number; started: number; percentylAnswered: number };
@@ -25,30 +27,40 @@ export const NO_ACTIVITY: ProfileActivity = {
 };
 export const NO_EXTRA: ProfileExtra = { completed: 0, started: 0, percentylAnswered: 0 };
 
+async function okJson<T>(path: string): Promise<T> {
+  const res = await authedFetch(path);
+  if (!res.ok) throw new Error(`GET ${path} ${res.status}`);
+  return (await res.json()) as T;
+}
+
 /**
- * Any part failing throws, so useSignedInData keeps the copy it has rather than keeping empty
- * figures from an outage over real ones. With nothing kept, the profile shows empty, as it did
- * when a load failed before.
+ * Every part is asked for at once. If one fails and a copy is kept, the load throws, so
+ * useSignedInData keeps that copy rather than keeping empty figures from an outage over real
+ * ones. With nothing kept, the parts that loaded show and the rest read as empty, as before.
  */
 export async function loadProfile(user: User): Promise<ProfilePayload> {
-  const [actRes, trendRes, statuses, practiceSnap] = await Promise.all([
-    authedFetch(PROFILE_ACTIVITY_API_PATH),
-    authedFetch(PYQ_MOCK_TREND_API_PATH),
+  const [activity, trend, statuses, practiceSnap] = await Promise.allSettled([
+    okJson<ProfileActivity>(PROFILE_ACTIVITY_API_PATH),
+    okJson<MockTrendPoint[]>(PYQ_MOCK_TREND_API_PATH),
     getAllProgressStatuses(user.uid),
-    getDocs(collection(db, "users", user.uid, "practiceProgress")),
+    getDocs(practiceProgressCollection(user.uid)),
   ]);
-  if (!actRes.ok) throw new Error(`GET ${PROFILE_ACTIVITY_API_PATH} ${actRes.status}`);
-  if (!trendRes.ok) throw new Error(`GET ${PYQ_MOCK_TREND_API_PATH} ${trendRes.status}`);
-  const sv = Object.values(statuses);
+  const failure = [activity, trend, statuses, practiceSnap].find((part) => part.status === "rejected");
+  if (failure && readUserCache(USER_CACHE.profile, user.uid, isProfilePayload)) throw failure.reason;
+
+  const statusMap = statuses.status === "fulfilled" ? statuses.value : {};
+  const sv = Object.values(statusMap);
   let percentylAnswered = 0;
-  practiceSnap.forEach((d) => {
-    const data = d.data() as { answers?: Record<string, string> };
-    percentylAnswered += Object.keys(data.answers ?? {}).length;
-  });
+  if (practiceSnap.status === "fulfilled") {
+    practiceSnap.value.forEach((d) => {
+      const data = d.data() as { answers?: Record<string, string> };
+      percentylAnswered += Object.keys(data.answers ?? {}).length;
+    });
+  }
   return {
-    activity: (await actRes.json()) as ProfileActivity,
-    trend: (await trendRes.json()) as MockTrendPoint[],
-    statuses,
+    activity: activity.status === "fulfilled" ? activity.value : NO_ACTIVITY,
+    trend: trend.status === "fulfilled" ? trend.value : [],
+    statuses: statusMap,
     extra: {
       completed: sv.filter((s) => s === ProgressStatus.COMPLETED).length,
       started: sv.filter((s) => s === ProgressStatus.IN_PROGRESS).length,

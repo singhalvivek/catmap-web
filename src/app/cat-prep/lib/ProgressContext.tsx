@@ -11,9 +11,12 @@ import { useSignedInData } from "./useSignedInData";
 import { forgetUserCache, readUserCache, writeUserCache } from "./userDataCache";
 import { isProgressMap, type ProgressMap } from "./progressMap";
 
+/** "sign_in" when the remembered user turns out to have no Firebase session. */
+export type ProgressSave = "saved" | "failed" | "sign_in";
+
 type ProgressContextValue = {
   progress: ProgressMap;
-  updateProgress: (nodeId: number, status: ProgressStatus) => Promise<boolean>;
+  updateProgress: (nodeId: number, status: ProgressStatus) => Promise<ProgressSave>;
   isLoggedIn: boolean;
 };
 
@@ -38,10 +41,10 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     return { ...(data ?? EMPTY), ...mine };
   }, [uid, data, edits]);
 
-  async function updateProgress(nodeId: number, status: ProgressStatus): Promise<boolean> {
+  async function updateProgress(nodeId: number, status: ProgressStatus): Promise<ProgressSave> {
     // A click before Firebase has answered waits for it rather than failing as signed out.
     const user = await confirmedUser();
-    if (!user) return false;
+    if (!user) return "sign_in";
 
     try {
       await setProgressStatus(user.uid, nodeId, status);
@@ -49,16 +52,17 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
         uid: user.uid,
         map: { ...(prev !== null && prev.uid === user.uid ? prev.map : EMPTY), [nodeId]: status },
       }));
-      // Keep the copy for the next visit in step, and drop the profile's, which counts topics;
-      // not if the user signed out while the save was in flight, which cleared both.
-      if (getAuthSession().firebaseUser?.uid !== user.uid) return true;
-      const kept = readUserCache(USER_CACHE.learnProgress, user.uid, isProgressMap) ?? EMPTY;
-      writeUserCache(USER_CACHE.learnProgress, user.uid, { ...kept, [nodeId]: status });
+      // Keep the copy for the next visit in step (only a whole copy: a lone topic would read as
+      // the user's entire progress), and drop the profile's, which counts topics; not if the
+      // user signed out while the save was in flight, which cleared both.
+      if (getAuthSession().firebaseUser?.uid !== user.uid) return "saved";
+      const kept = readUserCache(USER_CACHE.learnProgress, user.uid, isProgressMap);
+      if (kept) writeUserCache(USER_CACHE.learnProgress, user.uid, { ...kept, [nodeId]: status });
       forgetUserCache(USER_CACHE.profile, user.uid);
-      return true;
+      return "saved";
     } catch (error) {
       console.error("Failed to save progress to Firestore", error);
-      return false;
+      return "failed";
     }
   }
 

@@ -1,4 +1,4 @@
-// profilePayload.test — the profile's kept copy is validated, and any failed part of a load throws so a good copy is never replaced by empty figures
+// profilePayload.test — the profile's kept copy is validated, and a failed part throws only when a copy is kept, so a good copy is never replaced by empty figures and a first visit still shows what loaded
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { User } from "firebase/auth";
 
@@ -7,11 +7,13 @@ const h = vi.hoisted(() => ({
   statuses: {} as Record<number, string>,
   statusesFail: false,
   practice: [] as { answers?: Record<string, string> }[],
+  kept: null as unknown,
 }));
+vi.mock("../app/cat-prep/lib/userDataCache", () => ({ readUserCache: () => h.kept }));
+vi.mock("../app/cat-prep/lib/practiceProgressStore", () => ({ practiceProgressCollection: () => ({}) }));
 
 vi.mock("@/lib/firebase", () => ({ db: {} }));
 vi.mock("firebase/firestore", () => ({
-  collection: () => ({}),
   getDocs: async () => ({ forEach: (cb: (d: { data: () => unknown }) => void) => h.practice.forEach((p) => cb({ data: () => p })) }),
 }));
 vi.mock("../app/cat-prep/lib/progressStore", () => ({
@@ -38,6 +40,7 @@ beforeEach(() => {
   h.statuses = { 1: "COMPLETED", 2: "IN_PROGRESS", 3: "COMPLETED" };
   h.statusesFail = false;
   h.practice = [{ answers: { 1: "A", 2: "B" } }, {}];
+  h.kept = null;
 });
 
 describe("loadProfile", () => {
@@ -50,15 +53,28 @@ describe("loadProfile", () => {
     });
   });
 
-  it("throws when any part fails", async () => {
+  it("throws when any part fails and a copy is kept, so the copy stays", async () => {
+    h.kept = { activity: NO_ACTIVITY, trend: [], statuses: {}, extra: NO_EXTRA };
     h.responses[PROFILE_ACTIVITY_API_PATH] = json({}, 500);
     await expect(loadProfile(user)).rejects.toThrow("500");
     h.responses[PROFILE_ACTIVITY_API_PATH] = json(NO_ACTIVITY);
     h.responses[PYQ_MOCK_TREND_API_PATH] = json({}, 502);
     await expect(loadProfile(user)).rejects.toThrow("502");
+    h.responses[PROFILE_ACTIVITY_API_PATH] = json(NO_ACTIVITY);
     h.responses[PYQ_MOCK_TREND_API_PATH] = json([]);
     h.statusesFail = true;
     await expect(loadProfile(user)).rejects.toThrow("firestore");
+  });
+
+  it("shows the parts that loaded when nothing is kept", async () => {
+    h.responses[PYQ_MOCK_TREND_API_PATH] = json({}, 502);
+    h.statusesFail = true;
+    expect(await loadProfile(user)).toEqual({
+      activity: NO_ACTIVITY,
+      trend: [],
+      statuses: {},
+      extra: { completed: 0, started: 0, percentylAnswered: 2 },
+    });
   });
 });
 

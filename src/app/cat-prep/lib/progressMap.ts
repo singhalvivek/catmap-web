@@ -3,13 +3,10 @@ import { ProgressStatus } from "../models/progress";
 
 export type ProgressMap = Record<number, ProgressStatus>;
 
-const STATUSES = new Set<string>(Object.values(ProgressStatus));
+export function isProgressStatus(value: unknown): value is ProgressStatus {
+  return Object.values(ProgressStatus).includes(value as ProgressStatus);
+}
 
 export function isProgressMap(value: unknown): value is ProgressMap {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    !Array.isArray(value) &&
-    Object.values(value).every((status) => typeof status === "string" && STATUSES.has(status))
-  );
+  return typeof value === "object" && value !== null && !Array.isArray(value) && Object.values(value).every(isProgressStatus);
 }
