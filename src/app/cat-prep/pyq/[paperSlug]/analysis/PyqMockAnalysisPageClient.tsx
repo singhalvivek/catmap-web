@@ -2,6 +2,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import type { User } from "firebase/auth";
 import { USER_CACHE } from "@/constants/userCache";
 import { isAnalysisPayload, loadPyqAnalysis } from "@/app/cat-prep/lib/pyqAnalysisPayload";
 import type { DailyTest } from "@/app/cat-prep/models/dailyChallenge";
@@ -24,7 +25,7 @@ type Props = {
 export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel, reviewTest }: Props) {
   const [authError, setAuthError] = useState<string | null>(null);
   const { result } = useStoredResult(pyqMockResults, paperSlug);
-  const load = useCallback(() => loadPyqAnalysis(paperSlug), [paperSlug]);
+  const load = useCallback((user: User) => loadPyqAnalysis(paperSlug, user.uid), [paperSlug]);
   const { session, data, failed } = useSignedInData({
     cache: USER_CACHE.pyqAnalysis,
     key: paperSlug,

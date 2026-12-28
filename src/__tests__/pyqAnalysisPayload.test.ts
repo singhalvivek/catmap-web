@@ -1,7 +1,8 @@
-// pyqAnalysisPayload.test — a kept analysis must be the current version, and a failed response throws instead of being kept as "no attempt"
+// pyqAnalysisPayload.test — a kept analysis must be the current version, and a failed analysis throws instead of being kept as "no attempt", and a failed trend alone falls back to the kept one
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ responses: {} as Record<string, Response> }));
+const h = vi.hoisted(() => ({ responses: {} as Record<string, Response>, kept: null as unknown }));
+vi.mock("../app/cat-prep/lib/userDataCache", () => ({ readUserCache: () => h.kept }));
 vi.mock("../app/cat-prep/lib/authedFetch", () => ({
   authedFetch: async (path: string) => h.responses[path] ?? new Response("null", { status: 404 }),
 }));
@@ -16,6 +17,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 
 beforeEach(() => {
   h.responses = {};
+  h.kept = null;
 });
 
 describe("isAnalysisPayload", () => {
@@ -36,18 +38,25 @@ describe("loadPyqAnalysis", () => {
   it("returns the analysis and the trend, and null for no attempt", async () => {
     h.responses[pyqPaperApiPath(slug, "analysis")] = json(analysis);
     h.responses[PYQ_MOCK_TREND_API_PATH] = json([{ paperSlug: slug }]);
-    expect(await loadPyqAnalysis(slug)).toEqual({ analysis, trend: [{ paperSlug: slug }] });
+    expect(await loadPyqAnalysis(slug, "u1")).toEqual({ analysis, trend: [{ paperSlug: slug }] });
     h.responses[pyqPaperApiPath(slug, "analysis")] = json(null);
     h.responses[PYQ_MOCK_TREND_API_PATH] = json([]);
-    expect(await loadPyqAnalysis(slug)).toEqual({ analysis: null, trend: [] });
+    expect(await loadPyqAnalysis(slug, "u1")).toEqual({ analysis: null, trend: [] });
   });
 
-  it("throws when either request fails", async () => {
+  it("throws when the analysis request fails", async () => {
     h.responses[pyqPaperApiPath(slug, "analysis")] = json({}, 500);
     h.responses[PYQ_MOCK_TREND_API_PATH] = json([]);
-    await expect(loadPyqAnalysis(slug)).rejects.toThrow("500");
+    await expect(loadPyqAnalysis(slug, "u1")).rejects.toThrow("500");
+  });
+
+  it("keeps a good analysis when only the trend fails, with the kept trend or none", async () => {
     h.responses[pyqPaperApiPath(slug, "analysis")] = json(analysis);
     h.responses[PYQ_MOCK_TREND_API_PATH] = json({}, 503);
-    await expect(loadPyqAnalysis(slug)).rejects.toThrow("503");
+    expect(await loadPyqAnalysis(slug, "u1")).toEqual({ analysis, trend: [] });
+    h.responses[pyqPaperApiPath(slug, "analysis")] = json(analysis);
+    h.responses[PYQ_MOCK_TREND_API_PATH] = json({}, 503);
+    h.kept = { analysis, trend: [{ paperSlug: "older" }] };
+    expect(await loadPyqAnalysis(slug, "u1")).toEqual({ analysis, trend: [{ paperSlug: "older" }] });
   });
 });
