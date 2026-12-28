@@ -1,10 +1,11 @@
-// authSession — who is signed in, known before Firebase answers: the user remembered from the last visit, replaced by Firebase's answer (P013)
+// authSession — who is signed in, known before Firebase answers: the user remembered from the last visit, replaced by Firebase's answer; signing out clears every kept figure (P013)
 "use client";
 
 import { useSyncExternalStore } from "react";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { SIGNED_IN_USER_KEY } from "@/constants/userCache";
+import { clearUserCaches } from "./userDataCache";
 
 /** Enough of a user to show them as signed in. Acting as them needs Firebase's `User`. */
 export type SessionUser = { uid: string; displayName: string | null; email: string | null };
@@ -78,6 +79,8 @@ if (typeof window !== "undefined") {
   onAuthStateChanged(auth, (firebaseUser) => {
     const user = firebaseUser ? toSessionUser(firebaseUser) : null;
     remember(user);
+    // Signed out: the next person on this browser sees none of this user's kept figures.
+    if (!user) clearUserCaches();
     session = sessionFor(user, firebaseUser, true);
     listeners.forEach((listener) => listener());
   });

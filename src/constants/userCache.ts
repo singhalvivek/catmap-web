@@ -2,3 +2,16 @@
 
 /** The last signed-in user, so a return visit knows who it is before Firebase has checked. */
 export const SIGNED_IN_USER_KEY = "sn_signed_in_user";
+
+/** Every per-user cache key starts with this, so signing out can remove them all. */
+export const USER_CACHE_PREFIX = "sn_cache_";
+
+/** Bump when a cached shape changes, so an older entry is ignored rather than misread. */
+export const USER_CACHE_VERSION = 1;
+
+/** Each signed-in section's cache. */
+export const USER_CACHE = {
+  streak: "streak",
+} as const;
+
+export type UserCacheName = (typeof USER_CACHE)[keyof typeof USER_CACHE];

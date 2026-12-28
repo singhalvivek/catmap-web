@@ -1,18 +1,12 @@
 // dailyDoseQueries — server-side streak computation for the Daily Dose section.
 // A day "counts" toward the streak if the user did that day's Daily Challenge.
 import { getDb } from "./mongodb";
-import { getTodayIST } from "./dateIST";
+import { getTodayIST, shiftDate } from "./dateIST";
 
 export type DailyDoseStreak = {
   streak: number;
   challengeDoneToday: boolean;
 };
-
-/** Returns the date `n` days before `dateStr` (YYYY-MM-DD), in UTC-safe arithmetic. */
-function shiftDate(dateStr: string, deltaDays: number): string {
-  const ms = Date.parse(`${dateStr}T00:00:00Z`) + deltaDays * 86_400_000;
-  return new Date(ms).toISOString().slice(0, 10);
-}
 
 /**
  * Compute the user's current Daily Dose streak plus today's completion flag.
