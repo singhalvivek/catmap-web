@@ -1,0 +1,286 @@
+[
+  {
+    "subtopicId": 64,
+    "summary": "Read for the author's point and for what each paragraph does; details can be looked up again when a question needs them.",
+    "rules": [
+      {
+        "id": "64-stay-inside-passage",
+        "title": "Answer only from the passage",
+        "body": "Judge every option by what the passage states or clearly implies, not by what you know or believe. An option that is true in real life but not backed by the text is wrong.",
+        "example": "Passage: 'Bees pollinate many food crops.' Option: 'Bee numbers are falling worldwide.' It may well be true, but the passage never says it, so reject it.",
+        "trap": "Picking the option you personally agree with, or one that needs outside facts to work."
+      },
+      {
+        "id": "64-reread-the-line",
+        "title": "Reread a quoted line with its neighbours",
+        "body": "When a question quotes a word, line or paragraph, go back and read it with one or two sentences before and after. The meaning the question wants comes from that context, not from the line alone.",
+        "example": "Q: What does 'this shift' refer to? The sentence before reads: 'Buyers moved from owning cars to paying per ride.' So 'this shift' is the move from ownership to pay-per-use.",
+        "trap": "Answering from your memory of the line, or from the quoted words alone."
+      },
+      {
+        "id": "64-locate-then-answer",
+        "title": "Find the line before you choose",
+        "body": "For a fact question, take a keyword from the stem (a name, date or term), scan for it and read that part again. Then choose the option that restates it.",
+        "example": "Q: Why did the town cancel its fair? Scan for 'fair': 'The fair was cancelled after the river flooded the ground twice.' Answer: the flooding, not cost or low turnout.",
+        "trap": "Choosing from a vague memory of the passage; detail traps are written to sound familiar."
+      },
+      {
+        "id": "64-whose-view",
+        "title": "Separate the author from other voices",
+        "body": "Passages often report a scholar, a book, critics or a popular belief. Tag each view as the author's or someone else's, and check whose view the question asks about.",
+        "example": "'Some economists say tariffs protect jobs. The evidence for this is thin.' The economists hold the tariff view; the author doubts it. 'The author believes tariffs protect jobs' is wrong.",
+        "trap": "In a book review, merging the reviewer's opinion with the book author's."
+      },
+      {
+        "id": "64-map-each-paragraph",
+        "title": "Map each paragraph in a few words",
+        "body": "After each paragraph, note in three to five words what it does: claim, example, objection, reply, conclusion. The map answers main-idea and structure questions and tells you where to look for details.",
+        "example": "P1: 'Cities are called polluters.' P2: 'Per head, city dwellers use less fuel for travel and housing.' Map: P1 common view, P2 author's rebuttal. A main-idea option must carry the rebuttal.",
+        "trap": "Reading every line with equal care and losing the thread by the last paragraph."
+      },
+      {
+        "id": "64-example-serves-claim",
+        "title": "Ask what each example proves",
+        "body": "An example is there to support a nearby claim. Find that claim in the sentence before or after it; questions on examples ask about the claim, not the example's details.",
+        "example": "'Habits outlast intentions. Most people who join a gym in January stop going by March.' The gym figure supports 'habits outlast intentions'; it is not a point about fitness.",
+        "trap": "Choosing an option that only restates the facts of the example."
+      },
+      {
+        "id": "64-signal-words",
+        "title": "Mark the turning words",
+        "body": "But, however, yet, although and in fact mark a turn, often towards the author's own view; therefore, thus and hence mark a conclusion. Read the sentence after a turn closely.",
+        "example": "'Remote work was expected to cut output. In fact, output per hour rose in most firms studied.' After 'In fact' comes the point: output did not fall.",
+        "trap": "Treating the view stated before 'however' as the author's position."
+      }
+    ]
+  },
+  {
+    "subtopicId": 65,
+    "summary": "Find a reason to reject three options; the answer is the one left with no flaw, not the one that sounds best.",
+    "rules": [
+      {
+        "id": "65-out-of-scope",
+        "title": "Reject new ideas",
+        "body": "An option that brings in a topic, comparison or claim the passage never makes is out of scope, however sensible it sounds. Every part of the option must trace back to the text.",
+        "example": "Passage: 'Libraries now lend tools and seeds, not just books.' Option: 'Libraries earn more from tools than from books.' Earnings are never discussed, so reject it.",
+        "trap": "Keeping an option because half of it matches the passage; one unsupported part sinks it. (Strengthen and weaken options are the exception: they bring new facts by design.)"
+      },
+      {
+        "id": "65-partial-scope",
+        "title": "Too narrow or too broad",
+        "body": "For main idea, summary or purpose questions, reject an option that covers only one paragraph or detail, and one that goes wider than the passage. The answer matches the passage's full scope.",
+        "example": "Passage: how bats find prey by echoes. 'Bats make high-pitched calls' is too narrow. 'Animals use many senses to survive' is too broad. 'Bats locate prey by reading the echoes of their calls' fits."
+      },
+      {
+        "id": "65-last-two",
+        "title": "Break the tie between two",
+        "body": "When two options survive, compare them word by word. Find the word in one that the passage does not support, such as a stronger verb, a wider group or an extra cause, and drop that option.",
+        "example": "A: 'The author doubts the policy will cut emissions.' B: 'The author shows the policy will fail.' If the passage only raises doubts, 'shows' and 'fail' go too far, so A wins."
+      },
+      {
+        "id": "65-opposite",
+        "title": "Watch for the reversed option",
+        "body": "One option often does the opposite of what is asked, for example it strengthens when the stem asks you to weaken. Reread the stem's direction (support, weaken, agree, disagree) before you mark.",
+        "example": "Q: What weakens 'the ad campaign raised tea sales'? Option: 'Sales rose in every town where the ads ran.' That supports the claim, so eliminate it.",
+        "trap": "Losing track of the direction in EXCEPT or 'least likely' stems."
+      },
+      {
+        "id": "65-extreme-words",
+        "title": "Distrust absolute words",
+        "body": "Words like always, never, only, all, must and completely make an option wrong unless the passage is equally strong. A hedged passage needs a hedged answer: often, may, largely.",
+        "example": "Passage: 'Most new restaurants close within three years.' 'New restaurants always fail' is too strong; 'Many new restaurants do not last long' matches.",
+        "trap": "Rejecting a strong option when the passage itself is that strong; check the text, do not apply the rule blindly."
+      },
+      {
+        "id": "65-true-but-irrelevant",
+        "title": "True is not enough",
+        "body": "An option can be stated in the passage and still be wrong because it does not answer this question. Check that it gives what the stem asks for: a cause, a purpose, a meaning.",
+        "example": "Q: Why does the author mention the 1918 flu? Option: 'It killed millions.' The passage may say so, but the question asks for a purpose, such as showing that pandemics reshape public health."
+      },
+      {
+        "id": "65-distortion",
+        "title": "Check the relationship, not the words",
+        "body": "Trap options reuse the passage's words but reverse cause and effect, swap who did what, or change the degree. Match the link between ideas, not just the vocabulary.",
+        "example": "Passage: 'Stress disrupts sleep.' Option: 'Poor sleep causes stress.' Same words, reversed cause, so reject it."
+      }
+    ]
+  },
+  {
+    "subtopicId": 66,
+    "summary": "Name the question type before you read the options; each type has its own test for the right answer.",
+    "rules": [
+      {
+        "id": "66-except-questions",
+        "title": "Flip EXCEPT and NOT questions",
+        "body": "In 'all of the following EXCEPT' or 'which is NOT', three options pass and one fails. Mark each option T or F against the passage; the single F is the answer.",
+        "example": "Passage: 'Rents rose because of new jobs, few new homes and cheap loans.' Q: All are reasons EXCEPT. Options: new jobs / few new homes / rising wages / cheap loans. Only rising wages is not given, so it is the answer.",
+        "trap": "Ticking the first true option out of habit from normal questions."
+      },
+      {
+        "id": "66-specific-detail",
+        "title": "'According to the passage' means find it",
+        "body": "A detail question has its answer in a line of the passage. Locate it and choose the option that restates it in other words; the right option is usually a paraphrase, not a copy.",
+        "example": "Passage: 'The bridge closed because its cables had rusted, not because of the flood.' Q: Why did the bridge close? Answer: corroded cables. 'Flood damage' uses a passage word, but the text rules it out.",
+        "trap": "Picking the option with the most words lifted from the passage."
+      },
+      {
+        "id": "66-inference",
+        "title": "An inference is one short step",
+        "body": "A valid inference must be true if the passage is true, even though it is not said in those words. Reject options that need an extra assumption or go beyond what the text supports.",
+        "example": "'All the museum's guides speak French. Ravi is a guide there.' Valid: Ravi speaks French. Not valid: Ravi is French, or Ravi speaks only French.",
+        "trap": "Choosing a 'could be true' option; an inference must be supported, not merely possible."
+      },
+      {
+        "id": "66-strengthen-weaken",
+        "title": "Strengthen or weaken: attack the link",
+        "body": "First state the exact claim, often a cause or a finding. A weakener offers another cause, a counter-case or breaks the link; a strengthener rules these out. The option is new information, so it need not appear in the passage.",
+        "example": "Claim: 'The new menu cut absences, since absences fell after it began.' Weaken: 'A flu wave ended that same month.' Strengthen: 'Absences did not fall at a branch that kept the old menu.'",
+        "trap": "Rejecting a weakener because the passage does not mention it; new facts are allowed here."
+      },
+      {
+        "id": "66-double-negatives",
+        "title": "Rewrite negative stems in plain words",
+        "body": "Before reading the options, turn the stem into a plain question. Two negatives cancel ('not inconsistent' means consistent), and 'if false' flips what the option must do.",
+        "example": "'None can be inferred EXCEPT' means which can be inferred. 'Which, if false, would contradict the passage?' means which does the passage hold true. 'Which, if false, would support the passage?' means which goes against it.",
+        "trap": "Solving a half-translated stem; write the plain version down first."
+      },
+      {
+        "id": "66-apply-to-new-case",
+        "title": "Apply the principle to a new case",
+        "body": "For 'most similar to', 'which scenario' or 'odd one out', state the passage's principle in one line, then test each case against it. Surface likeness (same field, same words) does not count.",
+        "example": "Principle: a thing's value lies in its unbroken tradition, not its original material. A temple rebuilt with new wood every 20 years fits. A ruin prized only because its stones are original does not.",
+        "trap": "Choosing the case from the same subject area instead of the one with the same logic."
+      },
+      {
+        "id": "66-author-agree",
+        "title": "Author would agree: build the stance first",
+        "body": "State the author's position in one line from the thesis and tone. The answer fits that stance even if the passage never says it; for 'least likely to agree', find the option that clashes with it.",
+        "example": "An author argues that exams miss creativity. Likely to agree: 'Schools should also grade project work.' Least likely to agree: 'Exam marks fully capture a student's ability.'",
+        "trap": "Picking a view held by someone the author quotes and rejects."
+      },
+      {
+        "id": "66-meaning-of-a-line",
+        "title": "Restate a quoted line",
+        "body": "Put the quoted line in your own words using its context, then find the option that says the same thing, often in broader terms. Reject options that take a figure of speech literally or stretch the claim.",
+        "example": "Line: 'For the old guild, a broken tool was a lesson, not a loss.' Restated: mistakes were treated as chances to learn. An option about guilds repairing tools reads it too literally.",
+        "trap": "Choosing the option that repeats the line's words instead of its idea."
+      },
+      {
+        "id": "66-word-in-context",
+        "title": "Word in context, and its opposite",
+        "body": "Swap each option into the sentence; the one that keeps the passage's meaning is right, even if it is not the word's usual sense. For 'opposite' questions, first define the word as the passage uses it, then reverse that sense.",
+        "example": "'The scheme was a band-aid: it eased the pain but left the cause untouched.' Here 'band-aid' means a short-term fix. Its opposite in context is a lasting cure of the root cause.",
+        "trap": "Choosing the dictionary meaning that does not fit the sentence."
+      },
+      {
+        "id": "66-assumption",
+        "title": "Assumption: negate and test",
+        "body": "A necessary assumption is an unstated idea the argument needs. Negate the option; if the argument then falls apart, it is the assumption.",
+        "example": "'Sales will rise because we cut prices.' Option: 'Buyers respond to lower prices.' Negated: 'Buyers do not respond to lower prices.' The argument fails, so this is the assumption."
+      }
+    ]
+  },
+  {
+    "subtopicId": 67,
+    "summary": "The main idea is the author's central claim across the whole passage, not one paragraph's point and not just the topic.",
+    "rules": [
+      {
+        "id": "67-summary-option",
+        "title": "A summary keeps the core, adds nothing",
+        "body": "The best summary keeps the central claim and its main support or turn, drops examples and side details, and adds no new idea. Check it against both the opening and the end of the passage.",
+        "example": "'Online classes were meant to widen access. Many poor students lacked devices, so the gap grew.' Summary: 'A tool meant to widen access widened the gap, as devices were unequal.' 'Online classes are cheap' is new; 'Many lack devices' is one part.",
+        "trap": "Choosing an option that restates only the first or the last sentence."
+      },
+      {
+        "id": "67-keyword-sets",
+        "title": "Keyword sets: every word must be central",
+        "body": "For 'which set of words best captures the passage', reject a set if even one word is minor, missing from the passage or used in the wrong sense. The right set covers the main concepts.",
+        "example": "Passage: failed monsoons drove farm debt, and debt drove migration to cities. 'Monsoon, debt, migration' fits. 'Monsoon, debt, tourism' fails on one word.",
+        "trap": "Picking a set because three of its four words fit."
+      },
+      {
+        "id": "67-topic-scope-point",
+        "title": "Topic, scope, point",
+        "body": "Name the topic (what it is about), the scope (which aspect) and the point (what the author says about it). The main-idea answer carries all three.",
+        "example": "Topic: sleep. Scope: school start times for teenagers. Point: later starts improve learning. Main idea: 'Starting school later helps teenagers learn.' 'Sleep matters for health' names only the topic.",
+        "trap": "Picking an option that names the topic broadly but misses the author's point."
+      },
+      {
+        "id": "67-paragraph-point",
+        "title": "Main point of one paragraph",
+        "body": "When the question names a paragraph, take that paragraph's own claim, read in the light of the one before it. Do not import the passage's final conclusion or a later paragraph's idea.",
+        "example": "P1: 'Early cars were seen as toys for the rich.' P2 explains how mass production changed that. P1's point is how cars were first seen, not mass production."
+      },
+      {
+        "id": "67-primary-purpose",
+        "title": "Primary purpose: pick the right verb",
+        "body": "The author's goal is a verb: argue, defend, criticise, explain, compare, describe. Decide first whether the author takes a side; a neutral account cannot have 'to attack' as its purpose.",
+        "example": "A passage answers three common complaints about e-scooters, one by one. Purpose: to defend e-scooters against common objections, not 'to describe how e-scooters work'.",
+        "trap": "Choosing a purpose that fits only one paragraph."
+      },
+      {
+        "id": "67-title",
+        "title": "A title names the topic and the point",
+        "body": "A good title is specific to this passage and fits its tone. Reject titles that are broader or narrower than the passage, or catchy but off the point.",
+        "example": "Passage: city trees lower summer street temperatures. 'Trees' is too broad. 'Rare trees of Delhi' is off the point. 'Shade that cools the city' fits."
+      }
+    ]
+  },
+  {
+    "subtopicId": 68,
+    "summary": "Tone comes from the author's word choices; structure is the job each part does in the argument.",
+    "rules": [
+      {
+        "id": "68-purpose-of-reference",
+        "title": "Why the author mentions X",
+        "body": "For 'the author mentions X to', name the claim X serves and its role: to illustrate, support, contrast or rebut. The answer states that function, not the content of X.",
+        "example": "'Like the printing press, AI may first cut jobs and later create new kinds of work.' The press is mentioned to suggest that disruption can be followed by new work, not to discuss printing history.",
+        "trap": "Choosing an option that is a true fact about X but not the reason it is there."
+      },
+      {
+        "id": "68-paragraph-function",
+        "title": "Label what each part does",
+        "body": "Questions on the function of a paragraph or part, or on how two parts relate, want a label: background, claim, evidence, counter-view, rebuttal, qualification or conclusion.",
+        "example": "P1 says cash rewards raise effort. P2 reports a study where rewards cut creative output. P2's function: to qualify P1's claim with a counter-case, not to reject rewards outright."
+      },
+      {
+        "id": "68-author-attitude-to-others",
+        "title": "Author's stance on a person or view",
+        "body": "For how the author sees a book, a scholar or a trend, note praise and criticism separately. Reviews are often mixed (appreciative but critical), so a one-sided option is usually wrong.",
+        "example": "'The book's research is impressive, but its conclusions outrun its evidence.' Stance: appreciative of the research, critical of the conclusions; neither dismissive nor full praise."
+      },
+      {
+        "id": "68-sentence-order-links",
+        "title": "Order sentences by their links",
+        "body": "To order sentences, find the opener: it introduces or defines the topic and needs nothing before it. Then join pairs: a sentence starting with 'This', 'Such', 'However' or a pronoun must follow the idea it points to.",
+        "example": "a) This made the port town rich. b) In 1600 the port opened to foreign ships. c) However, the wealth never reached the dock workers. Order: b, a, c. 'This' needs b; 'However' turns against a.",
+        "trap": "Starting with a sentence that opens with 'However' or 'This'; it cannot stand first."
+      },
+      {
+        "id": "68-tone-from-words",
+        "title": "Judge tone from loaded words",
+        "body": "Collect the author's adjectives, verbs and qualifiers about the subject; they set the tone. CAT authors are usually measured, so 'critical', 'analytical' or 'cautiously hopeful' beat 'furious', 'despairing' or 'indifferent'.",
+        "example": "'The plan, for all its noble aims, rests on figures no one has checked.' Tone: sceptical but fair, that is critical, not hostile or mocking.",
+        "trap": "Picking a grim tone because the subject is grim; the subject is not the tone."
+      },
+      {
+        "id": "68-tone-of-a-line",
+        "title": "Irony and sarcasm in one line",
+        "body": "When a line's literal sense clashes with the author's evident view, the tone is ironic or sarcastic. Read it against the paragraph's argument before naming the tone.",
+        "example": "In a passage on poor saving habits: 'Why save for old age when a lottery ticket costs only fifty rupees?' The author is not advising lotteries; the tone is sarcastic."
+      },
+      {
+        "id": "68-flow-sequence",
+        "title": "Word sequences follow the passage's order",
+        "body": "For 'which sequence of words captures the flow', check every word against the passage and the order in which the ideas come. Right words in the wrong order make a wrong answer.",
+        "example": "A passage moves from a river's pollution to a court case to a clean-up. 'Pollution, lawsuit, clean-up' fits. 'Clean-up, pollution, lawsuit' has the right words in the wrong order."
+      },
+      {
+        "id": "68-passage-type",
+        "title": "Know the passage type",
+        "body": "Decide early whether the passage argues a side, explains (expository), narrates, or reviews a book. The type limits which tone and purpose options can be right.",
+        "example": "A passage that reports how glaciers form, with no judgement, is expository. Its tone is objective and its purpose is to explain, so 'to criticise' or 'indignant' are out."
+      }
+    ]
+  }
+]

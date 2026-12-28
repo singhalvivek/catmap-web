@@ -1,0 +1,4500 @@
+[
+ {
+  "q": "6a36e9dd6438f9428d025d40",
+  "paper": "cat-2025-slot-1-question-paper-solved",
+  "n": 25,
+  "section": "DILR",
+  "rules": [
+   "41-case-tree",
+   "41-track-moves"
+  ]
+ },
+ {
+  "q": "6a36e9dd6438f9428d025d41",
+  "paper": "cat-2025-slot-1-question-paper-solved",
+  "n": 26,
+  "section": "DILR",
+  "rules": [
+   "41-track-moves",
+   "41-case-tree"
+  ]
+ },
+ {
+  "q": "6a36e9dd6438f9428d025d42",
+  "paper": "cat-2025-slot-1-question-paper-solved",
+  "n": 27,
+  "section": "DILR",
+  "rules": [
+   "41-track-moves",
+   "41-case-tree"
+  ]
+ },
+ {
+  "q": "6a36e9dd6438f9428d025d43",
+  "paper": "cat-2025-slot-1-question-paper-solved",
+  "n": 28,
+  "section": "DILR",
+  "rules": [
+   "41-track-moves",
+   "41-case-tree"
+  ]
+ },
+ {
+  "q": "6a36e9dd6438f9428d025d44",
+  "paper": "cat-2025-slot-1-question-paper-solved",
+  "n": 29,
+  "section": "DILR",
+  "rules": [
+   "45-state-table",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36e9dd6438f9428d025d45",
+  "paper": "cat-2025-slot-1-question-paper-solved",
+  "n": 30,
+  "section": "DILR",
+  "rules": [
+   "45-state-table",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36e9dd6438f9428d025d46",
+  "paper": "cat-2025-slot-1-question-paper-solved",
+  "n": 31,
+  "section": "DILR",
+  "rules": [
+   "45-state-table",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36e9dd6438f9428d025d47",
+  "paper": "cat-2025-slot-1-question-paper-solved",
+  "n": 32,
+  "section": "DILR",
+  "rules": [
+   "45-state-table",
+   "45-count-determinable"
+  ]
+ },
+ {
+  "q": "6a36e9de6438f9428d025d48",
+  "paper": "cat-2025-slot-1-question-paper-solved",
+  "n": 33,
+  "section": "DILR",
+  "rules": [
+   "45-state-table",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36e9de6438f9428d025d49",
+  "paper": "cat-2025-slot-1-question-paper-solved",
+  "n": 34,
+  "section": "DILR",
+  "rules": [
+   "47-link-two-charts"
+  ]
+ },
+ {
+  "q": "6a36e9de6438f9428d025d4a",
+  "paper": "cat-2025-slot-1-question-paper-solved",
+  "n": 35,
+  "section": "DILR",
+  "rules": [
+   "47-link-two-charts",
+   "47-chart-to-table"
+  ]
+ },
+ {
+  "q": "6a36e9de6438f9428d025d4b",
+  "paper": "cat-2025-slot-1-question-paper-solved",
+  "n": 36,
+  "section": "DILR",
+  "rules": [
+   "47-link-two-charts",
+   "46-two-way-flow-matrix"
+  ]
+ },
+ {
+  "q": "6a36e9de6438f9428d025d4c",
+  "paper": "cat-2025-slot-1-question-paper-solved",
+  "n": 37,
+  "section": "DILR",
+  "rules": [
+   "47-link-two-charts",
+   "46-two-way-flow-matrix"
+  ]
+ },
+ {
+  "q": "6a36e9de6438f9428d025d4d",
+  "paper": "cat-2025-slot-1-question-paper-solved",
+  "n": 38,
+  "section": "DILR",
+  "rules": [
+   "44-segment-load",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36e9de6438f9428d025d4e",
+  "paper": "cat-2025-slot-1-question-paper-solved",
+  "n": 39,
+  "section": "DILR",
+  "rules": [
+   "44-segment-load",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36e9de6438f9428d025d4f",
+  "paper": "cat-2025-slot-1-question-paper-solved",
+  "n": 40,
+  "section": "DILR",
+  "rules": [
+   "44-segment-load",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36e9de6438f9428d025d50",
+  "paper": "cat-2025-slot-1-question-paper-solved",
+  "n": 41,
+  "section": "DILR",
+  "rules": [
+   "44-segment-load",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36e9de6438f9428d025d51",
+  "paper": "cat-2025-slot-1-question-paper-solved",
+  "n": 42,
+  "section": "DILR",
+  "rules": [
+   "44-segment-load",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36e9de6438f9428d025d52",
+  "paper": "cat-2025-slot-1-question-paper-solved",
+  "n": 43,
+  "section": "DILR",
+  "rules": [
+   "43-tally-totals",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36e9de6438f9428d025d53",
+  "paper": "cat-2025-slot-1-question-paper-solved",
+  "n": 44,
+  "section": "DILR",
+  "rules": [
+   "43-tally-totals",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36e9df6438f9428d025d54",
+  "paper": "cat-2025-slot-1-question-paper-solved",
+  "n": 45,
+  "section": "DILR",
+  "rules": [
+   "43-tally-totals",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36e9df6438f9428d025d55",
+  "paper": "cat-2025-slot-1-question-paper-solved",
+  "n": 46,
+  "section": "DILR",
+  "rules": [
+   "43-tally-totals",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ea0f6438f9428d025d8d",
+  "paper": "cat-2025-slot-2-question-paper-solved",
+  "n": 25,
+  "section": "DILR",
+  "rules": [
+   "42-timeline-grid",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36ea0f6438f9428d025d8e",
+  "paper": "cat-2025-slot-2-question-paper-solved",
+  "n": 26,
+  "section": "DILR",
+  "rules": [
+   "42-timeline-grid",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36ea0f6438f9428d025d8f",
+  "paper": "cat-2025-slot-2-question-paper-solved",
+  "n": 27,
+  "section": "DILR",
+  "rules": [
+   "42-timeline-grid",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36ea0f6438f9428d025d90",
+  "paper": "cat-2025-slot-2-question-paper-solved",
+  "n": 28,
+  "section": "DILR",
+  "rules": [
+   "42-timeline-grid",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ea0f6438f9428d025d91",
+  "paper": "cat-2025-slot-2-question-paper-solved",
+  "n": 29,
+  "section": "DILR",
+  "rules": [
+   "42-timeline-grid",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36ea0f6438f9428d025d92",
+  "paper": "cat-2025-slot-2-question-paper-solved",
+  "n": 30,
+  "section": "DILR",
+  "rules": [
+   "42-multi-count",
+   "47-chart-to-table"
+  ]
+ },
+ {
+  "q": "6a36ea0f6438f9428d025d93",
+  "paper": "cat-2025-slot-2-question-paper-solved",
+  "n": 31,
+  "section": "DILR",
+  "rules": [
+   "42-multi-count",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ea0f6438f9428d025d94",
+  "paper": "cat-2025-slot-2-question-paper-solved",
+  "n": 32,
+  "section": "DILR",
+  "rules": [
+   "42-multi-count",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ea0f6438f9428d025d95",
+  "paper": "cat-2025-slot-2-question-paper-solved",
+  "n": 33,
+  "section": "DILR",
+  "rules": [
+   "42-multi-count",
+   "45-conditional-question"
+  ]
+ },
+ {
+  "q": "6a36ea0f6438f9428d025d96",
+  "paper": "cat-2025-slot-2-question-paper-solved",
+  "n": 34,
+  "section": "DILR",
+  "rules": [
+   "41-ordering-chain"
+  ]
+ },
+ {
+  "q": "6a36ea106438f9428d025d97",
+  "paper": "cat-2025-slot-2-question-paper-solved",
+  "n": 35,
+  "section": "DILR",
+  "rules": [
+   "41-ordering-chain",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ea106438f9428d025d98",
+  "paper": "cat-2025-slot-2-question-paper-solved",
+  "n": 36,
+  "section": "DILR",
+  "rules": [
+   "41-ordering-chain"
+  ]
+ },
+ {
+  "q": "6a36ea106438f9428d025d99",
+  "paper": "cat-2025-slot-2-question-paper-solved",
+  "n": 37,
+  "section": "DILR",
+  "rules": [
+   "41-ordering-chain",
+   "45-count-determinable"
+  ]
+ },
+ {
+  "q": "6a36ea106438f9428d025d9a",
+  "paper": "cat-2025-slot-2-question-paper-solved",
+  "n": 38,
+  "section": "DILR",
+  "rules": [
+   "48-scatter-percent-change",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ea106438f9428d025d9b",
+  "paper": "cat-2025-slot-2-question-paper-solved",
+  "n": 39,
+  "section": "DILR",
+  "rules": [
+   "48-scatter-percent-change",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ea106438f9428d025d9c",
+  "paper": "cat-2025-slot-2-question-paper-solved",
+  "n": 40,
+  "section": "DILR",
+  "rules": [
+   "48-scatter-percent-change",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ea106438f9428d025d9d",
+  "paper": "cat-2025-slot-2-question-paper-solved",
+  "n": 41,
+  "section": "DILR",
+  "rules": [
+   "48-scatter-percent-change",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ea106438f9428d025d9e",
+  "paper": "cat-2025-slot-2-question-paper-solved",
+  "n": 42,
+  "section": "DILR",
+  "rules": [
+   "42-distinct-values",
+   "45-integer-bounds",
+   "50-weighted-average"
+  ]
+ },
+ {
+  "q": "6a36ea106438f9428d025d9f",
+  "paper": "cat-2025-slot-2-question-paper-solved",
+  "n": 43,
+  "section": "DILR",
+  "rules": [
+   "42-distinct-values",
+   "45-integer-bounds",
+   "50-weighted-average"
+  ]
+ },
+ {
+  "q": "6a36ea106438f9428d025da0",
+  "paper": "cat-2025-slot-2-question-paper-solved",
+  "n": 44,
+  "section": "DILR",
+  "rules": [
+   "42-distinct-values",
+   "45-integer-bounds",
+   "50-weighted-average"
+  ]
+ },
+ {
+  "q": "6a36ea106438f9428d025da1",
+  "paper": "cat-2025-slot-2-question-paper-solved",
+  "n": 45,
+  "section": "DILR",
+  "rules": [
+   "42-distinct-values",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ea106438f9428d025da2",
+  "paper": "cat-2025-slot-2-question-paper-solved",
+  "n": 46,
+  "section": "DILR",
+  "rules": [
+   "42-distinct-values",
+   "45-count-determinable"
+  ]
+ },
+ {
+  "q": "6a36ea376438f9428d025dda",
+  "paper": "cat-2025-slot-3-question-paper-solved",
+  "n": 25,
+  "section": "DILR",
+  "rules": [
+   "41-fix-one-seat",
+   "41-facing-direction",
+   "41-track-moves"
+  ]
+ },
+ {
+  "q": "6a36ea376438f9428d025ddb",
+  "paper": "cat-2025-slot-3-question-paper-solved",
+  "n": 26,
+  "section": "DILR",
+  "rules": [
+   "41-fix-one-seat",
+   "41-facing-direction",
+   "41-track-moves"
+  ]
+ },
+ {
+  "q": "6a36ea386438f9428d025ddc",
+  "paper": "cat-2025-slot-3-question-paper-solved",
+  "n": 27,
+  "section": "DILR",
+  "rules": [
+   "41-track-moves",
+   "45-count-determinable"
+  ]
+ },
+ {
+  "q": "6a36ea386438f9428d025ddd",
+  "paper": "cat-2025-slot-3-question-paper-solved",
+  "n": 28,
+  "section": "DILR",
+  "rules": [
+   "41-track-moves",
+   "45-count-determinable"
+  ]
+ },
+ {
+  "q": "6a36ea386438f9428d025dde",
+  "paper": "cat-2025-slot-3-question-paper-solved",
+  "n": 29,
+  "section": "DILR",
+  "rules": [
+   "50-rate-chain",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ea386438f9428d025ddf",
+  "paper": "cat-2025-slot-3-question-paper-solved",
+  "n": 30,
+  "section": "DILR",
+  "rules": [
+   "50-rate-chain",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ea386438f9428d025de0",
+  "paper": "cat-2025-slot-3-question-paper-solved",
+  "n": 31,
+  "section": "DILR",
+  "rules": [
+   "50-rate-chain",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ea386438f9428d025de1",
+  "paper": "cat-2025-slot-3-question-paper-solved",
+  "n": 32,
+  "section": "DILR",
+  "rules": [
+   "50-rate-chain",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ea386438f9428d025de2",
+  "paper": "cat-2025-slot-3-question-paper-solved",
+  "n": 33,
+  "section": "DILR",
+  "rules": [
+   "50-rate-chain",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ea386438f9428d025de3",
+  "paper": "cat-2025-slot-3-question-paper-solved",
+  "n": 34,
+  "section": "DILR",
+  "rules": [
+   "48-step-curve",
+   "47-chart-to-table"
+  ]
+ },
+ {
+  "q": "6a36ea386438f9428d025de4",
+  "paper": "cat-2025-slot-3-question-paper-solved",
+  "n": 35,
+  "section": "DILR",
+  "rules": [
+   "48-step-curve",
+   "47-chart-to-table"
+  ]
+ },
+ {
+  "q": "6a36ea386438f9428d025de5",
+  "paper": "cat-2025-slot-3-question-paper-solved",
+  "n": 36,
+  "section": "DILR",
+  "rules": [
+   "48-step-curve",
+   "47-chart-to-table"
+  ]
+ },
+ {
+  "q": "6a36ea386438f9428d025de6",
+  "paper": "cat-2025-slot-3-question-paper-solved",
+  "n": 37,
+  "section": "DILR",
+  "rules": [
+   "48-step-curve",
+   "50-weighted-average"
+  ]
+ },
+ {
+  "q": "6a36ea386438f9428d025de7",
+  "paper": "cat-2025-slot-3-question-paper-solved",
+  "n": 38,
+  "section": "DILR",
+  "rules": [
+   "46-two-way-flow-matrix",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ea396438f9428d025de8",
+  "paper": "cat-2025-slot-3-question-paper-solved",
+  "n": 39,
+  "section": "DILR",
+  "rules": [
+   "46-two-way-flow-matrix",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ea396438f9428d025de9",
+  "paper": "cat-2025-slot-3-question-paper-solved",
+  "n": 40,
+  "section": "DILR",
+  "rules": [
+   "46-two-way-flow-matrix",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ea396438f9428d025dea",
+  "paper": "cat-2025-slot-3-question-paper-solved",
+  "n": 41,
+  "section": "DILR",
+  "rules": [
+   "46-two-way-flow-matrix",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ea396438f9428d025deb",
+  "paper": "cat-2025-slot-3-question-paper-solved",
+  "n": 42,
+  "section": "DILR",
+  "rules": [
+   "46-two-way-flow-matrix",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ea396438f9428d025dec",
+  "paper": "cat-2025-slot-3-question-paper-solved",
+  "n": 43,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals",
+   "46-two-way-flow-matrix"
+  ]
+ },
+ {
+  "q": "6a36ea396438f9428d025ded",
+  "paper": "cat-2025-slot-3-question-paper-solved",
+  "n": 44,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals",
+   "46-two-way-flow-matrix"
+  ]
+ },
+ {
+  "q": "6a36ea396438f9428d025dee",
+  "paper": "cat-2025-slot-3-question-paper-solved",
+  "n": 45,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals",
+   "46-two-way-flow-matrix"
+  ]
+ },
+ {
+  "q": "6a36ea396438f9428d025def",
+  "paper": "cat-2025-slot-3-question-paper-solved",
+  "n": 46,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals",
+   "46-two-way-flow-matrix"
+  ]
+ },
+ {
+  "q": "6a36eca96438f9428d025e27",
+  "paper": "cat-2024-slot-1-question-paper-solved",
+  "n": 25,
+  "section": "DILR",
+  "rules": [
+   "47-candlestick",
+   "46-percent-change"
+  ]
+ },
+ {
+  "q": "6a36eca96438f9428d025e28",
+  "paper": "cat-2024-slot-1-question-paper-solved",
+  "n": 26,
+  "section": "DILR",
+  "rules": [
+   "47-candlestick",
+   "46-percent-change"
+  ]
+ },
+ {
+  "q": "6a36eca96438f9428d025e29",
+  "paper": "cat-2024-slot-1-question-paper-solved",
+  "n": 27,
+  "section": "DILR",
+  "rules": [
+   "47-candlestick",
+   "46-percent-change"
+  ]
+ },
+ {
+  "q": "6a36eca96438f9428d025e2a",
+  "paper": "cat-2024-slot-1-question-paper-solved",
+  "n": 28,
+  "section": "DILR",
+  "rules": [
+   "47-candlestick",
+   "46-percent-change"
+  ]
+ },
+ {
+  "q": "6a36ecaa6438f9428d025e2b",
+  "paper": "cat-2024-slot-1-question-paper-solved",
+  "n": 29,
+  "section": "DILR",
+  "rules": [
+   "47-chart-to-table",
+   "42-row-column-totals",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ecaa6438f9428d025e2c",
+  "paper": "cat-2024-slot-1-question-paper-solved",
+  "n": 30,
+  "section": "DILR",
+  "rules": [
+   "47-chart-to-table",
+   "42-row-column-totals",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ecaa6438f9428d025e2d",
+  "paper": "cat-2024-slot-1-question-paper-solved",
+  "n": 31,
+  "section": "DILR",
+  "rules": [
+   "47-chart-to-table",
+   "42-row-column-totals",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ecaa6438f9428d025e2e",
+  "paper": "cat-2024-slot-1-question-paper-solved",
+  "n": 32,
+  "section": "DILR",
+  "rules": [
+   "42-row-column-totals",
+   "45-count-determinable"
+  ]
+ },
+ {
+  "q": "6a36ecaa6438f9428d025e2f",
+  "paper": "cat-2024-slot-1-question-paper-solved",
+  "n": 33,
+  "section": "DILR",
+  "rules": [
+   "43-round-schedule",
+   "43-match-count"
+  ]
+ },
+ {
+  "q": "6a36ecab6438f9428d025e30",
+  "paper": "cat-2024-slot-1-question-paper-solved",
+  "n": 34,
+  "section": "DILR",
+  "rules": [
+   "43-round-schedule",
+   "43-match-count"
+  ]
+ },
+ {
+  "q": "6a36ecab6438f9428d025e31",
+  "paper": "cat-2024-slot-1-question-paper-solved",
+  "n": 35,
+  "section": "DILR",
+  "rules": [
+   "43-round-schedule",
+   "43-match-count"
+  ]
+ },
+ {
+  "q": "6a36ecab6438f9428d025e32",
+  "paper": "cat-2024-slot-1-question-paper-solved",
+  "n": 36,
+  "section": "DILR",
+  "rules": [
+   "43-round-schedule",
+   "43-match-count"
+  ]
+ },
+ {
+  "q": "6a36ecab6438f9428d025e33",
+  "paper": "cat-2024-slot-1-question-paper-solved",
+  "n": 37,
+  "section": "DILR",
+  "rules": [
+   "43-round-schedule",
+   "43-match-count"
+  ]
+ },
+ {
+  "q": "6a36ecab6438f9428d025e34",
+  "paper": "cat-2024-slot-1-question-paper-solved",
+  "n": 38,
+  "section": "DILR",
+  "rules": [
+   "50-enumerate-scenarios"
+  ]
+ },
+ {
+  "q": "6a36ecac6438f9428d025e35",
+  "paper": "cat-2024-slot-1-question-paper-solved",
+  "n": 39,
+  "section": "DILR",
+  "rules": [
+   "50-enumerate-scenarios",
+   "45-max-min-extremes"
+  ]
+ },
+ {
+  "q": "6a36ecac6438f9428d025e36",
+  "paper": "cat-2024-slot-1-question-paper-solved",
+  "n": 40,
+  "section": "DILR",
+  "rules": [
+   "50-enumerate-scenarios",
+   "45-max-min-extremes"
+  ]
+ },
+ {
+  "q": "6a36ecac6438f9428d025e37",
+  "paper": "cat-2024-slot-1-question-paper-solved",
+  "n": 41,
+  "section": "DILR",
+  "rules": [
+   "50-enumerate-scenarios",
+   "45-max-min-extremes"
+  ]
+ },
+ {
+  "q": "6a36ecac6438f9428d025e38",
+  "paper": "cat-2024-slot-1-question-paper-solved",
+  "n": 42,
+  "section": "DILR",
+  "rules": [
+   "50-enumerate-scenarios",
+   "45-max-min-extremes"
+  ]
+ },
+ {
+  "q": "6a36ecac6438f9428d025e39",
+  "paper": "cat-2024-slot-1-question-paper-solved",
+  "n": 43,
+  "section": "DILR",
+  "rules": [
+   "50-venn-regions",
+   "47-chart-to-table"
+  ]
+ },
+ {
+  "q": "6a36ecad6438f9428d025e3a",
+  "paper": "cat-2024-slot-1-question-paper-solved",
+  "n": 44,
+  "section": "DILR",
+  "rules": [
+   "50-venn-regions",
+   "47-chart-to-table"
+  ]
+ },
+ {
+  "q": "6a36ecad6438f9428d025e3b",
+  "paper": "cat-2024-slot-1-question-paper-solved",
+  "n": 45,
+  "section": "DILR",
+  "rules": [
+   "50-venn-regions",
+   "47-chart-to-table"
+  ]
+ },
+ {
+  "q": "6a36ecad6438f9428d025e3c",
+  "paper": "cat-2024-slot-1-question-paper-solved",
+  "n": 46,
+  "section": "DILR",
+  "rules": [
+   "50-venn-regions",
+   "47-chart-to-table"
+  ]
+ },
+ {
+  "q": "6a36ecd16438f9428d025e74",
+  "paper": "cat-2024-slot-2-question-paper-solved",
+  "n": 25,
+  "section": "DILR",
+  "rules": [
+   "41-grid-positions",
+   "45-strongest-clue-first"
+  ]
+ },
+ {
+  "q": "6a36ecd26438f9428d025e75",
+  "paper": "cat-2024-slot-2-question-paper-solved",
+  "n": 26,
+  "section": "DILR",
+  "rules": [
+   "41-grid-positions",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ecd26438f9428d025e76",
+  "paper": "cat-2024-slot-2-question-paper-solved",
+  "n": 27,
+  "section": "DILR",
+  "rules": [
+   "41-grid-positions",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ecd26438f9428d025e77",
+  "paper": "cat-2024-slot-2-question-paper-solved",
+  "n": 28,
+  "section": "DILR",
+  "rules": [
+   "41-grid-positions",
+   "45-count-determinable"
+  ]
+ },
+ {
+  "q": "6a36ecd26438f9428d025e78",
+  "paper": "cat-2024-slot-2-question-paper-solved",
+  "n": 29,
+  "section": "DILR",
+  "rules": [
+   "41-grid-positions",
+   "45-strongest-clue-first"
+  ]
+ },
+ {
+  "q": "6a36ecd26438f9428d025e79",
+  "paper": "cat-2024-slot-2-question-paper-solved",
+  "n": 30,
+  "section": "DILR",
+  "rules": [
+   "44-draw-graph",
+   "44-shortest-path"
+  ]
+ },
+ {
+  "q": "6a36ecd26438f9428d025e7a",
+  "paper": "cat-2024-slot-2-question-paper-solved",
+  "n": 31,
+  "section": "DILR",
+  "rules": [
+   "44-euler-route",
+   "44-longest-walk"
+  ]
+ },
+ {
+  "q": "6a36ecd36438f9428d025e7b",
+  "paper": "cat-2024-slot-2-question-paper-solved",
+  "n": 32,
+  "section": "DILR",
+  "rules": [
+   "44-draw-graph",
+   "44-longest-walk"
+  ]
+ },
+ {
+  "q": "6a36ecd36438f9428d025e7c",
+  "paper": "cat-2024-slot-2-question-paper-solved",
+  "n": 33,
+  "section": "DILR",
+  "rules": [
+   "44-draw-graph",
+   "44-longest-walk"
+  ]
+ },
+ {
+  "q": "6a36ecd36438f9428d025e7d",
+  "paper": "cat-2024-slot-2-question-paper-solved",
+  "n": 34,
+  "section": "DILR",
+  "rules": [
+   "50-cumulative-average"
+  ]
+ },
+ {
+  "q": "6a36ecd36438f9428d025e7e",
+  "paper": "cat-2024-slot-2-question-paper-solved",
+  "n": 35,
+  "section": "DILR",
+  "rules": [
+   "50-cumulative-average",
+   "50-median-mode"
+  ]
+ },
+ {
+  "q": "6a36ecd36438f9428d025e7f",
+  "paper": "cat-2024-slot-2-question-paper-solved",
+  "n": 36,
+  "section": "DILR",
+  "rules": [
+   "50-cumulative-average",
+   "50-median-mode"
+  ]
+ },
+ {
+  "q": "6a36ecd46438f9428d025e80",
+  "paper": "cat-2024-slot-2-question-paper-solved",
+  "n": 37,
+  "section": "DILR",
+  "rules": [
+   "50-cumulative-average"
+  ]
+ },
+ {
+  "q": "6a36ecd46438f9428d025e81",
+  "paper": "cat-2024-slot-2-question-paper-solved",
+  "n": 38,
+  "section": "DILR",
+  "rules": [
+   "46-compound-growth",
+   "48-slope-from-origin"
+  ]
+ },
+ {
+  "q": "6a36ecd46438f9428d025e82",
+  "paper": "cat-2024-slot-2-question-paper-solved",
+  "n": 39,
+  "section": "DILR",
+  "rules": [
+   "48-bubble-area"
+  ]
+ },
+ {
+  "q": "6a36ecd46438f9428d025e83",
+  "paper": "cat-2024-slot-2-question-paper-solved",
+  "n": 40,
+  "section": "DILR",
+  "rules": [
+   "48-slope-from-origin"
+  ]
+ },
+ {
+  "q": "6a36ecd46438f9428d025e84",
+  "paper": "cat-2024-slot-2-question-paper-solved",
+  "n": 41,
+  "section": "DILR",
+  "rules": [
+   "48-slope-from-origin",
+   "48-bubble-area"
+  ]
+ },
+ {
+  "q": "6a36ecd56438f9428d025e85",
+  "paper": "cat-2024-slot-2-question-paper-solved",
+  "n": 42,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ecd56438f9428d025e86",
+  "paper": "cat-2024-slot-2-question-paper-solved",
+  "n": 43,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ecd56438f9428d025e87",
+  "paper": "cat-2024-slot-2-question-paper-solved",
+  "n": 44,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ecd56438f9428d025e88",
+  "paper": "cat-2024-slot-2-question-paper-solved",
+  "n": 45,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-count-determinable"
+  ]
+ },
+ {
+  "q": "6a36ecd56438f9428d025e89",
+  "paper": "cat-2024-slot-2-question-paper-solved",
+  "n": 46,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ecfd6438f9428d025ec1",
+  "paper": "cat-2024-slot-3-question-paper-solved",
+  "n": 25,
+  "section": "DILR",
+  "rules": [
+   "42-row-column-totals",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ecfe6438f9428d025ec2",
+  "paper": "cat-2024-slot-3-question-paper-solved",
+  "n": 26,
+  "section": "DILR",
+  "rules": [
+   "42-row-column-totals",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ecfe6438f9428d025ec3",
+  "paper": "cat-2024-slot-3-question-paper-solved",
+  "n": 27,
+  "section": "DILR",
+  "rules": [
+   "42-row-column-totals",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ecfe6438f9428d025ec4",
+  "paper": "cat-2024-slot-3-question-paper-solved",
+  "n": 28,
+  "section": "DILR",
+  "rules": [
+   "42-row-column-totals",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ecfe6438f9428d025ec5",
+  "paper": "cat-2024-slot-3-question-paper-solved",
+  "n": 29,
+  "section": "DILR",
+  "rules": [
+   "42-row-column-totals",
+   "45-count-determinable"
+  ]
+ },
+ {
+  "q": "6a36ecfe6438f9428d025ec6",
+  "paper": "cat-2024-slot-3-question-paper-solved",
+  "n": 30,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals",
+   "41-ordering-chain"
+  ]
+ },
+ {
+  "q": "6a36ecff6438f9428d025ec7",
+  "paper": "cat-2024-slot-3-question-paper-solved",
+  "n": 31,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals",
+   "41-ordering-chain"
+  ]
+ },
+ {
+  "q": "6a36ecff6438f9428d025ec8",
+  "paper": "cat-2024-slot-3-question-paper-solved",
+  "n": 32,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals",
+   "41-ordering-chain"
+  ]
+ },
+ {
+  "q": "6a36ecff6438f9428d025ec9",
+  "paper": "cat-2024-slot-3-question-paper-solved",
+  "n": 33,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals",
+   "50-median-mode"
+  ]
+ },
+ {
+  "q": "6a36ecff6438f9428d025eca",
+  "paper": "cat-2024-slot-3-question-paper-solved",
+  "n": 34,
+  "section": "DILR",
+  "rules": [
+   "49-shares-to-counts",
+   "46-percent-change"
+  ]
+ },
+ {
+  "q": "6a36ecff6438f9428d025ecb",
+  "paper": "cat-2024-slot-3-question-paper-solved",
+  "n": 35,
+  "section": "DILR",
+  "rules": [
+   "49-shares-to-counts",
+   "46-percent-change"
+  ]
+ },
+ {
+  "q": "6a36ed006438f9428d025ecc",
+  "paper": "cat-2024-slot-3-question-paper-solved",
+  "n": 36,
+  "section": "DILR",
+  "rules": [
+   "49-shares-to-counts",
+   "46-percent-change"
+  ]
+ },
+ {
+  "q": "6a36ed006438f9428d025ecd",
+  "paper": "cat-2024-slot-3-question-paper-solved",
+  "n": 37,
+  "section": "DILR",
+  "rules": [
+   "49-shares-to-counts",
+   "45-max-min-extremes"
+  ]
+ },
+ {
+  "q": "6a36ed006438f9428d025ece",
+  "paper": "cat-2024-slot-3-question-paper-solved",
+  "n": 38,
+  "section": "DILR",
+  "rules": [
+   "46-ratio-of-ratios"
+  ]
+ },
+ {
+  "q": "6a36ed006438f9428d025ecf",
+  "paper": "cat-2024-slot-3-question-paper-solved",
+  "n": 39,
+  "section": "DILR",
+  "rules": [
+   "46-ratio-of-ratios",
+   "46-compound-growth"
+  ]
+ },
+ {
+  "q": "6a36ed006438f9428d025ed0",
+  "paper": "cat-2024-slot-3-question-paper-solved",
+  "n": 40,
+  "section": "DILR",
+  "rules": [
+   "46-ratio-of-ratios",
+   "46-compound-growth"
+  ]
+ },
+ {
+  "q": "6a36ed016438f9428d025ed1",
+  "paper": "cat-2024-slot-3-question-paper-solved",
+  "n": 41,
+  "section": "DILR",
+  "rules": [
+   "46-compound-growth",
+   "46-ratio-of-ratios"
+  ]
+ },
+ {
+  "q": "6a36ed016438f9428d025ed2",
+  "paper": "cat-2024-slot-3-question-paper-solved",
+  "n": 42,
+  "section": "DILR",
+  "rules": [
+   "48-slope-change-events"
+  ]
+ },
+ {
+  "q": "6a36ed016438f9428d025ed3",
+  "paper": "cat-2024-slot-3-question-paper-solved",
+  "n": 43,
+  "section": "DILR",
+  "rules": [
+   "48-slope-is-rate",
+   "48-slope-change-events"
+  ]
+ },
+ {
+  "q": "6a36ed016438f9428d025ed4",
+  "paper": "cat-2024-slot-3-question-paper-solved",
+  "n": 44,
+  "section": "DILR",
+  "rules": [
+   "48-slope-is-rate",
+   "48-slope-change-events"
+  ]
+ },
+ {
+  "q": "6a36ed016438f9428d025ed5",
+  "paper": "cat-2024-slot-3-question-paper-solved",
+  "n": 45,
+  "section": "DILR",
+  "rules": [
+   "48-slope-change-events",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ed016438f9428d025ed6",
+  "paper": "cat-2024-slot-3-question-paper-solved",
+  "n": 46,
+  "section": "DILR",
+  "rules": [
+   "48-slope-is-rate",
+   "48-slope-change-events"
+  ]
+ },
+ {
+  "q": "6a36ed1d6438f9428d025f0d",
+  "paper": "cat-2023-slot-1-question-paper-solved",
+  "n": 25,
+  "section": "DILR",
+  "rules": [
+   "45-state-table",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ed1d6438f9428d025f0e",
+  "paper": "cat-2023-slot-1-question-paper-solved",
+  "n": 26,
+  "section": "DILR",
+  "rules": [
+   "45-state-table",
+   "45-max-min-extremes"
+  ]
+ },
+ {
+  "q": "6a36ed1d6438f9428d025f0f",
+  "paper": "cat-2023-slot-1-question-paper-solved",
+  "n": 27,
+  "section": "DILR",
+  "rules": [
+   "45-state-table",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ed1e6438f9428d025f10",
+  "paper": "cat-2023-slot-1-question-paper-solved",
+  "n": 28,
+  "section": "DILR",
+  "rules": [
+   "45-state-table",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ed1e6438f9428d025f11",
+  "paper": "cat-2023-slot-1-question-paper-solved",
+  "n": 29,
+  "section": "DILR",
+  "rules": [
+   "45-state-table",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ed1e6438f9428d025f12",
+  "paper": "cat-2023-slot-1-question-paper-solved",
+  "n": 30,
+  "section": "DILR",
+  "rules": [
+   "41-grid-positions",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36ed1e6438f9428d025f13",
+  "paper": "cat-2023-slot-1-question-paper-solved",
+  "n": 31,
+  "section": "DILR",
+  "rules": [
+   "41-grid-positions",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ed1e6438f9428d025f14",
+  "paper": "cat-2023-slot-1-question-paper-solved",
+  "n": 32,
+  "section": "DILR",
+  "rules": [
+   "41-grid-positions",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ed1f6438f9428d025f15",
+  "paper": "cat-2023-slot-1-question-paper-solved",
+  "n": 33,
+  "section": "DILR",
+  "rules": [
+   "41-grid-positions",
+   "45-max-min-extremes"
+  ]
+ },
+ {
+  "q": "6a36ed1f6438f9428d025f16",
+  "paper": "cat-2023-slot-1-question-paper-solved",
+  "n": 34,
+  "section": "DILR",
+  "rules": [
+   "41-grid-positions",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36ed1f6438f9428d025f17",
+  "paper": "cat-2023-slot-1-question-paper-solved",
+  "n": 35,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals",
+   "45-count-determinable"
+  ]
+ },
+ {
+  "q": "6a36ed1f6438f9428d025f18",
+  "paper": "cat-2023-slot-1-question-paper-solved",
+  "n": 36,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ed1f6438f9428d025f19",
+  "paper": "cat-2023-slot-1-question-paper-solved",
+  "n": 37,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ed1f6438f9428d025f1a",
+  "paper": "cat-2023-slot-1-question-paper-solved",
+  "n": 38,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals",
+   "50-median-mode"
+  ]
+ },
+ {
+  "q": "6a36ed206438f9428d025f1b",
+  "paper": "cat-2023-slot-1-question-paper-solved",
+  "n": 39,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals",
+   "50-median-mode"
+  ]
+ },
+ {
+  "q": "6a36ed206438f9428d025f1c",
+  "paper": "cat-2023-slot-1-question-paper-solved",
+  "n": 40,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-case-split",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ed206438f9428d025f1d",
+  "paper": "cat-2023-slot-1-question-paper-solved",
+  "n": 41,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-case-split",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ed206438f9428d025f1e",
+  "paper": "cat-2023-slot-1-question-paper-solved",
+  "n": 42,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-conditional-question"
+  ]
+ },
+ {
+  "q": "6a36ed206438f9428d025f1f",
+  "paper": "cat-2023-slot-1-question-paper-solved",
+  "n": 43,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-case-split",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ed216438f9428d025f20",
+  "paper": "cat-2023-slot-1-question-paper-solved",
+  "n": 44,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-case-split",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ed4a6438f9428d025f57",
+  "paper": "cat-2023-slot-2-question-paper-solved",
+  "n": 25,
+  "section": "DILR",
+  "rules": [
+   "42-row-column-totals",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ed4b6438f9428d025f58",
+  "paper": "cat-2023-slot-2-question-paper-solved",
+  "n": 26,
+  "section": "DILR",
+  "rules": [
+   "42-row-column-totals",
+   "45-integer-bounds",
+   "50-median-mode"
+  ]
+ },
+ {
+  "q": "6a36ed4b6438f9428d025f59",
+  "paper": "cat-2023-slot-2-question-paper-solved",
+  "n": 27,
+  "section": "DILR",
+  "rules": [
+   "42-row-column-totals",
+   "45-integer-bounds",
+   "50-median-mode"
+  ]
+ },
+ {
+  "q": "6a36ed4b6438f9428d025f5a",
+  "paper": "cat-2023-slot-2-question-paper-solved",
+  "n": 28,
+  "section": "DILR",
+  "rules": [
+   "42-row-column-totals",
+   "45-integer-bounds",
+   "50-median-mode"
+  ]
+ },
+ {
+  "q": "6a36ed4b6438f9428d025f5b",
+  "paper": "cat-2023-slot-2-question-paper-solved",
+  "n": 29,
+  "section": "DILR",
+  "rules": [
+   "42-row-column-totals",
+   "45-integer-bounds",
+   "50-median-mode"
+  ]
+ },
+ {
+  "q": "6a36ed4b6438f9428d025f5c",
+  "paper": "cat-2023-slot-2-question-paper-solved",
+  "n": 30,
+  "section": "DILR",
+  "rules": [
+   "42-timeline-grid",
+   "45-count-determinable"
+  ]
+ },
+ {
+  "q": "6a36ed4c6438f9428d025f5d",
+  "paper": "cat-2023-slot-2-question-paper-solved",
+  "n": 31,
+  "section": "DILR",
+  "rules": [
+   "42-timeline-grid",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ed4c6438f9428d025f5e",
+  "paper": "cat-2023-slot-2-question-paper-solved",
+  "n": 32,
+  "section": "DILR",
+  "rules": [
+   "42-timeline-grid",
+   "45-max-min-extremes"
+  ]
+ },
+ {
+  "q": "6a36ed4c6438f9428d025f5f",
+  "paper": "cat-2023-slot-2-question-paper-solved",
+  "n": 33,
+  "section": "DILR",
+  "rules": [
+   "45-conditional-question",
+   "45-max-min-extremes"
+  ]
+ },
+ {
+  "q": "6a36ed4c6438f9428d025f60",
+  "paper": "cat-2023-slot-2-question-paper-solved",
+  "n": 34,
+  "section": "DILR",
+  "rules": [
+   "45-conditional-question",
+   "42-timeline-grid"
+  ]
+ },
+ {
+  "q": "6a36ed4c6438f9428d025f61",
+  "paper": "cat-2023-slot-2-question-paper-solved",
+  "n": 35,
+  "section": "DILR",
+  "rules": [
+   "45-variables-equations",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ed4d6438f9428d025f62",
+  "paper": "cat-2023-slot-2-question-paper-solved",
+  "n": 36,
+  "section": "DILR",
+  "rules": [
+   "45-variables-equations",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ed4d6438f9428d025f63",
+  "paper": "cat-2023-slot-2-question-paper-solved",
+  "n": 37,
+  "section": "DILR",
+  "rules": [
+   "45-variables-equations",
+   "45-max-min-extremes"
+  ]
+ },
+ {
+  "q": "6a36ed4d6438f9428d025f64",
+  "paper": "cat-2023-slot-2-question-paper-solved",
+  "n": 38,
+  "section": "DILR",
+  "rules": [
+   "45-conditional-question",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ed4d6438f9428d025f65",
+  "paper": "cat-2023-slot-2-question-paper-solved",
+  "n": 39,
+  "section": "DILR",
+  "rules": [
+   "45-conditional-question",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ed4d6438f9428d025f66",
+  "paper": "cat-2023-slot-2-question-paper-solved",
+  "n": 40,
+  "section": "DILR",
+  "rules": [
+   "42-timeline-grid",
+   "45-state-table"
+  ]
+ },
+ {
+  "q": "6a36ed4d6438f9428d025f67",
+  "paper": "cat-2023-slot-2-question-paper-solved",
+  "n": 41,
+  "section": "DILR",
+  "rules": [
+   "42-timeline-grid",
+   "45-state-table"
+  ]
+ },
+ {
+  "q": "6a36ed4e6438f9428d025f68",
+  "paper": "cat-2023-slot-2-question-paper-solved",
+  "n": 42,
+  "section": "DILR",
+  "rules": [
+   "42-timeline-grid",
+   "45-state-table"
+  ]
+ },
+ {
+  "q": "6a36ed4e6438f9428d025f69",
+  "paper": "cat-2023-slot-2-question-paper-solved",
+  "n": 43,
+  "section": "DILR",
+  "rules": [
+   "42-timeline-grid",
+   "45-state-table"
+  ]
+ },
+ {
+  "q": "6a36ed4e6438f9428d025f6a",
+  "paper": "cat-2023-slot-2-question-paper-solved",
+  "n": 44,
+  "section": "DILR",
+  "rules": [
+   "42-timeline-grid",
+   "45-state-table"
+  ]
+ },
+ {
+  "q": "6a36ed6e6438f9428d025fa1",
+  "paper": "cat-2023-slot-3-question-paper-solved",
+  "n": 25,
+  "section": "DILR",
+  "rules": [
+   "50-two-by-two-table",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ed6e6438f9428d025fa2",
+  "paper": "cat-2023-slot-3-question-paper-solved",
+  "n": 26,
+  "section": "DILR",
+  "rules": [
+   "50-two-by-two-table",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ed6e6438f9428d025fa3",
+  "paper": "cat-2023-slot-3-question-paper-solved",
+  "n": 27,
+  "section": "DILR",
+  "rules": [
+   "50-two-by-two-table",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ed6e6438f9428d025fa4",
+  "paper": "cat-2023-slot-3-question-paper-solved",
+  "n": 28,
+  "section": "DILR",
+  "rules": [
+   "50-two-by-two-table",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ed6e6438f9428d025fa5",
+  "paper": "cat-2023-slot-3-question-paper-solved",
+  "n": 29,
+  "section": "DILR",
+  "rules": [
+   "45-conditional-question",
+   "50-two-by-two-table"
+  ]
+ },
+ {
+  "q": "6a36ed6f6438f9428d025fa6",
+  "paper": "cat-2023-slot-3-question-paper-solved",
+  "n": 30,
+  "section": "DILR",
+  "rules": [
+   "44-time-on-route",
+   "44-draw-graph",
+   "45-state-table"
+  ]
+ },
+ {
+  "q": "6a36ed6f6438f9428d025fa7",
+  "paper": "cat-2023-slot-3-question-paper-solved",
+  "n": 31,
+  "section": "DILR",
+  "rules": [
+   "44-time-on-route",
+   "44-draw-graph",
+   "45-state-table"
+  ]
+ },
+ {
+  "q": "6a36ed6f6438f9428d025fa8",
+  "paper": "cat-2023-slot-3-question-paper-solved",
+  "n": 32,
+  "section": "DILR",
+  "rules": [
+   "44-time-on-route",
+   "44-draw-graph",
+   "45-state-table"
+  ]
+ },
+ {
+  "q": "6a36ed6f6438f9428d025fa9",
+  "paper": "cat-2023-slot-3-question-paper-solved",
+  "n": 33,
+  "section": "DILR",
+  "rules": [
+   "44-time-on-route",
+   "44-draw-graph",
+   "45-state-table"
+  ]
+ },
+ {
+  "q": "6a36ed6f6438f9428d025faa",
+  "paper": "cat-2023-slot-3-question-paper-solved",
+  "n": 34,
+  "section": "DILR",
+  "rules": [
+   "44-time-on-route",
+   "44-draw-graph",
+   "45-state-table"
+  ]
+ },
+ {
+  "q": "6a36ed706438f9428d025fab",
+  "paper": "cat-2023-slot-3-question-paper-solved",
+  "n": 35,
+  "section": "DILR",
+  "rules": [
+   "50-median-mode",
+   "46-fill-from-totals"
+  ]
+ },
+ {
+  "q": "6a36ed706438f9428d025fac",
+  "paper": "cat-2023-slot-3-question-paper-solved",
+  "n": 36,
+  "section": "DILR",
+  "rules": [
+   "50-median-mode",
+   "46-fill-from-totals"
+  ]
+ },
+ {
+  "q": "6a36ed706438f9428d025fad",
+  "paper": "cat-2023-slot-3-question-paper-solved",
+  "n": 37,
+  "section": "DILR",
+  "rules": [
+   "50-median-mode",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ed706438f9428d025fae",
+  "paper": "cat-2023-slot-3-question-paper-solved",
+  "n": 38,
+  "section": "DILR",
+  "rules": [
+   "50-median-mode",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ed706438f9428d025faf",
+  "paper": "cat-2023-slot-3-question-paper-solved",
+  "n": 39,
+  "section": "DILR",
+  "rules": [
+   "50-median-mode",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ed716438f9428d025fb0",
+  "paper": "cat-2023-slot-3-question-paper-solved",
+  "n": 40,
+  "section": "DILR",
+  "rules": [
+   "50-weighted-average",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ed716438f9428d025fb1",
+  "paper": "cat-2023-slot-3-question-paper-solved",
+  "n": 41,
+  "section": "DILR",
+  "rules": [
+   "50-weighted-average",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ed716438f9428d025fb2",
+  "paper": "cat-2023-slot-3-question-paper-solved",
+  "n": 42,
+  "section": "DILR",
+  "rules": [
+   "50-weighted-average",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ed716438f9428d025fb3",
+  "paper": "cat-2023-slot-3-question-paper-solved",
+  "n": 43,
+  "section": "DILR",
+  "rules": [
+   "50-weighted-average",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ed716438f9428d025fb4",
+  "paper": "cat-2023-slot-3-question-paper-solved",
+  "n": 44,
+  "section": "DILR",
+  "rules": [
+   "50-weighted-average",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ed926438f9428d025feb",
+  "paper": "cat-2022-slot-1-question-paper-solved",
+  "n": 25,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "42-row-column-totals"
+  ]
+ },
+ {
+  "q": "6a36ed926438f9428d025fec",
+  "paper": "cat-2022-slot-1-question-paper-solved",
+  "n": 26,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "42-row-column-totals"
+  ]
+ },
+ {
+  "q": "6a36ed926438f9428d025fed",
+  "paper": "cat-2022-slot-1-question-paper-solved",
+  "n": 27,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ed926438f9428d025fee",
+  "paper": "cat-2022-slot-1-question-paper-solved",
+  "n": 28,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ed926438f9428d025fef",
+  "paper": "cat-2022-slot-1-question-paper-solved",
+  "n": 29,
+  "section": "DILR",
+  "rules": [
+   "45-conditional-question",
+   "42-entity-attribute-grid"
+  ]
+ },
+ {
+  "q": "6a36ed936438f9428d025ff0",
+  "paper": "cat-2022-slot-1-question-paper-solved",
+  "n": 30,
+  "section": "DILR",
+  "rules": [
+   "50-two-by-two-table",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ed936438f9428d025ff1",
+  "paper": "cat-2022-slot-1-question-paper-solved",
+  "n": 31,
+  "section": "DILR",
+  "rules": [
+   "50-two-by-two-table",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ed936438f9428d025ff2",
+  "paper": "cat-2022-slot-1-question-paper-solved",
+  "n": 32,
+  "section": "DILR",
+  "rules": [
+   "50-two-by-two-table",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ed936438f9428d025ff3",
+  "paper": "cat-2022-slot-1-question-paper-solved",
+  "n": 33,
+  "section": "DILR",
+  "rules": [
+   "50-two-by-two-table",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ed936438f9428d025ff4",
+  "paper": "cat-2022-slot-1-question-paper-solved",
+  "n": 34,
+  "section": "DILR",
+  "rules": [
+   "50-two-by-two-table",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ed946438f9428d025ff5",
+  "paper": "cat-2022-slot-1-question-paper-solved",
+  "n": 35,
+  "section": "DILR",
+  "rules": [
+   "45-prime-factor-decode",
+   "42-entity-attribute-grid"
+  ]
+ },
+ {
+  "q": "6a36ed946438f9428d025ff6",
+  "paper": "cat-2022-slot-1-question-paper-solved",
+  "n": 36,
+  "section": "DILR",
+  "rules": [
+   "45-prime-factor-decode",
+   "42-entity-attribute-grid"
+  ]
+ },
+ {
+  "q": "6a36ed946438f9428d025ff7",
+  "paper": "cat-2022-slot-1-question-paper-solved",
+  "n": 37,
+  "section": "DILR",
+  "rules": [
+   "45-prime-factor-decode",
+   "42-entity-attribute-grid"
+  ]
+ },
+ {
+  "q": "6a36ed946438f9428d025ff8",
+  "paper": "cat-2022-slot-1-question-paper-solved",
+  "n": 38,
+  "section": "DILR",
+  "rules": [
+   "45-prime-factor-decode",
+   "42-entity-attribute-grid"
+  ]
+ },
+ {
+  "q": "6a36ed946438f9428d025ff9",
+  "paper": "cat-2022-slot-1-question-paper-solved",
+  "n": 39,
+  "section": "DILR",
+  "rules": [
+   "45-prime-factor-decode",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ed956438f9428d025ffa",
+  "paper": "cat-2022-slot-1-question-paper-solved",
+  "n": 40,
+  "section": "DILR",
+  "rules": [
+   "44-time-on-route",
+   "44-shortest-path"
+  ]
+ },
+ {
+  "q": "6a36ed956438f9428d025ffb",
+  "paper": "cat-2022-slot-1-question-paper-solved",
+  "n": 41,
+  "section": "DILR",
+  "rules": [
+   "44-time-on-route",
+   "44-shortest-path"
+  ]
+ },
+ {
+  "q": "6a36ed956438f9428d025ffc",
+  "paper": "cat-2022-slot-1-question-paper-solved",
+  "n": 42,
+  "section": "DILR",
+  "rules": [
+   "44-time-on-route",
+   "44-shortest-path"
+  ]
+ },
+ {
+  "q": "6a36ed956438f9428d025ffd",
+  "paper": "cat-2022-slot-1-question-paper-solved",
+  "n": 43,
+  "section": "DILR",
+  "rules": [
+   "44-fleet-size",
+   "44-time-on-route"
+  ]
+ },
+ {
+  "q": "6a36ed956438f9428d025ffe",
+  "paper": "cat-2022-slot-1-question-paper-solved",
+  "n": 44,
+  "section": "DILR",
+  "rules": [
+   "44-fleet-size",
+   "44-time-on-route"
+  ]
+ },
+ {
+  "q": "6a36edbb6438f9428d026035",
+  "paper": "cat-2022-slot-2-question-paper-solved",
+  "n": 25,
+  "section": "DILR",
+  "rules": [
+   "45-variables-equations",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36edbc6438f9428d026036",
+  "paper": "cat-2022-slot-2-question-paper-solved",
+  "n": 26,
+  "section": "DILR",
+  "rules": [
+   "45-variables-equations",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36edbc6438f9428d026037",
+  "paper": "cat-2022-slot-2-question-paper-solved",
+  "n": 27,
+  "section": "DILR",
+  "rules": [
+   "45-max-min-extremes",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36edbc6438f9428d026038",
+  "paper": "cat-2022-slot-2-question-paper-solved",
+  "n": 28,
+  "section": "DILR",
+  "rules": [
+   "45-max-min-extremes",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36edbc6438f9428d026039",
+  "paper": "cat-2022-slot-2-question-paper-solved",
+  "n": 29,
+  "section": "DILR",
+  "rules": [
+   "45-variables-equations",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36edbc6438f9428d02603a",
+  "paper": "cat-2022-slot-2-question-paper-solved",
+  "n": 30,
+  "section": "DILR",
+  "rules": [
+   "44-draw-graph",
+   "44-shortest-path"
+  ]
+ },
+ {
+  "q": "6a36edbd6438f9428d02603b",
+  "paper": "cat-2022-slot-2-question-paper-solved",
+  "n": 31,
+  "section": "DILR",
+  "rules": [
+   "44-draw-graph",
+   "44-shortest-path"
+  ]
+ },
+ {
+  "q": "6a36edbd6438f9428d02603c",
+  "paper": "cat-2022-slot-2-question-paper-solved",
+  "n": 32,
+  "section": "DILR",
+  "rules": [
+   "44-draw-graph",
+   "50-independent-probability"
+  ]
+ },
+ {
+  "q": "6a36edbd6438f9428d02603d",
+  "paper": "cat-2022-slot-2-question-paper-solved",
+  "n": 33,
+  "section": "DILR",
+  "rules": [
+   "44-draw-graph",
+   "50-independent-probability"
+  ]
+ },
+ {
+  "q": "6a36edbd6438f9428d02603e",
+  "paper": "cat-2022-slot-2-question-paper-solved",
+  "n": 34,
+  "section": "DILR",
+  "rules": [
+   "45-conditional-question",
+   "44-draw-graph"
+  ]
+ },
+ {
+  "q": "6a36edbd6438f9428d02603f",
+  "paper": "cat-2022-slot-2-question-paper-solved",
+  "n": 35,
+  "section": "DILR",
+  "rules": [
+   "47-chart-to-table",
+   "46-approx-compare"
+  ]
+ },
+ {
+  "q": "6a36edbd6438f9428d026040",
+  "paper": "cat-2022-slot-2-question-paper-solved",
+  "n": 36,
+  "section": "DILR",
+  "rules": [
+   "47-chart-to-table",
+   "46-approx-compare"
+  ]
+ },
+ {
+  "q": "6a36edbe6438f9428d026041",
+  "paper": "cat-2022-slot-2-question-paper-solved",
+  "n": 37,
+  "section": "DILR",
+  "rules": [
+   "47-chart-to-table",
+   "46-approx-compare"
+  ]
+ },
+ {
+  "q": "6a36edbe6438f9428d026042",
+  "paper": "cat-2022-slot-2-question-paper-solved",
+  "n": 38,
+  "section": "DILR",
+  "rules": [
+   "46-stock-flow",
+   "47-chart-to-table"
+  ]
+ },
+ {
+  "q": "6a36edbe6438f9428d026043",
+  "paper": "cat-2022-slot-2-question-paper-solved",
+  "n": 39,
+  "section": "DILR",
+  "rules": [
+   "46-stock-flow",
+   "46-ratio-of-ratios"
+  ]
+ },
+ {
+  "q": "6a36edbe6438f9428d026044",
+  "paper": "cat-2022-slot-2-question-paper-solved",
+  "n": 40,
+  "section": "DILR",
+  "rules": [
+   "51-region-variables",
+   "50-two-by-two-table"
+  ]
+ },
+ {
+  "q": "6a36edbe6438f9428d026045",
+  "paper": "cat-2022-slot-2-question-paper-solved",
+  "n": 41,
+  "section": "DILR",
+  "rules": [
+   "51-region-variables",
+   "50-two-by-two-table"
+  ]
+ },
+ {
+  "q": "6a36edbf6438f9428d026046",
+  "paper": "cat-2022-slot-2-question-paper-solved",
+  "n": 42,
+  "section": "DILR",
+  "rules": [
+   "51-region-variables",
+   "50-two-by-two-table",
+   "45-max-min-extremes"
+  ]
+ },
+ {
+  "q": "6a36edbf6438f9428d026047",
+  "paper": "cat-2022-slot-2-question-paper-solved",
+  "n": 43,
+  "section": "DILR",
+  "rules": [
+   "51-region-variables",
+   "50-two-by-two-table",
+   "45-conditional-question"
+  ]
+ },
+ {
+  "q": "6a36edbf6438f9428d026048",
+  "paper": "cat-2022-slot-2-question-paper-solved",
+  "n": 44,
+  "section": "DILR",
+  "rules": [
+   "51-region-variables",
+   "50-two-by-two-table",
+   "45-conditional-question"
+  ]
+ },
+ {
+  "q": "6a36ede06438f9428d02607f",
+  "paper": "cat-2022-slot-3-question-paper-solved",
+  "n": 25,
+  "section": "DILR",
+  "rules": [
+   "46-stock-flow",
+   "47-chart-to-table"
+  ]
+ },
+ {
+  "q": "6a36ede06438f9428d026080",
+  "paper": "cat-2022-slot-3-question-paper-solved",
+  "n": 26,
+  "section": "DILR",
+  "rules": [
+   "46-stock-flow",
+   "47-chart-to-table"
+  ]
+ },
+ {
+  "q": "6a36ede06438f9428d026081",
+  "paper": "cat-2022-slot-3-question-paper-solved",
+  "n": 27,
+  "section": "DILR",
+  "rules": [
+   "46-stock-flow",
+   "47-chart-to-table"
+  ]
+ },
+ {
+  "q": "6a36ede06438f9428d026082",
+  "paper": "cat-2022-slot-3-question-paper-solved",
+  "n": 28,
+  "section": "DILR",
+  "rules": [
+   "46-stock-flow",
+   "47-chart-to-table"
+  ]
+ },
+ {
+  "q": "6a36ede06438f9428d026083",
+  "paper": "cat-2022-slot-3-question-paper-solved",
+  "n": 29,
+  "section": "DILR",
+  "rules": [
+   "46-stock-flow",
+   "47-chart-to-table"
+  ]
+ },
+ {
+  "q": "6a36ede16438f9428d026084",
+  "paper": "cat-2022-slot-3-question-paper-solved",
+  "n": 30,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ede16438f9428d026085",
+  "paper": "cat-2022-slot-3-question-paper-solved",
+  "n": 31,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ede16438f9428d026086",
+  "paper": "cat-2022-slot-3-question-paper-solved",
+  "n": 32,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ede16438f9428d026087",
+  "paper": "cat-2022-slot-3-question-paper-solved",
+  "n": 33,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ede16438f9428d026088",
+  "paper": "cat-2022-slot-3-question-paper-solved",
+  "n": 34,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ede26438f9428d026089",
+  "paper": "cat-2022-slot-3-question-paper-solved",
+  "n": 35,
+  "section": "DILR",
+  "rules": [
+   "50-two-by-two-table",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ede26438f9428d02608a",
+  "paper": "cat-2022-slot-3-question-paper-solved",
+  "n": 36,
+  "section": "DILR",
+  "rules": [
+   "50-two-by-two-table",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ede26438f9428d02608b",
+  "paper": "cat-2022-slot-3-question-paper-solved",
+  "n": 37,
+  "section": "DILR",
+  "rules": [
+   "50-two-by-two-table",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ede26438f9428d02608c",
+  "paper": "cat-2022-slot-3-question-paper-solved",
+  "n": 38,
+  "section": "DILR",
+  "rules": [
+   "50-two-by-two-table",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ede26438f9428d02608d",
+  "paper": "cat-2022-slot-3-question-paper-solved",
+  "n": 39,
+  "section": "DILR",
+  "rules": [
+   "50-two-by-two-table",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ede26438f9428d02608e",
+  "paper": "cat-2022-slot-3-question-paper-solved",
+  "n": 40,
+  "section": "DILR",
+  "rules": [
+   "43-tally-totals",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ede36438f9428d02608f",
+  "paper": "cat-2022-slot-3-question-paper-solved",
+  "n": 41,
+  "section": "DILR",
+  "rules": [
+   "43-tally-totals",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ede36438f9428d026090",
+  "paper": "cat-2022-slot-3-question-paper-solved",
+  "n": 42,
+  "section": "DILR",
+  "rules": [
+   "43-round-schedule",
+   "43-tally-totals"
+  ]
+ },
+ {
+  "q": "6a36ede36438f9428d026091",
+  "paper": "cat-2022-slot-3-question-paper-solved",
+  "n": 43,
+  "section": "DILR",
+  "rules": [
+   "43-round-schedule",
+   "43-tally-totals"
+  ]
+ },
+ {
+  "q": "6a36ede36438f9428d026092",
+  "paper": "cat-2022-slot-3-question-paper-solved",
+  "n": 44,
+  "section": "DILR",
+  "rules": [
+   "43-round-schedule",
+   "43-tally-totals"
+  ]
+ },
+ {
+  "q": "6a36edf96438f9428d0260c9",
+  "paper": "cat-2021-slot-1-question-paper-solved",
+  "n": 25,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "42-row-column-totals"
+  ]
+ },
+ {
+  "q": "6a36edf96438f9428d0260ca",
+  "paper": "cat-2021-slot-1-question-paper-solved",
+  "n": 26,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "42-row-column-totals"
+  ]
+ },
+ {
+  "q": "6a36edf96438f9428d0260cb",
+  "paper": "cat-2021-slot-1-question-paper-solved",
+  "n": 27,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36edfa6438f9428d0260cc",
+  "paper": "cat-2021-slot-1-question-paper-solved",
+  "n": 28,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36edfa6438f9428d0260cd",
+  "paper": "cat-2021-slot-1-question-paper-solved",
+  "n": 29,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36edfa6438f9428d0260ce",
+  "paper": "cat-2021-slot-1-question-paper-solved",
+  "n": 30,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "42-row-column-totals"
+  ]
+ },
+ {
+  "q": "6a36edfa6438f9428d0260cf",
+  "paper": "cat-2021-slot-1-question-paper-solved",
+  "n": 31,
+  "section": "DILR",
+  "rules": [
+   "45-variables-equations",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36edfa6438f9428d0260d0",
+  "paper": "cat-2021-slot-1-question-paper-solved",
+  "n": 32,
+  "section": "DILR",
+  "rules": [
+   "45-variables-equations",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36edfb6438f9428d0260d1",
+  "paper": "cat-2021-slot-1-question-paper-solved",
+  "n": 33,
+  "section": "DILR",
+  "rules": [
+   "45-variables-equations",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36edfb6438f9428d0260d2",
+  "paper": "cat-2021-slot-1-question-paper-solved",
+  "n": 34,
+  "section": "DILR",
+  "rules": [
+   "45-conditional-question",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36edfb6438f9428d0260d3",
+  "paper": "cat-2021-slot-1-question-paper-solved",
+  "n": 35,
+  "section": "DILR",
+  "rules": [
+   "42-pair-matrix",
+   "42-row-column-totals"
+  ]
+ },
+ {
+  "q": "6a36edfb6438f9428d0260d4",
+  "paper": "cat-2021-slot-1-question-paper-solved",
+  "n": 36,
+  "section": "DILR",
+  "rules": [
+   "42-pair-matrix",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36edfb6438f9428d0260d5",
+  "paper": "cat-2021-slot-1-question-paper-solved",
+  "n": 37,
+  "section": "DILR",
+  "rules": [
+   "42-pair-matrix",
+   "42-row-column-totals"
+  ]
+ },
+ {
+  "q": "6a36edfb6438f9428d0260d6",
+  "paper": "cat-2021-slot-1-question-paper-solved",
+  "n": 38,
+  "section": "DILR",
+  "rules": [
+   "42-pair-matrix",
+   "42-row-column-totals"
+  ]
+ },
+ {
+  "q": "6a36edfc6438f9428d0260d7",
+  "paper": "cat-2021-slot-1-question-paper-solved",
+  "n": 39,
+  "section": "DILR",
+  "rules": [
+   "42-pair-matrix",
+   "42-row-column-totals"
+  ]
+ },
+ {
+  "q": "6a36edfc6438f9428d0260d8",
+  "paper": "cat-2021-slot-1-question-paper-solved",
+  "n": 40,
+  "section": "DILR",
+  "rules": [
+   "42-pair-matrix",
+   "44-draw-graph"
+  ]
+ },
+ {
+  "q": "6a36edfc6438f9428d0260d9",
+  "paper": "cat-2021-slot-1-question-paper-solved",
+  "n": 41,
+  "section": "DILR",
+  "rules": [
+   "47-chart-to-table",
+   "46-approx-compare"
+  ]
+ },
+ {
+  "q": "6a36edfc6438f9428d0260da",
+  "paper": "cat-2021-slot-1-question-paper-solved",
+  "n": 42,
+  "section": "DILR",
+  "rules": [
+   "47-chart-to-table",
+   "46-percent-change"
+  ]
+ },
+ {
+  "q": "6a36edfc6438f9428d0260db",
+  "paper": "cat-2021-slot-1-question-paper-solved",
+  "n": 43,
+  "section": "DILR",
+  "rules": [
+   "47-chart-to-table",
+   "46-percent-change"
+  ]
+ },
+ {
+  "q": "6a36edfd6438f9428d0260dc",
+  "paper": "cat-2021-slot-1-question-paper-solved",
+  "n": 44,
+  "section": "DILR",
+  "rules": [
+   "47-chart-to-table",
+   "46-percent-change"
+  ]
+ },
+ {
+  "q": "6a36ee126438f9428d026113",
+  "paper": "cat-2021-slot-2-question-paper-solved",
+  "n": 25,
+  "section": "DILR",
+  "rules": [
+   "47-read-bar-ends",
+   "47-chart-to-table"
+  ]
+ },
+ {
+  "q": "6a36ee126438f9428d026114",
+  "paper": "cat-2021-slot-2-question-paper-solved",
+  "n": 26,
+  "section": "DILR",
+  "rules": [
+   "47-read-bar-ends",
+   "50-weighted-average"
+  ]
+ },
+ {
+  "q": "6a36ee126438f9428d026115",
+  "paper": "cat-2021-slot-2-question-paper-solved",
+  "n": 27,
+  "section": "DILR",
+  "rules": [
+   "47-read-bar-ends",
+   "50-weighted-average"
+  ]
+ },
+ {
+  "q": "6a36ee136438f9428d026116",
+  "paper": "cat-2021-slot-2-question-paper-solved",
+  "n": 28,
+  "section": "DILR",
+  "rules": [
+   "47-read-bar-ends",
+   "47-chart-to-table"
+  ]
+ },
+ {
+  "q": "6a36ee136438f9428d026117",
+  "paper": "cat-2021-slot-2-question-paper-solved",
+  "n": 29,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ee136438f9428d026118",
+  "paper": "cat-2021-slot-2-question-paper-solved",
+  "n": 30,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-strongest-clue-first"
+  ]
+ },
+ {
+  "q": "6a36ee136438f9428d026119",
+  "paper": "cat-2021-slot-2-question-paper-solved",
+  "n": 31,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-strongest-clue-first"
+  ]
+ },
+ {
+  "q": "6a36ee136438f9428d02611a",
+  "paper": "cat-2021-slot-2-question-paper-solved",
+  "n": 32,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-strongest-clue-first"
+  ]
+ },
+ {
+  "q": "6a36ee146438f9428d02611b",
+  "paper": "cat-2021-slot-2-question-paper-solved",
+  "n": 33,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-strongest-clue-first"
+  ]
+ },
+ {
+  "q": "6a36ee146438f9428d02611c",
+  "paper": "cat-2021-slot-2-question-paper-solved",
+  "n": 34,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ee146438f9428d02611d",
+  "paper": "cat-2021-slot-2-question-paper-solved",
+  "n": 35,
+  "section": "DILR",
+  "rules": [
+   "43-knockout-bracket",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ee146438f9428d02611e",
+  "paper": "cat-2021-slot-2-question-paper-solved",
+  "n": 36,
+  "section": "DILR",
+  "rules": [
+   "43-knockout-bracket",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ee146438f9428d02611f",
+  "paper": "cat-2021-slot-2-question-paper-solved",
+  "n": 37,
+  "section": "DILR",
+  "rules": [
+   "43-knockout-bracket",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36ee146438f9428d026120",
+  "paper": "cat-2021-slot-2-question-paper-solved",
+  "n": 38,
+  "section": "DILR",
+  "rules": [
+   "43-knockout-bracket",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36ee156438f9428d026121",
+  "paper": "cat-2021-slot-2-question-paper-solved",
+  "n": 39,
+  "section": "DILR",
+  "rules": [
+   "45-integer-bounds",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ee156438f9428d026122",
+  "paper": "cat-2021-slot-2-question-paper-solved",
+  "n": 40,
+  "section": "DILR",
+  "rules": [
+   "45-integer-bounds",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ee156438f9428d026123",
+  "paper": "cat-2021-slot-2-question-paper-solved",
+  "n": 41,
+  "section": "DILR",
+  "rules": [
+   "45-integer-bounds",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ee156438f9428d026124",
+  "paper": "cat-2021-slot-2-question-paper-solved",
+  "n": 42,
+  "section": "DILR",
+  "rules": [
+   "45-integer-bounds",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ee156438f9428d026125",
+  "paper": "cat-2021-slot-2-question-paper-solved",
+  "n": 43,
+  "section": "DILR",
+  "rules": [
+   "45-integer-bounds",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ee166438f9428d026126",
+  "paper": "cat-2021-slot-2-question-paper-solved",
+  "n": 44,
+  "section": "DILR",
+  "rules": [
+   "45-integer-bounds",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ee2e6438f9428d02615d",
+  "paper": "cat-2021-slot-3-question-paper-solved",
+  "n": 25,
+  "section": "DILR",
+  "rules": [
+   "50-weighted-average"
+  ]
+ },
+ {
+  "q": "6a36ee2e6438f9428d02615e",
+  "paper": "cat-2021-slot-3-question-paper-solved",
+  "n": 26,
+  "section": "DILR",
+  "rules": [
+   "45-pool-testing",
+   "50-weighted-average"
+  ]
+ },
+ {
+  "q": "6a36ee2e6438f9428d02615f",
+  "paper": "cat-2021-slot-3-question-paper-solved",
+  "n": 27,
+  "section": "DILR",
+  "rules": [
+   "45-pool-testing",
+   "50-weighted-average"
+  ]
+ },
+ {
+  "q": "6a36ee2e6438f9428d026160",
+  "paper": "cat-2021-slot-3-question-paper-solved",
+  "n": 28,
+  "section": "DILR",
+  "rules": [
+   "45-pool-testing",
+   "50-weighted-average"
+  ]
+ },
+ {
+  "q": "6a36ee2e6438f9428d026161",
+  "paper": "cat-2021-slot-3-question-paper-solved",
+  "n": 29,
+  "section": "DILR",
+  "rules": [
+   "47-read-bar-ends",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ee2f6438f9428d026162",
+  "paper": "cat-2021-slot-3-question-paper-solved",
+  "n": 30,
+  "section": "DILR",
+  "rules": [
+   "47-read-bar-ends",
+   "47-chart-to-table"
+  ]
+ },
+ {
+  "q": "6a36ee2f6438f9428d026163",
+  "paper": "cat-2021-slot-3-question-paper-solved",
+  "n": 31,
+  "section": "DILR",
+  "rules": [
+   "47-read-bar-ends",
+   "47-chart-to-table"
+  ]
+ },
+ {
+  "q": "6a36ee2f6438f9428d026164",
+  "paper": "cat-2021-slot-3-question-paper-solved",
+  "n": 32,
+  "section": "DILR",
+  "rules": [
+   "47-read-bar-ends",
+   "50-weighted-average"
+  ]
+ },
+ {
+  "q": "6a36ee2f6438f9428d026165",
+  "paper": "cat-2021-slot-3-question-paper-solved",
+  "n": 33,
+  "section": "DILR",
+  "rules": [
+   "43-apply-scoring-rule",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36ee2f6438f9428d026166",
+  "paper": "cat-2021-slot-3-question-paper-solved",
+  "n": 34,
+  "section": "DILR",
+  "rules": [
+   "43-apply-scoring-rule",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36ee2f6438f9428d026167",
+  "paper": "cat-2021-slot-3-question-paper-solved",
+  "n": 35,
+  "section": "DILR",
+  "rules": [
+   "43-apply-scoring-rule",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36ee306438f9428d026168",
+  "paper": "cat-2021-slot-3-question-paper-solved",
+  "n": 36,
+  "section": "DILR",
+  "rules": [
+   "43-apply-scoring-rule",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36ee306438f9428d026169",
+  "paper": "cat-2021-slot-3-question-paper-solved",
+  "n": 37,
+  "section": "DILR",
+  "rules": [
+   "43-apply-scoring-rule",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ee306438f9428d02616a",
+  "paper": "cat-2021-slot-3-question-paper-solved",
+  "n": 38,
+  "section": "DILR",
+  "rules": [
+   "43-apply-scoring-rule",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36ee306438f9428d02616b",
+  "paper": "cat-2021-slot-3-question-paper-solved",
+  "n": 39,
+  "section": "DILR",
+  "rules": [
+   "42-selection-conditions",
+   "45-count-determinable"
+  ]
+ },
+ {
+  "q": "6a36ee306438f9428d02616c",
+  "paper": "cat-2021-slot-3-question-paper-solved",
+  "n": 40,
+  "section": "DILR",
+  "rules": [
+   "42-selection-conditions",
+   "45-count-determinable"
+  ]
+ },
+ {
+  "q": "6a36ee316438f9428d02616d",
+  "paper": "cat-2021-slot-3-question-paper-solved",
+  "n": 41,
+  "section": "DILR",
+  "rules": [
+   "42-selection-conditions",
+   "45-count-determinable"
+  ]
+ },
+ {
+  "q": "6a36ee316438f9428d02616e",
+  "paper": "cat-2021-slot-3-question-paper-solved",
+  "n": 42,
+  "section": "DILR",
+  "rules": [
+   "42-selection-conditions",
+   "45-count-determinable"
+  ]
+ },
+ {
+  "q": "6a36ee316438f9428d02616f",
+  "paper": "cat-2021-slot-3-question-paper-solved",
+  "n": 43,
+  "section": "DILR",
+  "rules": [
+   "42-selection-conditions",
+   "45-max-min-extremes"
+  ]
+ },
+ {
+  "q": "6a36ee316438f9428d026170",
+  "paper": "cat-2021-slot-3-question-paper-solved",
+  "n": 44,
+  "section": "DILR",
+  "rules": [
+   "42-selection-conditions"
+  ]
+ },
+ {
+  "q": "6a36ee566438f9428d0261aa",
+  "paper": "cat-2020-slot-1-question-paper-solved",
+  "n": 27,
+  "section": "DILR",
+  "rules": [
+   "45-variables-equations",
+   "42-entity-attribute-grid"
+  ]
+ },
+ {
+  "q": "6a36ee566438f9428d0261ab",
+  "paper": "cat-2020-slot-1-question-paper-solved",
+  "n": 28,
+  "section": "DILR",
+  "rules": [
+   "45-variables-equations",
+   "42-entity-attribute-grid"
+  ]
+ },
+ {
+  "q": "6a36ee566438f9428d0261ac",
+  "paper": "cat-2020-slot-1-question-paper-solved",
+  "n": 29,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ee566438f9428d0261ad",
+  "paper": "cat-2020-slot-1-question-paper-solved",
+  "n": 30,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ee566438f9428d0261ae",
+  "paper": "cat-2020-slot-1-question-paper-solved",
+  "n": 31,
+  "section": "DILR",
+  "rules": [
+   "45-variables-equations",
+   "42-entity-attribute-grid"
+  ]
+ },
+ {
+  "q": "6a36ee576438f9428d0261af",
+  "paper": "cat-2020-slot-1-question-paper-solved",
+  "n": 32,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-count-determinable"
+  ]
+ },
+ {
+  "q": "6a36ee576438f9428d0261b0",
+  "paper": "cat-2020-slot-1-question-paper-solved",
+  "n": 33,
+  "section": "DILR",
+  "rules": [
+   "51-region-variables",
+   "42-entity-attribute-grid",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ee576438f9428d0261b1",
+  "paper": "cat-2020-slot-1-question-paper-solved",
+  "n": 34,
+  "section": "DILR",
+  "rules": [
+   "51-region-variables",
+   "42-entity-attribute-grid",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ee576438f9428d0261b2",
+  "paper": "cat-2020-slot-1-question-paper-solved",
+  "n": 35,
+  "section": "DILR",
+  "rules": [
+   "51-region-variables",
+   "42-entity-attribute-grid",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ee576438f9428d0261b3",
+  "paper": "cat-2020-slot-1-question-paper-solved",
+  "n": 36,
+  "section": "DILR",
+  "rules": [
+   "51-region-variables",
+   "45-conditional-question",
+   "42-entity-attribute-grid"
+  ]
+ },
+ {
+  "q": "6a36ee586438f9428d0261b4",
+  "paper": "cat-2020-slot-1-question-paper-solved",
+  "n": 37,
+  "section": "DILR",
+  "rules": [
+   "45-max-min-extremes",
+   "45-conditional-question",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ee586438f9428d0261b5",
+  "paper": "cat-2020-slot-1-question-paper-solved",
+  "n": 38,
+  "section": "DILR",
+  "rules": [
+   "45-max-min-extremes",
+   "45-conditional-question",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ee586438f9428d0261b6",
+  "paper": "cat-2020-slot-1-question-paper-solved",
+  "n": 39,
+  "section": "DILR",
+  "rules": [
+   "45-max-min-extremes",
+   "45-conditional-question",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ee586438f9428d0261b7",
+  "paper": "cat-2020-slot-1-question-paper-solved",
+  "n": 40,
+  "section": "DILR",
+  "rules": [
+   "45-max-min-extremes",
+   "45-conditional-question",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ee586438f9428d0261b8",
+  "paper": "cat-2020-slot-1-question-paper-solved",
+  "n": 41,
+  "section": "DILR",
+  "rules": [
+   "51-region-variables",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ee586438f9428d0261b9",
+  "paper": "cat-2020-slot-1-question-paper-solved",
+  "n": 42,
+  "section": "DILR",
+  "rules": [
+   "51-region-variables",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ee596438f9428d0261ba",
+  "paper": "cat-2020-slot-1-question-paper-solved",
+  "n": 43,
+  "section": "DILR",
+  "rules": [
+   "51-region-variables",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ee596438f9428d0261bb",
+  "paper": "cat-2020-slot-1-question-paper-solved",
+  "n": 44,
+  "section": "DILR",
+  "rules": [
+   "51-region-variables",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36ee596438f9428d0261bc",
+  "paper": "cat-2020-slot-1-question-paper-solved",
+  "n": 45,
+  "section": "DILR",
+  "rules": [
+   "42-timeline-grid",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36ee596438f9428d0261bd",
+  "paper": "cat-2020-slot-1-question-paper-solved",
+  "n": 46,
+  "section": "DILR",
+  "rules": [
+   "42-timeline-grid",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ee596438f9428d0261be",
+  "paper": "cat-2020-slot-1-question-paper-solved",
+  "n": 47,
+  "section": "DILR",
+  "rules": [
+   "42-timeline-grid",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36ee5a6438f9428d0261bf",
+  "paper": "cat-2020-slot-1-question-paper-solved",
+  "n": 48,
+  "section": "DILR",
+  "rules": [
+   "42-timeline-grid",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ee5a6438f9428d0261c0",
+  "paper": "cat-2020-slot-1-question-paper-solved",
+  "n": 49,
+  "section": "DILR",
+  "rules": [
+   "42-timeline-grid",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36ee5a6438f9428d0261c1",
+  "paper": "cat-2020-slot-1-question-paper-solved",
+  "n": 50,
+  "section": "DILR",
+  "rules": [
+   "42-timeline-grid",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36ee866438f9428d0261ff",
+  "paper": "cat-2020-slot-2-question-paper-solved",
+  "n": 27,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals"
+  ]
+ },
+ {
+  "q": "6a36ee866438f9428d026200",
+  "paper": "cat-2020-slot-2-question-paper-solved",
+  "n": 28,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals",
+   "46-percent-change"
+  ]
+ },
+ {
+  "q": "6a36ee866438f9428d026201",
+  "paper": "cat-2020-slot-2-question-paper-solved",
+  "n": 29,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals",
+   "46-percent-change"
+  ]
+ },
+ {
+  "q": "6a36ee866438f9428d026202",
+  "paper": "cat-2020-slot-2-question-paper-solved",
+  "n": 30,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals"
+  ]
+ },
+ {
+  "q": "6a36ee866438f9428d026203",
+  "paper": "cat-2020-slot-2-question-paper-solved",
+  "n": 31,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals",
+   "49-shares-to-counts"
+  ]
+ },
+ {
+  "q": "6a36ee866438f9428d026204",
+  "paper": "cat-2020-slot-2-question-paper-solved",
+  "n": 32,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals",
+   "49-shares-to-counts"
+  ]
+ },
+ {
+  "q": "6a36ee876438f9428d026205",
+  "paper": "cat-2020-slot-2-question-paper-solved",
+  "n": 33,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ee876438f9428d026206",
+  "paper": "cat-2020-slot-2-question-paper-solved",
+  "n": 34,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals",
+   "49-shares-to-counts"
+  ]
+ },
+ {
+  "q": "6a36ee876438f9428d026207",
+  "paper": "cat-2020-slot-2-question-paper-solved",
+  "n": 35,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals",
+   "46-approx-compare"
+  ]
+ },
+ {
+  "q": "6a36ee876438f9428d026208",
+  "paper": "cat-2020-slot-2-question-paper-solved",
+  "n": 36,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals",
+   "49-shares-to-counts"
+  ]
+ },
+ {
+  "q": "6a36ee876438f9428d026209",
+  "paper": "cat-2020-slot-2-question-paper-solved",
+  "n": 37,
+  "section": "DILR",
+  "rules": [
+   "41-grid-positions",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36ee886438f9428d02620a",
+  "paper": "cat-2020-slot-2-question-paper-solved",
+  "n": 38,
+  "section": "DILR",
+  "rules": [
+   "41-grid-positions",
+   "45-max-min-extremes"
+  ]
+ },
+ {
+  "q": "6a36ee886438f9428d02620b",
+  "paper": "cat-2020-slot-2-question-paper-solved",
+  "n": 39,
+  "section": "DILR",
+  "rules": [
+   "41-grid-positions",
+   "45-max-min-extremes"
+  ]
+ },
+ {
+  "q": "6a36ee886438f9428d02620c",
+  "paper": "cat-2020-slot-2-question-paper-solved",
+  "n": 40,
+  "section": "DILR",
+  "rules": [
+   "41-grid-positions",
+   "45-conditional-question"
+  ]
+ },
+ {
+  "q": "6a36ee886438f9428d02620d",
+  "paper": "cat-2020-slot-2-question-paper-solved",
+  "n": 41,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ee886438f9428d02620e",
+  "paper": "cat-2020-slot-2-question-paper-solved",
+  "n": 42,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36ee896438f9428d02620f",
+  "paper": "cat-2020-slot-2-question-paper-solved",
+  "n": 43,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ee896438f9428d026210",
+  "paper": "cat-2020-slot-2-question-paper-solved",
+  "n": 44,
+  "section": "DILR",
+  "rules": [
+   "45-conditional-question",
+   "42-entity-attribute-grid"
+  ]
+ },
+ {
+  "q": "6a36ee896438f9428d026211",
+  "paper": "cat-2020-slot-2-question-paper-solved",
+  "n": 45,
+  "section": "DILR",
+  "rules": [
+   "45-conditional-question",
+   "42-entity-attribute-grid"
+  ]
+ },
+ {
+  "q": "6a36ee896438f9428d026212",
+  "paper": "cat-2020-slot-2-question-paper-solved",
+  "n": 46,
+  "section": "DILR",
+  "rules": [
+   "45-conditional-question",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ee896438f9428d026213",
+  "paper": "cat-2020-slot-2-question-paper-solved",
+  "n": 47,
+  "section": "DILR",
+  "rules": [
+   "41-track-moves",
+   "41-linear-positions"
+  ]
+ },
+ {
+  "q": "6a36ee896438f9428d026214",
+  "paper": "cat-2020-slot-2-question-paper-solved",
+  "n": 48,
+  "section": "DILR",
+  "rules": [
+   "41-track-moves",
+   "41-linear-positions"
+  ]
+ },
+ {
+  "q": "6a36ee8a6438f9428d026215",
+  "paper": "cat-2020-slot-2-question-paper-solved",
+  "n": 49,
+  "section": "DILR",
+  "rules": [
+   "41-track-moves",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36ee8a6438f9428d026216",
+  "paper": "cat-2020-slot-2-question-paper-solved",
+  "n": 50,
+  "section": "DILR",
+  "rules": [
+   "41-track-moves",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36eea86438f9428d026254",
+  "paper": "cat-2020-slot-3-question-paper-solved",
+  "n": 27,
+  "section": "DILR",
+  "rules": [
+   "45-pool-testing",
+   "42-entity-attribute-grid"
+  ]
+ },
+ {
+  "q": "6a36eea86438f9428d026255",
+  "paper": "cat-2020-slot-3-question-paper-solved",
+  "n": 28,
+  "section": "DILR",
+  "rules": [
+   "45-pool-testing",
+   "42-entity-attribute-grid"
+  ]
+ },
+ {
+  "q": "6a36eea86438f9428d026256",
+  "paper": "cat-2020-slot-3-question-paper-solved",
+  "n": 29,
+  "section": "DILR",
+  "rules": [
+   "45-pool-testing",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36eea86438f9428d026257",
+  "paper": "cat-2020-slot-3-question-paper-solved",
+  "n": 30,
+  "section": "DILR",
+  "rules": [
+   "45-pool-testing",
+   "42-entity-attribute-grid"
+  ]
+ },
+ {
+  "q": "6a36eea86438f9428d026258",
+  "paper": "cat-2020-slot-3-question-paper-solved",
+  "n": 31,
+  "section": "DILR",
+  "rules": [
+   "46-stock-flow",
+   "47-chart-to-table"
+  ]
+ },
+ {
+  "q": "6a36eea96438f9428d026259",
+  "paper": "cat-2020-slot-3-question-paper-solved",
+  "n": 32,
+  "section": "DILR",
+  "rules": [
+   "46-stock-flow",
+   "47-chart-to-table"
+  ]
+ },
+ {
+  "q": "6a36eea96438f9428d02625a",
+  "paper": "cat-2020-slot-3-question-paper-solved",
+  "n": 33,
+  "section": "DILR",
+  "rules": [
+   "46-stock-flow",
+   "46-ratio-of-ratios"
+  ]
+ },
+ {
+  "q": "6a36eea96438f9428d02625b",
+  "paper": "cat-2020-slot-3-question-paper-solved",
+  "n": 34,
+  "section": "DILR",
+  "rules": [
+   "46-stock-flow",
+   "50-weighted-average"
+  ]
+ },
+ {
+  "q": "6a36eea96438f9428d02625c",
+  "paper": "cat-2020-slot-3-question-paper-solved",
+  "n": 35,
+  "section": "DILR",
+  "rules": [
+   "42-row-column-totals",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36eea96438f9428d02625d",
+  "paper": "cat-2020-slot-3-question-paper-solved",
+  "n": 36,
+  "section": "DILR",
+  "rules": [
+   "42-row-column-totals",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36eeaa6438f9428d02625e",
+  "paper": "cat-2020-slot-3-question-paper-solved",
+  "n": 37,
+  "section": "DILR",
+  "rules": [
+   "42-row-column-totals",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36eeaa6438f9428d02625f",
+  "paper": "cat-2020-slot-3-question-paper-solved",
+  "n": 38,
+  "section": "DILR",
+  "rules": [
+   "42-row-column-totals",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36eeaa6438f9428d026260",
+  "paper": "cat-2020-slot-3-question-paper-solved",
+  "n": 39,
+  "section": "DILR",
+  "rules": [
+   "42-row-column-totals",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36eeaa6438f9428d026261",
+  "paper": "cat-2020-slot-3-question-paper-solved",
+  "n": 40,
+  "section": "DILR",
+  "rules": [
+   "42-row-column-totals",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36eeaa6438f9428d026262",
+  "paper": "cat-2020-slot-3-question-paper-solved",
+  "n": 41,
+  "section": "DILR",
+  "rules": [
+   "43-apply-scoring-rule",
+   "43-tally-totals"
+  ]
+ },
+ {
+  "q": "6a36eeab6438f9428d026263",
+  "paper": "cat-2020-slot-3-question-paper-solved",
+  "n": 42,
+  "section": "DILR",
+  "rules": [
+   "43-apply-scoring-rule",
+   "43-tally-totals"
+  ]
+ },
+ {
+  "q": "6a36eeab6438f9428d026264",
+  "paper": "cat-2020-slot-3-question-paper-solved",
+  "n": 43,
+  "section": "DILR",
+  "rules": [
+   "43-apply-scoring-rule",
+   "43-tally-totals"
+  ]
+ },
+ {
+  "q": "6a36eeab6438f9428d026265",
+  "paper": "cat-2020-slot-3-question-paper-solved",
+  "n": 44,
+  "section": "DILR",
+  "rules": [
+   "43-apply-scoring-rule",
+   "43-tally-totals"
+  ]
+ },
+ {
+  "q": "6a36eeab6438f9428d026266",
+  "paper": "cat-2020-slot-3-question-paper-solved",
+  "n": 45,
+  "section": "DILR",
+  "rules": [
+   "43-apply-scoring-rule",
+   "43-tally-totals"
+  ]
+ },
+ {
+  "q": "6a36eeab6438f9428d026267",
+  "paper": "cat-2020-slot-3-question-paper-solved",
+  "n": 46,
+  "section": "DILR",
+  "rules": [
+   "43-apply-scoring-rule",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36eeac6438f9428d026268",
+  "paper": "cat-2020-slot-3-question-paper-solved",
+  "n": 47,
+  "section": "DILR",
+  "rules": [
+   "51-region-variables",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36eeac6438f9428d026269",
+  "paper": "cat-2020-slot-3-question-paper-solved",
+  "n": 48,
+  "section": "DILR",
+  "rules": [
+   "51-region-variables",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36eeac6438f9428d02626a",
+  "paper": "cat-2020-slot-3-question-paper-solved",
+  "n": 49,
+  "section": "DILR",
+  "rules": [
+   "51-region-variables",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36eeac6438f9428d02626b",
+  "paper": "cat-2020-slot-3-question-paper-solved",
+  "n": 50,
+  "section": "DILR",
+  "rules": [
+   "51-region-variables",
+   "45-variables-equations"
+  ]
+ },
+ {
+  "q": "6a36eee16438f9428d0262b5",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 35,
+  "section": "DILR",
+  "rules": [
+   "41-linear-positions",
+   "41-case-tree"
+  ]
+ },
+ {
+  "q": "6a36eee26438f9428d0262b6",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 36,
+  "section": "DILR",
+  "rules": [
+   "41-linear-positions",
+   "41-case-tree"
+  ]
+ },
+ {
+  "q": "6a36eee26438f9428d0262b7",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 37,
+  "section": "DILR",
+  "rules": [
+   "41-linear-positions",
+   "41-case-tree"
+  ]
+ },
+ {
+  "q": "6a36eee26438f9428d0262b8",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 38,
+  "section": "DILR",
+  "rules": [
+   "41-linear-positions",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36eee26438f9428d0262b9",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 39,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36eee26438f9428d0262ba",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 40,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36eee36438f9428d0262bb",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 41,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36eee36438f9428d0262bc",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 42,
+  "section": "DILR",
+  "rules": [
+   "46-fill-from-totals",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36eee36438f9428d0262bd",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 43,
+  "section": "DILR",
+  "rules": [
+   "45-cryptarithm-carry"
+  ]
+ },
+ {
+  "q": "6a36eee36438f9428d0262be",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 44,
+  "section": "DILR",
+  "rules": [
+   "45-cryptarithm-carry"
+  ]
+ },
+ {
+  "q": "6a36eee36438f9428d0262bf",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 45,
+  "section": "DILR",
+  "rules": [
+   "45-cryptarithm-carry",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36eee46438f9428d0262c0",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 46,
+  "section": "DILR",
+  "rules": [
+   "45-cryptarithm-carry",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36eee46438f9428d0262c1",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 47,
+  "section": "DILR",
+  "rules": [
+   "47-chart-to-table",
+   "50-median-mode"
+  ]
+ },
+ {
+  "q": "6a36eee46438f9428d0262c2",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 48,
+  "section": "DILR",
+  "rules": [
+   "47-chart-to-table",
+   "46-approx-compare"
+  ]
+ },
+ {
+  "q": "6a36eee46438f9428d0262c3",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 49,
+  "section": "DILR",
+  "rules": [
+   "47-chart-to-table"
+  ]
+ },
+ {
+  "q": "6a36eee46438f9428d0262c4",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 50,
+  "section": "DILR",
+  "rules": [
+   "47-chart-to-table"
+  ]
+ },
+ {
+  "q": "6a36eee56438f9428d0262c5",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 51,
+  "section": "DILR",
+  "rules": [
+   "47-chart-to-table",
+   "41-ordering-chain"
+  ]
+ },
+ {
+  "q": "6a36eee56438f9428d0262c6",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 52,
+  "section": "DILR",
+  "rules": [
+   "47-chart-to-table",
+   "46-approx-compare"
+  ]
+ },
+ {
+  "q": "6a36eee56438f9428d0262c7",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 53,
+  "section": "DILR",
+  "rules": [
+   "41-ordering-chain",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36eee56438f9428d0262c8",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 54,
+  "section": "DILR",
+  "rules": [
+   "47-chart-to-table",
+   "41-ordering-chain"
+  ]
+ },
+ {
+  "q": "6a36eee56438f9428d0262c9",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 55,
+  "section": "DILR",
+  "rules": [
+   "44-draw-graph",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36eee66438f9428d0262ca",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 56,
+  "section": "DILR",
+  "rules": [
+   "44-draw-graph",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36eee66438f9428d0262cb",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 57,
+  "section": "DILR",
+  "rules": [
+   "44-draw-graph",
+   "44-shortest-path"
+  ]
+ },
+ {
+  "q": "6a36eee66438f9428d0262cc",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 58,
+  "section": "DILR",
+  "rules": [
+   "44-draw-graph",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36eee66438f9428d0262cd",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 59,
+  "section": "DILR",
+  "rules": [
+   "41-linear-positions",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36eee66438f9428d0262ce",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 60,
+  "section": "DILR",
+  "rules": [
+   "41-linear-positions",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36eee66438f9428d0262cf",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 61,
+  "section": "DILR",
+  "rules": [
+   "41-linear-positions",
+   "42-entity-attribute-grid"
+  ]
+ },
+ {
+  "q": "6a36eee76438f9428d0262d0",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 62,
+  "section": "DILR",
+  "rules": [
+   "41-linear-positions",
+   "42-entity-attribute-grid"
+  ]
+ },
+ {
+  "q": "6a36eee76438f9428d0262d1",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 63,
+  "section": "DILR",
+  "rules": [
+   "45-max-min-extremes",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36eee76438f9428d0262d2",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 64,
+  "section": "DILR",
+  "rules": [
+   "45-max-min-extremes",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36eee76438f9428d0262d3",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 65,
+  "section": "DILR",
+  "rules": [
+   "45-integer-bounds",
+   "45-must-vs-could"
+  ]
+ },
+ {
+  "q": "6a36eee76438f9428d0262d4",
+  "paper": "cat-2019-slot-1-question-paper-solved",
+  "n": 66,
+  "section": "DILR",
+  "rules": [
+   "45-conditional-question",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ef1f6438f9428d026328",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 35,
+  "section": "DILR",
+  "rules": [
+   "43-tally-totals",
+   "43-round-schedule"
+  ]
+ },
+ {
+  "q": "6a36ef1f6438f9428d026329",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 36,
+  "section": "DILR",
+  "rules": [
+   "43-tally-totals",
+   "43-round-schedule"
+  ]
+ },
+ {
+  "q": "6a36ef1f6438f9428d02632a",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 37,
+  "section": "DILR",
+  "rules": [
+   "43-tally-totals",
+   "43-round-schedule"
+  ]
+ },
+ {
+  "q": "6a36ef1f6438f9428d02632b",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 38,
+  "section": "DILR",
+  "rules": [
+   "43-tally-totals",
+   "43-round-schedule"
+  ]
+ },
+ {
+  "q": "6a36ef1f6438f9428d02632c",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 39,
+  "section": "DILR",
+  "rules": [
+   "48-scatter-percent-change",
+   "47-chart-to-table"
+  ]
+ },
+ {
+  "q": "6a36ef206438f9428d02632d",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 40,
+  "section": "DILR",
+  "rules": [
+   "48-scatter-percent-change",
+   "50-median-mode"
+  ]
+ },
+ {
+  "q": "6a36ef206438f9428d02632e",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 41,
+  "section": "DILR",
+  "rules": [
+   "48-scatter-percent-change",
+   "50-weighted-average"
+  ]
+ },
+ {
+  "q": "6a36ef206438f9428d02632f",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 42,
+  "section": "DILR",
+  "rules": [
+   "48-scatter-percent-change",
+   "50-weighted-average"
+  ]
+ },
+ {
+  "q": "6a36ef206438f9428d026330",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 43,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "42-row-column-totals",
+   "41-linear-positions"
+  ]
+ },
+ {
+  "q": "6a36ef206438f9428d026331",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 44,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "42-row-column-totals",
+   "41-linear-positions"
+  ]
+ },
+ {
+  "q": "6a36ef216438f9428d026332",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 45,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "42-row-column-totals",
+   "41-linear-positions"
+  ]
+ },
+ {
+  "q": "6a36ef216438f9428d026333",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 46,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "42-row-column-totals",
+   "41-linear-positions"
+  ]
+ },
+ {
+  "q": "6a36ef216438f9428d026334",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 47,
+  "section": "DILR",
+  "rules": [
+   "42-row-column-totals",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ef216438f9428d026335",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 48,
+  "section": "DILR",
+  "rules": [
+   "42-row-column-totals",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ef216438f9428d026336",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 49,
+  "section": "DILR",
+  "rules": [
+   "42-row-column-totals",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ef216438f9428d026337",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 50,
+  "section": "DILR",
+  "rules": [
+   "42-row-column-totals",
+   "45-integer-bounds"
+  ]
+ },
+ {
+  "q": "6a36ef226438f9428d026338",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 51,
+  "section": "DILR",
+  "rules": [
+   "45-state-table",
+   "45-max-min-extremes"
+  ]
+ },
+ {
+  "q": "6a36ef226438f9428d026339",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 52,
+  "section": "DILR",
+  "rules": [
+   "45-state-table",
+   "45-max-min-extremes"
+  ]
+ },
+ {
+  "q": "6a36ef226438f9428d02633a",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 53,
+  "section": "DILR",
+  "rules": [
+   "45-state-table"
+  ]
+ },
+ {
+  "q": "6a36ef226438f9428d02633b",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 54,
+  "section": "DILR",
+  "rules": [
+   "45-state-table"
+  ]
+ },
+ {
+  "q": "6a36ef226438f9428d02633c",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 55,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36ef236438f9428d02633d",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 56,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36ef236438f9428d02633e",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 57,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36ef236438f9428d02633f",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 58,
+  "section": "DILR",
+  "rules": [
+   "42-entity-attribute-grid",
+   "45-case-split"
+  ]
+ },
+ {
+  "q": "6a36ef236438f9428d026340",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 59,
+  "section": "DILR",
+  "rules": [
+   "49-shares-to-counts",
+   "46-percent-change"
+  ]
+ },
+ {
+  "q": "6a36ef236438f9428d026341",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 60,
+  "section": "DILR",
+  "rules": [
+   "49-different-totals",
+   "49-shares-to-counts",
+   "47-stacked-segments"
+  ]
+ },
+ {
+  "q": "6a36ef246438f9428d026342",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 61,
+  "section": "DILR",
+  "rules": [
+   "49-different-totals",
+   "49-shares-to-counts",
+   "47-stacked-segments"
+  ]
+ },
+ {
+  "q": "6a36ef246438f9428d026343",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 62,
+  "section": "DILR",
+  "rules": [
+   "49-shares-to-counts",
+   "46-percent-change"
+  ]
+ },
+ {
+  "q": "6a36ef246438f9428d026344",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 63,
+  "section": "DILR",
+  "rules": [
+   "51-region-variables",
+   "50-two-by-two-table"
+  ]
+ },
+ {
+  "q": "6a36ef246438f9428d026345",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 64,
+  "section": "DILR",
+  "rules": [
+   "51-region-variables",
+   "50-two-by-two-table"
+  ]
+ },
+ {
+  "q": "6a36ef246438f9428d026346",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 65,
+  "section": "DILR",
+  "rules": [
+   "51-region-variables",
+   "50-two-by-two-table"
+  ]
+ },
+ {
+  "q": "6a36ef256438f9428d026347",
+  "paper": "cat-2019-slot-2-question-paper-solved",
+  "n": 66,
+  "section": "DILR",
+  "rules": [
+   "51-region-variables",
+   "50-two-by-two-table"
+  ]
+ }
+]

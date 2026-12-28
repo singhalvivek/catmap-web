@@ -1,0 +1,1607 @@
+[
+  {
+    "q": "6a36e9db6438f9428d025d28",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 1,
+    "section": "VARC",
+    "rules": [
+      "63-same-topic-different-focus",
+      "63-build-the-four-first"
+    ]
+  },
+  {
+    "q": "6a36e9db6438f9428d025d2d",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 6,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-idea-then-detail",
+      "61-spot-the-closer"
+    ]
+  },
+  {
+    "q": "6a36e9db6438f9428d025d2e",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 7,
+    "section": "VARC",
+    "rules": [
+      "62-explanation-after-claim",
+      "62-fit-both-neighbours"
+    ]
+  },
+  {
+    "q": "6a36e9db6438f9428d025d2f",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 8,
+    "section": "VARC",
+    "rules": [
+      "62-fit-both-neighbours",
+      "62-find-the-jump"
+    ]
+  },
+  {
+    "q": "6a36e9dc6438f9428d025d34",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 13,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-idea-then-detail",
+      "61-spot-the-closer"
+    ]
+  },
+  {
+    "q": "6a36e9dc6438f9428d025d35",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 14,
+    "section": "VARC",
+    "rules": [
+      "60-cover-every-key-point",
+      "60-check-the-logic-links",
+      "60-state-the-core-point"
+    ]
+  },
+  {
+    "q": "6a36e9dc6438f9428d025d3a",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 19,
+    "section": "VARC",
+    "rules": [
+      "63-build-the-four-first",
+      "63-same-topic-different-focus"
+    ]
+  },
+  {
+    "q": "6a36e9dd6438f9428d025d3f",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 24,
+    "section": "VARC",
+    "rules": [
+      "60-cover-every-key-point",
+      "60-keep-the-contrast"
+    ]
+  },
+  {
+    "q": "6a36ea0d6438f9428d025d75",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 1,
+    "section": "VARC",
+    "rules": [
+      "62-fit-both-neighbours",
+      "62-explanation-after-claim"
+    ]
+  },
+  {
+    "q": "6a36ea0d6438f9428d025d76",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 2,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-idea-then-detail",
+      "61-spot-the-closer"
+    ]
+  },
+  {
+    "q": "6a36ea0d6438f9428d025d77",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 3,
+    "section": "VARC",
+    "rules": [
+      "60-keep-the-contrast",
+      "60-cover-every-key-point"
+    ]
+  },
+  {
+    "q": "6a36ea0d6438f9428d025d7c",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 8,
+    "section": "VARC",
+    "rules": [
+      "60-cover-every-key-point",
+      "60-check-who-said-what"
+    ]
+  },
+  {
+    "q": "6a36ea0d6438f9428d025d7d",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 9,
+    "section": "VARC",
+    "rules": [
+      "63-build-the-four-first",
+      "63-same-topic-different-focus"
+    ]
+  },
+  {
+    "q": "6a36ea0e6438f9428d025d82",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 14,
+    "section": "VARC",
+    "rules": [
+      "63-build-the-four-first",
+      "63-same-topic-different-focus"
+    ]
+  },
+  {
+    "q": "6a36ea0e6438f9428d025d83",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 15,
+    "section": "VARC",
+    "rules": [
+      "62-read-the-sentence-hooks",
+      "62-dont-split-a-linked-pair",
+      "62-fit-both-neighbours"
+    ]
+  },
+  {
+    "q": "6a36ea0f6438f9428d025d8c",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 24,
+    "section": "VARC",
+    "rules": [
+      "61-follow-the-references",
+      "61-lock-mandatory-pairs"
+    ]
+  },
+  {
+    "q": "6a36ea366438f9428d025dc2",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 1,
+    "section": "VARC",
+    "rules": [
+      "63-use-links-to-place",
+      "63-same-topic-different-focus"
+    ]
+  },
+  {
+    "q": "6a36ea366438f9428d025dc3",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 2,
+    "section": "VARC",
+    "rules": [
+      "60-cover-every-key-point",
+      "60-watch-qualifiers"
+    ]
+  },
+  {
+    "q": "6a36ea366438f9428d025dc8",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 7,
+    "section": "VARC",
+    "rules": [
+      "62-fit-both-neighbours",
+      "62-explanation-after-claim"
+    ]
+  },
+  {
+    "q": "6a36ea366438f9428d025dc9",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 8,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-idea-then-detail",
+      "61-spot-the-closer"
+    ]
+  },
+  {
+    "q": "6a36ea366438f9428d025dce",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 13,
+    "section": "VARC",
+    "rules": [
+      "63-build-the-four-first",
+      "63-same-topic-different-focus"
+    ]
+  },
+  {
+    "q": "6a36ea376438f9428d025dcf",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 14,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-idea-then-detail"
+    ]
+  },
+  {
+    "q": "6a36ea376438f9428d025dd0",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 15,
+    "section": "VARC",
+    "rules": [
+      "62-summary-after-points",
+      "62-fit-both-neighbours"
+    ]
+  },
+  {
+    "q": "6a36ea376438f9428d025dd5",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 20,
+    "section": "VARC",
+    "rules": [
+      "60-cover-every-key-point",
+      "60-point-not-example"
+    ]
+  },
+  {
+    "q": "6a36eca56438f9428d025e13",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 5,
+    "section": "VARC",
+    "rules": [
+      "60-state-the-core-point",
+      "60-check-the-logic-links"
+    ]
+  },
+  {
+    "q": "6a36eca66438f9428d025e18",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 10,
+    "section": "VARC",
+    "rules": [
+      "62-explanation-after-claim",
+      "62-fit-both-neighbours"
+    ]
+  },
+  {
+    "q": "6a36eca66438f9428d025e19",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 11,
+    "section": "VARC",
+    "rules": [
+      "62-summary-after-points",
+      "62-check-opener-and-closer"
+    ]
+  },
+  {
+    "q": "6a36eca66438f9428d025e1a",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 12,
+    "section": "VARC",
+    "rules": [
+      "63-build-the-four-first",
+      "63-same-topic-different-focus"
+    ]
+  },
+  {
+    "q": "6a36eca76438f9428d025e1f",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 17,
+    "section": "VARC",
+    "rules": [
+      "60-state-the-core-point",
+      "60-reject-new-ideas"
+    ]
+  },
+  {
+    "q": "6a36eca86438f9428d025e20",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 18,
+    "section": "VARC",
+    "rules": [
+      "62-check-opener-and-closer",
+      "62-fit-both-neighbours"
+    ]
+  },
+  {
+    "q": "6a36eca86438f9428d025e21",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 19,
+    "section": "VARC",
+    "rules": [
+      "60-state-the-core-point",
+      "60-check-the-logic-links"
+    ]
+  },
+  {
+    "q": "6a36eca86438f9428d025e22",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 20,
+    "section": "VARC",
+    "rules": [
+      "63-build-the-four-first",
+      "63-same-topic-different-focus"
+    ]
+  },
+  {
+    "q": "6a36eccd6438f9428d025e5c",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 1,
+    "section": "VARC",
+    "rules": [
+      "62-explanation-after-claim",
+      "62-dont-split-a-linked-pair"
+    ]
+  },
+  {
+    "q": "6a36eccd6438f9428d025e5d",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 2,
+    "section": "VARC",
+    "rules": [
+      "63-build-the-four-first",
+      "63-same-topic-different-focus"
+    ]
+  },
+  {
+    "q": "6a36eccd6438f9428d025e5e",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 3,
+    "section": "VARC",
+    "rules": [
+      "62-fit-both-neighbours",
+      "62-find-the-jump"
+    ]
+  },
+  {
+    "q": "6a36eccd6438f9428d025e5f",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 4,
+    "section": "VARC",
+    "rules": [
+      "60-cover-every-key-point",
+      "60-check-who-said-what"
+    ]
+  },
+  {
+    "q": "6a36ecce6438f9428d025e60",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 5,
+    "section": "VARC",
+    "rules": [
+      "60-state-the-core-point",
+      "60-cover-every-key-point"
+    ]
+  },
+  {
+    "q": "6a36ecce6438f9428d025e61",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 6,
+    "section": "VARC",
+    "rules": [
+      "62-read-the-sentence-hooks",
+      "62-fit-both-neighbours"
+    ]
+  },
+  {
+    "q": "6a36eccf6438f9428d025e66",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 11,
+    "section": "VARC",
+    "rules": [
+      "60-keep-the-contrast",
+      "60-point-not-example"
+    ]
+  },
+  {
+    "q": "6a36eccf6438f9428d025e67",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 12,
+    "section": "VARC",
+    "rules": [
+      "63-same-topic-different-focus",
+      "63-check-the-scope"
+    ]
+  },
+  {
+    "q": "6a36ecf96438f9428d025ea9",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 1,
+    "section": "VARC",
+    "rules": [
+      "62-read-the-sentence-hooks",
+      "62-fit-both-neighbours"
+    ]
+  },
+  {
+    "q": "6a36ecfa6438f9428d025eae",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 6,
+    "section": "VARC",
+    "rules": [
+      "62-find-the-jump",
+      "62-dont-split-a-linked-pair"
+    ]
+  },
+  {
+    "q": "6a36ecfa6438f9428d025eaf",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 7,
+    "section": "VARC",
+    "rules": [
+      "63-same-topic-different-focus",
+      "63-build-the-four-first"
+    ]
+  },
+  {
+    "q": "6a36ecfb6438f9428d025eb4",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 12,
+    "section": "VARC",
+    "rules": [
+      "62-fit-both-neighbours",
+      "62-check-opener-and-closer"
+    ]
+  },
+  {
+    "q": "6a36ecfc6438f9428d025eb9",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 17,
+    "section": "VARC",
+    "rules": [
+      "60-match-the-authors-stance",
+      "60-watch-qualifiers"
+    ]
+  },
+  {
+    "q": "6a36ecfc6438f9428d025eba",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 18,
+    "section": "VARC",
+    "rules": [
+      "60-keep-the-contrast",
+      "60-match-the-authors-stance"
+    ]
+  },
+  {
+    "q": "6a36ecfc6438f9428d025ebb",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 19,
+    "section": "VARC",
+    "rules": [
+      "63-use-links-to-place",
+      "63-build-the-four-first"
+    ]
+  },
+  {
+    "q": "6a36ecfd6438f9428d025ebc",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 20,
+    "section": "VARC",
+    "rules": [
+      "60-cover-every-key-point",
+      "60-watch-qualifiers"
+    ]
+  },
+  {
+    "q": "6a36ed1c6438f9428d025f05",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 17,
+    "section": "VARC",
+    "rules": [
+      "62-explanation-after-claim",
+      "62-fit-both-neighbours"
+    ]
+  },
+  {
+    "q": "6a36ed1c6438f9428d025f06",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 18,
+    "section": "VARC",
+    "rules": [
+      "62-explanation-after-claim",
+      "62-fit-both-neighbours"
+    ]
+  },
+  {
+    "q": "6a36ed1c6438f9428d025f07",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 19,
+    "section": "VARC",
+    "rules": [
+      "63-same-topic-different-focus"
+    ]
+  },
+  {
+    "q": "6a36ed1c6438f9428d025f08",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 20,
+    "section": "VARC",
+    "rules": [
+      "63-same-topic-different-focus"
+    ]
+  },
+  {
+    "q": "6a36ed1c6438f9428d025f09",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 21,
+    "section": "VARC",
+    "rules": [
+      "61-lock-mandatory-pairs",
+      "61-spot-the-closer"
+    ]
+  },
+  {
+    "q": "6a36ed1c6438f9428d025f0a",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 22,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-lock-mandatory-pairs",
+      "61-idea-then-detail"
+    ]
+  },
+  {
+    "q": "6a36ed1d6438f9428d025f0b",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 23,
+    "section": "VARC",
+    "rules": [
+      "60-keep-the-contrast",
+      "60-cover-every-key-point"
+    ]
+  },
+  {
+    "q": "6a36ed1d6438f9428d025f0c",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 24,
+    "section": "VARC",
+    "rules": [
+      "60-state-the-core-point",
+      "60-point-not-example"
+    ]
+  },
+  {
+    "q": "6a36ed496438f9428d025f4f",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 17,
+    "section": "VARC",
+    "rules": [
+      "62-explanation-after-claim",
+      "62-fit-both-neighbours"
+    ]
+  },
+  {
+    "q": "6a36ed496438f9428d025f50",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 18,
+    "section": "VARC",
+    "rules": [
+      "62-dont-split-a-linked-pair",
+      "62-explanation-after-claim"
+    ]
+  },
+  {
+    "q": "6a36ed496438f9428d025f51",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 19,
+    "section": "VARC",
+    "rules": [
+      "63-check-the-scope"
+    ]
+  },
+  {
+    "q": "6a36ed496438f9428d025f52",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 20,
+    "section": "VARC",
+    "rules": [
+      "63-check-the-stance"
+    ]
+  },
+  {
+    "q": "6a36ed4a6438f9428d025f53",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 21,
+    "section": "VARC",
+    "rules": [
+      "61-read-the-connectors",
+      "61-find-the-opener",
+      "61-lock-mandatory-pairs"
+    ]
+  },
+  {
+    "q": "6a36ed4a6438f9428d025f54",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 22,
+    "section": "VARC",
+    "rules": [
+      "61-read-the-connectors",
+      "61-full-name-first",
+      "61-find-the-opener"
+    ]
+  },
+  {
+    "q": "6a36ed4a6438f9428d025f55",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 23,
+    "section": "VARC",
+    "rules": [
+      "60-cover-every-key-point"
+    ]
+  },
+  {
+    "q": "6a36ed4a6438f9428d025f56",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 24,
+    "section": "VARC",
+    "rules": [
+      "60-cover-every-key-point",
+      "60-state-the-core-point"
+    ]
+  },
+  {
+    "q": "6a36ed6c6438f9428d025f99",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 17,
+    "section": "VARC",
+    "rules": [
+      "62-check-opener-and-closer",
+      "62-fit-both-neighbours"
+    ]
+  },
+  {
+    "q": "6a36ed6c6438f9428d025f9a",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 18,
+    "section": "VARC",
+    "rules": [
+      "62-fit-both-neighbours",
+      "62-explanation-after-claim"
+    ]
+  },
+  {
+    "q": "6a36ed6d6438f9428d025f9b",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 19,
+    "section": "VARC",
+    "rules": [
+      "63-same-topic-different-focus",
+      "63-check-the-scope"
+    ]
+  },
+  {
+    "q": "6a36ed6d6438f9428d025f9c",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 20,
+    "section": "VARC",
+    "rules": [
+      "63-check-the-scope",
+      "63-same-topic-different-focus"
+    ]
+  },
+  {
+    "q": "6a36ed6d6438f9428d025f9d",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 21,
+    "section": "VARC",
+    "rules": [
+      "61-follow-time-or-steps",
+      "61-spot-the-closer"
+    ]
+  },
+  {
+    "q": "6a36ed6d6438f9428d025f9e",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 22,
+    "section": "VARC",
+    "rules": [
+      "61-full-name-first",
+      "61-follow-the-references",
+      "61-find-the-opener"
+    ]
+  },
+  {
+    "q": "6a36ed6d6438f9428d025f9f",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 23,
+    "section": "VARC",
+    "rules": [
+      "60-keep-the-contrast",
+      "60-watch-qualifiers"
+    ]
+  },
+  {
+    "q": "6a36ed6d6438f9428d025fa0",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 24,
+    "section": "VARC",
+    "rules": [
+      "60-check-the-logic-links",
+      "60-state-the-core-point"
+    ]
+  },
+  {
+    "q": "6a36ed906438f9428d025fe3",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 17,
+    "section": "VARC",
+    "rules": [
+      "62-summary-after-points",
+      "62-check-opener-and-closer"
+    ]
+  },
+  {
+    "q": "6a36ed906438f9428d025fe4",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 18,
+    "section": "VARC",
+    "rules": [
+      "60-reject-new-ideas",
+      "60-match-the-authors-stance"
+    ]
+  },
+  {
+    "q": "6a36ed916438f9428d025fe5",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 19,
+    "section": "VARC",
+    "rules": [
+      "62-explanation-after-claim",
+      "62-fit-both-neighbours"
+    ]
+  },
+  {
+    "q": "6a36ed916438f9428d025fe6",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 20,
+    "section": "VARC",
+    "rules": [
+      "60-keep-the-contrast",
+      "60-reject-new-ideas"
+    ]
+  },
+  {
+    "q": "6a36ed916438f9428d025fe7",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 21,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-lock-mandatory-pairs"
+    ]
+  },
+  {
+    "q": "6a36ed916438f9428d025fe8",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 22,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-idea-then-detail",
+      "61-spot-the-closer"
+    ]
+  },
+  {
+    "q": "6a36ed916438f9428d025fe9",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 23,
+    "section": "VARC",
+    "rules": [
+      "60-state-the-core-point",
+      "60-reject-new-ideas"
+    ]
+  },
+  {
+    "q": "6a36ed916438f9428d025fea",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 24,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-lock-mandatory-pairs",
+      "61-idea-then-detail"
+    ]
+  },
+  {
+    "q": "6a36edba6438f9428d02602d",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 17,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-follow-time-or-steps"
+    ]
+  },
+  {
+    "q": "6a36edba6438f9428d02602e",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 18,
+    "section": "VARC",
+    "rules": [
+      "62-explanation-after-claim",
+      "62-read-the-sentence-hooks"
+    ]
+  },
+  {
+    "q": "6a36edba6438f9428d02602f",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 19,
+    "section": "VARC",
+    "rules": [
+      "61-lock-mandatory-pairs",
+      "61-idea-then-detail"
+    ]
+  },
+  {
+    "q": "6a36edba6438f9428d026030",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 20,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-idea-then-detail"
+    ]
+  },
+  {
+    "q": "6a36edbb6438f9428d026031",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 21,
+    "section": "VARC",
+    "rules": [
+      "60-state-the-core-point",
+      "60-reject-new-ideas",
+      "60-point-not-example"
+    ]
+  },
+  {
+    "q": "6a36edbb6438f9428d026032",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 22,
+    "section": "VARC",
+    "rules": [
+      "60-state-the-core-point",
+      "60-watch-qualifiers",
+      "60-point-not-example"
+    ]
+  },
+  {
+    "q": "6a36edbb6438f9428d026033",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 23,
+    "section": "VARC",
+    "rules": [
+      "60-watch-qualifiers",
+      "60-cover-every-key-point",
+      "60-reject-new-ideas"
+    ]
+  },
+  {
+    "q": "6a36edbb6438f9428d026034",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 24,
+    "section": "VARC",
+    "rules": [
+      "62-read-the-sentence-hooks",
+      "62-fit-both-neighbours"
+    ]
+  },
+  {
+    "q": "6a36edde6438f9428d026077",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 17,
+    "section": "VARC",
+    "rules": [
+      "60-state-the-core-point",
+      "60-watch-qualifiers"
+    ]
+  },
+  {
+    "q": "6a36edde6438f9428d026078",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 18,
+    "section": "VARC",
+    "rules": [
+      "61-lock-mandatory-pairs",
+      "61-find-the-opener"
+    ]
+  },
+  {
+    "q": "6a36eddf6438f9428d026079",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 19,
+    "section": "VARC",
+    "rules": [
+      "62-explanation-after-claim",
+      "62-fit-both-neighbours"
+    ]
+  },
+  {
+    "q": "6a36eddf6438f9428d02607a",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 20,
+    "section": "VARC",
+    "rules": [
+      "60-cover-every-key-point",
+      "60-check-the-logic-links"
+    ]
+  },
+  {
+    "q": "6a36eddf6438f9428d02607b",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 21,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-lock-mandatory-pairs",
+      "61-idea-then-detail"
+    ]
+  },
+  {
+    "q": "6a36eddf6438f9428d02607c",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 22,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-idea-then-detail"
+    ]
+  },
+  {
+    "q": "6a36eddf6438f9428d02607d",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 23,
+    "section": "VARC",
+    "rules": [
+      "62-summary-after-points",
+      "62-fit-both-neighbours"
+    ]
+  },
+  {
+    "q": "6a36eddf6438f9428d02607e",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 24,
+    "section": "VARC",
+    "rules": [
+      "60-cover-every-key-point",
+      "60-match-the-authors-stance"
+    ]
+  },
+  {
+    "q": "6a36edf76438f9428d0260c1",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 17,
+    "section": "VARC",
+    "rules": [
+      "60-cover-every-key-point",
+      "60-point-not-example"
+    ]
+  },
+  {
+    "q": "6a36edf86438f9428d0260c2",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 18,
+    "section": "VARC",
+    "rules": [
+      "63-build-the-four-first",
+      "63-same-topic-different-focus"
+    ]
+  },
+  {
+    "q": "6a36edf86438f9428d0260c3",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 19,
+    "section": "VARC",
+    "rules": [
+      "61-follow-the-references",
+      "61-lock-mandatory-pairs"
+    ]
+  },
+  {
+    "q": "6a36edf86438f9428d0260c4",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 20,
+    "section": "VARC",
+    "rules": [
+      "60-cover-every-key-point",
+      "60-reject-new-ideas"
+    ]
+  },
+  {
+    "q": "6a36edf86438f9428d0260c5",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 21,
+    "section": "VARC",
+    "rules": [
+      "63-same-topic-different-focus",
+      "63-check-the-scope"
+    ]
+  },
+  {
+    "q": "6a36edf86438f9428d0260c6",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 22,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-idea-then-detail",
+      "61-spot-the-closer"
+    ]
+  },
+  {
+    "q": "6a36edf96438f9428d0260c7",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 23,
+    "section": "VARC",
+    "rules": [
+      "60-keep-the-contrast",
+      "60-check-the-logic-links"
+    ]
+  },
+  {
+    "q": "6a36edf96438f9428d0260c8",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 24,
+    "section": "VARC",
+    "rules": [
+      "61-follow-the-references",
+      "61-lock-mandatory-pairs"
+    ]
+  },
+  {
+    "q": "6a36ee116438f9428d02610b",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 17,
+    "section": "VARC",
+    "rules": [
+      "60-cover-every-key-point",
+      "60-check-who-said-what"
+    ]
+  },
+  {
+    "q": "6a36ee116438f9428d02610c",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 18,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-lock-mandatory-pairs",
+      "61-spot-the-closer"
+    ]
+  },
+  {
+    "q": "6a36ee116438f9428d02610d",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 19,
+    "section": "VARC",
+    "rules": [
+      "63-build-the-four-first",
+      "63-same-topic-different-focus"
+    ]
+  },
+  {
+    "q": "6a36ee116438f9428d02610e",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 20,
+    "section": "VARC",
+    "rules": [
+      "63-use-links-to-place",
+      "63-build-the-four-first"
+    ]
+  },
+  {
+    "q": "6a36ee116438f9428d02610f",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 21,
+    "section": "VARC",
+    "rules": [
+      "61-lock-mandatory-pairs",
+      "61-idea-then-detail"
+    ]
+  },
+  {
+    "q": "6a36ee116438f9428d026110",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 22,
+    "section": "VARC",
+    "rules": [
+      "60-watch-qualifiers",
+      "60-check-the-logic-links"
+    ]
+  },
+  {
+    "q": "6a36ee126438f9428d026111",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 23,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-lock-mandatory-pairs",
+      "61-follow-time-or-steps"
+    ]
+  },
+  {
+    "q": "6a36ee126438f9428d026112",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 24,
+    "section": "VARC",
+    "rules": [
+      "60-cover-every-key-point",
+      "60-reject-new-ideas"
+    ]
+  },
+  {
+    "q": "6a36ee2c6438f9428d026155",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 17,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-read-the-connectors",
+      "61-lock-mandatory-pairs"
+    ]
+  },
+  {
+    "q": "6a36ee2c6438f9428d026156",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 18,
+    "section": "VARC",
+    "rules": [
+      "61-idea-then-detail",
+      "61-spot-the-closer"
+    ]
+  },
+  {
+    "q": "6a36ee2c6438f9428d026157",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 19,
+    "section": "VARC",
+    "rules": [
+      "63-check-the-scope",
+      "63-same-topic-different-focus"
+    ]
+  },
+  {
+    "q": "6a36ee2d6438f9428d026158",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 20,
+    "section": "VARC",
+    "rules": [
+      "60-keep-the-contrast",
+      "60-cover-every-key-point",
+      "60-match-the-authors-stance"
+    ]
+  },
+  {
+    "q": "6a36ee2d6438f9428d026159",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 21,
+    "section": "VARC",
+    "rules": [
+      "63-check-the-scope",
+      "63-same-topic-different-focus"
+    ]
+  },
+  {
+    "q": "6a36ee2d6438f9428d02615a",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 22,
+    "section": "VARC",
+    "rules": [
+      "60-state-the-core-point",
+      "60-reject-new-ideas",
+      "60-check-who-said-what"
+    ]
+  },
+  {
+    "q": "6a36ee2d6438f9428d02615b",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 23,
+    "section": "VARC",
+    "rules": [
+      "60-keep-the-contrast",
+      "60-cover-every-key-point"
+    ]
+  },
+  {
+    "q": "6a36ee2d6438f9428d02615c",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 24,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-idea-then-detail",
+      "61-spot-the-closer"
+    ]
+  },
+  {
+    "q": "6a36ee546438f9428d0261a2",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 19,
+    "section": "VARC",
+    "rules": [
+      "63-same-topic-different-focus",
+      "63-build-the-four-first"
+    ]
+  },
+  {
+    "q": "6a36ee546438f9428d0261a3",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 20,
+    "section": "VARC",
+    "rules": [
+      "60-cover-every-key-point",
+      "60-keep-the-contrast"
+    ]
+  },
+  {
+    "q": "6a36ee546438f9428d0261a4",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 21,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-idea-then-detail"
+    ]
+  },
+  {
+    "q": "6a36ee556438f9428d0261a5",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 22,
+    "section": "VARC",
+    "rules": [
+      "60-cover-every-key-point",
+      "60-check-the-logic-links"
+    ]
+  },
+  {
+    "q": "6a36ee556438f9428d0261a6",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 23,
+    "section": "VARC",
+    "rules": [
+      "60-state-the-core-point",
+      "60-reject-new-ideas"
+    ]
+  },
+  {
+    "q": "6a36ee556438f9428d0261a7",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 24,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-follow-time-or-steps",
+      "61-spot-the-closer"
+    ]
+  },
+  {
+    "q": "6a36ee556438f9428d0261a8",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 25,
+    "section": "VARC",
+    "rules": [
+      "63-same-topic-different-focus"
+    ]
+  },
+  {
+    "q": "6a36ee556438f9428d0261a9",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 26,
+    "section": "VARC",
+    "rules": [
+      "61-follow-time-or-steps",
+      "61-idea-then-detail",
+      "61-spot-the-closer"
+    ]
+  },
+  {
+    "q": "6a36ee846438f9428d0261f7",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 19,
+    "section": "VARC",
+    "rules": [
+      "60-reject-new-ideas",
+      "60-state-the-core-point"
+    ]
+  },
+  {
+    "q": "6a36ee846438f9428d0261f8",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 20,
+    "section": "VARC",
+    "rules": [
+      "60-watch-qualifiers",
+      "60-state-the-core-point"
+    ]
+  },
+  {
+    "q": "6a36ee846438f9428d0261f9",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 21,
+    "section": "VARC",
+    "rules": [
+      "63-build-the-four-first",
+      "63-use-links-to-place"
+    ]
+  },
+  {
+    "q": "6a36ee856438f9428d0261fa",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 22,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-follow-the-references",
+      "61-lock-mandatory-pairs"
+    ]
+  },
+  {
+    "q": "6a36ee856438f9428d0261fb",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 23,
+    "section": "VARC",
+    "rules": [
+      "60-check-who-said-what",
+      "60-cover-every-key-point"
+    ]
+  },
+  {
+    "q": "6a36ee856438f9428d0261fc",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 24,
+    "section": "VARC",
+    "rules": [
+      "63-same-topic-different-focus",
+      "63-build-the-four-first"
+    ]
+  },
+  {
+    "q": "6a36ee856438f9428d0261fd",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 25,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-lock-mandatory-pairs"
+    ]
+  },
+  {
+    "q": "6a36ee856438f9428d0261fe",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 26,
+    "section": "VARC",
+    "rules": [
+      "61-follow-the-references",
+      "61-lock-mandatory-pairs"
+    ]
+  },
+  {
+    "q": "6a36eea66438f9428d02624c",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 19,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-idea-then-detail"
+    ]
+  },
+  {
+    "q": "6a36eea66438f9428d02624d",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 20,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-follow-the-references",
+      "61-idea-then-detail"
+    ]
+  },
+  {
+    "q": "6a36eea76438f9428d02624e",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 21,
+    "section": "VARC",
+    "rules": [
+      "63-build-the-four-first",
+      "63-same-topic-different-focus"
+    ]
+  },
+  {
+    "q": "6a36eea76438f9428d02624f",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 22,
+    "section": "VARC",
+    "rules": [
+      "63-build-the-four-first",
+      "63-use-links-to-place"
+    ]
+  },
+  {
+    "q": "6a36eea76438f9428d026250",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 23,
+    "section": "VARC",
+    "rules": [
+      "60-keep-the-contrast",
+      "60-cover-every-key-point"
+    ]
+  },
+  {
+    "q": "6a36eea76438f9428d026251",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 24,
+    "section": "VARC",
+    "rules": [
+      "60-cover-every-key-point",
+      "60-reject-new-ideas"
+    ]
+  },
+  {
+    "q": "6a36eea76438f9428d026252",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 25,
+    "section": "VARC",
+    "rules": [
+      "60-watch-qualifiers",
+      "60-cover-every-key-point"
+    ]
+  },
+  {
+    "q": "6a36eea86438f9428d026253",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 26,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-idea-then-detail"
+    ]
+  },
+  {
+    "q": "6a36eee06438f9428d0262ab",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 25,
+    "section": "VARC",
+    "rules": [
+      "63-use-links-to-place",
+      "63-build-the-four-first"
+    ]
+  },
+  {
+    "q": "6a36eee06438f9428d0262ac",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 26,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-lock-mandatory-pairs",
+      "61-read-the-order-through"
+    ]
+  },
+  {
+    "q": "6a36eee06438f9428d0262ad",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 27,
+    "section": "VARC",
+    "rules": [
+      "61-lock-mandatory-pairs",
+      "61-read-the-order-through"
+    ]
+  },
+  {
+    "q": "6a36eee06438f9428d0262ae",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 28,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-lock-mandatory-pairs",
+      "61-spot-the-closer"
+    ]
+  },
+  {
+    "q": "6a36eee06438f9428d0262af",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 29,
+    "section": "VARC",
+    "rules": [
+      "60-check-who-said-what",
+      "60-cover-every-key-point"
+    ]
+  },
+  {
+    "q": "6a36eee16438f9428d0262b0",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 30,
+    "section": "VARC",
+    "rules": [
+      "60-watch-qualifiers",
+      "60-state-the-core-point"
+    ]
+  },
+  {
+    "q": "6a36eee16438f9428d0262b1",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 31,
+    "section": "VARC",
+    "rules": [
+      "61-follow-the-references",
+      "61-find-the-opener",
+      "61-lock-mandatory-pairs"
+    ]
+  },
+  {
+    "q": "6a36eee16438f9428d0262b2",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 32,
+    "section": "VARC",
+    "rules": [
+      "63-use-links-to-place",
+      "63-build-the-four-first"
+    ]
+  },
+  {
+    "q": "6a36eee16438f9428d0262b3",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 33,
+    "section": "VARC",
+    "rules": [
+      "60-keep-the-contrast",
+      "60-cover-every-key-point"
+    ]
+  },
+  {
+    "q": "6a36eee16438f9428d0262b4",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 34,
+    "section": "VARC",
+    "rules": [
+      "63-use-links-to-place",
+      "63-check-the-stance",
+      "63-build-the-four-first"
+    ]
+  },
+  {
+    "q": "6a36ef1e6438f9428d026324",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 31,
+    "section": "VARC",
+    "rules": [
+      "63-build-the-four-first",
+      "63-same-topic-different-focus"
+    ]
+  },
+  {
+    "q": "6a36ef1e6438f9428d026325",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 32,
+    "section": "VARC",
+    "rules": [
+      "61-find-the-opener",
+      "61-idea-then-detail"
+    ]
+  },
+  {
+    "q": "6a36ef1e6438f9428d026326",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 33,
+    "section": "VARC",
+    "rules": [
+      "63-build-the-four-first",
+      "63-same-topic-different-focus"
+    ]
+  },
+  {
+    "q": "6a36ef1e6438f9428d026327",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 34,
+    "section": "VARC",
+    "rules": [
+      "63-build-the-four-first",
+      "63-same-topic-different-focus"
+    ]
+  }
+]

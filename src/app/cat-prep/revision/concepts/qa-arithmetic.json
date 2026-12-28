@@ -1,0 +1,1850 @@
+[
+  {
+    "q": "6a36e9df6438f9428d025d57",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 48,
+    "section": "QA",
+    "rules": [
+      "22-unit-conversion"
+    ]
+  },
+  {
+    "q": "6a36e9df6438f9428d025d5e",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 55,
+    "section": "QA",
+    "rules": [
+      "19-si-linear",
+      "19-compounding-period"
+    ]
+  },
+  {
+    "q": "6a36e9df6438f9428d025d5f",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 56,
+    "section": "QA",
+    "rules": [
+      "20-replacement",
+      "20-step-table"
+    ]
+  },
+  {
+    "q": "6a36e9e06438f9428d025d60",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 57,
+    "section": "QA",
+    "rules": [
+      "16-fraction-whole-count",
+      "17-integer-counts"
+    ]
+  },
+  {
+    "q": "6a36e9e06438f9428d025d63",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 60,
+    "section": "QA",
+    "rules": [
+      "21-cheapest-per-unit",
+      "21-lcm-units"
+    ]
+  },
+  {
+    "q": "6a36e9e06438f9428d025d64",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 61,
+    "section": "QA",
+    "rules": [
+      "19-split-investment"
+    ]
+  },
+  {
+    "q": "6a36e9e06438f9428d025d68",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 65,
+    "section": "QA",
+    "rules": [
+      "17-transfer-total-fixed",
+      "17-multiplier-k"
+    ]
+  },
+  {
+    "q": "6a36e9e16438f9428d025d6b",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 68,
+    "section": "QA",
+    "rules": [
+      "18-free-items",
+      "18-mp-discount"
+    ]
+  },
+  {
+    "q": "6a36ea116438f9428d025da4",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 48,
+    "section": "QA",
+    "rules": [
+      "52-use-totals"
+    ]
+  },
+  {
+    "q": "6a36ea116438f9428d025da6",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 50,
+    "section": "QA",
+    "rules": [
+      "18-mp-discount"
+    ]
+  },
+  {
+    "q": "6a36ea116438f9428d025dab",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 55,
+    "section": "QA",
+    "rules": [
+      "22-boats"
+    ]
+  },
+  {
+    "q": "6a36ea126438f9428d025dae",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 58,
+    "section": "QA",
+    "rules": [
+      "19-installments"
+    ]
+  },
+  {
+    "q": "6a36ea126438f9428d025db3",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 63,
+    "section": "QA",
+    "rules": [
+      "17-income-expense",
+      "17-multiplier-k"
+    ]
+  },
+  {
+    "q": "6a36ea126438f9428d025db5",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 65,
+    "section": "QA",
+    "rules": [
+      "20-linear-in-composition",
+      "20-mix-of-mixtures"
+    ]
+  },
+  {
+    "q": "6a36ea126438f9428d025db7",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 67,
+    "section": "QA",
+    "rules": [
+      "21-efficiency-ratio"
+    ]
+  },
+  {
+    "q": "6a36ea126438f9428d025db8",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 68,
+    "section": "QA",
+    "rules": [
+      "16-base-100"
+    ]
+  },
+  {
+    "q": "6a36ea396438f9428d025df0",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 47,
+    "section": "QA",
+    "rules": [
+      "18-total-sp-total-cp",
+      "18-mp-discount"
+    ]
+  },
+  {
+    "q": "6a36ea396438f9428d025df1",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 48,
+    "section": "QA",
+    "rules": [
+      "21-man-hours",
+      "21-efficiency-ratio"
+    ]
+  },
+  {
+    "q": "6a36ea396438f9428d025df4",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 51,
+    "section": "QA",
+    "rules": [
+      "22-fixed-distance-inverse"
+    ]
+  },
+  {
+    "q": "6a36ea3a6438f9428d025df6",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 53,
+    "section": "QA",
+    "rules": [
+      "22-late-early",
+      "22-fixed-distance-inverse"
+    ]
+  },
+  {
+    "q": "6a36ea3a6438f9428d025df7",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 54,
+    "section": "QA",
+    "rules": [
+      "21-pipes",
+      "21-lcm-units"
+    ]
+  },
+  {
+    "q": "6a36ea3a6438f9428d025dff",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 62,
+    "section": "QA",
+    "rules": [
+      "52-use-totals",
+      "16-weighted-percent-change"
+    ]
+  },
+  {
+    "q": "6a36ea3b6438f9428d025e03",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 66,
+    "section": "QA",
+    "rules": [
+      "20-step-table"
+    ]
+  },
+  {
+    "q": "6a36ea3b6438f9428d025e04",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 67,
+    "section": "QA",
+    "rules": [
+      "17-transfer-total-fixed",
+      "17-multiplier-k"
+    ]
+  },
+  {
+    "q": "6a36ecae6438f9428d025e41",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 51,
+    "section": "QA",
+    "rules": [
+      "21-man-hours"
+    ]
+  },
+  {
+    "q": "6a36ecaf6438f9428d025e45",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 55,
+    "section": "QA",
+    "rules": [
+      "16-weighted-percent-change",
+      "17-multiplier-k"
+    ]
+  },
+  {
+    "q": "6a36ecb06438f9428d025e4a",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 60,
+    "section": "QA",
+    "rules": [
+      "18-cp-base"
+    ]
+  },
+  {
+    "q": "6a36ecb06438f9428d025e4b",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 61,
+    "section": "QA",
+    "rules": [
+      "20-replacement"
+    ]
+  },
+  {
+    "q": "6a36ecb06438f9428d025e4c",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 62,
+    "section": "QA",
+    "rules": [
+      "17-multiplier-k"
+    ]
+  },
+  {
+    "q": "6a36ecb06438f9428d025e4d",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 63,
+    "section": "QA",
+    "rules": [
+      "22-meeting-root"
+    ]
+  },
+  {
+    "q": "6a36ecb06438f9428d025e4e",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 64,
+    "section": "QA",
+    "rules": [
+      "52-use-totals"
+    ]
+  },
+  {
+    "q": "6a36ecb16438f9428d025e4f",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 65,
+    "section": "QA",
+    "rules": [
+      "19-si-linear",
+      "19-reinvest-chain"
+    ]
+  },
+  {
+    "q": "6a36ecb16438f9428d025e50",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 66,
+    "section": "QA",
+    "rules": [
+      "69-plug-options"
+    ]
+  },
+  {
+    "q": "6a36ecb16438f9428d025e52",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 68,
+    "section": "QA",
+    "rules": [
+      "33-cuboid-diagonals",
+      "69-identity",
+      "33-sphere"
+    ]
+  },
+  {
+    "q": "6a36ecd66438f9428d025e8a",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 47,
+    "section": "QA",
+    "rules": [
+      "18-chain-sales",
+      "18-cp-base"
+    ]
+  },
+  {
+    "q": "6a36ecd66438f9428d025e8c",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 49,
+    "section": "QA",
+    "rules": [
+      "16-fraction-whole-count",
+      "17-integer-counts"
+    ]
+  },
+  {
+    "q": "6a36ecd76438f9428d025e90",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 53,
+    "section": "QA",
+    "rules": [
+      "17-ages-gap"
+    ]
+  },
+  {
+    "q": "6a36ecd76438f9428d025e93",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 56,
+    "section": "QA",
+    "rules": [
+      "52-use-totals"
+    ]
+  },
+  {
+    "q": "6a36ecd76438f9428d025e94",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 57,
+    "section": "QA",
+    "rules": [
+      "21-equate-work",
+      "21-pair-sums"
+    ]
+  },
+  {
+    "q": "6a36ecd86438f9428d025e96",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 59,
+    "section": "QA",
+    "rules": [
+      "19-compounding-period",
+      "19-reinvest-chain"
+    ]
+  },
+  {
+    "q": "6a36ecd86438f9428d025e97",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 60,
+    "section": "QA",
+    "rules": [
+      "22-late-early",
+      "22-fixed-distance-inverse"
+    ]
+  },
+  {
+    "q": "6a36ecd96438f9428d025e9e",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 67,
+    "section": "QA",
+    "rules": [
+      "20-track-fixed-part"
+    ]
+  },
+  {
+    "q": "6a36ed026438f9428d025ed7",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 47,
+    "section": "QA",
+    "rules": [
+      "16-range-ends",
+      "16-two-way-table"
+    ]
+  },
+  {
+    "q": "6a36ed026438f9428d025ed9",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 49,
+    "section": "QA",
+    "rules": [
+      "52-use-totals"
+    ]
+  },
+  {
+    "q": "6a36ed026438f9428d025edb",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 51,
+    "section": "QA",
+    "rules": [
+      "21-cycles",
+      "21-efficiency-ratio"
+    ]
+  },
+  {
+    "q": "6a36ed036438f9428d025edf",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 55,
+    "section": "QA",
+    "rules": [
+      "19-amount-ratio",
+      "19-ci-factor",
+      "69-powers"
+    ]
+  },
+  {
+    "q": "6a36ed046438f9428d025ee1",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 57,
+    "section": "QA",
+    "rules": [
+      "22-late-early"
+    ]
+  },
+  {
+    "q": "6a36ed046438f9428d025ee3",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 59,
+    "section": "QA",
+    "rules": [
+      "18-mp-discount"
+    ]
+  },
+  {
+    "q": "6a36ed046438f9428d025ee4",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 60,
+    "section": "QA",
+    "rules": [
+      "20-replacement"
+    ]
+  },
+  {
+    "q": "6a36ed056438f9428d025ee9",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 65,
+    "section": "QA",
+    "rules": [
+      "20-alligation",
+      "52-weighted-average"
+    ]
+  },
+  {
+    "q": "6a36ed066438f9428d025eec",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 68,
+    "section": "QA",
+    "rules": [
+      "16-successive-change",
+      "69-fraction-percent"
+    ]
+  },
+  {
+    "q": "6a36ed226438f9428d025f28",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 52,
+    "section": "QA",
+    "rules": [
+      "20-replacement"
+    ]
+  },
+  {
+    "q": "6a36ed226438f9428d025f29",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 53,
+    "section": "QA",
+    "rules": [
+      "22-clock"
+    ]
+  },
+  {
+    "q": "6a36ed236438f9428d025f2a",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 54,
+    "section": "QA",
+    "rules": [
+      "18-equal-sp"
+    ]
+  },
+  {
+    "q": "6a36ed236438f9428d025f2b",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 55,
+    "section": "QA",
+    "rules": [
+      "22-average-speed",
+      "69-plug-options"
+    ]
+  },
+  {
+    "q": "6a36ed236438f9428d025f2d",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 57,
+    "section": "QA",
+    "rules": [
+      "16-multiplier",
+      "17-multiplier-k"
+    ]
+  },
+  {
+    "q": "6a36ed236438f9428d025f2e",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 58,
+    "section": "QA",
+    "rules": [
+      "22-meeting-root"
+    ]
+  },
+  {
+    "q": "6a36ed236438f9428d025f2f",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 59,
+    "section": "QA",
+    "rules": [
+      "19-compounding-period",
+      "19-reinvest-chain"
+    ]
+  },
+  {
+    "q": "6a36ed246438f9428d025f30",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 60,
+    "section": "QA",
+    "rules": [
+      "21-efficiency-ratio"
+    ]
+  },
+  {
+    "q": "6a36ed506438f9428d025f72",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 52,
+    "section": "QA",
+    "rules": [
+      "21-pipes"
+    ]
+  },
+  {
+    "q": "6a36ed506438f9428d025f73",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 53,
+    "section": "QA",
+    "rules": [
+      "19-compounding-period",
+      "19-installments",
+      "19-reinvest-chain"
+    ]
+  },
+  {
+    "q": "6a36ed506438f9428d025f74",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 54,
+    "section": "QA",
+    "rules": [
+      "22-relative-speed",
+      "22-unit-conversion"
+    ]
+  },
+  {
+    "q": "6a36ed506438f9428d025f75",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 55,
+    "section": "QA",
+    "rules": [
+      "18-chain-sales",
+      "69-fraction-percent"
+    ]
+  },
+  {
+    "q": "6a36ed506438f9428d025f76",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 56,
+    "section": "QA",
+    "rules": [
+      "17-variation"
+    ]
+  },
+  {
+    "q": "6a36ed506438f9428d025f77",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 57,
+    "section": "QA",
+    "rules": [
+      "52-weighted-average",
+      "16-base-100"
+    ]
+  },
+  {
+    "q": "6a36ed516438f9428d025f79",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 59,
+    "section": "QA",
+    "rules": [
+      "18-mp-discount",
+      "18-total-sp-total-cp",
+      "17-integer-counts"
+    ]
+  },
+  {
+    "q": "6a36ed516438f9428d025f7a",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 60,
+    "section": "QA",
+    "rules": [
+      "20-replacement",
+      "69-powers"
+    ]
+  },
+  {
+    "q": "6a36ed516438f9428d025f7b",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 61,
+    "section": "QA",
+    "rules": [
+      "30-angle-in-semicircle",
+      "17-multiplier-k"
+    ]
+  },
+  {
+    "q": "6a36ed516438f9428d025f7c",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 62,
+    "section": "QA",
+    "rules": [
+      "29-same-height-area-ratio",
+      "31-parallelogram-area"
+    ]
+  },
+  {
+    "q": "6a36ed736438f9428d025fbc",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 52,
+    "section": "QA",
+    "rules": [
+      "18-false-measure",
+      "18-mp-discount"
+    ]
+  },
+  {
+    "q": "6a36ed736438f9428d025fbd",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 53,
+    "section": "QA",
+    "rules": [
+      "21-equate-work"
+    ]
+  },
+  {
+    "q": "6a36ed736438f9428d025fbf",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 55,
+    "section": "QA",
+    "rules": [
+      "20-mix-of-mixtures"
+    ]
+  },
+  {
+    "q": "6a36ed746438f9428d025fc0",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 56,
+    "section": "QA",
+    "rules": [
+      "52-joiner-shift",
+      "52-use-totals"
+    ]
+  },
+  {
+    "q": "6a36ed746438f9428d025fc1",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 57,
+    "section": "QA",
+    "rules": [
+      "22-boats"
+    ]
+  },
+  {
+    "q": "6a36ed746438f9428d025fc4",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 60,
+    "section": "QA",
+    "rules": [
+      "21-equate-work",
+      "21-efficiency-ratio"
+    ]
+  },
+  {
+    "q": "6a36ed756438f9428d025fc6",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 62,
+    "section": "QA",
+    "rules": [
+      "30-perpendicular-bisects-chord",
+      "52-am-gm"
+    ]
+  },
+  {
+    "q": "6a36ed756438f9428d025fc7",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 63,
+    "section": "QA",
+    "rules": [
+      "34-interior-angle",
+      "69-sum-difference",
+      "34-diagonals-count"
+    ]
+  },
+  {
+    "q": "6a36ed956438f9428d025fff",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 45,
+    "section": "QA",
+    "rules": [
+      "17-multiplier-k"
+    ]
+  },
+  {
+    "q": "6a36ed966438f9428d026000",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 46,
+    "section": "QA",
+    "rules": [
+      "20-alligation",
+      "52-weighted-average"
+    ]
+  },
+  {
+    "q": "6a36ed966438f9428d026003",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 49,
+    "section": "QA",
+    "rules": [
+      "22-meeting-root"
+    ]
+  },
+  {
+    "q": "6a36ed966438f9428d026004",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 50,
+    "section": "QA",
+    "rules": [
+      "31-trapezium-area",
+      "69-right-triangles"
+    ]
+  },
+  {
+    "q": "6a36ed976438f9428d026005",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 51,
+    "section": "QA",
+    "rules": [
+      "17-equal-to-lcm",
+      "18-mp-discount"
+    ]
+  },
+  {
+    "q": "6a36ed986438f9428d02600a",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 56,
+    "section": "QA",
+    "rules": [
+      "18-total-sp-total-cp"
+    ]
+  },
+  {
+    "q": "6a36ed986438f9428d02600b",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 57,
+    "section": "QA",
+    "rules": [
+      "31-square-rectangle",
+      "69-identity"
+    ]
+  },
+  {
+    "q": "6a36ed986438f9428d02600c",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 58,
+    "section": "QA",
+    "rules": [
+      "52-integer-average"
+    ]
+  },
+  {
+    "q": "6a36ed986438f9428d02600d",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 59,
+    "section": "QA",
+    "rules": [
+      "20-mix-of-mixtures"
+    ]
+  },
+  {
+    "q": "6a36ed996438f9428d026012",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 64,
+    "section": "QA",
+    "rules": [
+      "19-si-linear"
+    ]
+  },
+  {
+    "q": "6a36ed996438f9428d026013",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 65,
+    "section": "QA",
+    "rules": [
+      "17-integer-counts"
+    ]
+  },
+  {
+    "q": "6a36edbf6438f9428d026049",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 45,
+    "section": "QA",
+    "rules": [
+      "19-split-investment",
+      "19-si-linear"
+    ]
+  },
+  {
+    "q": "6a36edc06438f9428d02604c",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 48,
+    "section": "QA",
+    "rules": [
+      "52-use-totals"
+    ]
+  },
+  {
+    "q": "6a36edc16438f9428d026050",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 52,
+    "section": "QA",
+    "rules": [
+      "69-right-triangles"
+    ]
+  },
+  {
+    "q": "6a36edc16438f9428d026054",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 56,
+    "section": "QA",
+    "rules": [
+      "16-base-100",
+      "17-multiplier-k"
+    ]
+  },
+  {
+    "q": "6a36edc26438f9428d026058",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 60,
+    "section": "QA",
+    "rules": [
+      "21-efficiency-ratio",
+      "21-man-hours"
+    ]
+  },
+  {
+    "q": "6a36edc26438f9428d026059",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 61,
+    "section": "QA",
+    "rules": [
+      "20-step-table"
+    ]
+  },
+  {
+    "q": "6a36edc36438f9428d02605c",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 64,
+    "section": "QA",
+    "rules": [
+      "52-extremes"
+    ]
+  },
+  {
+    "q": "6a36edc36438f9428d02605d",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 65,
+    "section": "QA",
+    "rules": [
+      "52-extremes"
+    ]
+  },
+  {
+    "q": "6a36ede56438f9428d026099",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 51,
+    "section": "QA",
+    "rules": [
+      "21-man-hours"
+    ]
+  },
+  {
+    "q": "6a36ede56438f9428d02609a",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 52,
+    "section": "QA",
+    "rules": [
+      "20-equal-swap"
+    ]
+  },
+  {
+    "q": "6a36ede56438f9428d02609b",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 53,
+    "section": "QA",
+    "rules": [
+      "19-split-investment"
+    ]
+  },
+  {
+    "q": "6a36ede56438f9428d02609c",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 54,
+    "section": "QA",
+    "rules": [
+      "22-relative-speed"
+    ]
+  },
+  {
+    "q": "6a36ede66438f9428d0260a0",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 58,
+    "section": "QA",
+    "rules": [
+      "52-integer-average",
+      "52-weighted-average"
+    ]
+  },
+  {
+    "q": "6a36ede76438f9428d0260a6",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 64,
+    "section": "QA",
+    "rules": [
+      "22-escalator"
+    ]
+  },
+  {
+    "q": "6a36ede76438f9428d0260a7",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 65,
+    "section": "QA",
+    "rules": [
+      "22-equal-time-distance",
+      "69-right-triangles"
+    ]
+  },
+  {
+    "q": "6a36ede76438f9428d0260a8",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 66,
+    "section": "QA",
+    "rules": [
+      "21-cycles",
+      "21-efficiency-ratio"
+    ]
+  },
+  {
+    "q": "6a36edfd6438f9428d0260dd",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 45,
+    "section": "QA",
+    "rules": [
+      "22-trains-crossing",
+      "22-unit-conversion"
+    ]
+  },
+  {
+    "q": "6a36edfd6438f9428d0260de",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 46,
+    "section": "QA",
+    "rules": [
+      "34-regular-hexagon",
+      "29-equilateral-facts"
+    ]
+  },
+  {
+    "q": "6a36edfd6438f9428d0260e0",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 48,
+    "section": "QA",
+    "rules": [
+      "21-cycles",
+      "21-lcm-units"
+    ]
+  },
+  {
+    "q": "6a36edfe6438f9428d0260e1",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 49,
+    "section": "QA",
+    "rules": [
+      "17-homogeneous-equations"
+    ]
+  },
+  {
+    "q": "6a36edfe6438f9428d0260e2",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 50,
+    "section": "QA",
+    "rules": [
+      "52-average-rate"
+    ]
+  },
+  {
+    "q": "6a36edfe6438f9428d0260e4",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 52,
+    "section": "QA",
+    "rules": [
+      "18-fixed-cost"
+    ]
+  },
+  {
+    "q": "6a36edff6438f9428d0260e8",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 56,
+    "section": "QA",
+    "rules": [
+      "19-amount-ratio"
+    ]
+  },
+  {
+    "q": "6a36ee006438f9428d0260ed",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 61,
+    "section": "QA",
+    "rules": [
+      "21-pair-sums",
+      "21-lcm-units"
+    ]
+  },
+  {
+    "q": "6a36ee006438f9428d0260ef",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 63,
+    "section": "QA",
+    "rules": [
+      "20-alligation"
+    ]
+  },
+  {
+    "q": "6a36ee006438f9428d0260f0",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 64,
+    "section": "QA",
+    "rules": [
+      "16-multiplier",
+      "69-fraction-percent"
+    ]
+  },
+  {
+    "q": "6a36ee166438f9428d02612a",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 48,
+    "section": "QA",
+    "rules": [
+      "16-multiplier"
+    ]
+  },
+  {
+    "q": "6a36ee176438f9428d02612c",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 50,
+    "section": "QA",
+    "rules": [
+      "22-trains-crossing",
+      "22-relative-speed"
+    ]
+  },
+  {
+    "q": "6a36ee176438f9428d02612e",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 52,
+    "section": "QA",
+    "rules": [
+      "20-replacement"
+    ]
+  },
+  {
+    "q": "6a36ee176438f9428d02612f",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 53,
+    "section": "QA",
+    "rules": [
+      "31-rhombus-diagonals",
+      "69-identity"
+    ]
+  },
+  {
+    "q": "6a36ee186438f9428d026135",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 59,
+    "section": "QA",
+    "rules": [
+      "21-pay-by-work"
+    ]
+  },
+  {
+    "q": "6a36ee196438f9428d026136",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 60,
+    "section": "QA",
+    "rules": [
+      "16-two-way-table"
+    ]
+  },
+  {
+    "q": "6a36ee196438f9428d026137",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 61,
+    "section": "QA",
+    "rules": [
+      "52-use-totals"
+    ]
+  },
+  {
+    "q": "6a36ee196438f9428d026138",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 62,
+    "section": "QA",
+    "rules": [
+      "18-total-sp-total-cp",
+      "20-mix-of-mixtures"
+    ]
+  },
+  {
+    "q": "6a36ee1a6438f9428d02613b",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 65,
+    "section": "QA",
+    "rules": [
+      "17-partnership"
+    ]
+  },
+  {
+    "q": "6a36ee1a6438f9428d02613c",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 66,
+    "section": "QA",
+    "rules": [
+      "21-pipes"
+    ]
+  },
+  {
+    "q": "6a36ee326438f9428d026172",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 46,
+    "section": "QA",
+    "rules": [
+      "21-equate-work"
+    ]
+  },
+  {
+    "q": "6a36ee326438f9428d026173",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 47,
+    "section": "QA",
+    "rules": [
+      "20-alligation",
+      "52-weighted-average"
+    ]
+  },
+  {
+    "q": "6a36ee326438f9428d026176",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 50,
+    "section": "QA",
+    "rules": [
+      "16-base-100",
+      "16-weighted-percent-change"
+    ]
+  },
+  {
+    "q": "6a36ee336438f9428d026178",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 52,
+    "section": "QA",
+    "rules": [
+      "52-extremes"
+    ]
+  },
+  {
+    "q": "6a36ee336438f9428d026179",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 53,
+    "section": "QA",
+    "rules": [
+      "17-variation",
+      "18-fixed-cost"
+    ]
+  },
+  {
+    "q": "6a36ee336438f9428d02617a",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 54,
+    "section": "QA",
+    "rules": [
+      "52-am-gm"
+    ]
+  },
+  {
+    "q": "6a36ee336438f9428d02617b",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 55,
+    "section": "QA",
+    "rules": [
+      "31-rhombus-diagonals",
+      "69-right-triangles"
+    ]
+  },
+  {
+    "q": "6a36ee336438f9428d02617c",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 56,
+    "section": "QA",
+    "rules": [
+      "17-multiplier-k"
+    ]
+  },
+  {
+    "q": "6a36ee346438f9428d02617d",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 57,
+    "section": "QA",
+    "rules": [
+      "22-circular-track"
+    ]
+  },
+  {
+    "q": "6a36ee346438f9428d02617e",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 58,
+    "section": "QA",
+    "rules": [
+      "20-mix-of-mixtures",
+      "20-track-fixed-part"
+    ]
+  },
+  {
+    "q": "6a36ee346438f9428d026180",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 60,
+    "section": "QA",
+    "rules": [
+      "19-two-year-ci",
+      "19-si-linear"
+    ]
+  },
+  {
+    "q": "6a36ee356438f9428d026182",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 62,
+    "section": "QA",
+    "rules": [
+      "21-pay-by-work"
+    ]
+  },
+  {
+    "q": "6a36ee356438f9428d026185",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 65,
+    "section": "QA",
+    "rules": [
+      "29-cosine-rule",
+      "31-parallelogram-area"
+    ]
+  },
+  {
+    "q": "6a36ee5b6438f9428d0261c7",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 56,
+    "section": "QA",
+    "rules": [
+      "33-scaling",
+      "33-cone"
+    ]
+  },
+  {
+    "q": "6a36ee5c6438f9428d0261c9",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 58,
+    "section": "QA",
+    "rules": [
+      "30-tangent-radius"
+    ]
+  },
+  {
+    "q": "6a36ee5c6438f9428d0261ca",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 59,
+    "section": "QA",
+    "rules": [
+      "29-right-triangle-altitude",
+      "31-rhombus-diagonals",
+      "30-tangent-radius"
+    ]
+  },
+  {
+    "q": "6a36ee5c6438f9428d0261cc",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 61,
+    "section": "QA",
+    "rules": [
+      "22-meeting-root"
+    ]
+  },
+  {
+    "q": "6a36ee5c6438f9428d0261cd",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 62,
+    "section": "QA",
+    "rules": [
+      "18-weighted-profit"
+    ]
+  },
+  {
+    "q": "6a36ee5c6438f9428d0261ce",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 63,
+    "section": "QA",
+    "rules": [
+      "20-track-fixed-part"
+    ]
+  },
+  {
+    "q": "6a36ee5d6438f9428d0261d0",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 65,
+    "section": "QA",
+    "rules": [
+      "17-compound-ratio"
+    ]
+  },
+  {
+    "q": "6a36ee5d6438f9428d0261d3",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 68,
+    "section": "QA",
+    "rules": [
+      "22-late-early"
+    ]
+  },
+  {
+    "q": "6a36ee5e6438f9428d0261d4",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 69,
+    "section": "QA",
+    "rules": [
+      "22-fixed-distance-inverse",
+      "22-late-early"
+    ]
+  },
+  {
+    "q": "6a36ee5e6438f9428d0261d6",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 71,
+    "section": "QA",
+    "rules": [
+      "22-trains-crossing",
+      "22-relative-speed"
+    ]
+  },
+  {
+    "q": "6a36ee5e6438f9428d0261d8",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 73,
+    "section": "QA",
+    "rules": [
+      "16-two-way-table"
+    ]
+  },
+  {
+    "q": "6a36ee5f6438f9428d0261d9",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 74,
+    "section": "QA",
+    "rules": [
+      "19-si-linear"
+    ]
+  },
+  {
+    "q": "6a36ee8a6438f9428d026217",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 51,
+    "section": "QA",
+    "rules": [
+      "22-fixed-distance-inverse"
+    ]
+  },
+  {
+    "q": "6a36ee8a6438f9428d026218",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 52,
+    "section": "QA",
+    "rules": [
+      "21-efficiency-ratio"
+    ]
+  },
+  {
+    "q": "6a36ee8b6438f9428d02621a",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 54,
+    "section": "QA",
+    "rules": [
+      "19-two-year-ci"
+    ]
+  },
+  {
+    "q": "6a36ee8b6438f9428d02621c",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 56,
+    "section": "QA",
+    "rules": [
+      "22-races"
+    ]
+  },
+  {
+    "q": "6a36ee8b6438f9428d02621e",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 58,
+    "section": "QA",
+    "rules": [
+      "29-equilateral-facts",
+      "17-multiplier-k"
+    ]
+  },
+  {
+    "q": "6a36ee8c6438f9428d02621f",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 59,
+    "section": "QA",
+    "rules": [
+      "17-combine-ratios"
+    ]
+  },
+  {
+    "q": "6a36ee8c6438f9428d026223",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 63,
+    "section": "QA",
+    "rules": [
+      "22-meeting-root"
+    ]
+  },
+  {
+    "q": "6a36ee8d6438f9428d026224",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 64,
+    "section": "QA",
+    "rules": [
+      "22-circular-track"
+    ]
+  },
+  {
+    "q": "6a36ee8d6438f9428d026226",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 66,
+    "section": "QA",
+    "rules": [
+      "18-mp-discount",
+      "16-multiplier"
+    ]
+  },
+  {
+    "q": "6a36eeac6438f9428d02626c",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 51,
+    "section": "QA",
+    "rules": [
+      "20-alligation"
+    ]
+  },
+  {
+    "q": "6a36eeac6438f9428d02626d",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 52,
+    "section": "QA",
+    "rules": [
+      "52-extremes",
+      "52-use-totals"
+    ]
+  },
+  {
+    "q": "6a36eead6438f9428d02626f",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 54,
+    "section": "QA",
+    "rules": [
+      "21-man-hours"
+    ]
+  },
+  {
+    "q": "6a36eeae6438f9428d026273",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 58,
+    "section": "QA",
+    "rules": [
+      "22-late-early",
+      "22-fixed-distance-inverse"
+    ]
+  },
+  {
+    "q": "6a36eeae6438f9428d026276",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 61,
+    "section": "QA",
+    "rules": [
+      "16-equation-from-percent"
+    ]
+  },
+  {
+    "q": "6a36eeaf6438f9428d026278",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 63,
+    "section": "QA",
+    "rules": [
+      "19-compounding-period",
+      "19-ci-factor",
+      "69-powers"
+    ]
+  },
+  {
+    "q": "6a36eeaf6438f9428d026279",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 64,
+    "section": "QA",
+    "rules": [
+      "18-total-sp-total-cp",
+      "18-mp-discount"
+    ]
+  },
+  {
+    "q": "6a36eeaf6438f9428d02627b",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 66,
+    "section": "QA",
+    "rules": [
+      "22-relative-speed"
+    ]
+  },
+  {
+    "q": "6a36eeb06438f9428d026280",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 71,
+    "section": "QA",
+    "rules": [
+      "22-circular-track"
+    ]
+  },
+  {
+    "q": "6a36eeb06438f9428d026281",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 72,
+    "section": "QA",
+    "rules": [
+      "31-trapezium-area",
+      "69-right-triangles"
+    ]
+  },
+  {
+    "q": "6a36eee86438f9428d0262d5",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 67,
+    "section": "QA",
+    "rules": [
+      "22-fixed-distance-inverse"
+    ]
+  },
+  {
+    "q": "6a36eee86438f9428d0262d9",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 71,
+    "section": "QA",
+    "rules": [
+      "16-than-base",
+      "16-base-100"
+    ]
+  },
+  {
+    "q": "6a36eee96438f9428d0262da",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 72,
+    "section": "QA",
+    "rules": [
+      "22-wheels"
+    ]
+  },
+  {
+    "q": "6a36eee96438f9428d0262dc",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 74,
+    "section": "QA",
+    "rules": [
+      "22-races"
+    ]
+  },
+  {
+    "q": "6a36eeea6438f9428d0262df",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 77,
+    "section": "QA",
+    "rules": [
+      "17-compound-ratio"
+    ]
+  },
+  {
+    "q": "6a36eeea6438f9428d0262e2",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 80,
+    "section": "QA",
+    "rules": [
+      "22-average-speed"
+    ]
+  },
+  {
+    "q": "6a36eeea6438f9428d0262e3",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 81,
+    "section": "QA",
+    "rules": [
+      "16-equation-from-percent"
+    ]
+  },
+  {
+    "q": "6a36eeea6438f9428d0262e4",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 82,
+    "section": "QA",
+    "rules": [
+      "19-split-investment"
+    ]
+  },
+  {
+    "q": "6a36eeeb6438f9428d0262e8",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 86,
+    "section": "QA",
+    "rules": [
+      "21-equate-work"
+    ]
+  },
+  {
+    "q": "6a36eeeb6438f9428d0262e9",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 87,
+    "section": "QA",
+    "rules": [
+      "16-base-100",
+      "16-two-way-table"
+    ]
+  },
+  {
+    "q": "6a36eeec6438f9428d0262eb",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 89,
+    "section": "QA",
+    "rules": [
+      "18-cp-base"
+    ]
+  },
+  {
+    "q": "6a36eeec6438f9428d0262ec",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 90,
+    "section": "QA",
+    "rules": [
+      "20-alligation"
+    ]
+  },
+  {
+    "q": "6a36eeec6438f9428d0262ed",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 91,
+    "section": "QA",
+    "rules": [
+      "52-use-totals"
+    ]
+  },
+  {
+    "q": "6a36eeed6438f9428d0262ef",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 93,
+    "section": "QA",
+    "rules": [
+      "21-equate-work"
+    ]
+  },
+  {
+    "q": "6a36ef256438f9428d026348",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 67,
+    "section": "QA",
+    "rules": [
+      "52-extremes"
+    ]
+  },
+  {
+    "q": "6a36ef256438f9428d026349",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 68,
+    "section": "QA",
+    "rules": [
+      "19-compounding-period",
+      "19-two-year-ci"
+    ]
+  },
+  {
+    "q": "6a36ef256438f9428d02634c",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 71,
+    "section": "QA",
+    "rules": [
+      "22-equal-time-distance",
+      "22-circular-track"
+    ]
+  },
+  {
+    "q": "6a36ef276438f9428d026355",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 80,
+    "section": "QA",
+    "rules": [
+      "20-step-table"
+    ]
+  },
+  {
+    "q": "6a36ef276438f9428d026356",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 81,
+    "section": "QA",
+    "rules": [
+      "22-fixed-distance-inverse"
+    ]
+  },
+  {
+    "q": "6a36ef286438f9428d02635b",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 86,
+    "section": "QA",
+    "rules": [
+      "22-equal-time-distance",
+      "22-unit-conversion"
+    ]
+  },
+  {
+    "q": "6a36ef296438f9428d02635d",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 88,
+    "section": "QA",
+    "rules": [
+      "16-equation-from-percent"
+    ]
+  },
+  {
+    "q": "6a36ef296438f9428d02635f",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 90,
+    "section": "QA",
+    "rules": [
+      "18-chain-sales"
+    ]
+  },
+  {
+    "q": "6a36ef2a6438f9428d026363",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 94,
+    "section": "QA",
+    "rules": [
+      "18-weighted-profit"
+    ]
+  },
+  {
+    "q": "6a36ef2a6438f9428d026364",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 95,
+    "section": "QA",
+    "rules": [
+      "16-than-base",
+      "16-base-100"
+    ]
+  },
+  {
+    "q": "6a36ef2a6438f9428d026365",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 96,
+    "section": "QA",
+    "rules": [
+      "17-multiplier-k",
+      "16-multiplier"
+    ]
+  },
+  {
+    "q": "6a36ef2b6438f9428d026368",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 99,
+    "section": "QA",
+    "rules": [
+      "21-lcm-units"
+    ]
+  },
+  {
+    "q": "6a36ef2b6438f9428d026369",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 100,
+    "section": "QA",
+    "rules": [
+      "17-multiplier-k"
+    ]
+  }
+]

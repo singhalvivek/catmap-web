@@ -1,0 +1,645 @@
+[
+  {
+    "subtopicId": 52,
+    "summary": "Turn every average into a total (sum = average × count). Most average questions then become simple addition and subtraction.",
+    "formulas": [
+      "\\text{Sum}=\\text{Average}\\times n",
+      "\\bar{x}=\\frac{n_1a_1+n_2a_2}{n_1+n_2}",
+      "\\frac{a+b}{2}\\ge\\sqrt{ab}\\quad(a,b\\ge 0)"
+    ],
+    "rules": [
+      {
+        "id": "52-use-totals",
+        "title": "Work with totals",
+        "body": "Convert each average to a total before doing anything else. Overlapping groups (first 7 days, first 8 days, days 2 to 9) then differ by single items.",
+        "example": "Average of the first 4 numbers is 10 and of the first 5 is 11. Fifth number = 5 × 11 − 4 × 10 = 55 − 40 = 15.",
+        "trap": "Do not subtract the averages: 11 − 10 = 1 is not the fifth number."
+      },
+      {
+        "id": "52-extremes",
+        "title": "Push the others to their limits",
+        "body": "To make one value as small as possible, make every other value as large as the conditions allow (distinct, capped, above a floor), and the reverse for the largest. The fixed total then gives the answer.",
+        "example": "Five distinct whole-number scores, each at most 20, total 80. To make the lowest as small as possible, give the others 20, 19, 18, 17 (sum 74). Lowest = 80 − 74 = 6.",
+        "trap": "Check the extreme value still keeps the stated order, e.g. the 'lowest' must stay below all the others."
+      },
+      {
+        "id": "52-weighted-average",
+        "title": "Combined average of groups",
+        "body": "The combined average is the count-weighted mean of the group averages. It always lies between them, closer to the bigger group.",
+        "formula": "\\bar{x}=\\frac{n_1a_1+n_2a_2}{n_1+n_2}",
+        "example": "20 students average 50 and 30 students average 60. Combined = (1000 + 1800) ÷ 50 = 56.",
+        "trap": "The simple mean of 50 and 60 (55) is right only when the groups are the same size."
+      },
+      {
+        "id": "52-joiner-shift",
+        "title": "Someone joins the group",
+        "body": "When one person joins n people and the average rises by d, the newcomer is d × (n + 1) above the old average. If it falls by d, the newcomer is d × (n + 1) below it.",
+        "example": "Average of 9 players is 60 kg. A tenth joins and the average becomes 61 kg. Newcomer = 60 + 1 × 10 = 70 kg."
+      },
+      {
+        "id": "52-integer-average",
+        "title": "Whole-number averages",
+        "body": "If an average must be a whole number, the total must be a multiple of the count. Write the average as a whole part plus a remainder over a divisor, then list the divisors that work.",
+        "example": "Three numbers total 39. A natural number n is added and the average of the four must be whole. 39 + n must be a multiple of 4, so the smallest n is 1 (average 10)."
+      },
+      {
+        "id": "52-am-gm",
+        "title": "AM–GM for maximum and minimum",
+        "body": "For positive numbers, the arithmetic mean is at least the geometric mean, with equality only when the numbers are equal. A fixed sum gives the largest product, and a fixed product the smallest sum, when the terms are equal.",
+        "formula": "\\frac{a+b}{2}\\ge\\sqrt{ab}",
+        "example": "Rectangle with perimeter 40: l + b = 20, so the area l × b is largest when l = b = 10, giving 100.",
+        "trap": "Equalise the terms whose sum is fixed: if 3x + 2y = 24, the product xy is largest when 3x = 2y = 12 (x = 4, y = 6), not when x = y."
+      },
+      {
+        "id": "52-average-rate",
+        "title": "Average price or rate",
+        "body": "An average rate is total numerator ÷ total denominator: total money ÷ total kg, total distance ÷ total time. If the same money is spent at each price, the average price is the harmonic mean of the prices.",
+        "example": "Rs 120 spent on rice at Rs 40/kg and Rs 120 at Rs 60/kg buys 3 + 2 = 5 kg for Rs 240: average Rs 48/kg, not Rs 50.",
+        "trap": "The simple mean of the rates is right only when equal quantities are bought at each rate."
+      },
+      {
+        "id": "52-deviation",
+        "title": "Assumed mean",
+        "body": "To average numbers that are close together, pick a round base, average the deviations from it and add back.",
+        "example": "Average of 47, 52, 55 and 46: deviations from 50 are −3, +2, +5, −4, which sum to 0, so the average is 50."
+      }
+    ]
+  },
+  {
+    "subtopicId": 16,
+    "summary": "Turn every percentage change into a multiplier and chain them; take 100 as the base whenever no actual value is given.",
+    "formulas": [
+      "\\text{New}=\\text{Old}\\times\\left(1+\\frac{r}{100}\\right)",
+      "a+b+\\frac{ab}{100}",
+      "\\frac{r}{100+r}\\times100"
+    ],
+    "rules": [
+      {
+        "id": "16-base-100",
+        "title": "Take a base of 100",
+        "body": "When no actual value is given, set the base to 100 (or a multiple that keeps numbers whole) and work in units. Scale back at the end using the one real number.",
+        "example": "A gets 30% of a sum and B gets 50% of the rest. With 100: A 30, B 35, others 35. If B got Rs 700, one unit is Rs 20 and the sum is Rs 2000."
+      },
+      {
+        "id": "16-multiplier",
+        "title": "Use multipliers",
+        "body": "An r% rise means × (1 + r/100) and an r% fall means × (1 − r/100). Chain them for successive changes and compare the final value with the start.",
+        "formula": "\\text{New}=\\text{Old}\\times\\left(1+\\frac{r}{100}\\right)",
+        "example": "Up 20% then down 10%: 1.2 × 0.9 = 1.08, a net rise of 8%.",
+        "trap": "Successive changes do not add: +20% then −20% is a 4% fall, since 1.2 × 0.8 = 0.96."
+      },
+      {
+        "id": "16-equation-from-percent",
+        "title": "Turn statements into one equation",
+        "body": "Translate each percentage statement into an equation in the unknown base. When the same quantity is described two ways (one percentage of the total plus a number, another percentage minus a number), equate the two.",
+        "example": "Ravi's mark is 40% of the total plus 10, and also 45% of the total minus 5. So 5% of the total = 15 and the total is 300."
+      },
+      {
+        "id": "16-two-way-table",
+        "title": "Two-way splits: draw a 2×2 table",
+        "body": "When a group is split two ways (boys or girls, pass or fail), put counts in a 2×2 table with row and column totals. Each unknown cell is then a total minus a known cell.",
+        "example": "100 people, 60 men. 50 are graduates, 20 of them women. Graduate men = 50 − 20 = 30, so non-graduate men = 60 − 30 = 30."
+      },
+      {
+        "id": "16-than-base",
+        "title": "The base is the value after 'than'",
+        "body": "'A is r% more than B' uses B as the base. If A is r% more than B, then B is r ÷ (100 + r) × 100 percent less than A.",
+        "formula": "\\frac{r}{100+r}\\times100",
+        "example": "A is 25% more than B, so B is 25 ÷ 125 = 20% less than A.",
+        "trap": "25% more one way is not 25% less the other way."
+      },
+      {
+        "id": "16-weighted-percent-change",
+        "title": "Percent change of a total",
+        "body": "The percentage change of a total is the average of the parts' percentage changes, weighted by the parts' starting values.",
+        "example": "Incomes 60 and 40 rise by 10% and 20%. The total rises by (60 × 10 + 40 × 20) ÷ 100 = 14%."
+      },
+      {
+        "id": "16-fraction-whole-count",
+        "title": "Percent of a headcount must be whole",
+        "body": "If r% of a group of people must be a whole number (r itself whole), the group size is a multiple of 100 ÷ HCF(r, 100). Use this to find the smallest or largest possible count.",
+        "example": "40% of the boys left. 40% = 2/5, so the number of boys is a multiple of 5."
+      },
+      {
+        "id": "16-successive-change",
+        "title": "Two changes as one",
+        "body": "Two successive changes of a% and b% equal a single change of a + b + ab/100 percent. Use negative signs for falls.",
+        "formula": "a+b+\\frac{ab}{100}",
+        "example": "+10% then +20%: 10 + 20 + 200/100 = 32%. Check: 1.1 × 1.2 = 1.32."
+      },
+      {
+        "id": "16-range-ends",
+        "title": "Check both ends of a range",
+        "body": "If the quantity asked for is linear in an unknown that can vary over a range, its minimum and maximum come at the two ends of that range. Evaluate both ends.",
+        "example": "The number of girls g can be 40 to 60, and the answer works out to 0.3g + 10. Minimum 22 at g = 40, maximum 28 at g = 60."
+      }
+    ]
+  },
+  {
+    "subtopicId": 17,
+    "summary": "Write every ratio a : b as ak and bk with one multiplier; one given number then fixes k and everything else.",
+    "formulas": [
+      "a:b=ak:bk",
+      "\\frac{a}{b}=\\frac{c}{d}\\Rightarrow ad=bc",
+      "y=kx^n"
+    ],
+    "rules": [
+      {
+        "id": "17-multiplier-k",
+        "title": "One multiplier per ratio",
+        "body": "Write a : b as ak and bk. Use a separate multiplier for each independent ratio, then use the given numbers to solve for the multipliers.",
+        "example": "Boys to girls is 5 : 3 and there are 24 more boys. 5k − 3k = 24, so k = 12: 60 boys and 36 girls."
+      },
+      {
+        "id": "17-transfer-total-fixed",
+        "title": "Transfers keep the total",
+        "body": "When items move from one group to another, the total does not change. Scale the before and after ratios to the same total and read off how many moved.",
+        "example": "A : B goes from 5 : 3 to 1 : 1 after 6 items move from A to B. Total 8k, so A goes from 5k to 4k: k = 6. 30 and 18 became 24 and 24."
+      },
+      {
+        "id": "17-combine-ratios",
+        "title": "Chain ratios through the common term",
+        "body": "To join A : B and B : C, scale them so B is the same number in both. Then read A : B : C together.",
+        "example": "A : B = 3 : 2 and B : C = 4 : 5. Scale the first to 6 : 4, so A : B : C = 6 : 4 : 5."
+      },
+      {
+        "id": "17-integer-counts",
+        "title": "Counts in a ratio are multiples",
+        "body": "If whole counts are in ratio a : b in lowest terms, each count is a multiple of its term and the total is a multiple of a + b. Use this to find the largest or smallest total under a limit.",
+        "example": "People ahead : behind in a queue is 2 : 3, and the queue (with her) has fewer than 50. 5k + 1 < 50 gives k ≤ 9, so at most 18 are ahead."
+      },
+      {
+        "id": "17-variation",
+        "title": "Direct, inverse and power variation",
+        "body": "If y varies as xⁿ, write y = kxⁿ and find k from one known pair. A cost with a fixed part and a per-unit part is a + bn: two data points give a and b.",
+        "formula": "y=kx^n",
+        "example": "Price ∝ weight². A 10 g stone costs Rs 500, so k = 5. Cut into two 5 g pieces, it fetches 2 × 5 × 25 = Rs 250."
+      },
+      {
+        "id": "17-scale-factor",
+        "title": "Areas and volumes scale",
+        "body": "For similar figures with lengths in ratio k, areas are in ratio k² and volumes k³. Triangles with the same height have areas in the ratio of their bases.",
+        "example": "A cone is cut parallel to the base at one-third of its height measured from the apex. The small cone has (1/3)³ = 1/27 of the volume; the lower piece has 26/27.",
+        "trap": "Take the scale factor from the apex, not from the base where the cut height is often given."
+      },
+      {
+        "id": "17-compound-ratio",
+        "title": "Products: multiply ratios term by term",
+        "body": "If a quantity is a product (interest = principal × rate, weight = volume × density, work = people × days), its ratio is the term-by-term product of the factor ratios.",
+        "example": "Investments 2 : 3 at interest rates 5 : 4 earn interest in ratio 10 : 12 = 5 : 6."
+      },
+      {
+        "id": "17-income-expense",
+        "title": "Income, expense and saving",
+        "body": "Income = expenditure + savings for each person. Give the income ratio and the expenditure ratio separate multipliers, then use the savings condition.",
+        "example": "Incomes 3 : 2 (3x, 2x), expenses 5 : 3 (5y, 3y), each saves Rs 1000. 3x − 5y = 1000 and 2x − 3y = 1000 give y = 1000, x = 2000: incomes Rs 6000 and Rs 4000."
+      },
+      {
+        "id": "17-ages-gap",
+        "title": "The age gap never changes",
+        "body": "The difference between two people's ages stays the same for life. Express both ages using the gap, and add or subtract the same years for both.",
+        "example": "Ages are 3 : 2 and the gap is 10 years, so they are 30 and 20. In 10 years they are 40 and 30, ratio 4 : 3."
+      },
+      {
+        "id": "17-partnership",
+        "title": "Profit shares in a partnership",
+        "body": "Partners share profit in the ratio of capital × time. If everyone invests for the same time, use the ratio of capital alone.",
+        "example": "A puts in Rs 4000 for 12 months and B Rs 6000 for 6 months. Shares are 48000 : 36000 = 4 : 3."
+      },
+      {
+        "id": "17-equal-to-lcm",
+        "title": "Equal costs: set them to the LCM",
+        "body": "When 3 kg of A costs the same as 4 kg of B, set both equal to 12 units, so A costs 4 units and B 3 units per kg. This avoids fractions.",
+        "example": "5 pens cost as much as 2 notebooks: 5P = 2N = 10u, so P = 2u and N = 5u. 4 pens and 1 notebook cost 8u + 5u = 13u."
+      },
+      {
+        "id": "17-homogeneous-equations",
+        "title": "Two equations fix a ratio",
+        "body": "With three unknowns and two equations with no constant term, you can find only their ratio. Eliminate one unknown and write all three with one multiplier.",
+        "example": "a + b = 3c and a − b = c. Adding gives 2a = 4c, so a = 2c and b = c: a : b : c = 2 : 1 : 1."
+      }
+    ]
+  },
+  {
+    "subtopicId": 18,
+    "summary": "Profit and loss percentages are on cost price, discounts are on marked price; link them with SP = MP(1 − d) = CP(1 + p).",
+    "formulas": [
+      "SP=CP\\left(1+\\frac{p}{100}\\right)",
+      "SP=MP\\left(1-\\frac{d}{100}\\right)",
+      "\\frac{MP}{CP}=\\frac{100+p}{100-d}"
+    ],
+    "rules": [
+      {
+        "id": "18-mp-discount",
+        "title": "Marked price and discount",
+        "body": "Discount is a percentage of the marked price; profit is a percentage of the cost price. So SP = MP × (1 − d/100) = CP × (1 + p/100).",
+        "formula": "\\frac{MP}{CP}=\\frac{100+p}{100-d}",
+        "example": "To make 17% profit after a 10% discount, mark up by 1.17 ÷ 0.9 = 1.3, i.e. 30% above cost.",
+        "trap": "Markup and discount of the same percent do not cancel: 20% up then 20% off is a 4% loss."
+      },
+      {
+        "id": "18-cp-base",
+        "title": "Profit % is on cost price",
+        "body": "Profit or loss percent is on cost price unless stated otherwise. SP = CP × (1 + p/100) for a profit and CP × (1 − l/100) for a loss.",
+        "example": "Sold for Rs 540 at 8% profit: CP = 540 ÷ 1.08 = Rs 500. Sold for Rs 552 at 8% loss: CP = 552 ÷ 0.92 = Rs 600.",
+        "trap": "A Rs 100 profit on a Rs 500 sale is 25% if the cost was Rs 400, not 20%."
+      },
+      {
+        "id": "18-total-sp-total-cp",
+        "title": "Batch sales: total in minus total out",
+        "body": "When goods are sold in batches at different prices, or there are wages, wastage or fixed costs, find total revenue minus total cost. Do not average the percentages.",
+        "example": "Buy 10 kg at Rs 50/kg, 2 kg spoils, sell 8 kg at Rs 70/kg. Profit = 560 − 500 = Rs 60, which is 12%."
+      },
+      {
+        "id": "18-weighted-profit",
+        "title": "Overall profit % is weighted by cost",
+        "body": "The overall profit percent is the average of the items' profit percents weighted by their cost prices. Alligation then splits the cost between items.",
+        "example": "One item at 20% profit, one at 10% loss, overall 5% profit. Cost split = (5 − (−10)) : (20 − 5) = 15 : 15 = 1 : 1."
+      },
+      {
+        "id": "18-chain-sales",
+        "title": "Resale chains multiply",
+        "body": "In a chain of sales, each buyer's cost is the previous seller's selling price. Multiply the factors along the chain starting from the first cost.",
+        "example": "Cost Rs 1000, sold at 10% profit, then resold at 20% profit: final price = 1000 × 1.1 × 1.2 = Rs 1320."
+      },
+      {
+        "id": "18-equal-sp",
+        "title": "Same selling price, different results",
+        "body": "If two items sell at the same price S, their costs are S ÷ (1 + p/100) and S ÷ (1 − l/100). Pick S as a number that divides cleanly.",
+        "example": "Both sell at Rs 120, one at 20% profit and one at 20% loss. Costs are 100 and 150, so Rs 240 is received on Rs 250: a 4% loss.",
+        "trap": "Equal profit and loss percents on the same selling price always give a net loss, not break-even."
+      },
+      {
+        "id": "18-free-items",
+        "title": "Free goods are a discount",
+        "body": "Giving m items free with n paid for means the buyer pays for n out of n + m items: a discount of m ÷ (n + m).",
+        "example": "Buy 4, get 1 free: the buyer pays for 4 of 5 items, a 20% discount."
+      },
+      {
+        "id": "18-false-measure",
+        "title": "False weights and lengths",
+        "body": "With a false measure, compare the money actually received with the cost of the goods actually handed over. Profit % = (received − cost of goods given) ÷ cost of goods given × 100.",
+        "example": "A shop charges the cost price of 1 kg but hands over 900 g. It gets the price of 1000 g for goods costing the price of 900 g: profit = 100 ÷ 900 ≈ 11.1%."
+      },
+      {
+        "id": "18-fixed-cost",
+        "title": "Fixed costs in profit",
+        "body": "With a fixed expense (wages, rent), profit = number sold × (price − unit cost) − fixed cost. Two scenarios give two linear equations in the count and the fixed cost.",
+        "example": "Unit cost Rs 6, price Rs 10, rent Rs 200. Break-even needs 4n = 200, so 50 units."
+      }
+    ]
+  },
+  {
+    "subtopicId": 19,
+    "summary": "Simple interest adds the same amount every year; compound interest multiplies by the same factor every period.",
+    "formulas": [
+      "SI=\\frac{PRT}{100}",
+      "A=P\\left(1+\\frac{R}{100}\\right)^n",
+      "CI_{2\\,\\text{yr}}=P\\left[\\frac{2R}{100}+\\left(\\frac{R}{100}\\right)^2\\right]"
+    ],
+    "rules": [
+      {
+        "id": "19-si-linear",
+        "title": "SI: equal interest every year",
+        "body": "Under simple interest the yearly interest never changes. The difference of two amounts ÷ the gap in years gives one year's interest; subtract the interest from an amount to get the principal.",
+        "formula": "SI=\\frac{PRT}{100}",
+        "example": "Amount is Rs 1200 after 2 years and Rs 1400 after 4 years. Yearly interest = Rs 100, principal = 1200 − 200 = Rs 1000, rate 10%."
+      },
+      {
+        "id": "19-ci-factor",
+        "title": "CI: multiply by a factor",
+        "body": "Under compound interest the amount is multiplied by (1 + R/100) every period. Work with these factors rather than with year-by-year interest.",
+        "formula": "A=P\\left(1+\\frac{R}{100}\\right)^n",
+        "example": "Rs 10000 at 10% for 3 years: 10000 × 1.1³ = 10000 × 1.331 = Rs 13310."
+      },
+      {
+        "id": "19-compounding-period",
+        "title": "Half-yearly or quarterly compounding",
+        "body": "For compounding k times a year, use rate R ÷ k per period and k × years periods.",
+        "example": "8% a year compounded half-yearly for 1.5 years: 4% for 3 periods, factor 1.04³ = 1.124864.",
+        "trap": "8% compounded half-yearly is 8.16% a year, not 8%."
+      },
+      {
+        "id": "19-split-investment",
+        "title": "Split investments: blend the rates",
+        "body": "When a sum is split across rates, total interest = sum of part × rate. The overall rate is a weighted average of the rates, so alligation gives the split.",
+        "example": "Rs 10000 split between 6% and 10% earns Rs 900 a year. Overall 9%, so the split is (10 − 9) : (9 − 6) = 1 : 3: Rs 2500 at 6% and Rs 7500 at 10%."
+      },
+      {
+        "id": "19-reinvest-chain",
+        "title": "Chain the schemes",
+        "body": "When money moves from one scheme to the next, or part is repaid, the amount at that moment is the new principal. Apply each scheme's growth to it in turn.",
+        "example": "Rs 10000 at 10% SI for 2 years becomes Rs 12000. Reinvested at 10% CI for 2 years, it becomes 12000 × 1.21 = Rs 14520."
+      },
+      {
+        "id": "19-amount-ratio",
+        "title": "Ratios of CI amounts",
+        "body": "Under CI, the amount after n + k years ÷ the amount after n years = (1 + R/100)ᵏ. The interest earned in consecutive years also grows by the factor (1 + R/100).",
+        "example": "Amounts after 2 and 4 years are Rs 4000 and Rs 4840. (1 + r)² = 1.21, so r = 10%."
+      },
+      {
+        "id": "19-two-year-ci",
+        "title": "Two-year CI as a percent",
+        "body": "Two years of CI at R% gives 2R + R²/100 percent of the principal, while SI gives 2R%. The gap is the interest earned on the first year's interest.",
+        "formula": "CI_{2\\,\\text{yr}}=P\\left[\\frac{2R}{100}+\\left(\\frac{R}{100}\\right)^2\\right]",
+        "example": "At 10%, two-year CI is 21% and SI is 20%. On Rs 5000 the gap is Rs 50."
+      },
+      {
+        "id": "19-installments",
+        "title": "Loans repaid in installments",
+        "body": "The loan equals the sum of each installment discounted to today: x ÷ (1 + r), x ÷ (1 + r)², and so on. Or grow the balance each period and subtract each payment when it is made.",
+        "example": "Rs 2100 at 10% CI, repaid in two equal yearly installments x. Multiply 2100 = x/1.1 + x/1.21 by 1.21: 2541 = 2.1x, so x = Rs 1210."
+      }
+    ]
+  },
+  {
+    "subtopicId": 20,
+    "summary": "Track the actual quantity of each ingredient step by step, and use alligation whenever two things blend to an average.",
+    "formulas": [
+      "\\frac{n_1}{n_2}=\\frac{c_2-\\bar{c}}{\\bar{c}-c_1}",
+      "\\text{Left}=V\\left(1-\\frac{x}{V}\\right)^n"
+    ],
+    "rules": [
+      {
+        "id": "20-alligation",
+        "title": "Alligation",
+        "body": "When two items with values c₁ and c₂ mix to give a mean value c, their quantities are in ratio (c₂ − c) : (c − c₁). It works for prices, concentrations, averages and win rates.",
+        "formula": "\\frac{n_1}{n_2}=\\frac{c_2-\\bar{c}}{\\bar{c}-c_1}",
+        "example": "Mix 30% and 50% acid to get 35%: ratio = (50 − 35) : (35 − 30) = 15 : 5 = 3 : 1.",
+        "trap": "The ratio is on the base the values are measured per: litres for % by volume, kg for Rs per kg."
+      },
+      {
+        "id": "20-replacement",
+        "title": "Repeated replacement",
+        "body": "Removing x from a volume V and refilling with the other liquid, n times, leaves V(1 − x/V)ⁿ of the original liquid. If the fraction removed changes, multiply the different factors.",
+        "formula": "\\text{Left}=V\\left(1-\\frac{x}{V}\\right)^n",
+        "example": "From 50 L of milk, remove 10 L and refill with water, twice: milk left = 50 × (4/5)² = 32 L.",
+        "trap": "The formula needs the volume restored to V after every step."
+      },
+      {
+        "id": "20-step-table",
+        "title": "Step table for transfers",
+        "body": "For transfers between vessels, keep a small table of each ingredient in each vessel after every step. A transferred portion carries each ingredient in that vessel's current ratio.",
+        "example": "A: 10 L milk, B: 10 L water. Move 5 L A→B: B has 5 milk + 10 water. Move 5 L back (one-third of B): 5/3 milk and 10/3 water, so A has 20/3 milk and 10/3 water."
+      },
+      {
+        "id": "20-mix-of-mixtures",
+        "title": "Mixture of mixtures",
+        "body": "Convert each mixture to the fraction of the ingredient you want, then take the quantity-weighted average. A pure item has fraction 1 or 0.",
+        "example": "Mix 2 L of 1 : 1 juice and water with 3 L of pure water: juice = 1 L of 5 L, i.e. 20%."
+      },
+      {
+        "id": "20-track-fixed-part",
+        "title": "Anchor on the part that does not change",
+        "body": "If only one ingredient is added or removed, the other ingredient's amount stays the same. Use it to find the new total.",
+        "example": "20 L of 40% acid. Add acid to make it 60%. Water stays 12 L, which is now 40% of the total, so the total is 30 L: add 10 L of acid."
+      },
+      {
+        "id": "20-equal-swap",
+        "title": "Equal swap symmetry",
+        "body": "If equal volumes are exchanged so each vessel ends with its starting volume, the amount of A that ends in B equals the amount of B that ends in A.",
+        "example": "Glass: 200 cc milk, cup: 200 cc water. Pour 50 cc glass→cup, stir, pour 50 cc back. Water in the glass = milk in the cup = 40 cc."
+      },
+      {
+        "id": "20-linear-in-composition",
+        "title": "Price is linear in composition",
+        "body": "For blends of the same two items, the price per kg changes in a straight line with the share of one item. Two known blends give the slope; extend it to the third.",
+        "example": "A blend with 20% A costs Rs 300/kg and one with 40% A costs Rs 340/kg, so each 1% of A adds Rs 2. A blend at Rs 380/kg has 60% A."
+      }
+    ]
+  },
+  {
+    "subtopicId": 21,
+    "summary": "Take the total work as the LCM of the given times, turn everyone into units per day, and add the rates of those working.",
+    "formulas": [
+      "\\text{Work}=\\text{Rate}\\times\\text{Time}",
+      "\\frac{M_1D_1H_1}{W_1}=\\frac{M_2D_2H_2}{W_2}",
+      "\\frac{1}{T}=\\frac{1}{a}+\\frac{1}{b}"
+    ],
+    "rules": [
+      {
+        "id": "21-efficiency-ratio",
+        "title": "Efficiency is inverse to time",
+        "body": "If A is k times as efficient as B, A's rate is k times B's and A takes 1/k of B's time. Write all rates in that ratio with one variable.",
+        "example": "A is twice as fast as B, and B is thrice as fast as C: rates 6 : 3 : 1. If C alone takes 60 days, the work is 60 units, so A alone takes 10 days."
+      },
+      {
+        "id": "21-lcm-units",
+        "title": "Work in units",
+        "body": "Set the total work to the LCM of the individual times so each daily rate is a whole number of units. Then add the rates of those working together.",
+        "example": "A takes 12 days and B 18 days. Work = 36 units, rates 3 and 2. Together they do 5 units a day and finish in 36 ÷ 5 = 7.2 days."
+      },
+      {
+        "id": "21-equate-work",
+        "title": "Same job, two plans: equate",
+        "body": "When the same job is finished under two arrangements, write the work in each as rates × times and set them equal. This gives the ratio of the rates directly.",
+        "example": "A and B together take 10 days. If A works alone for 5 days, B alone needs 20 more days. 10a + 10b = 5a + 20b gives a = 2b; work = 30b, so B alone takes 30 days."
+      },
+      {
+        "id": "21-man-hours",
+        "title": "Person-days-hours",
+        "body": "Work done is proportional to people × days × hours per day (× efficiency). Equate this product per unit of work across the two situations.",
+        "formula": "\\frac{M_1D_1H_1}{W_1}=\\frac{M_2D_2H_2}{W_2}",
+        "example": "12 people working 8 hours a day finish in 10 days: 960 person-hours. 16 people working 5 hours a day need 960 ÷ 80 = 12 days."
+      },
+      {
+        "id": "21-pipes",
+        "title": "Pipes: drains are negative",
+        "body": "Treat each filling pipe as a positive rate and each drain as a negative rate in tank-units per hour. Net rate × time = water added; account for pipes opened or closed at different times.",
+        "example": "A fills a tank in 4 h, B drains it in 6 h. Tank = 12 units, rates +3 and −2: net 1 unit per hour, so 12 hours with both open."
+      },
+      {
+        "id": "21-cycles",
+        "title": "Rotating rosters: work per cycle",
+        "body": "For alternate-day or rotating schedules, find the work done in one full cycle, fit in as many full cycles as possible, then finish the remainder day by day in roster order.",
+        "example": "Work is 40 units. Days alternate 7 units and 5 units, so each 2-day cycle does 12. Three cycles do 36 units in 6 days; day 7 (a 7-unit day) finishes the last 4, so the job ends on day 7, after 6 4/7 days.",
+        "trap": "After the full cycles, continue in roster order from the first day, not with whoever is fastest."
+      },
+      {
+        "id": "21-pay-by-work",
+        "title": "Wages follow work done",
+        "body": "When pay is in proportion to work, each share = total pay × fraction of the job that person did. Find a missing share by subtracting the others' fractions from 1.",
+        "example": "A does 1/2 and B 1/3 of a Rs 6000 job. C did the remaining 1/6 and gets Rs 1000.",
+        "trap": "Share by work done, not by days worked, unless all work at the same rate."
+      },
+      {
+        "id": "21-pair-sums",
+        "title": "Pairs given: add them all",
+        "body": "When the rates of pairs (A+B, B+C, C+A) are given, their sum is twice the combined rate of all three. Subtract a pair from it to get one person.",
+        "example": "Pairs finish in 10, 12 and 15 days. With 60 units, pair rates are 6, 5 and 4, summing to 15. All three do 7.5 units a day and finish in 8 days."
+      },
+      {
+        "id": "21-cheapest-per-unit",
+        "title": "Minimise cost per unit of work",
+        "body": "A worker's cost for the whole job = daily wage × days needed alone. Use the cheapest worker as much as the deadline allows, then the next cheapest.",
+        "example": "A charges Rs 100 a day and takes 10 days (Rs 1000 per job). B charges Rs 150 a day and takes 5 days (Rs 750 per job). B is cheaper despite the higher wage.",
+        "trap": "Comparing daily wages alone is wrong; compare the cost per job."
+      }
+    ]
+  },
+  {
+    "subtopicId": 22,
+    "summary": "Keep one of distance, speed or time fixed and use the direct or inverse proportion between the other two.",
+    "formulas": [
+      "D=S\\times T",
+      "1\\ \\text{km/h}=\\frac{5}{18}\\ \\text{m/s}",
+      "\\bar{S}=\\frac{2ab}{a+b}\\quad(\\text{equal distances})",
+      "t=\\sqrt{t_1t_2}\\quad(\\text{start together, opposite ends})"
+    ],
+    "rules": [
+      {
+        "id": "22-fixed-distance-inverse",
+        "title": "Same distance: time is inverse to speed",
+        "body": "For a fixed distance, time is inversely proportional to speed. A speed ratio a : b means a time ratio b : a, so you often do not need the distance.",
+        "example": "Speed rises by 25% (ratio 4 : 5), so the time becomes 4/5 of usual. A usual 50-minute trip now takes 40 minutes.",
+        "trap": "A 25% rise in speed cuts time by 20%, not 25%."
+      },
+      {
+        "id": "22-late-early",
+        "title": "Late and early at two speeds",
+        "body": "If the same distance takes Δt longer at speed v₁ than at the faster speed v₂, then d ÷ v₁ − d ÷ v₂ = Δt, so d = v₁ × v₂ × Δt ÷ (v₂ − v₁). Stops and delays are handled the same way.",
+        "formula": "d=\\frac{v_1v_2\\,\\Delta t}{v_2-v_1}",
+        "example": "At 30 km/h you are 10 min late; at 40 km/h, 5 min early. The gap is 15 min = 1/4 h, so d = 30 × 40 × 1/4 ÷ 10 = 30 km."
+      },
+      {
+        "id": "22-meeting-root",
+        "title": "Meeting from opposite ends",
+        "body": "If two start together from opposite ends and, after meeting, take t₁ and t₂ to finish, they met after √(t₁t₂), and speed₁ : speed₂ = √t₂ : √t₁.",
+        "formula": "t=\\sqrt{t_1t_2}\\quad(\\text{start together})",
+        "example": "After meeting, A takes 4 h and B takes 9 h. They met after √36 = 6 h, and A's speed : B's speed = 3 : 2.",
+        "trap": "This holds only when both start at the same moment."
+      },
+      {
+        "id": "22-relative-speed",
+        "title": "Relative speed",
+        "body": "Moving towards each other, speeds add; moving the same way, they subtract. The gap between the two closes at this relative speed.",
+        "example": "Two cars 150 km apart drive towards each other at 40 and 35 km/h. They meet after 150 ÷ 75 = 2 hours.",
+        "trap": "If one starts late, first move the other for the head start, then apply relative speed to the remaining gap."
+      },
+      {
+        "id": "22-unit-conversion",
+        "title": "km/h to m/s",
+        "body": "Multiply km/h by 5/18 to get m/s, and m/s by 18/5 to get km/h. Put all lengths and times in one system before using D = S × T.",
+        "formula": "1\\ \\text{km/h}=\\frac{5}{18}\\ \\text{m/s}",
+        "example": "72 km/h = 72 × 5/18 = 20 m/s, so a 300 m train passes a pole in 15 s."
+      },
+      {
+        "id": "22-trains-crossing",
+        "title": "Trains crossing",
+        "body": "To pass a pole or a person, a train covers its own length; to pass a platform or another train, the sum of the two lengths. Use relative speed if the other object moves.",
+        "example": "Trains of 200 m and 150 m run in opposite directions at 50 and 40 km/h. Relative speed 90 km/h = 25 m/s, so crossing takes 350 ÷ 25 = 14 s."
+      },
+      {
+        "id": "22-equal-time-distance",
+        "title": "Same time: distance is proportional to speed",
+        "body": "In the same time, distances covered are in the ratio of the speeds. Use it when two movers start and stop together, as at a meeting point.",
+        "example": "A and B run towards each other at 5 and 3 m/s from the ends of an 80 m track. They meet after A has run 50 m and B 30 m."
+      },
+      {
+        "id": "22-circular-track",
+        "title": "Circular tracks",
+        "body": "On a track of length C, two runners starting together from one point at speeds a > b first meet after C ÷ (a + b) when going opposite ways and C ÷ (a − b) when going the same way. They are together at the start again after the LCM of their lap times.",
+        "example": "Track 400 m, speeds 5 and 3 m/s. Opposite ways they meet every 50 s, same way every 200 s. Lap times 80 s and 400/3 s; both are at the start after 400 s."
+      },
+      {
+        "id": "22-average-speed",
+        "title": "Average speed",
+        "body": "Average speed = total distance ÷ total time. For equal distances at speeds a and b it is 2ab ÷ (a + b); for equal times it is (a + b) ÷ 2.",
+        "formula": "\\bar{S}=\\frac{2ab}{a+b}\\quad(\\text{equal distances})",
+        "example": "Go at 40 km/h and return at 60 km/h: average = 2 × 40 × 60 ÷ 100 = 48 km/h, not 50.",
+        "trap": "The simple mean of the speeds is right only when equal times are spent at each speed."
+      },
+      {
+        "id": "22-races",
+        "title": "Races: beating by a distance",
+        "body": "If A beats B by x m in a race of L m, then when A runs L, B runs L − x, so A's speed : B's speed = L : (L − x). Ratios for A : B and B : C multiply to give A : C.",
+        "example": "In a 100 m race A beats B by 10 m and B beats C by 10 m. When A finishes, C has run 100 × 0.9 × 0.9 = 81 m, so A beats C by 19 m."
+      },
+      {
+        "id": "22-boats",
+        "title": "Boats and streams",
+        "body": "Downstream speed = boat + stream and upstream speed = boat − stream. So boat speed = (down + up) ÷ 2 and stream speed = (down − up) ÷ 2.",
+        "example": "Downstream 15 km/h, upstream 9 km/h: the boat does 12 km/h in still water and the stream flows at 3 km/h."
+      },
+      {
+        "id": "22-escalator",
+        "title": "Escalators and moving walkways",
+        "body": "The effective speed is the walker's speed plus (or minus) the belt's, and the belt's length is fixed. Write length = (walker + belt) × time for each case and solve.",
+        "example": "Walking up a moving escalator takes 40 s; standing takes 60 s. Per second the belt does 1/60 and both together 1/40, so walking alone takes 120 s."
+      },
+      {
+        "id": "22-clock",
+        "title": "Clock hands",
+        "body": "The minute hand moves 6° per minute and the hour hand 0.5°, so the minute hand gains 5.5° every minute. At H hours M minutes the angle between them is |30H − 5.5M|; if that is above 180°, the smaller angle is 360° minus it.",
+        "formula": "\\theta=\\left|30H-5.5M\\right|",
+        "example": "At 3:20 the angle is |90 − 110| = 20°."
+      },
+      {
+        "id": "22-wheels",
+        "title": "Wheel revolutions",
+        "body": "One revolution covers the circumference 2πr. For the same distance, the number of revolutions is inversely proportional to the radius.",
+        "example": "Wheels of radius 35 cm and 50 cm cover the same road: their revolutions are in ratio 50 : 35 = 10 : 7."
+      }
+    ]
+  },
+  {
+    "subtopicId": 69,
+    "summary": "Know fraction-percent equivalents, squares and common powers cold, and estimate against the options before doing long arithmetic.",
+    "formulas": [
+      "(a+b)^2=a^2+b^2+2ab",
+      "a^2-b^2=(a+b)(a-b)"
+    ],
+    "rules": [
+      {
+        "id": "69-identity",
+        "title": "Square identities",
+        "body": "(a + b)² = a² + b² + 2ab gives a² + b² or ab from a sum without finding a and b. For three terms, (a + b + c)² = a² + b² + c² + 2(ab + bc + ca).",
+        "formula": "(a+b)^2=a^2+b^2+2ab",
+        "example": "If a + b = 10 and ab = 21, then a² + b² = 100 − 42 = 58."
+      },
+      {
+        "id": "69-right-triangles",
+        "title": "Right-triangle shortcuts",
+        "body": "Spot right triangles fast: 3-4-5, 5-12-13, 8-15-17, 7-24-25 and their multiples. A 45-45-90 triangle has sides 1 : 1 : √2 and a 30-60-90 triangle 1 : √3 : 2.",
+        "example": "Two ships leave a point at right angles at 9 and 12 km/h. After 2 hours they are 18 and 24 km out, so 30 km apart (3-4-5 × 6)."
+      },
+      {
+        "id": "69-fraction-percent",
+        "title": "Fraction–percent table",
+        "body": "Know these: 1/6 ≈ 16.67%, 1/7 ≈ 14.29%, 1/8 = 12.5%, 1/9 ≈ 11.11%, 1/11 ≈ 9.09%, 1/12 ≈ 8.33%, 1/16 = 6.25%. Multiples follow: 3/8 = 37.5%, 5/16 = 31.25%.",
+        "example": "15/8 = 1 + 7/8 = 187.5%, and 25/11 = 2 + 3/11 ≈ 227.3%."
+      },
+      {
+        "id": "69-powers",
+        "title": "Common powers and multipliers",
+        "body": "Keep these handy: 1.1² = 1.21, 1.1³ = 1.331, 1.05² = 1.1025, 1.05³ ≈ 1.1576, 1.02² = 1.0404, 1.2² = 1.44, 1.2³ = 1.728, 0.9² = 0.81, 0.9³ = 0.729.",
+        "example": "When does 1.2ⁿ first pass 3? 1.2⁶ ≈ 2.99 is just short and 1.2⁷ ≈ 3.58, so n = 7."
+      },
+      {
+        "id": "69-plug-options",
+        "title": "Back-substitute the options",
+        "body": "If a question is hard to set up but easy to check, test the options, starting with a middle value so one test can rule out a side.",
+        "example": "A shop sells half its stock plus 2 kg, then half the rest plus 2 kg, and has nothing left. Try 12: sells 8, leaving 4; sells 4, leaving 0. The answer is 12."
+      },
+      {
+        "id": "69-approximate",
+        "title": "Estimate against the options",
+        "body": "When options are far apart, round to one or two significant figures and estimate. When they are close, keep exact fractions until the last step.",
+        "example": "400 ÷ 22 lies between 400 ÷ 25 = 16 and 400 ÷ 20 = 20, a little above 18; exactly it is 18.18."
+      },
+      {
+        "id": "69-sum-difference",
+        "title": "Sum and difference",
+        "body": "If two numbers have sum S and difference D, they are (S + D) ÷ 2 and (S − D) ÷ 2. This settles boat-and-stream speeds and angle pairs in one line.",
+        "example": "Interior + exterior angle = 180° and interior − exterior = 140°, so interior = 160° and exterior = 20°. The regular polygon has 360 ÷ 20 = 18 sides."
+      },
+      {
+        "id": "69-difference-of-squares",
+        "title": "Difference of squares",
+        "body": "a² − b² = (a + b)(a − b). Use it to multiply two numbers placed evenly around a round base.",
+        "formula": "a^2-b^2=(a+b)(a-b)",
+        "example": "47 × 53 = 50² − 3² = 2500 − 9 = 2491."
+      }
+    ]
+  }
+]
