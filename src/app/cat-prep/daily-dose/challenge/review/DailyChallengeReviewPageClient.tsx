@@ -1,12 +1,11 @@
-// DailyChallengeReviewPageClient — sign-in gate, then the saved challenge result in ReviewTestView
+// DailyChallengeReviewPageClient — sign-in gate, then the saved challenge result in ReviewTestView; this device's copy shows before Firebase answers (P013)
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { onAuthStateChanged, type User } from "firebase/auth";
-import { auth } from "@/lib/firebase";
-import type { DailyTest, DailyChallengeResult } from "@/app/cat-prep/models/dailyChallenge";
-import { getDailyChallengeResult } from "@/app/cat-prep/lib/dailyChallengeStore";
+import type { DailyTest } from "@/app/cat-prep/models/dailyChallenge";
+import { dailyChallengeResults } from "@/app/cat-prep/lib/dailyChallengeStore";
+import { useStoredResult } from "@/app/cat-prep/lib/useStoredResult";
 import ReviewTestView from "@/app/cat-prep/daily-dose/challenge/components/ReviewTestView";
 import { signInErrorMessage, signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
@@ -18,35 +17,9 @@ type Props = {
   date: string;
 };
 
-type PageStatus = "loading" | "unauthenticated" | "checking" | "no_result" | "ready";
-
 export default function DailyChallengeReviewPageClient({ test, date }: Props) {
-  const [status, setStatus] = useState<PageStatus>("loading");
-  const [result, setResult] = useState<DailyChallengeResult | null>(null);
+  const { session, result, settled } = useStoredResult(dailyChallengeResults, date);
   const [authError, setAuthError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (nextUser: User | null) => {
-      if (!nextUser) {
-        setStatus("unauthenticated");
-        return;
-      }
-      setStatus("checking");
-      try {
-        const stored = await getDailyChallengeResult(nextUser.uid, date);
-        if (stored) {
-          setResult(stored);
-          setStatus("ready");
-        } else {
-          setStatus("no_result");
-        }
-      } catch (err) {
-        console.error("[DailyChallengeReviewPageClient] check failed:", err);
-        setStatus("no_result");
-      }
-    });
-    return () => unsubscribe();
-  }, [date]);
 
   const handleLogin = async () => {
     setAuthError(null);
@@ -57,7 +30,7 @@ export default function DailyChallengeReviewPageClient({ test, date }: Props) {
     }
   };
 
-  if (status === "loading" || status === "checking") {
+  if (!result && !settled) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--paper)" }}>
         <p className="ed-muted text-sm">Loading…</p>
@@ -65,7 +38,7 @@ export default function DailyChallengeReviewPageClient({ test, date }: Props) {
     );
   }
 
-  if (status === "unauthenticated") {
+  if (session.status === "signed_out") {
     return (
       <SignInGate
         title="Sign in to see your review"
@@ -79,7 +52,7 @@ export default function DailyChallengeReviewPageClient({ test, date }: Props) {
     );
   }
 
-  if (status === "no_result") {
+  if (!result) {
     return (
       <ExamNotice
         title="No attempt to review yet"
@@ -98,7 +71,7 @@ export default function DailyChallengeReviewPageClient({ test, date }: Props) {
   return (
     <ReviewTestView
       test={test}
-      result={result!}
+      result={result}
       title="Daily Challenge · Review"
       backHref="/cat-prep/daily-dose/challenge"
     />

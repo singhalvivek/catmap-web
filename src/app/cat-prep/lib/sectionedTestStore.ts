@@ -4,6 +4,7 @@ import type {
   DailyChallengeResult,
   SerializedDailyChallengeResult,
 } from "../models/dailyChallenge";
+import { auth } from "@/lib/firebase";
 import { authedFetch } from "./authedFetch";
 
 // Keys are scoped by uid: localStorage is per-browser, not per-account, so an
@@ -38,6 +39,9 @@ export function saveResultLocally(
   id: string,
   result: DailyChallengeResult
 ): void {
+  // The test can open for the remembered user before Firebase answers (P013); a result is
+  // kept only under the account Firebase says submitted it.
+  if (auth.currentUser?.uid !== uid) return;
   try {
     localStorage.setItem(
       resultKey(keyPrefix, uid, id),
@@ -46,6 +50,22 @@ export function saveResultLocally(
   } catch {
     // localStorage unavailable (e.g. private browsing quota exceeded) — silently skip
   }
+}
+
+/**
+ * One feature's saved results, bound to its key prefix, for code that reads them without knowing
+ * the prefix (useStoredResult).
+ */
+export type ResultStore = {
+  /** This device's copy, read synchronously. */
+  readLocal: (uid: string, id: string) => DailyChallengeResult | null;
+  /** This device's copy, else the account's from the API; needs Firebase's signed-in user. */
+  fetch: (uid: string, id: string) => Promise<DailyChallengeResult | null>;
+};
+
+export function getLocalResult(keyPrefix: string, uid: string, id: string): DailyChallengeResult | null {
+  purgeLegacyKeys(keyPrefix);
+  return readLocalResult(keyPrefix, uid, id);
 }
 
 function readLocalResult(keyPrefix: string, uid: string, id: string): DailyChallengeResult | null {

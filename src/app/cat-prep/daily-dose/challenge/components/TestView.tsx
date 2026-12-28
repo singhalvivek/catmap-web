@@ -24,6 +24,16 @@ type Props = {
   date: string;
   uid: string;
   initialState?: DailyChallengeDraft;
+  /**
+   * The page opens the test before Firebase has answered (P013), so the start is counted only
+   * once this is true: signed in for sure and no result from another device.
+   */
+  trackStart: boolean;
+  /**
+   * Drafts are saved only once Firebase has confirmed `uid`, so a test opened for a remembered
+   * user who turns out to be someone else, or signed out, never writes over their draft.
+   */
+  canSave: boolean;
 };
 
 /* "answered" is not "correct" — nothing is graded until submit, so it takes the ink scale
@@ -36,7 +46,7 @@ const PALETTE_STYLES: Record<VisitStatus | "current", { bg: string; color: strin
   current:           { bg: "var(--ink)", color: "var(--paper)", border: "var(--ink)" },
 };
 
-export default function TestView({ test, date, uid, initialState }: Props) {
+export default function TestView({ test, date, uid, initialState, trackStart, canSave }: Props) {
   const [result, setResult] = useState<DailyChallengeResult | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
@@ -78,14 +88,17 @@ export default function TestView({ test, date, uid, initialState }: Props) {
   const totalQuestions = test.sections.reduce((sum, s) => sum + s.questions.length, 0);
 
   const startParams = useRef({ initialState, challenge_date: date, total_questions: totalQuestions });
+  const startTracked = useRef(false);
   useEffect(() => {
+    if (!trackStart || startTracked.current) return;
+    startTracked.current = true;
     if (!startParams.current.initialState) {
       trackEvent("daily_challenge_started", {
         challenge_date: startParams.current.challenge_date,
         total_questions: startParams.current.total_questions,
       });
     }
-  }, []);
+  }, [trackStart]);
 
   // Keep the current question button centred in the mobile palette bar
   useEffect(() => {
@@ -95,9 +108,10 @@ export default function TestView({ test, date, uid, initialState }: Props) {
     btn?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
   }, [questionIndex]);
 
-  // Auto-save draft on every answer or section change (debounced 1s); skip when complete
+  // Auto-save draft on every answer or section change (debounced 1s); skip when complete.
+  // canSave is a dependency, so the first save follows Firebase's confirmation.
   useEffect(() => {
-    if (isComplete) return;
+    if (isComplete || !canSave) return;
     const id = setTimeout(() => {
       saveDailyChallengeDraft(uid, date, {
         testId: test.testId,
@@ -109,7 +123,7 @@ export default function TestView({ test, date, uid, initialState }: Props) {
       });
     }, 1000);
     return () => clearTimeout(id);
-  }, [responses, sectionIndex, isComplete, date, uid, test.testId]);
+  }, [responses, sectionIndex, isComplete, date, uid, test.testId, canSave]);
 
   // When the test ends: submit to API, save result to localStorage
   useEffect(() => {
