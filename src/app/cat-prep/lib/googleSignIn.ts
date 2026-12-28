@@ -1,4 +1,4 @@
-// googleSignIn — Google sign-in (popup, redirect or Google Identity Services) and sign-out, reported to GA4 the same way from every button, and the one error message each button shows
+// googleSignIn — Google sign-in (popup, redirect or Google Identity Services) and sign-out (which clears this browser's saved tests), reported to GA4 the same way from every button, and the one error message each button shows
 import {
   GoogleAuthProvider,
   getAdditionalUserInfo,
@@ -13,6 +13,8 @@ import { FirebaseError } from "firebase/app";
 import { auth, googleProvider } from "@/lib/firebase";
 import { trackEvent } from "@/app/components/analytics";
 import { forgetPracticePull } from "./usePracticeProgressHydration";
+import { clearSavedTests } from "./sectionedTestStore";
+import { clearUserCaches } from "./userDataCache";
 import { InAppBrowserError, detectInAppBrowser, openInBrowserPrompt } from "./inAppBrowser";
 import {
   GIS_FAILURE,
@@ -207,8 +209,15 @@ export function signInErrorMessage(error: unknown): string | null {
   return SIGN_IN_FAILED_MESSAGE;
 }
 
+/**
+ * Clears this browser's saved tests and kept figures only once Firebase has signed out, so a
+ * failed sign-out keeps everything. Not on a mere null from Firebase (authSession): an expired
+ * session must not throw away an unfinished draft.
+ */
 export async function signOutOfGoogle(): Promise<void> {
   await signOut(auth);
+  clearSavedTests();
+  clearUserCaches();
   forgetPracticePull();
   trackEvent(ANALYTICS_EVENT.signedOut);
 }

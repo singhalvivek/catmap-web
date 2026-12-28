@@ -1,4 +1,4 @@
-// googleSignIn.test — each device gets the right way to Google (prompt, redirect, GIS, popup), blocked popups fall back to the redirect, a redirect is finished once, and each failure maps to the message a button shows
+// googleSignIn.test — each device gets the right way to Google (prompt, redirect, GIS, popup), blocked popups fall back to the redirect, a redirect is finished once, each failure maps to the message a button shows, and only a successful sign-out clears saved tests
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const firebase = vi.hoisted(() => ({
@@ -16,6 +16,7 @@ const gis = vi.hoisted(() => ({
   requestGoogleAccessToken: vi.fn(),
 }));
 const trackEvent = vi.hoisted(() => vi.fn());
+const clearing = vi.hoisted(() => ({ clearSavedTests: vi.fn(), clearUserCaches: vi.fn() }));
 
 vi.mock("firebase/auth", () => firebase);
 vi.mock("firebase/app", () => ({
@@ -28,6 +29,8 @@ vi.mock("firebase/app", () => ({
 vi.mock("@/lib/firebase", () => ({ auth: {}, googleProvider: {} }));
 vi.mock("@/app/components/analytics", () => ({ trackEvent }));
 vi.mock("../app/cat-prep/lib/usePracticeProgressHydration", () => ({ forgetPracticePull: vi.fn() }));
+vi.mock("../app/cat-prep/lib/sectionedTestStore", () => ({ clearSavedTests: clearing.clearSavedTests }));
+vi.mock("../app/cat-prep/lib/userDataCache", () => ({ clearUserCaches: clearing.clearUserCaches }));
 vi.mock("../app/cat-prep/lib/googleIdentity", async () => {
   // A stand-in error class and the real kinds; the module under test imports this mock, so
   // its instanceof checks see the same class as the tests.
@@ -45,7 +48,7 @@ vi.mock("../app/cat-prep/lib/googleIdentity", async () => {
 
 const { FirebaseError } = await import("firebase/app");
 const { GoogleIdentityError } = await import("../app/cat-prep/lib/googleIdentity");
-const { signInWithGoogle, signInErrorMessage, completeRedirectSignIn, preloadSignIn, SignInRedirecting } =
+const { signInWithGoogle, signInErrorMessage, completeRedirectSignIn, preloadSignIn, signOutOfGoogle, SignInRedirecting } =
   await import("../app/cat-prep/lib/googleSignIn");
 const { InAppBrowserError, closeInBrowserPrompt } = await import("../app/cat-prep/lib/inAppBrowser");
 
@@ -79,6 +82,7 @@ beforeEach(() => {
   gis.requestGoogleAccessToken.mockReset();
   gis.preloadGoogleIdentity.mockReset();
   trackEvent.mockReset();
+  Object.values(clearing).forEach((fn) => fn.mockReset());
   store.clear();
   vi.stubGlobal("sessionStorage", {
     getItem: (key: string) => store.get(key) ?? null,
@@ -206,6 +210,26 @@ describe("completeRedirectSignIn", () => {
     firebase.getRedirectResult.mockRejectedValue(new FirebaseError("auth/network-request-failed", ""));
     await expect(completeRedirectSignIn()).rejects.toBeInstanceOf(FirebaseError);
     expect(eventsNamed("signin_failed")[0]).toMatchObject({ flow: "redirect", reason: "auth/network-request-failed" });
+  });
+});
+
+describe("signOutOfGoogle", () => {
+  it("clears this browser's saved tests and kept figures once Firebase has signed out", async () => {
+    firebase.signOut.mockImplementation(async () => {
+      expect(clearing.clearSavedTests).not.toHaveBeenCalled();
+    });
+    await signOutOfGoogle();
+    expect(clearing.clearSavedTests).toHaveBeenCalledTimes(1);
+    expect(clearing.clearUserCaches).toHaveBeenCalledTimes(1);
+    expect(eventsNamed("signed_out")).toHaveLength(1);
+  });
+
+  it("keeps everything when the sign-out fails", async () => {
+    firebase.signOut.mockRejectedValue(new FirebaseError("auth/network-request-failed", ""));
+    await expect(signOutOfGoogle()).rejects.toBeInstanceOf(FirebaseError);
+    expect(clearing.clearSavedTests).not.toHaveBeenCalled();
+    expect(clearing.clearUserCaches).not.toHaveBeenCalled();
+    expect(eventsNamed("signed_out")).toEqual([]);
   });
 });
 
