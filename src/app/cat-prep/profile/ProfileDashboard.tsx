@@ -1,17 +1,13 @@
-// ProfileDashboard — the learner profile: figures, progress on each line, activity, balance, mock scores, your details
+// ProfileDashboard — the learner profile: figures, progress on each line, activity, balance, mock scores, your details; the copy kept from the last visit shows before Firebase answers (P013)
 // Server activity (mocks/daily/practice) comes from /api/profile/activity; syllabus progress and percentyl
 // practice are read from Firestore client-side.
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { onAuthStateChanged, type User } from "firebase/auth";
-import { collection, getDocs } from "firebase/firestore";
-import { auth, db } from "@/lib/firebase";
-import { PROFILE_ACTIVITY_API_PATH, PYQ_MOCK_TREND_API_PATH } from "@/constants/routes";
-import { authedFetch } from "@/app/cat-prep/lib/authedFetch";
-import { getAllProgressStatuses } from "@/app/cat-prep/lib/progressStore";
-import { ProgressStatus } from "@/app/cat-prep/models/progress";
+import { USER_CACHE } from "@/constants/userCache";
+import { useSignedInData } from "@/app/cat-prep/lib/useSignedInData";
+import { isProfilePayload, loadProfile, NO_ACTIVITY, NO_EXTRA } from "@/app/cat-prep/lib/profilePayload";
 import Header from "@/app/cat-prep/components/Header";
 import Footer from "@/app/cat-prep/components/Footer";
 import SignInPanel from "@/app/cat-prep/components/SignInPanel";
@@ -20,69 +16,36 @@ import { lineProgress } from "@/app/cat-prep/lib/lineProgress";
 import { SUBJECT_LINE, SUBJECT_META } from "@/app/cat-prep/lib/subjectMeta";
 import { subjectIdForSection } from "@/app/cat-prep/lib/sectionSubject";
 import type { Node } from "@/app/cat-prep/models/node";
-import type { ProfileActivity } from "@/app/cat-prep/models/profile";
-import type { MockTrendPoint } from "@/app/cat-prep/models/analysis";
 import { getPyqPaper, pyqPaperLabel } from "@/constants/pyqPapers";
 import { signInErrorMessage, signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 import YourDetails from "./YourDetails";
 
-type Status = "loading" | "unauthenticated" | "ready";
 type SignInError = string | null;
-type Extra = { completed: number; started: number; percentylAnswered: number };
 
 const dayKey = (d: Date) => d.toISOString().slice(0, 10);
 
 export default function ProfileDashboard({ sections }: { sections: Node[] }) {
-  const [status, setStatus] = useState<Status>("loading");
-  const [name, setName] = useState<string>("");
-  const [user, setUser] = useState<User | null>(null);
-  const [activity, setActivity] = useState<ProfileActivity | null>(null);
-  const [trend, setTrend] = useState<MockTrendPoint[]>([]);
-  const [extra, setExtra] = useState<Extra>({ completed: 0, started: 0, percentylAnswered: 0 });
-  const [statuses, setStatuses] = useState<Record<number, ProgressStatus>>({});
+  const { session, data, failed } = useSignedInData({
+    cache: USER_CACHE.profile,
+    load: loadProfile,
+    isValid: isProfilePayload,
+  });
   const [signInError, setSignInError] = useState<SignInError>(null);
-
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (u: User | null) => {
-      if (!u) { setStatus("unauthenticated"); return; }
-      setName(u.displayName ?? u.email ?? "");
-      setUser(u);
-      try {
-        const [actRes, trendRes, progressById, practiceSnap] = await Promise.all([
-          authedFetch(PROFILE_ACTIVITY_API_PATH),
-          authedFetch(PYQ_MOCK_TREND_API_PATH),
-          getAllProgressStatuses(u.uid).catch(() => ({})),
-          getDocs(collection(db, "users", u.uid, "practiceProgress")).catch(() => null),
-        ]);
-        setActivity(actRes.ok ? await actRes.json() : { days: [], totals: { mocks: 0, daily: 0, practice: 0, questions: 0, activeDays: 0, streak: 0 } });
-        setTrend(trendRes.ok ? await trendRes.json() : []);
-        setStatuses(progressById);
-        const sv = Object.values(progressById);
-        let percentylAnswered = 0;
-        practiceSnap?.forEach((d) => {
-          const data = d.data() as { answers?: Record<string, string> };
-          percentylAnswered += Object.keys(data.answers ?? {}).length;
-        });
-        setExtra({
-          completed: sv.filter((s) => s === ProgressStatus.COMPLETED).length,
-          started: sv.filter((s) => s === ProgressStatus.IN_PROGRESS).length,
-          percentylAnswered,
-        });
-      } catch (err) {
-        console.error("[ProfileDashboard] load failed:", err);
-      }
-      setStatus("ready");
-    });
-    return () => unsub();
-  }, []);
+  const name = session.user?.displayName ?? session.user?.email ?? "";
+  const activity = data?.activity ?? null;
+  const trend = data?.trend ?? [];
+  const statuses = data?.statuses ?? {};
+  const extra = data?.extra ?? NO_EXTRA;
 
   const handleSignIn = () => {
     setSignInError(null);
     signInWithGoogle(SIGN_IN_LOCATION.profile).catch((err) => setSignInError(signInErrorMessage(err)));
   };
 
-  if (status === "loading") {
+  // Waiting only while hydrating, or for a first visit's data (or its failure, which shows the
+  // profile empty, as before).
+  if (session.status === "unknown" || (session.status === "signed_in" && !data && !failed)) {
     return (
       <>
         <Header />
@@ -92,7 +55,7 @@ export default function ProfileDashboard({ sections }: { sections: Node[] }) {
       </>
     );
   }
-  if (status === "unauthenticated") {
+  if (session.status === "signed_out") {
     return (
       <div className="min-h-screen flex flex-col" style={{ background: "var(--paper)" }}>
         <Header />
@@ -109,7 +72,7 @@ export default function ProfileDashboard({ sections }: { sections: Node[] }) {
     );
   }
 
-  const act = activity ?? { days: [], totals: { mocks: 0, daily: 0, practice: 0, questions: 0, activeDays: 0, streak: 0 } };
+  const act = activity ?? NO_ACTIVITY;
   const t = act.totals;
   const byDate = new Map(act.days.map((d) => [d.date, d]));
   const questionsTotal = t.questions + extra.percentylAnswered;
@@ -332,7 +295,7 @@ export default function ProfileDashboard({ sections }: { sections: Node[] }) {
 
         <p className="pf-note">Activity counts your mocks, daily challenges, PYQ practice and the syllabus. Questions solved includes topic practice.</p>
 
-        {user && <YourDetails user={user} />}
+        {session.firebaseUser && <YourDetails user={session.firebaseUser} />}
       </div>
       <Footer />
     </div>

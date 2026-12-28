@@ -13,9 +13,11 @@ export function saveResultLocally(
   result: DailyChallengeResult
 ): void {
   if (!store.saveResultLocally(PREFIX, uid, paperSlug, result)) return;
-  // A new mock changes the solved counts and every paper's trend, so their kept copies go.
+  // A new mock changes the solved counts, every paper's trend and the profile, so their kept
+  // copies go.
   forgetUserCache(USER_CACHE.pyqMockCounts, uid);
   forgetUserCache(USER_CACHE.pyqAnalysis, uid);
+  forgetUserCache(USER_CACHE.profile, uid);
 }
 
 /**

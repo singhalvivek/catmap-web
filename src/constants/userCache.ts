@@ -16,6 +16,10 @@ export const USER_CACHE = {
   pyqMockCounts: "pyq_mock_counts",
   /** One paper's mock analysis and the trend across mocks, keyed by paper. */
   pyqAnalysis: "pyq_analysis",
+  /** Syllabus topic statuses (learning progress). */
+  learnProgress: "learn_progress",
+  /** Everything the profile page loads. */
+  profile: "profile",
 } as const;
 
 export type UserCacheName = (typeof USER_CACHE)[keyof typeof USER_CACHE];

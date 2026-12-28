@@ -1,9 +1,8 @@
 // keepAnswersPrompt — when the "keep your answers" sign-in strip shows in practice: signed out, after 5 checked answers, and once more at 20
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { useSyncExternalStore } from "react";
+import { useAuthSession } from "./authSession";
 import {
   countCheckedAnswers,
   practiceProgressVersion,
@@ -104,10 +103,9 @@ export type KeepAnswersPrompt = { stage: number; checkedCount: number; dismiss: 
 export function useKeepAnswersPrompt(): KeepAnswersPrompt {
   const checkedCount = useSyncExternalStore(subscribe, getCount, () => 0);
   const dismissed = useSyncExternalStore(subscribePrompt, getDismissedAt, () => 0);
-  // Unknown until Firebase has restored any saved session, so a signed-in user never sees it flash.
-  const [signedOut, setSignedOut] = useState(false);
-
-  useEffect(() => onAuthStateChanged(auth, (user) => setSignedOut(user === null)), []);
+  // A remembered signed-in user never sees it flash; a signed-out reader sees it from hydration,
+  // not after Firebase answers (P013).
+  const signedOut = useAuthSession().status === "signed_out";
 
   const stage = signedOut ? keepAnswersStage(checkedCount, dismissed) : null;
   if (stage === null) return null;
