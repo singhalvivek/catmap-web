@@ -23,13 +23,13 @@ const EMPTY: PyqSolvedSummary = { solved: 0, target: PYQ_SOLVED_TARGET, byPaper:
 
 type MockCounts = Record<string, number>;
 
-async function loadMockCounts(): Promise<MockCounts> {
+export async function loadMockCounts(): Promise<MockCounts> {
   const res = await authedFetch(PYQ_PROGRESS_API_PATH);
   if (!res.ok) throw new Error(`GET ${PYQ_PROGRESS_API_PATH} ${res.status}`);
   return (await res.json()) as MockCounts;
 }
 
-function isMockCounts(value: unknown): value is MockCounts {
+export function isMockCounts(value: unknown): value is MockCounts {
   return (
     typeof value === "object" &&
     value !== null &&

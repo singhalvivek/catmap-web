@@ -2,10 +2,8 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { PYQ_MOCK_TREND_API_PATH, pyqPaperApiPath } from "@/constants/routes";
 import { USER_CACHE } from "@/constants/userCache";
-import { authedFetch } from "@/app/cat-prep/lib/authedFetch";
-import type { AttemptAnalysis, MockTrendPoint } from "@/app/cat-prep/models/analysis";
+import { isAnalysisPayload, loadPyqAnalysis } from "@/app/cat-prep/lib/pyqAnalysisPayload";
 import type { DailyTest } from "@/app/cat-prep/models/dailyChallenge";
 import { pyqMockResults } from "@/app/cat-prep/lib/pyqMockStore";
 import { useStoredResult } from "@/app/cat-prep/lib/useStoredResult";
@@ -23,32 +21,10 @@ type Props = {
   reviewTest: DailyTest | null;
 };
 
-/** One paper's analysis (null when it has no mock attempt) and the trend across mocks. */
-type AnalysisPayload = { analysis: AttemptAnalysis | null; trend: MockTrendPoint[] };
-
-function isAnalysisPayload(value: unknown): value is AnalysisPayload {
-  if (typeof value !== "object" || value === null) return false;
-  const { analysis, trend } = value as Record<string, unknown>;
-  if (!Array.isArray(trend)) return false;
-  if (analysis === null) return true;
-  if (typeof analysis !== "object" || analysis === undefined) return false;
-  const a = analysis as Record<string, unknown>;
-  return typeof a.version === "number" && typeof a.paperSlug === "string";
-}
-
 export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel, reviewTest }: Props) {
   const [authError, setAuthError] = useState<string | null>(null);
   const { result } = useStoredResult(pyqMockResults, paperSlug);
-  const load = useCallback(async (): Promise<AnalysisPayload> => {
-    const [res, trendRes] = await Promise.all([
-      authedFetch(pyqPaperApiPath(paperSlug, "analysis")),
-      authedFetch(PYQ_MOCK_TREND_API_PATH),
-    ]);
-    return {
-      analysis: res.ok ? ((await res.json()) as AttemptAnalysis | null) : null,
-      trend: trendRes.ok ? ((await trendRes.json()) as MockTrendPoint[]) : [],
-    };
-  }, [paperSlug]);
+  const load = useCallback(() => loadPyqAnalysis(paperSlug), [paperSlug]);
   const { session, data, failed } = useSignedInData({
     cache: USER_CACHE.pyqAnalysis,
     key: paperSlug,

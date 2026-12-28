@@ -7,6 +7,7 @@ const h = vi.hoisted(() => ({
   local: {} as Record<string, { answers: Record<number, string> } | null>,
   mockCounts: null as Record<string, number> | null,
   signedInOptions: null as null | { enabled?: boolean },
+  response: new Response("{}"),
 }));
 
 vi.mock("react", () => ({
@@ -19,7 +20,7 @@ vi.mock("../app/cat-prep/lib/useSignedInData", () => ({
     return { data: h.mockCounts };
   },
 }));
-vi.mock("../app/cat-prep/lib/authedFetch", () => ({ authedFetch: vi.fn() }));
+vi.mock("../app/cat-prep/lib/authedFetch", () => ({ authedFetch: async () => h.response }));
 vi.mock("../app/cat-prep/lib/practiceProgressStore", () => ({
   loadLocalProgress: (slug: string) => h.local[slug] ?? null,
   subscribePracticeProgress: (cb: () => void) => {
@@ -28,7 +29,7 @@ vi.mock("../app/cat-prep/lib/practiceProgressStore", () => ({
   },
 }));
 
-import { usePyqSolvedSummary } from "../app/cat-prep/lib/usePyqSolvedSummary";
+import { isMockCounts, loadMockCounts, usePyqSolvedSummary } from "../app/cat-prep/lib/usePyqSolvedSummary";
 import { PYQ_PAPERS } from "../constants/pyqPapers";
 
 const slug = PYQ_PAPERS[0].slug;
@@ -73,5 +74,22 @@ describe("usePyqSolvedSummary", () => {
     expect(h.signedInOptions?.enabled).toBe(false);
     expect(h.progressListener).toBeNull();
     expect(h.setSummary).not.toHaveBeenCalled();
+  });
+});
+
+describe("mock counts", () => {
+  it("accepts a map of paper to count and nothing else", () => {
+    expect(isMockCounts({ a: 3, b: 0 })).toBe(true);
+    expect(isMockCounts({})).toBe(true);
+    expect(isMockCounts([3])).toBe(false);
+    expect(isMockCounts({ a: "3" })).toBe(false);
+    expect(isMockCounts(null)).toBe(false);
+  });
+
+  it("loads the counts, and throws on a failed response so the kept copy stays", async () => {
+    h.response = new Response(JSON.stringify({ [slug]: 4 }), { status: 200 });
+    expect(await loadMockCounts()).toEqual({ [slug]: 4 });
+    h.response = new Response("{}", { status: 500 });
+    await expect(loadMockCounts()).rejects.toThrow("500");
   });
 });
