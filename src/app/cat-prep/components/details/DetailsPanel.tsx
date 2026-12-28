@@ -23,6 +23,7 @@ import ReaderRevisionNotes from "../revision/ReaderRevisionNotes";
 import SignInDialog from "../signin/SignInDialog";
 import { SIGN_IN_PROMPT } from "../signin/signInScreen";
 import { trackEvent } from "@/app/components/analytics";
+import { REVISION_NOTES_ANCHOR } from "@/constants/revision";
 
 export default function DetailsPanel({
   selected,
@@ -85,6 +86,21 @@ export default function DetailsPanel({
       ? findNodeById(selected.parent_id) ?? null
       : null;
   const sectionId = (topic ?? selected).parent_id;
+
+  // The "short notes" lesson is the notes section further down the reader: scroll to it.
+  function openShortNotes() {
+    const section = document.getElementById(REVISION_NOTES_ANCHOR);
+    if (!section) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    section.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    section.focus({ preventScroll: true });
+    trackEvent("resource_clicked", {
+      resource_type: "SHORT_NOTES",
+      resource_title: `${selected.title}: short notes`,
+      subtopic_id: String(selected.id),
+      subtopic_name: selected.title,
+    });
+  }
 
   async function handleStatusChange(newStatus: ProgressStatus) {
     setProgressError(null);
@@ -198,8 +214,13 @@ export default function DetailsPanel({
                   <NodeDescription originalDesc={originalDesc} />
                   <ResourceList
                     originalResources={originalResources}
+                    shortNotesTitle={selected.type === "SUBTOPIC" ? selected.title : null}
+                    onOpenShortNotes={openShortNotes}
                     onOpen={(resource) => {
-                      setViewingResource(resource);
+                      // An article whose site refuses framing opened in a new tab; only record it.
+                      if (resource.type !== "ARTICLE" || resource.embeddable !== false) {
+                        setViewingResource(resource);
+                      }
                       trackEvent("resource_clicked", {
                         resource_type: resource.type,
                         resource_title: resource.title,

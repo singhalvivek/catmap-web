@@ -16,6 +16,8 @@ export type Resource = {
   type: ResourceType;
   link: string;
   order_index: number;
+  // ARTICLE only: false when the site refuses to be framed, so the lesson opens in a new tab
+  embeddable?: boolean;
   // SERIES only: the teacher whose set this is, and the ordered videos
   instructor?: string;
   items?: SeriesItem[];

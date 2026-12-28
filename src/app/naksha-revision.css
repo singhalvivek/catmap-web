@@ -330,3 +330,15 @@
     display: none;
   }
 }
+
+/* The "short notes" lesson at the top of the Lessons list, and lessons that open on another site. */
+a.nk-lesson {
+  text-decoration: none;
+}
+.nk-lesson__thumb--notes {
+  border: 1px solid var(--rule-firm);
+  color: var(--ink);
+}
+.nk-rev:focus {
+  outline: none;
+}

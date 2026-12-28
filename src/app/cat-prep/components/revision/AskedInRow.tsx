@@ -1,20 +1,23 @@
 // AskedInRow — the past-paper questions a revision rule came up in, as chips linking to each question; the rest fold behind "+N more"
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import type { RuleAskedIn } from "../../models/revision";
 import {
   askedInDescription,
   askedInHref,
   askedInLabel,
+  ruleAnchorId,
   splitVisible,
 } from "../../lib/revisionPresentation";
 import { ASKED_IN_VISIBLE_CHIPS, REVISION_FIRST_YEAR, REVISION_LAST_YEAR } from "@/constants/revision";
 
-export default function AskedInRow({ asked }: { asked: RuleAskedIn[] }) {
+export default function AskedInRow({ ruleId, asked }: { ruleId: string; asked: RuleAskedIn[] }) {
   const [expanded, setExpanded] = useState(false);
-  const listId = useId();
+  // Built from the rule id, not useId: the reader's ancestors differ between the server pass
+  // and hydration, so useId values did not match.
+  const listId = `${ruleAnchorId(ruleId)}-asked`;
 
   if (asked.length === 0) {
     return (

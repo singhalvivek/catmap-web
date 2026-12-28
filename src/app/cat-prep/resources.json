@@ -61,6 +61,7 @@
     "title": "Linear Equation Notes",
     "type": "ARTICLE",
     "link": "https://edurev.in/t/73830/CAT-Linear-Equations-Important-Concepts-and-Notes-PDF",
+    "embeddable": false,
     "order_index": 1
   },
   {
@@ -85,6 +86,7 @@
     "title": "Quadratic Equation Notes",
     "type": "ARTICLE",
     "link": "https://edurev.in/t/73618/CAT-Quadratic-Equations-Basic-Concepts-and-Notes-PDF",
+    "embeddable": false,
     "order_index": 1
   },
   {
@@ -181,6 +183,7 @@
     "title": "Inequalities Notes",
     "type": "ARTICLE",
     "link": "https://edurev.in/t/73563/Inequalities-Examples--with-Solutions---Miscellane",
+    "embeddable": false,
     "order_index": 2
   },
   {
@@ -197,6 +200,7 @@
     "title": "Funtions Overview",
     "type": "ARTICLE",
     "link": "https://edurev.in/t/308893/Overview-Functions",
+    "embeddable": false,
     "order_index": 1
   },
   {
@@ -254,14 +258,6 @@
     "type": "ARTICLE",
     "link": "https://www.learntheta.com/cat-quant-percentages",
     "order_index": 2
-  },
-  {
-    "id": 33,
-    "parent_id": 17,
-    "title": "Ratio-Proportion and Variations",
-    "type": "ARTICLE",
-    "link": "https://cetking.com/wp-content/uploads/2020/04/Ratios-handbook-PDF-Ck-Quant-for-CAT-CET-other-exams.pdf",
-    "order_index": 1
   },
   {
     "id": 34,
@@ -397,6 +393,7 @@
     "title": "HCF and LCM",
     "type": "ARTICLE",
     "link": "https://edurev.in/t/453160/Important-Formulas-HCF-LCM",
+    "embeddable": false,
     "order_index": 1
   },
   {
@@ -413,6 +410,7 @@
     "title": "Lines and angles basics",
     "type": "ARTICLE",
     "link": "https://edurev.in/t/73547/CAT-Angles--Lines-Basic-Concepts-and-Notes-PDF",
+    "embeddable": false,
     "order_index": 1
   },
   {
@@ -536,14 +534,6 @@
     "order_index": 1
   },
   {
-    "id": 69,
-    "parent_id": 42,
-    "title": "Distribution Playlist",
-    "type": "VIDEO",
-    "link": "https://youtube.com/playlist?list=PLbsrEiZd87jzEOhDAMvLNYWc2PnGgDKNV&si=_4fzXlE627B-q_e_",
-    "order_index": 2
-  },
-  {
     "id": 70,
     "parent_id": 43,
     "title": "Games and Tournaments",
@@ -646,14 +636,6 @@
     "type": "VIDEO",
     "link": "https://youtube.com/playlist?list=PLAzOuYf0ldeQh6hEhYUfnU7tS4m65bcu2&si=jldhpj1oJCmrf4Ir",
     "order_index": 1
-  },
-  {
-    "id": 83,
-    "parent_id": 55,
-    "title": "RC",
-    "type": "VIDEO",
-    "link": "https://youtube.com/playlist?list=PLj8E34obZYU0fcfUjtbIsNnD8RKY17Z-r&si=y-cY-Rryn3NKKQEm",
-    "order_index": 2
   },
   {
     "id": 84,

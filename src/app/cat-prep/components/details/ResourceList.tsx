@@ -1,10 +1,11 @@
-// ResourceList — the subtopic's lessons as a numbered list, one thumbnail size, opened in the reader
+// ResourceList — the subtopic's lessons as a numbered list, one thumbnail size, opened in the reader; short notes first, framing-blocked articles in a new tab
 "use client";
 
 import { useState } from "react";
 import Image from "next/image";
 import type { Resource } from "../../models/resource";
 import { getYouTubeThumbnail } from "../../lib/youtubeUtils";
+import { REVISION_FIRST_YEAR, REVISION_LAST_YEAR } from "@/constants/revision";
 
 const KIND_LABEL: Record<Resource["type"], string> = {
   VIDEO: "Video",
@@ -47,44 +48,115 @@ function ResourceThumbnail({ resource }: { resource: Resource }) {
   );
 }
 
+function NotesThumbnail() {
+  return (
+    <span className="nk-lesson__thumb nk-lesson__thumb--notes" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 20 20" focusable="false">
+        <path
+          d="M5 3.5h10v13H5v-13zM7.5 7h5M7.5 10h5M7.5 13h3"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+      </svg>
+    </span>
+  );
+}
+
+function siteName(link: string): string {
+  try {
+    return new URL(link).hostname.replace(/^www\./, "");
+  } catch {
+    return "the site";
+  }
+}
+
+function LessonText({ title, meta }: { title: string; meta: string }) {
+  return (
+    <span className="nk-lesson__text">
+      <span className="nk-lesson__title">{title}</span>
+      <span className="nk-lesson__meta">{meta}</span>
+    </span>
+  );
+}
+
 export default function ResourceList({
   originalResources,
   onOpen,
+  shortNotesTitle = null,
+  onOpenShortNotes,
 }: {
   originalResources: Resource[];
   onOpen: (resource: Resource) => void;
+  /** The subtopic's title when it has revision notes: they lead the list as its first lesson. */
+  shortNotesTitle?: string | null;
+  onOpenShortNotes?: () => void;
 }) {
+  const hasNotes = shortNotesTitle !== null && onOpenShortNotes !== undefined;
+  const offset = hasNotes ? 1 : 0;
+  const total = originalResources.length + offset;
+
   return (
     <section className="nk-reader__section">
       <h3 className="nk-reader__label">
         Lessons
-        {originalResources.length > 0 && (
-          <span className="nk-reader__count">{originalResources.length}</span>
-        )}
+        {total > 0 && <span className="nk-reader__count">{total}</span>}
       </h3>
 
-      {originalResources.length === 0 ? (
+      {total === 0 ? (
         <p className="nk-reader__empty">No lessons yet. Suggest one below</p>
       ) : (
         <ol className="nk-lessons">
-          {originalResources.map((r, i) => (
-            <li key={r.id}>
-              <button type="button" onClick={() => onOpen(r)} className="nk-lesson">
-                <span className="nk-lesson__num">{i + 1}</span>
-                <ResourceThumbnail resource={r} />
-                <span className="nk-lesson__text">
-                  <span className="nk-lesson__title">
-                    {r.type === "SERIES" ? r.instructor ?? "Video series" : r.title}
-                  </span>
-                  <span className="nk-lesson__meta">
-                    {r.type === "SERIES"
-                      ? `${KIND_LABEL.SERIES}, ${r.items?.length ?? 0} videos`
-                      : KIND_LABEL[r.type]}
-                  </span>
-                </span>
+          {hasNotes && (
+            <li>
+              <button type="button" onClick={onOpenShortNotes} className="nk-lesson">
+                <span className="nk-lesson__num">1</span>
+                <NotesThumbnail />
+                <LessonText
+                  title={`${shortNotesTitle}: short notes`}
+                  meta={`Short notes, from CAT ${REVISION_FIRST_YEAR}–${REVISION_LAST_YEAR}`}
+                />
               </button>
             </li>
-          ))}
+          )}
+          {originalResources.map((r, i) => {
+            const num = <span className="nk-lesson__num">{i + 1 + offset}</span>;
+            if (r.type === "ARTICLE" && r.embeddable === false) {
+              return (
+                <li key={r.id}>
+                  <a
+                    href={r.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => onOpen(r)}
+                    className="nk-lesson"
+                  >
+                    {num}
+                    <ResourceThumbnail resource={r} />
+                    <LessonText title={r.title} meta={`Article, opens on ${siteName(r.link)}`} />
+                  </a>
+                </li>
+              );
+            }
+            return (
+              <li key={r.id}>
+                <button type="button" onClick={() => onOpen(r)} className="nk-lesson">
+                  {num}
+                  <ResourceThumbnail resource={r} />
+                  <LessonText
+                    title={r.type === "SERIES" ? r.instructor ?? "Video series" : r.title}
+                    meta={
+                      r.type === "SERIES"
+                        ? `${KIND_LABEL.SERIES}, ${r.items?.length ?? 0} videos`
+                        : KIND_LABEL[r.type]
+                    }
+                  />
+                </button>
+              </li>
+            );
+          })}
         </ol>
       )}
     </section>

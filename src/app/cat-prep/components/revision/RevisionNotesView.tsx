@@ -19,7 +19,7 @@ export default function RevisionNotesView({
   topicTitle: string;
 }) {
   return (
-    <section id={REVISION_NOTES_ANCHOR} className="nk-reader__section nk-rev" aria-labelledby={TITLE_ID}>
+    <section id={REVISION_NOTES_ANCHOR} tabIndex={-1} className="nk-reader__section nk-rev" aria-labelledby={TITLE_ID}>
       <RevisionNotesFrame titleId={TITLE_ID} subtopicId={notes.subtopicId}>
         {/* The printed sheet loses the reader's header, so it carries its own. */}
         <div className="nk-rev__print-head">
@@ -61,7 +61,7 @@ export default function RevisionNotesView({
                   <span className="nk-rev__tag">Watch out:</span> {rule.trap}
                 </p>
               )}
-              <AskedInRow asked={rule.askedIn} />
+              <AskedInRow ruleId={rule.id} asked={rule.askedIn} />
             </li>
           ))}
         </ol>
