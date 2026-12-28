@@ -76,9 +76,9 @@ export default function DailyChallengePageClient({ test, date }: Props) {
 
   const handleFreshStart = () => {
     if (!uid) return;
-    // Deleted only for Firebase's own user. Before it has answered, the fresh test's autosave
-    // overwrites the draft a second later anyway, and a remembered user who turns out to be
-    // someone else keeps theirs.
+    // Deleted only for Firebase's own user. Before it has answered, the fresh test's first
+    // autosave (once Firebase confirms this user) overwrites the draft, and a remembered user
+    // who turns out to be someone else keeps theirs.
     if (session.firebaseUser?.uid === uid) clearDailyChallengeDraft(uid, date);
     setPicked({ uid, choice: "fresh" });
   };
@@ -142,6 +142,7 @@ export default function DailyChallengePageClient({ test, date }: Props) {
       uid={uid}
       initialState={choice === "resume" && draft ? draft : undefined}
       trackStart={session.confirmed && settled}
+      canSave={session.firebaseUser?.uid === uid}
     />
   );
 }

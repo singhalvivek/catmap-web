@@ -29,6 +29,11 @@ type Props = {
    * once this is true: signed in for sure and no result from another device.
    */
   trackStart: boolean;
+  /**
+   * Drafts are saved only once Firebase has confirmed `uid`, so a test opened for a remembered
+   * user who turns out to be someone else, or signed out, never writes over their draft.
+   */
+  canSave: boolean;
 };
 
 /* "answered" is not "correct" — nothing is graded until submit, so it takes the ink scale
@@ -41,7 +46,7 @@ const PALETTE_STYLES: Record<VisitStatus | "current", { bg: string; color: strin
   current:           { bg: "var(--ink)", color: "var(--paper)", border: "var(--ink)" },
 };
 
-export default function TestView({ test, date, uid, initialState, trackStart }: Props) {
+export default function TestView({ test, date, uid, initialState, trackStart, canSave }: Props) {
   const [result, setResult] = useState<DailyChallengeResult | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
@@ -103,9 +108,10 @@ export default function TestView({ test, date, uid, initialState, trackStart }: 
     btn?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
   }, [questionIndex]);
 
-  // Auto-save draft on every answer or section change (debounced 1s); skip when complete
+  // Auto-save draft on every answer or section change (debounced 1s); skip when complete.
+  // canSave is a dependency, so the first save follows Firebase's confirmation.
   useEffect(() => {
-    if (isComplete) return;
+    if (isComplete || !canSave) return;
     const id = setTimeout(() => {
       saveDailyChallengeDraft(uid, date, {
         testId: test.testId,
@@ -117,7 +123,7 @@ export default function TestView({ test, date, uid, initialState, trackStart }: 
       });
     }, 1000);
     return () => clearTimeout(id);
-  }, [responses, sectionIndex, isComplete, date, uid, test.testId]);
+  }, [responses, sectionIndex, isComplete, date, uid, test.testId, canSave]);
 
   // When the test ends: submit to API, save result to localStorage
   useEffect(() => {
