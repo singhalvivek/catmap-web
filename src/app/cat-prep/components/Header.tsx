@@ -1,13 +1,8 @@
-// Header — sticky nav for the roadmap pages; Google sign-in (finishing a redirect, preloading the desktop flow), the first-sign-in profile prompt and the open-in-browser prompt
+// Header — sticky nav for the roadmap pages; Google sign-in (the remembered user shown before Firebase answers, finishing a redirect, preloading the desktop flow), the first-sign-in profile prompt and the open-in-browser prompt
 "use client";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  User,
-  onAuthStateChanged,
-} from "firebase/auth";
-import { auth } from "@/lib/firebase";
 import Wordmark from "@/app/components/Wordmark";
 import ThemeToggle from "@/app/components/ThemeToggle";
 import SiteMenu from "@/app/components/SiteMenu";
@@ -23,25 +18,21 @@ import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 import { PROFILE_PATH } from "@/constants/routes";
 import { useProfileSetupPrompt } from "@/app/cat-prep/lib/useProfileSetupPrompt";
 import { usePracticeProgressHydration } from "@/app/cat-prep/lib/usePracticeProgressHydration";
+import { useAuthSession } from "@/app/cat-prep/lib/authSession";
 import ProfileSetupModal from "./ProfileSetupModal";
 import OpenInBrowserDialog from "./OpenInBrowserDialog";
 
 export default function Header() {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  // The remembered user shows straight after hydration; the profile prompt and the practice
+  // pull act as the user, so they wait for Firebase's.
+  const session = useAuthSession();
+  const { user, firebaseUser } = session;
+  const loading = session.status === "unknown";
   const [authError, setAuthError] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-  const { showPrompt, dismissPrompt } = useProfileSetupPrompt(user);
-  usePracticeProgressHydration(user);
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
-      setUser(nextUser);
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, []);
+  const { showPrompt, dismissPrompt } = useProfileSetupPrompt(firebaseUser);
+  usePracticeProgressHydration(firebaseUser);
 
   // Back from a redirect sign-in (phones): report it, and show why if Google refused.
   useEffect(() => {
@@ -51,11 +42,11 @@ export default function Header() {
   // Signed out on a desktop: load Google Identity Services while the page is idle, so a
   // click on any Sign in button can open its popup straight away.
   useEffect(() => {
-    if (loading || user) return;
+    if (!session.confirmed || user) return;
     // Safari has no requestIdleCallback.
     if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(preloadSignIn);
     else setTimeout(preloadSignIn, 1500);
-  }, [loading, user]);
+  }, [session.confirmed, user]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -97,7 +88,7 @@ export default function Header() {
 .hdr-item:hover{ background:var(--paper-sunk); }
 @media (max-width:480px){ .hdr-name{ max-width:92px; } }
 `}</style>
-      {/* The button keeps its "Sign in" label while auth is checked (so the bar never changes width); this says why it is unavailable. */}
+      {/* The button keeps its "Sign in" label while hydrating (so the bar never changes width); this says why it is unavailable. */}
       <span role="status" className="ed-sr-only">
         {loading ? "Checking sign-in…" : ""}
       </span>
@@ -154,7 +145,7 @@ export default function Header() {
         </p>
       )}
 
-      {user && showPrompt && <ProfileSetupModal user={user} onDone={dismissPrompt} />}
+      {firebaseUser && showPrompt && <ProfileSetupModal user={firebaseUser} onDone={dismissPrompt} />}
       {/* Every page with a sign-in button has this header, so this one copy serves all of them. */}
       <OpenInBrowserDialog />
     </header>

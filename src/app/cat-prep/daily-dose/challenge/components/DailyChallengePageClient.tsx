@@ -1,15 +1,15 @@
-// DailyChallengePageClient — auth gate; checks for prior attempt, then renders TestView or ResultView
+// DailyChallengePageClient — sign-in gate, then today's result, the resume prompt or the test; shown from what this device knows before Firebase answers (P013)
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { onAuthStateChanged, type User } from "firebase/auth";
-import { auth } from "@/lib/firebase";
-import type { DailyChallengeDraft, DailyTest, DailyChallengeResult } from "../../../models/dailyChallenge";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { DailyTest } from "../../../models/dailyChallenge";
 import {
-  getDailyChallengeResult,
+  dailyChallengeResults,
   getDailyChallengeDraft,
   clearDailyChallengeDraft,
 } from "../../../lib/dailyChallengeStore";
+import { useStoredResult } from "../../../lib/useStoredResult";
+import { attemptScreen, type AttemptScreen, type DraftChoice } from "../../../lib/attemptScreen";
 import TestView from "./TestView";
 import NoChallengeTodayView from "./NoChallengeTodayView";
 import ResultView from "./ResultView";
@@ -24,67 +24,44 @@ type Props = {
   date: string;
 };
 
-type PageStatus = "loading" | "unauthenticated" | "checking" | "ready" | "resume_prompt" | "completed";
+const LANDED_STATE: Record<Exclude<AttemptScreen, "loading">, { auth_state: string; resuming_draft: boolean }> = {
+  sign_in: { auth_state: "signed_out", resuming_draft: false },
+  no_test: { auth_state: "no_challenge_today", resuming_draft: false },
+  result: { auth_state: "signed_in", resuming_draft: false },
+  resume: { auth_state: "signed_in", resuming_draft: true },
+  test: { auth_state: "signed_in", resuming_draft: false },
+};
+
+const LOADING = (
+  <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--paper)" }}>
+    <p className="ed-muted" style={{ fontSize: 15 }}>Loading…</p>
+  </div>
+);
 
 export default function DailyChallengePageClient({ test, date }: Props) {
-  const [user, setUser] = useState<User | null>(null);
-  const [status, setStatus] = useState<PageStatus>("loading");
-  const [priorResult, setPriorResult] = useState<DailyChallengeResult | null>(null);
-  const [draft, setDraft] = useState<DailyChallengeDraft | null>(null);
+  const { session, result: priorResult, settled } = useStoredResult(dailyChallengeResults, date);
+  const uid = session.user?.uid ?? null;
+  const [choice, setChoice] = useState<DraftChoice>(null);
   const [authError, setAuthError] = useState<string | null>(null);
   const landedFired = useRef(false);
 
+  const storedDraft = useMemo(() => (uid ? getDailyChallengeDraft(uid, date) : null), [uid, date]);
+  const draft = storedDraft && test && storedDraft.testId === test.testId ? storedDraft : null;
+  const screen = attemptScreen({
+    status: session.status,
+    hasTest: test !== null,
+    hasResult: priorResult !== null,
+    hasDraft: draft !== null,
+    choice,
+  });
+
+  // Once, with the final state: after Firebase has answered and the result is known, so a
+  // remembered user whose session has ended is counted as signed out, not signed in.
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
-      setUser(nextUser);
-      if (!nextUser) {
-        setStatus("unauthenticated");
-        if (!landedFired.current) {
-          landedFired.current = true;
-          trackEvent("daily_challenge_landed", { challenge_date: date, auth_state: "signed_out", resuming_draft: false });
-        }
-        return;
-      }
-      setStatus("checking");
-      try {
-        const result = await getDailyChallengeResult(nextUser.uid, date);
-        if (result) {
-          setPriorResult(result);
-          setStatus("completed");
-          if (!landedFired.current) {
-            landedFired.current = true;
-            trackEvent("daily_challenge_landed", { challenge_date: date, auth_state: "signed_in", resuming_draft: false });
-          }
-        } else if (test) {
-          const existingDraft = getDailyChallengeDraft(nextUser.uid, date);
-          if (existingDraft && existingDraft.testId === test.testId) {
-            setDraft(existingDraft);
-            setStatus("resume_prompt");
-            if (!landedFired.current) {
-              landedFired.current = true;
-              trackEvent("daily_challenge_landed", { challenge_date: date, auth_state: "signed_in", resuming_draft: true });
-            }
-          } else {
-            setStatus("ready");
-            if (!landedFired.current) {
-              landedFired.current = true;
-              trackEvent("daily_challenge_landed", { challenge_date: date, auth_state: "signed_in", resuming_draft: false });
-            }
-          }
-        } else {
-          setStatus("ready");
-          if (!landedFired.current) {
-            landedFired.current = true;
-            trackEvent("daily_challenge_landed", { challenge_date: date, auth_state: "no_challenge_today", resuming_draft: false });
-          }
-        }
-      } catch (err) {
-        console.error("[DailyChallengePageClient] check failed:", err);
-        setStatus("ready");
-      }
-    });
-    return () => unsubscribe();
-  }, [date, test]);
+    if (landedFired.current || !session.confirmed || !settled || screen === "loading") return;
+    landedFired.current = true;
+    trackEvent("daily_challenge_landed", { challenge_date: date, ...LANDED_STATE[screen] });
+  }, [session.confirmed, settled, screen, date]);
 
   const handleLogin = async () => {
     setAuthError(null);
@@ -100,28 +77,19 @@ export default function DailyChallengePageClient({ test, date }: Props) {
       challenge_date: date,
       questions_answered: draft ? Object.keys(draft.responses ?? {}).length : 0,
     });
-    setStatus("ready");
+    setChoice("resume");
   };
 
   const handleFreshStart = () => {
-    if (!user) return;
-    clearDailyChallengeDraft(user.uid, date);
-    setDraft(null);
-    setStatus("ready");
+    if (!uid) return;
+    clearDailyChallengeDraft(uid, date);
+    setChoice("fresh");
   };
 
-  if (status === "loading" || status === "checking") {
-    return (
-      <div
-        className="min-h-screen flex items-center justify-center"
-        style={{ background: "var(--paper)" }}
-      >
-        <p className="ed-muted" style={{ fontSize: 15 }}>Loading…</p>
-      </div>
-    );
-  }
+  // Only while hydrating: from the next render the remembered user (or nobody) is known.
+  if (screen === "loading") return LOADING;
 
-  if (status === "unauthenticated") {
+  if (screen === "sign_in") {
     return (
       <SignInGate
         title="Sign in to take the challenge"
@@ -135,11 +103,14 @@ export default function DailyChallengePageClient({ test, date }: Props) {
     );
   }
 
-  if (!test) {
+  if (screen === "no_test" || !test) {
     return <NoChallengeTodayView date={date} />;
   }
 
-  if (status === "completed" && priorResult) {
+  // Unreachable (every later screen is signed in); it narrows uid for TypeScript.
+  if (!uid) return LOADING;
+
+  if (screen === "result" && priorResult) {
     return (
       <ResultView
         result={priorResult}
@@ -151,7 +122,7 @@ export default function DailyChallengePageClient({ test, date }: Props) {
     );
   }
 
-  if (status === "resume_prompt" && draft && test) {
+  if (screen === "resume") {
     return (
       <ExamNotice
         title="Resume your attempt?"
@@ -167,5 +138,15 @@ export default function DailyChallengePageClient({ test, date }: Props) {
     );
   }
 
-  return <TestView test={test} date={date} uid={user!.uid} initialState={draft ?? undefined} />;
+  // Keyed by account, so if Firebase answers with someone other than the remembered user the
+  // test restarts under the right one rather than carrying the first one's answers over.
+  return (
+    <TestView
+      key={uid}
+      test={test}
+      date={date}
+      uid={uid}
+      initialState={choice === "resume" && draft ? draft : undefined}
+    />
+  );
 }

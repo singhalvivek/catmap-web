@@ -48,6 +48,22 @@ export function saveResultLocally(
   }
 }
 
+/**
+ * One feature's saved results, bound to its key prefix, for code that reads them without knowing
+ * the prefix (useStoredResult).
+ */
+export type ResultStore = {
+  /** This device's copy, read synchronously. */
+  readLocal: (uid: string, id: string) => DailyChallengeResult | null;
+  /** This device's copy, else the account's from the API; needs Firebase's signed-in user. */
+  fetch: (uid: string, id: string) => Promise<DailyChallengeResult | null>;
+};
+
+export function getLocalResult(keyPrefix: string, uid: string, id: string): DailyChallengeResult | null {
+  purgeLegacyKeys(keyPrefix);
+  return readLocalResult(keyPrefix, uid, id);
+}
+
 function readLocalResult(keyPrefix: string, uid: string, id: string): DailyChallengeResult | null {
   try {
     const raw = localStorage.getItem(resultKey(keyPrefix, uid, id));
