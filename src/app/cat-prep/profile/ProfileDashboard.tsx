@@ -35,7 +35,7 @@ export default function ProfileDashboard({ sections }: { sections: Node[] }) {
     isValid: isProfilePayload,
     shouldKeep: isCompleteProfile,
   });
-  const { error: signInError, signIn: handleSignIn } = useSignInAction(SIGN_IN_LOCATION.profile);
+  const { error: signInError, signing, signIn: handleSignIn } = useSignInAction(SIGN_IN_LOCATION.profile);
   const name = session.user?.displayName ?? session.user?.email ?? "";
   const activity = data?.activity ?? null;
   const trend = data?.trend ?? [];
@@ -59,9 +59,11 @@ export default function ProfileDashboard({ sections }: { sections: Node[] }) {
       <div className="min-h-screen flex flex-col" style={{ background: "var(--paper)" }}>
         <Header />
         <SignInPanel
+          location={SIGN_IN_LOCATION.profile}
           title="Sign in to see your profile"
           reason="Your profile keeps your streak, the topics you have read on each line, your mock scores and your details in one place."
           error={signInError}
+          signing={signing}
           onSignIn={handleSignIn}
           backHref="/cat-prep"
           backLabel="Back to the syllabus"

@@ -18,9 +18,9 @@ import NodeDescription from "./NodeDescription";
 import ResourceList from "./ResourceList";
 import FeedbackForm from "./FeedbackForm";
 import ResourceViewer from "./ResourceViewer";
-import SignInModal from "../SignInModal";
+import SignInDialog from "../signin/SignInDialog";
+import { SIGN_IN_PROMPT } from "../signin/signInScreen";
 import { trackEvent } from "@/app/components/analytics";
-import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 
 export default function DetailsPanel({
   selected,
@@ -212,11 +212,7 @@ export default function DetailsPanel({
       </div>
 
       {showSignInModal && (
-        <SignInModal
-          message="Save your progress across all devices with Google Sign-In. It's free."
-          triggerLocation={SIGN_IN_LOCATION.catPrepGate}
-          onClose={() => setShowSignInModal(false)}
-        />
+        <SignInDialog prompt={SIGN_IN_PROMPT.topicMarking} onClose={() => setShowSignInModal(false)} />
       )}
     </>
   );

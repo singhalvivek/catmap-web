@@ -172,6 +172,24 @@ describe("signInWithGoogle", () => {
     expect(signInErrorMessage(error)).toBe("Could not sign in. Please try again.");
   });
 
+  it("reports a closed Google window as cancelled, not failed", async () => {
+    setDevice("desktop", UA.chromeDesktop);
+    gis.isGoogleIdentityReady.mockReturnValue(true);
+    gis.requestGoogleAccessToken.mockRejectedValue(new GoogleIdentityError("dismissed", "popup_closed"));
+    await expect(signInWithGoogle("header")).rejects.toBeInstanceOf(GoogleIdentityError);
+    expect(eventsNamed("signin_cancelled")).toEqual([{ trigger_location: "header", flow: "gis", reason: "gis/popup_closed" }]);
+    expect(eventsNamed("signin_failed")).toEqual([]);
+
+    trackEvent.mockClear();
+    gis.isGoogleIdentityReady.mockReturnValue(false);
+    firebase.signInWithPopup.mockRejectedValue(new FirebaseError("auth/popup-closed-by-user", ""));
+    await expect(signInWithGoogle("profile")).rejects.toBeInstanceOf(FirebaseError);
+    expect(eventsNamed("signin_cancelled")).toEqual([
+      { trigger_location: "profile", flow: "popup", reason: "auth/popup-closed-by-user" },
+    ]);
+    expect(eventsNamed("signin_failed")).toEqual([]);
+  });
+
   it("rethrows any other popup failure with the reason and message reported", async () => {
     setDevice("desktop", UA.chromeDesktop);
     firebase.signInWithPopup.mockRejectedValue(new FirebaseError("auth/internal-error", ""));

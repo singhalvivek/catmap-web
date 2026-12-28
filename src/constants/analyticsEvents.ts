@@ -3,9 +3,12 @@ export const ANALYTICS_EVENT = {
   signinClicked: "signin_clicked",
   signinCompleted: "signin_completed",
   signinFailed: "signin_failed",
+  // The reader closed Google's window: a choice, not an error, so it stays out of signin_failed.
+  signinCancelled: "signin_cancelled",
   signedOut: "signed_out",
   signinPromptShown: "signin_prompt_shown",
   signinPromptDismissed: "signin_prompt_dismissed",
+  signinScreenShown: "signin_screen_shown",
   practiceAnswerChecked: "practice_answer_checked",
   dailyChallengeLanded: "daily_challenge_landed",
   dailyChallengeResumed: "daily_challenge_resumed",
@@ -30,7 +33,6 @@ export type SignInFlow = (typeof SIGN_IN_FLOW)[keyof typeof SIGN_IN_FLOW];
 // Where a sign-in started. The values are what GA4 reports as trigger_location.
 export const SIGN_IN_LOCATION = {
   header: "header",
-  practiceGate: "practice_gate",
   catPrepGate: "cat_prep_gate",
   dailyChallengeCard: "daily_challenge_card",
   dailyChallengeGate: "daily_challenge_gate",
@@ -42,6 +44,11 @@ export const SIGN_IN_LOCATION = {
   practiceStrip: "practice_strip",
 } as const;
 export type SignInLocation = (typeof SIGN_IN_LOCATION)[keyof typeof SIGN_IN_LOCATION];
+
+// How the split sign-in was shown, reported as `surface` on signin_screen_shown: over the page
+// after a Sign in button, or as the page itself where the page needs an account.
+export const SIGN_IN_SURFACE = { dialog: "dialog", page: "page" } as const;
+export type SignInSurface = (typeof SIGN_IN_SURFACE)[keyof typeof SIGN_IN_SURFACE];
 
 // The practice surface an answer was checked on, reported as `feature`.
 export const PRACTICE_FEATURE = {

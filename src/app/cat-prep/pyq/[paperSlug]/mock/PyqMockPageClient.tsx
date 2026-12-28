@@ -41,10 +41,12 @@ export default function PyqMockPageClient({ test, paperSlug, paperLabel }: Props
   if (screen === "sign_in" || !uid) {
     return (
       <SignInGate
+        location={ATTEMPT_PAGE.signInLocation}
         title="Sign in to take the mock test"
         reason="Your result is saved to your account so you can review it later. You get one attempt per paper."
         test={test}
         error={signIn.error}
+        signing={signIn.signing}
         onSignIn={signIn.signIn}
         backHref="/cat-prep/pyq"
         backLabel="Back to past papers"

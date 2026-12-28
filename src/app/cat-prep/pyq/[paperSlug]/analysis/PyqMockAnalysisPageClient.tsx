@@ -24,7 +24,7 @@ type Props = {
 };
 
 export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel, reviewTest }: Props) {
-  const { error: authError, signIn: handleLogin } = useSignInAction(SIGN_IN_LOCATION.pyqAnalysis);
+  const { error: authError, signing, signIn: handleLogin } = useSignInAction(SIGN_IN_LOCATION.pyqAnalysis);
   const { result } = useStoredResult(pyqMockResults, paperSlug);
   const load = useCallback((user: User) => loadPyqAnalysis(paperSlug, user.uid), [paperSlug]);
   const { session, data, failed } = useSignedInData({
@@ -44,9 +44,11 @@ export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel, revie
       <>
         <Header />
         <SignInPanel
+          location={SIGN_IN_LOCATION.pyqAnalysis}
           title="Sign in to see your analysis"
-          reason="Your mock score, section by section, with where the marks went and what to fix next, is saved to your account."
+          reason="Sit this paper as a timed mock, then see your score section by section, where the marks went and what to fix next. Sign in to start."
           error={authError}
+          signing={signing}
           onSignIn={handleLogin}
           backHref={`/cat-prep/pyq/${paperSlug}`}
           backLabel="Read the paper instead"

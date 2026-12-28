@@ -863,11 +863,6 @@
   line-height: 1.55;
   color: var(--ink-soft);
 }
-.nk .keep-strip__error {
-  margin: 0 0 12px;
-  font-size: 13px;
-  color: var(--wrong-text);
-}
 .nk .keep-strip__actions {
   display: flex;
   flex-wrap: wrap;
