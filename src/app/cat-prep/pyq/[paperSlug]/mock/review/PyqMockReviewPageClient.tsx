@@ -1,11 +1,10 @@
-// PyqMockReviewPageClient — auth gate; fetches the saved mock result and renders ReviewTestView
+// PyqMockReviewPageClient — sign-in gate, then the saved mock result in ReviewTestView; this device's copy shows before Firebase answers (P013)
 "use client";
 
-import { useEffect, useState } from "react";
-import { onAuthStateChanged, type User } from "firebase/auth";
-import { auth } from "@/lib/firebase";
-import type { DailyTest, DailyChallengeResult } from "@/app/cat-prep/models/dailyChallenge";
-import { getPyqMockResult } from "@/app/cat-prep/lib/pyqMockStore";
+import { useState } from "react";
+import type { DailyTest } from "@/app/cat-prep/models/dailyChallenge";
+import { pyqMockResults } from "@/app/cat-prep/lib/pyqMockStore";
+import { useStoredResult } from "@/app/cat-prep/lib/useStoredResult";
 import ReviewTestView from "@/app/cat-prep/daily-dose/challenge/components/ReviewTestView";
 import Header from "@/app/cat-prep/components/Header";
 import SignInPanel from "@/app/cat-prep/components/SignInPanel";
@@ -19,35 +18,9 @@ type Props = {
   paperLabel: string;
 };
 
-type PageStatus = "loading" | "unauthenticated" | "checking" | "no_result" | "ready";
-
 export default function PyqMockReviewPageClient({ test, paperSlug, paperLabel }: Props) {
-  const [status, setStatus] = useState<PageStatus>("loading");
-  const [result, setResult] = useState<DailyChallengeResult | null>(null);
+  const { session, result, settled } = useStoredResult(pyqMockResults, paperSlug);
   const [authError, setAuthError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (nextUser: User | null) => {
-      if (!nextUser) {
-        setStatus("unauthenticated");
-        return;
-      }
-      setStatus("checking");
-      try {
-        const stored = await getPyqMockResult(nextUser.uid, paperSlug);
-        if (stored) {
-          setResult(stored);
-          setStatus("ready");
-        } else {
-          setStatus("no_result");
-        }
-      } catch (err) {
-        console.error("[PyqMockReviewPageClient] check failed:", err);
-        setStatus("no_result");
-      }
-    });
-    return () => unsubscribe();
-  }, [paperSlug]);
 
   const handleLogin = async () => {
     setAuthError(null);
@@ -58,7 +31,7 @@ export default function PyqMockReviewPageClient({ test, paperSlug, paperLabel }:
     }
   };
 
-  if (status === "loading" || status === "checking") {
+  if (!result && !settled) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--paper)" }}>
         <p className="text-ink-faint text-sm">Loading…</p>
@@ -66,7 +39,7 @@ export default function PyqMockReviewPageClient({ test, paperSlug, paperLabel }:
     );
   }
 
-  if (status === "unauthenticated") {
+  if (session.status === "signed_out") {
     return (
       <>
         <Header />
@@ -82,7 +55,7 @@ export default function PyqMockReviewPageClient({ test, paperSlug, paperLabel }:
     );
   }
 
-  if (status === "no_result") {
+  if (!result) {
     return (
       <>
         <Header />
@@ -97,7 +70,7 @@ export default function PyqMockReviewPageClient({ test, paperSlug, paperLabel }:
   return (
     <ReviewTestView
       test={test}
-      result={result!}
+      result={result}
       title={`${paperLabel} · Review`}
       backHref={`/cat-prep/pyq/${paperSlug}/mock`}
     />
