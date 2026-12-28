@@ -93,6 +93,7 @@ beforeEach(() => {
   });
   vi.stubGlobal("localStorage", {
     setItem: (key: string, value: string) => local.set(key, value),
+    removeItem: (key: string) => local.delete(key),
   });
   closeInBrowserPrompt();
 });
@@ -219,10 +220,10 @@ describe("completeRedirectSignIn", () => {
 });
 
 describe("signOutOfGoogle", () => {
-  it("clears this browser's saved tests and marks the sign-out for other tabs, once Firebase has signed out", async () => {
+  it("marks the sign-out for other tabs before Firebase signs out, and clears this browser's saved tests after", async () => {
     firebase.signOut.mockImplementation(async () => {
       expect(clearSavedTests).not.toHaveBeenCalled();
-      expect(local.has(SIGNED_OUT_KEY)).toBe(false);
+      expect(local.has(SIGNED_OUT_KEY)).toBe(true);
     });
     await signOutOfGoogle();
     expect(clearSavedTests).toHaveBeenCalledTimes(1);
@@ -230,7 +231,7 @@ describe("signOutOfGoogle", () => {
     expect(eventsNamed("signed_out")).toHaveLength(1);
   });
 
-  it("keeps everything and leaves no mark when the sign-out fails", async () => {
+  it("keeps everything and takes the mark back when the sign-out fails", async () => {
     firebase.signOut.mockRejectedValue(new FirebaseError("auth/network-request-failed", ""));
     await expect(signOutOfGoogle()).rejects.toBeInstanceOf(FirebaseError);
     expect(clearSavedTests).not.toHaveBeenCalled();
