@@ -1,4 +1,4 @@
-// authSession.test — the remembered user shows before Firebase answers, Firebase's answer replaces it, and signing out forgets it and every kept figure
+// authSession.test — the remembered user shows before Firebase answers, Firebase's answer replaces it, signing out forgets it and every kept figure, and an explicit sign-out's mark clears saved tests in every tab
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { User } from "firebase/auth";
 
@@ -43,8 +43,10 @@ const firebaseAuth = vi.hoisted(() => ({ currentUser: null as unknown, authState
 vi.mock("@/lib/firebase", () => ({ auth: firebaseAuth }));
 const clearUserCaches = vi.hoisted(() => vi.fn());
 vi.mock("../app/cat-prep/lib/userDataCache", () => ({ clearUserCaches }));
+const clearSavedTests = vi.hoisted(() => vi.fn());
+vi.mock("../app/cat-prep/lib/sectionedTestStore", () => ({ clearSavedTests }));
 
-import { SIGNED_IN_USER_KEY } from "../constants/userCache";
+import { SIGNED_IN_USER_KEY, SIGNED_OUT_KEY } from "../constants/userCache";
 import type { SessionUser } from "../app/cat-prep/lib/authSession";
 
 type SessionModule = typeof import("../app/cat-prep/lib/authSession");
@@ -61,6 +63,7 @@ beforeEach(() => {
   h.store.clear();
   h.authListener = null;
   clearUserCaches.mockReset();
+  clearSavedTests.mockReset();
 });
 
 describe("parseRememberedUser", () => {
@@ -157,6 +160,29 @@ describe("the session before and after Firebase answers", () => {
     const before = getAuthSession();
     h.authListener?.(firebaseUser(asha));
     expect(getAuthSession()).not.toBe(before);
+  });
+});
+
+describe("saved tests after a sign-out", () => {
+  it("clears them when Firebase says nobody is signed in after an explicit sign-out", async () => {
+    h.store.set(SIGNED_OUT_KEY, "1");
+    await loadSession();
+    h.authListener?.(null);
+    expect(clearSavedTests).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps them when the session merely expired", async () => {
+    await loadSession();
+    h.authListener?.(null);
+    expect(clearSavedTests).not.toHaveBeenCalled();
+  });
+
+  it("forgets the sign-out once someone signs in", async () => {
+    h.store.set(SIGNED_OUT_KEY, "1");
+    await loadSession();
+    h.authListener?.(firebaseUser(asha));
+    expect(h.store.has(SIGNED_OUT_KEY)).toBe(false);
+    expect(clearSavedTests).not.toHaveBeenCalled();
   });
 });
 

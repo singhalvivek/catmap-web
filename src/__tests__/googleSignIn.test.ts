@@ -16,7 +16,7 @@ const gis = vi.hoisted(() => ({
   requestGoogleAccessToken: vi.fn(),
 }));
 const trackEvent = vi.hoisted(() => vi.fn());
-const clearing = vi.hoisted(() => ({ clearSavedTests: vi.fn(), clearUserCaches: vi.fn() }));
+const clearSavedTests = vi.hoisted(() => vi.fn());
 
 vi.mock("firebase/auth", () => firebase);
 vi.mock("firebase/app", () => ({
@@ -29,8 +29,7 @@ vi.mock("firebase/app", () => ({
 vi.mock("@/lib/firebase", () => ({ auth: {}, googleProvider: {} }));
 vi.mock("@/app/components/analytics", () => ({ trackEvent }));
 vi.mock("../app/cat-prep/lib/usePracticeProgressHydration", () => ({ forgetPracticePull: vi.fn() }));
-vi.mock("../app/cat-prep/lib/sectionedTestStore", () => ({ clearSavedTests: clearing.clearSavedTests }));
-vi.mock("../app/cat-prep/lib/userDataCache", () => ({ clearUserCaches: clearing.clearUserCaches }));
+vi.mock("../app/cat-prep/lib/sectionedTestStore", () => ({ clearSavedTests }));
 vi.mock("../app/cat-prep/lib/googleIdentity", async () => {
   // A stand-in error class and the real kinds; the module under test imports this mock, so
   // its instanceof checks see the same class as the tests.
@@ -51,6 +50,7 @@ const { GoogleIdentityError } = await import("../app/cat-prep/lib/googleIdentity
 const { signInWithGoogle, signInErrorMessage, completeRedirectSignIn, preloadSignIn, signOutOfGoogle, SignInRedirecting } =
   await import("../app/cat-prep/lib/googleSignIn");
 const { InAppBrowserError, closeInBrowserPrompt } = await import("../app/cat-prep/lib/inAppBrowser");
+const { SIGNED_OUT_KEY } = await import("../constants/userCache");
 
 const UA = {
   instagramIos:
@@ -62,6 +62,7 @@ const UA = {
 };
 
 const store = new Map<string, string>();
+const local = new Map<string, string>();
 function setDevice(device: "phone" | "desktop", userAgent: string) {
   vi.stubGlobal("navigator", { userAgent, maxTouchPoints: device === "phone" ? 5 : 0 });
   vi.stubGlobal("window", {
@@ -82,12 +83,16 @@ beforeEach(() => {
   gis.requestGoogleAccessToken.mockReset();
   gis.preloadGoogleIdentity.mockReset();
   trackEvent.mockReset();
-  Object.values(clearing).forEach((fn) => fn.mockReset());
+  clearSavedTests.mockReset();
   store.clear();
+  local.clear();
   vi.stubGlobal("sessionStorage", {
     getItem: (key: string) => store.get(key) ?? null,
     setItem: (key: string, value: string) => store.set(key, value),
     removeItem: (key: string) => store.delete(key),
+  });
+  vi.stubGlobal("localStorage", {
+    setItem: (key: string, value: string) => local.set(key, value),
   });
   closeInBrowserPrompt();
 });
@@ -214,21 +219,22 @@ describe("completeRedirectSignIn", () => {
 });
 
 describe("signOutOfGoogle", () => {
-  it("clears this browser's saved tests and kept figures once Firebase has signed out", async () => {
+  it("clears this browser's saved tests and marks the sign-out for other tabs, once Firebase has signed out", async () => {
     firebase.signOut.mockImplementation(async () => {
-      expect(clearing.clearSavedTests).not.toHaveBeenCalled();
+      expect(clearSavedTests).not.toHaveBeenCalled();
+      expect(local.has(SIGNED_OUT_KEY)).toBe(false);
     });
     await signOutOfGoogle();
-    expect(clearing.clearSavedTests).toHaveBeenCalledTimes(1);
-    expect(clearing.clearUserCaches).toHaveBeenCalledTimes(1);
+    expect(clearSavedTests).toHaveBeenCalledTimes(1);
+    expect(local.has(SIGNED_OUT_KEY)).toBe(true);
     expect(eventsNamed("signed_out")).toHaveLength(1);
   });
 
-  it("keeps everything when the sign-out fails", async () => {
+  it("keeps everything and leaves no mark when the sign-out fails", async () => {
     firebase.signOut.mockRejectedValue(new FirebaseError("auth/network-request-failed", ""));
     await expect(signOutOfGoogle()).rejects.toBeInstanceOf(FirebaseError);
-    expect(clearing.clearSavedTests).not.toHaveBeenCalled();
-    expect(clearing.clearUserCaches).not.toHaveBeenCalled();
+    expect(clearSavedTests).not.toHaveBeenCalled();
+    expect(local.has(SIGNED_OUT_KEY)).toBe(false);
     expect(eventsNamed("signed_out")).toEqual([]);
   });
 });

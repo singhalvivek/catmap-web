@@ -1,11 +1,12 @@
-// authSession — who is signed in, known before Firebase answers: the user remembered from the last visit, replaced by Firebase's answer; signing out clears every kept figure (P013)
+// authSession — who is signed in, known before Firebase answers: the user remembered from the last visit, replaced by Firebase's answer; signing out clears every kept figure (P013) and, after an explicit sign-out, every saved test (P015)
 "use client";
 
 import { useSyncExternalStore } from "react";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
-import { SIGNED_IN_USER_KEY } from "@/constants/userCache";
+import { SIGNED_IN_USER_KEY, SIGNED_OUT_KEY } from "@/constants/userCache";
 import { clearUserCaches } from "./userDataCache";
+import { clearSavedTests } from "./sectionedTestStore";
 
 /** Enough of a user to show them as signed in. Acting as them needs Firebase's `User`. */
 export type SessionUser = { uid: string; displayName: string | null; email: string | null };
@@ -65,6 +66,16 @@ function remember(user: SessionUser | null): void {
   }
 }
 
+// The tab that signed out has cleared already; this catches a test another tab saved meanwhile.
+function settleSignOut(user: SessionUser | null): void {
+  try {
+    if (user) localStorage.removeItem(SIGNED_OUT_KEY);
+    else if (localStorage.getItem(SIGNED_OUT_KEY) !== null) clearSavedTests();
+  } catch {
+    // storage unavailable: nothing was saved
+  }
+}
+
 function sessionFor(user: SessionUser | null, firebaseUser: User | null, confirmed: boolean): AuthSession {
   return { status: user ? "signed_in" : "signed_out", user, firebaseUser, confirmed };
 }
@@ -81,6 +92,7 @@ if (typeof window !== "undefined") {
     remember(user);
     // Signed out: the next person on this browser sees none of this user's kept figures.
     if (!user) clearUserCaches();
+    settleSignOut(user);
     session = sessionFor(user, firebaseUser, true);
     listeners.forEach((listener) => listener());
   });

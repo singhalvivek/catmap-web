@@ -14,7 +14,7 @@ import { auth, googleProvider } from "@/lib/firebase";
 import { trackEvent } from "@/app/components/analytics";
 import { forgetPracticePull } from "./usePracticeProgressHydration";
 import { clearSavedTests } from "./sectionedTestStore";
-import { clearUserCaches } from "./userDataCache";
+import { SIGNED_OUT_KEY } from "@/constants/userCache";
 import { InAppBrowserError, detectInAppBrowser, openInBrowserPrompt } from "./inAppBrowser";
 import {
   GIS_FAILURE,
@@ -209,15 +209,24 @@ export function signInErrorMessage(error: unknown): string | null {
   return SIGN_IN_FAILED_MESSAGE;
 }
 
+function markSignedOut(): void {
+  try {
+    localStorage.setItem(SIGNED_OUT_KEY, "1");
+  } catch {
+    // storage unavailable: no other tab can have saved a test either
+  }
+}
+
 /**
- * Clears this browser's saved tests and kept figures only once Firebase has signed out, so a
- * failed sign-out keeps everything. Not on a mere null from Firebase (authSession): an expired
- * session must not throw away an unfinished draft.
+ * Clears this browser's saved tests only once Firebase has signed out, so a failed sign-out keeps
+ * everything, and marks the sign-out so other tabs clear theirs too (authSession). An expired
+ * session leaves no mark and keeps an unfinished draft. The kept figures go in authSession, on
+ * the null this sign-out triggers.
  */
 export async function signOutOfGoogle(): Promise<void> {
   await signOut(auth);
   clearSavedTests();
-  clearUserCaches();
+  markSignedOut();
   forgetPracticePull();
   trackEvent(ANALYTICS_EVENT.signedOut);
 }

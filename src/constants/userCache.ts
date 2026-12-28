@@ -3,6 +3,12 @@
 /** The last signed-in user, so a return visit knows who it is before Firebase has checked. */
 export const SIGNED_IN_USER_KEY = "sn_signed_in_user";
 
+/**
+ * Left by an explicit sign-out until the next sign-in, so every tab clears the saved tests it
+ * wrote after the signing-out tab cleared them. An expired session leaves none.
+ */
+export const SIGNED_OUT_KEY = "sn_signed_out";
+
 /** Every per-user cache key starts with this, so signing out can remove them all. */
 export const USER_CACHE_PREFIX = "sn_cache_";
 

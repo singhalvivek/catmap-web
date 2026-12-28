@@ -29,7 +29,7 @@ vi.mock("../app/cat-prep/lib/authedFetch", () => ({ authedFetch: vi.fn() }));
 
 import { clearSavedTests, getDraft, saveDraft } from "../app/cat-prep/lib/sectionedTestStore";
 import { SECTIONED_TEST_PREFIX } from "../constants/sectionedTest";
-import { SIGNED_IN_USER_KEY, USER_CACHE_PREFIX } from "../constants/userCache";
+import { SIGNED_IN_USER_KEY, SIGNED_OUT_KEY, USER_CACHE_PREFIX } from "../constants/userCache";
 import { THEME_STORAGE_KEY } from "../constants/theme";
 
 const { dailyChallenge: DC, pyqMock: PYQ } = SECTIONED_TEST_PREFIX;
@@ -51,6 +51,7 @@ describe("clearSavedTests", () => {
       `${PYQ}_uidA_draft_cat-2024-slot-1`,
       `${PYQ}_uidC_result_cat_2023_slot_2`,
       `${PYQ}_uidC_draft_cat_2023_slot_2`,
+      `${DC}_uid_with_underscores_result_2026-12-28`,
       `${DC}_draft_2026-12-01`,
       `${DC}_result_2026-12-01`,
       `${PYQ}_draft_cat-2022-slot-3`,
@@ -62,6 +63,7 @@ describe("clearSavedTests", () => {
       `${USER_CACHE_PREFIX}pyq_mock_counts_uidA`,
       `${USER_CACHE_PREFIX}streak_uidA`,
       SIGNED_IN_USER_KEY,
+      SIGNED_OUT_KEY,
       "sn_practice_owner",
       THEME_STORAGE_KEY,
       `${PYQ}_counts_uidA`,

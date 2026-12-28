@@ -28,9 +28,8 @@ function purgeLegacyKeys(keyPrefix: SectionedTestPrefix): void {
 }
 
 // Both key shapes: `<prefix>_<uid>_<kind>_<id>` and the legacy `<prefix>_<kind>_<id>`.
-// Firebase uids never contain "_", which keeps a uid from swallowing the rest of the key.
 const SAVED_TEST_KEY = new RegExp(
-  `^(${Object.values(SECTIONED_TEST_PREFIX).join("|")})_([^_]+_)?(draft|result)_`
+  `^(${Object.values(SECTIONED_TEST_PREFIX).join("|")})_(.+_)?(draft|result)_`
 );
 
 /**
@@ -143,7 +142,8 @@ export function saveDraft(
   id: string,
   draft: DailyChallengeDraft
 ): void {
-  // A debounced save can land after sign-out has cleared this browser's drafts.
+  // Defence in depth in this tab: a debounced save landing after sign-out writes nothing. Another
+  // tab's late write is cleared when Firebase tells that tab (authSession, SIGNED_OUT_KEY).
   if (auth.currentUser?.uid !== uid) return;
   try {
     localStorage.setItem(draftKey(keyPrefix, uid, id), JSON.stringify(draft));
