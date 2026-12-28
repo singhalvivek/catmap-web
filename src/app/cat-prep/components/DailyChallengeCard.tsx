@@ -80,6 +80,9 @@ export default function DailyChallengeCard() {
   const [todaySet, setTodaySet] = useState<TodaySet | null | undefined>(undefined);
   const [signInOpen, setSignInOpen] = useState(false);
   const { session, result } = useStoredResult(dailyChallengeResults, todaySet?.testId ?? null);
+  // Signed in, however it happened, the dialog's branch is gone before the dialog can close
+  // itself; clearing the flag here keeps it from reopening on its own after a later sign-out.
+  if (signInOpen && session.status === "signed_in") setSignInOpen(false);
   const cardStatus = cardStatusFor(todaySet === undefined ? undefined : todaySet !== null, session.status, result !== null);
 
   const date = getTodayIST();

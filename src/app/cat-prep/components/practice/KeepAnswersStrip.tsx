@@ -25,7 +25,12 @@ export default function KeepAnswersStrip() {
     trackEvent(ANALYTICS_EVENT.signinPromptShown, { prompt: PROMPT_NAME, stage, checked_count: checkedCount });
   }, [stage, checkedCount]);
 
-  if (!prompt) return null;
+  // Signed in, the strip is gone before its dialog can close itself; clearing the flag keeps
+  // the dialog from reopening on its own if the strip comes back after a sign-out.
+  if (!prompt) {
+    if (signInOpen) setSignInOpen(false);
+    return null;
+  }
 
   const { dismiss } = prompt;
   const notNow = () => {
