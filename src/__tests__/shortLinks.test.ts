@@ -12,6 +12,13 @@ describe("shortLinkRedirects", () => {
     expect(destinationOf("/ig")).toBe(
       "/cat-prep/pyq?utm_source=instagram&utm_medium=bio&utm_campaign=shortlink"
     );
+    expect(destinationOf("/yt")).toBe(
+      "/cat-prep/pyq?utm_source=youtube&utm_medium=bio&utm_campaign=shortlink"
+    );
+    expect(destinationOf("/x")).toBe("/cat-prep/pyq?utm_source=x&utm_medium=bio&utm_campaign=shortlink");
+    expect(destinationOf("/fb")).toBe(
+      "/cat-prep/pyq?utm_source=facebook&utm_medium=bio&utm_campaign=shortlink"
+    );
     expect(destinationOf("/tg")).toBe(
       "/cat-prep/pyq?utm_source=telegram&utm_medium=social&utm_campaign=shortlink"
     );
@@ -30,6 +37,12 @@ describe("shortLinkRedirects", () => {
     expect(destinationOf("/q/prep")).toBe(
       "/cat-prep/how-to-prepare?utm_source=quora&utm_medium=answer&utm_campaign=shortlink&utm_content=prep"
     );
+    expect(destinationOf("/x/roadmap")).toBe(
+      "/cat-prep?utm_source=x&utm_medium=bio&utm_campaign=shortlink&utm_content=roadmap"
+    );
+    expect(destinationOf("/fb/topic")).toBe(
+      "/cat-prep/practice/pyq-by-topic?utm_source=facebook&utm_medium=bio&utm_campaign=shortlink&utm_content=topic"
+    );
   });
 
   it("puts each named key before its channel's catch-all, which Next would otherwise match first", () => {
@@ -44,6 +57,9 @@ describe("shortLinkRedirects", () => {
   it("keeps any other segment on the landing page as utm_content", () => {
     expect(destinationOf("/ig/:content([a-z0-9-]{1,40})")).toBe(
       "/cat-prep/pyq?utm_source=instagram&utm_medium=bio&utm_campaign=shortlink&utm_content=:content"
+    );
+    expect(destinationOf("/yt/:content([a-z0-9-]{1,40})")).toBe(
+      "/cat-prep/pyq?utm_source=youtube&utm_medium=bio&utm_campaign=shortlink&utm_content=:content"
     );
   });
 

@@ -1,4 +1,4 @@
-// shortLinks — the tagged short links (/ig, /tg, /wa, /li, /q) used in bios, posts and answers, as Next redirects
+// shortLinks — the tagged short links (/ig, /yt, /x, /fb, /tg, /wa, /li, /q) used in bios, posts and answers, as Next redirects
 import { HOME_PATH, HOW_TO_PREPARE_PATH, LEARN_INDEX, PYQ_INDEX, PYQ_TOPIC_PRACTICE } from "./routes";
 
 /** Every short link is tagged with this campaign, so they can be told apart from full UTM URLs in ads and stories. */
@@ -10,6 +10,9 @@ type Channel = { source: string; medium: string; landing: string };
 // sent a link directly (WhatsApp, LinkedIn) lands on the home page, which explains the site.
 export const SHORT_LINK_CHANNELS: Record<string, Channel> = {
   ig: { source: "instagram", medium: "bio", landing: PYQ_INDEX },
+  yt: { source: "youtube", medium: "bio", landing: PYQ_INDEX },
+  x: { source: "x", medium: "bio", landing: PYQ_INDEX },
+  fb: { source: "facebook", medium: "bio", landing: PYQ_INDEX },
   tg: { source: "telegram", medium: "social", landing: PYQ_INDEX },
   wa: { source: "whatsapp", medium: "dm", landing: HOME_PATH },
   li: { source: "linkedin", medium: "social", landing: HOME_PATH },

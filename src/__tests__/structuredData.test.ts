@@ -1,6 +1,7 @@
 // structuredData.test — site graph, breadcrumbs, learning resource and quiz builders emit the agreed JSON-LD and never list answers
 import { describe, it, expect } from "vitest";
 import { GITHUB_URL } from "../constants/contact";
+import { SOCIAL_PROFILES } from "../constants/social";
 import { EDUCATIONAL_LEVEL } from "../constants/structuredData";
 import {
   buildBreadcrumbSchema,
@@ -27,11 +28,11 @@ describe("buildSiteSchema", () => {
   const org = graph.find((n) => n["@type"] === "Organization")!;
   const site = graph.find((n) => n["@type"] === "WebSite")!;
 
-  it("has exactly one Organization with an @id, url and the repo as sameAs", () => {
+  it("has exactly one Organization with an @id, url and the social accounts and repo as sameAs", () => {
     expect(graph.filter((n) => n["@type"] === "Organization")).toHaveLength(1);
     expect(org["@id"]).toBe(ORG_ID);
     expect(org.url).toBe(SITE);
-    expect(org.sameAs).toEqual([GITHUB_URL]);
+    expect(org.sameAs).toEqual([...SOCIAL_PROFILES.map((profile) => profile.url), GITHUB_URL]);
   });
 
   it("names the Organization as the WebSite publisher by @id", () => {

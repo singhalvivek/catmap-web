@@ -1,10 +1,11 @@
-// Footer — shared site footer: wordmark, the five surfaces, project and legal links
+// Footer — shared site footer: wordmark, the five surfaces, project and legal links, social accounts
 "use client";
 
 import Link from "next/link";
 import Wordmark from "@/app/components/Wordmark";
 import { GITHUB_URL } from "@/constants/contact";
 import { PRIVACY_PATH, TERMS_PATH } from "@/constants/routes";
+import { SOCIAL_PROFILES } from "@/constants/social";
 
 const SURFACE_LINKS = [
   { label: "Syllabus & lessons", href: "/cat-prep" },
@@ -26,7 +27,7 @@ export default function Footer() {
       <div className="ed-shell" style={{ paddingTop: 56, paddingBottom: 28 }}>
         <div className="site-footer__top">
           {/* Brand */}
-          <div>
+          <div className="site-footer__about">
             <div className="site-footer__brand">
               <Wordmark onDark strapline={false} />
             </div>
@@ -70,6 +71,24 @@ export default function Footer() {
                   <Link href={item.href} className="site-footer__link">
                     {item.label}
                   </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label="Follow">
+            <p className="ed-kicker site-footer__kicker">Follow</p>
+            <ul className="site-footer__list">
+              {SOCIAL_PROFILES.map((profile) => (
+                <li key={profile.url}>
+                  <a
+                    href={profile.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="site-footer__link"
+                  >
+                    {profile.label}
+                  </a>
                 </li>
               ))}
             </ul>
