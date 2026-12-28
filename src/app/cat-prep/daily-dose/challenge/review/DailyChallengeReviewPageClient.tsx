@@ -1,16 +1,15 @@
 // DailyChallengeReviewPageClient — sign-in gate, then the saved challenge result in ReviewTestView; this device's copy shows before Firebase answers (P013)
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import type { DailyTest } from "@/app/cat-prep/models/dailyChallenge";
 import { dailyChallengeResults } from "@/app/cat-prep/lib/dailyChallengeStore";
-import { useStoredResult } from "@/app/cat-prep/lib/useStoredResult";
+import { useReviewPage } from "@/app/cat-prep/lib/useReviewPage";
 import ReviewTestView from "@/app/cat-prep/daily-dose/challenge/components/ReviewTestView";
-import { signInErrorMessage, signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 import SignInGate from "@/app/cat-prep/components/SignInGate";
 import ExamNotice from "@/app/cat-prep/components/ExamNotice";
+import PageLoading from "@/app/cat-prep/components/PageLoading";
 
 type Props = {
   test: DailyTest;
@@ -18,41 +17,25 @@ type Props = {
 };
 
 export default function DailyChallengeReviewPageClient({ test, date }: Props) {
-  const { session, result, settled } = useStoredResult(dailyChallengeResults, date);
-  const [authError, setAuthError] = useState<string | null>(null);
+  const { screen, result, signIn } = useReviewPage(dailyChallengeResults, date, SIGN_IN_LOCATION.dailyChallengeReview);
 
-  const handleLogin = async () => {
-    setAuthError(null);
-    try {
-      await signInWithGoogle(SIGN_IN_LOCATION.dailyChallengeReview);
-    } catch (err) {
-      setAuthError(signInErrorMessage(err));
-    }
-  };
+  if (screen === "loading") return <PageLoading />;
 
-  if (!result && !settled) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--paper)" }}>
-        <p className="ed-muted text-sm">Loading…</p>
-      </div>
-    );
-  }
-
-  if (session.status === "signed_out") {
+  if (screen === "sign_in") {
     return (
       <SignInGate
         title="Sign in to see your review"
         reason="Your attempt is saved to your account, with every answer and its explanation."
         test={null}
-        error={authError}
-        onSignIn={handleLogin}
+        error={signIn.error}
+        onSignIn={signIn.signIn}
         backHref="/cat-prep/daily-dose"
         backLabel="Back to Daily Dose"
       />
     );
   }
 
-  if (!result) {
+  if (screen === "no_result" || !result) {
     return (
       <ExamNotice
         title="No attempt to review yet"
