@@ -17,7 +17,7 @@ export default function StreakDemo({ playing }: DemoProps) {
         <span className="nk-dd-streak__figure">{count}</span>
         <span className="nk-dd-streak__unit">{count === 1 ? "day" : "days"} in a row</span>
       </p>
-      <StreakRun streak={SAMPLE_STREAK} doneToday />
+      <StreakRun streak={SAMPLE_STREAK} doneToday numbered />
       <p className="nk-dd-streak__today" data-done={doneToday}>
         {doneToday ? "Today's set is done" : "Today's set is still open"}
       </p>

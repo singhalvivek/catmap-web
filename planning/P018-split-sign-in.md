@@ -17,9 +17,12 @@ Asking for an account was a bare request: a Google button, a line of text, or (f
    - profile → activity.
 4. **Motion.** Slides advance about every 4.5 s and pause on hover or focus; dots jump to a slide; on touch, a swipe moves between slides. With reduced motion the slides stay still and only the dots move between them.
 5. **Phones.** The slideshow becomes a short strip above the sign-in half.
-6. **Sign-in behaviour is unchanged.** One `useSignInAction` per screen: the same locations, busy state and error messages. The dialog closes on success (then `onSuccess`) and on the open-in-browser case, and otherwise stays open with the error (P017).
+6. **Sign-in behaviour is unchanged.** One `useSignInAction` per screen: the same locations, busy state and error messages. The dialog closes on success and on the open-in-browser case, and otherwise stays open with the error (P017). It also closes itself whenever someone is signed in (another tab, a redirect), so it can never reopen by itself after a sign-out.
 7. **Measure the extra click.** A new `signin_screen_shown` event, with `trigger_location` (the same key `signin_clicked` and `signin_completed` use) and `surface` (dialog or page), sits next to `signin_clicked` and `signin_completed`, so a drop in sign-ups from the extra click would show.
-8. **Legal line.** "By continuing you agree to the Terms and Privacy Policy", linking `/terms` and `/privacy`.
+8. **No sign-in on top of a sign-in.** On a page that already shows the full-page sign-in, the header's Sign in scrolls to that page's Google button and focuses it, instead of opening a second sign-in over it.
+9. **Phones put the button first.** On the mock page the paper summary used to push the Google button below the fold. Below 720px the actions come before the summary. The dialog locks page scroll while open.
+10. **A closed Google window is a cancellation, not a failure.** It now sends `signin_cancelled` (same `trigger_location`, `flow`, `reason`) instead of `signin_failed`. Counted as failures, dismissals made sign-in look broken. The week of 22–28 Dec had 5 India "failures" and no real errors: 4 closed windows and 1 in-app browser. Bot traffic from the US made up the rest of the scare. The scoreboard script (`sf/products/studynaksha/scripts/ga-week.js`) now lists India failures only and separates closed windows and in-app browsers from real errors.
+11. **Legal line.** "By continuing you agree to the Terms and Privacy Policy", linking `/terms` and `/privacy`.
 
 ## Files
 - New: `components/signin/featureSlides.ts` (slide ids, first slide by location), `components/signin/FeatureSlideshow.tsx` and `components/signin/slides/`, `components/signin/SignInSplit.tsx`, `components/signin/SignInDialog.tsx`, `components/signin/signInScreen.ts` (the dialog prompts per place, and the outcome handling), `src/app/naksha-signin.css`, `src/app/naksha-slides.css`.

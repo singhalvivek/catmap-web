@@ -16,7 +16,7 @@ import { SLIDE_COPY, dotLabel, slideLabel } from "../app/cat-prep/components/sig
 import { SAMPLE_ACTIVITY, SAMPLE_SYLLABUS } from "../app/cat-prep/components/signin/slides/sampleData";
 
 const COUNT = FEATURE_SLIDE_ORDER.length;
-const NONE: PauseReasons = { hovered: false, focused: false, stopped: false, reducedMotion: false };
+const NONE: PauseReasons = { hovered: false, focused: false, stopped: false, pageHidden: false, reducedMotion: false };
 
 describe("startRotation", () => {
   it.each(FEATURE_SLIDE_ORDER.map((id, i) => [id, i] as const))("opens on %s at index %i", (id, index) => {
@@ -80,7 +80,7 @@ describe("pausing", () => {
     expect(isRotating(NONE)).toBe(true);
   });
 
-  it.each(["hovered", "focused", "stopped", "reducedMotion"] as const)("holds while %s", (reason) => {
+  it.each(["hovered", "focused", "stopped", "pageHidden", "reducedMotion"] as const)("holds while %s", (reason) => {
     expect(isRotating({ ...NONE, [reason]: true })).toBe(false);
   });
 
@@ -114,7 +114,7 @@ describe("slide copy", () => {
     expect(copy.name).not.toBe("");
     expect(copy.card).not.toBe("");
     expect(copy.text).not.toBe("");
-    // The phone strip has one line for the title beside the dots.
+    // On phones the title shares one line of the demo card with the Example tag.
     expect(copy.title.length).toBeLessThanOrEqual(18);
   });
 });

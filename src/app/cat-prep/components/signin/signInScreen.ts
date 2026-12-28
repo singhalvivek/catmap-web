@@ -37,17 +37,7 @@ export const SIGN_IN_PROMPT = {
   },
 } as const satisfies Record<string, SignInPrompt>;
 
-export const DIALOG_STEP = {
-  /** Signed in: close, then tell the opener. */
-  signedIn: "signed_in",
-  /** The open-in-browser prompt takes over from here. */
-  close: "close",
-  /** Any other failure: stay open with the message, to try again. */
-  stay: "stay",
-} as const;
-export type DialogStep = (typeof DIALOG_STEP)[keyof typeof DIALOG_STEP];
-
-export function dialogStepAfter(outcome: SignInOutcome): DialogStep {
-  if (outcome.ok) return DIALOG_STEP.signedIn;
-  return outcome.error instanceof InAppBrowserError ? DIALOG_STEP.close : DIALOG_STEP.stay;
+/** Signed in, or the open-in-browser prompt took over; any other failure stays open with its message, to try again. */
+export function dialogClosesAfter(outcome: SignInOutcome): boolean {
+  return outcome.ok || outcome.error instanceof InAppBrowserError;
 }

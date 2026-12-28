@@ -18,6 +18,8 @@ export type PauseReasons = {
   focused: boolean;
   /** The reader pressed the pause button. */
   stopped: boolean;
+  /** The tab is in the background, so nobody is watching. */
+  pageHidden: boolean;
   reducedMotion: boolean;
 };
 
@@ -46,7 +48,7 @@ export function stepSlide(rotation: Rotation, step: SlideStep): Rotation {
 }
 
 export function isRotating(reasons: PauseReasons): boolean {
-  return !reasons.hovered && !reasons.focused && !reasons.stopped && !reasons.reducedMotion;
+  return !reasons.hovered && !reasons.focused && !reasons.stopped && !reasons.pageHidden && !reasons.reducedMotion;
 }
 
 /** Announcing every automatic change would talk over the sign-in; a paused one is the reader's doing. */

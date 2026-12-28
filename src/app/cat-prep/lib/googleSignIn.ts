@@ -70,9 +70,20 @@ function errorCode(error: unknown): string {
   return "unknown";
 }
 
+/** The reader closed Google's window or tapped Sign in twice: nothing went wrong. */
+function isDismissed(error: unknown): boolean {
+  if (error instanceof GoogleIdentityError) return error.kind === GIS_FAILURE.dismissed;
+  return error instanceof FirebaseError && DISMISSED_CODES.has(error.code);
+}
+
 // fallback: the failure was a blocked popup and the redirect was tried next, so a funnel
-// can leave it out of real failures.
+// can leave it out of real failures. A dismissal is reported as signin_cancelled instead:
+// counted as a failure, it made sign-in look broken when people had only changed their mind.
 function reportFailed(location: SignInLocation, flow: SignInFlow, error: unknown, fallback?: SignInFlow) {
+  if (isDismissed(error)) {
+    trackEvent(ANALYTICS_EVENT.signinCancelled, { trigger_location: location, flow, reason: errorCode(error) });
+    return;
+  }
   trackEvent(ANALYTICS_EVENT.signinFailed, {
     trigger_location: location,
     flow,
@@ -198,12 +209,8 @@ export async function completeRedirectSignIn(): Promise<void> {
 
 /** What a sign-in button shows after signInWithGoogle threw; null when there is nothing to say. */
 export function signInErrorMessage(error: unknown): string | null {
-  if (error instanceof InAppBrowserError || error instanceof SignInRedirecting) return null;
-  if (error instanceof GoogleIdentityError) {
-    return error.kind === GIS_FAILURE.dismissed ? null : SIGN_IN_FAILED_MESSAGE;
-  }
+  if (error instanceof InAppBrowserError || error instanceof SignInRedirecting || isDismissed(error)) return null;
   if (!(error instanceof FirebaseError)) return SIGN_IN_FAILED_MESSAGE;
-  if (DISMISSED_CODES.has(error.code)) return null;
   if (error.code === AUTH_CODE.internalError) return BLOCKED_MESSAGE;
   if (error.code === AUTH_CODE.networkFailed) return NETWORK_MESSAGE;
   return SIGN_IN_FAILED_MESSAGE;

@@ -89,8 +89,13 @@
   color: var(--ink-soft);
 }
 .fs-card__tag {
+  flex-shrink: 0;
   height: 20px;
   font-size: 11px;
+}
+/* On phones the slide's title heads the card instead of the label; see the strip below. */
+.fs-card__title {
+  display: none;
 }
 
 /* Two lines kept for the sentence, so the card does not shift between slides. */
@@ -164,6 +169,14 @@
 .fs-dot:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 0;
+}
+/* A finger needs a bigger target than a cursor; the marks inside stay the same size. */
+@media (pointer: coarse) {
+  .fs-toggle,
+  .fs-dot {
+    width: 32px;
+    height: 32px;
+  }
 }
 
 /* =========================================== */
@@ -368,63 +381,83 @@
 /* Phones: a short strip above the sign-in      */
 /* =========================================== */
 
-/* The sign-in layout makes .signin-split__aside a strip of about 184px here. The
-   sentence stays for screen readers, the demo shrinks and the title shares a row with
-   the controls. */
-@media (max-width: 719px) {
+/* The sign-in layout makes .signin-split__aside a 184px strip here. The slide's title
+   moves into the card's head beside the Example tag, the words below stay for screen
+   readers only, and the controls get a row of their own with room for a finger. */
+@media (max-width: 719.98px) {
   .signin-split__aside .feature-slides {
-    padding: 14px 16px 10px;
+    gap: 4px;
+    padding: 12px 16px 4px;
   }
-  .signin-split__aside .fs-slide {
-    gap: 8px;
-  }
-  /* Side room keeps the card clear of the close button in the strip's top-right corner. */
+  /* Room on the right keeps the card clear of the close button in the top-right corner. */
   .signin-split__aside .fs-stage {
-    padding: 8px 40px 0;
+    justify-content: flex-start;
+    padding-right: 44px;
   }
   .signin-split__aside .fs-card {
     max-width: 300px;
-    padding: 10px 12px;
+    padding: 8px 12px 10px;
   }
-  /* The Example tag sits on the card's top edge, taking no height from the demo. */
   .signin-split__aside .fs-card__head {
-    position: absolute;
-    top: -10px;
-    left: 10px;
-    margin: 0;
+    margin-bottom: 6px;
   }
-  .signin-split__aside .fs-card__label,
-  .signin-split__aside .fs-roomy {
+  .signin-split__aside .fs-card__label {
     display: none;
   }
-  .signin-split__aside .fs-card__tag {
-    box-shadow: inset 0 0 0 1px var(--rule);
-  }
-  .signin-split__aside .fs-card__body {
-    zoom: 0.76;
-  }
-  .signin-split__aside .fs-title {
-    padding-right: 152px;
+  .signin-split__aside .fs-card__title {
+    display: block;
+    min-width: 0;
     overflow: hidden;
-    font-size: 14px;
-    line-height: 24px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 20px;
     white-space: nowrap;
     text-overflow: ellipsis;
+    color: var(--ink);
   }
-  .signin-split__aside .fs-text {
+  .signin-split__aside .fs-card__body {
+    zoom: 0.8;
+  }
+  /* The two demos that keep a caption line shrink a little more to fit it. */
+  .signin-split__aside .fs-mock,
+  .signin-split__aside .fs-activity {
+    zoom: 0.82;
+  }
+  .signin-split__aside .fs-words {
     position: absolute;
     width: 1px;
     height: 1px;
-    min-height: 0;
     margin: -1px;
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
   }
   .signin-split__aside .fs-controls {
-    position: absolute;
-    right: 12px;
-    bottom: 10px;
+    min-height: 32px;
+  }
+
+  .signin-split__aside .fs-mock__paper {
+    margin-bottom: 4px;
+  }
+  .signin-split__aside .fs-mock__score {
+    margin-bottom: 8px;
+  }
+  .signin-split__aside .fs-bars {
+    gap: 6px;
+  }
+  .signin-split__aside .fs-lines {
+    gap: 10px;
+  }
+  .signin-split__aside .fs-activity {
+    gap: 6px;
+  }
+  .signin-split__aside .fs-laptop__screen,
+  .signin-split__aside .fs-phone__screen {
+    min-height: 0;
+    padding: 6px;
+  }
+  .signin-split__aside .fs-answers {
+    gap: 4px;
   }
 }
 
@@ -485,24 +518,11 @@
   }
 
   /* Streak: each done stop fills as the count reaches it, today last. --fs-step is the
-     count's step, set from StreakDemo. */
+     count's step, set from StreakDemo; --run-done-i is the stop's place among the done
+     stops, set by StreakRun. */
   .fs-slide[data-active="true"] .fs-streak .nk-dd-run__stop[data-done="true"] {
     animation: fs-stop-fill 320ms var(--nk-ease) backwards;
-  }
-  .fs-slide[data-active="true"] .fs-streak .nk-dd-run__stop[data-done="true"]:nth-child(3) {
-    animation-delay: calc(var(--fs-step) * 0.5);
-  }
-  .fs-slide[data-active="true"] .fs-streak .nk-dd-run__stop[data-done="true"]:nth-child(4) {
-    animation-delay: calc(var(--fs-step) * 1.5);
-  }
-  .fs-slide[data-active="true"] .fs-streak .nk-dd-run__stop[data-done="true"]:nth-child(5) {
-    animation-delay: calc(var(--fs-step) * 2.5);
-  }
-  .fs-slide[data-active="true"] .fs-streak .nk-dd-run__stop[data-done="true"]:nth-child(6) {
-    animation-delay: calc(var(--fs-step) * 3.5);
-  }
-  .fs-slide[data-active="true"] .fs-streak .nk-dd-run__stop[data-done="true"]:nth-child(7) {
-    animation-delay: calc(var(--fs-step) * 4.5);
+    animation-delay: calc(var(--fs-step) * (var(--run-done-i) + 0.5));
   }
 
   /* Mock: the bars grow while the score counts its 12 steps, then the percentile shows. */

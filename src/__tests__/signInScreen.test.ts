@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { SIGN_IN_LOCATION } from "../constants/analyticsEvents";
 import { InAppBrowserError, IN_APP_BROWSER } from "../app/cat-prep/lib/inAppBrowser";
-import { DIALOG_STEP, SIGN_IN_PROMPT, dialogStepAfter } from "../app/cat-prep/components/signin/signInScreen";
+import { SIGN_IN_PROMPT, dialogClosesAfter } from "../app/cat-prep/components/signin/signInScreen";
 
 const prompts = Object.values(SIGN_IN_PROMPT);
 const known: string[] = Object.values(SIGN_IN_LOCATION);
@@ -33,18 +33,18 @@ describe("SIGN_IN_PROMPT", () => {
   });
 });
 
-describe("dialogStepAfter", () => {
-  it("closes and reports success after a sign-in", () => {
-    expect(dialogStepAfter({ ok: true })).toBe(DIALOG_STEP.signedIn);
+describe("dialogClosesAfter", () => {
+  it("closes after a sign-in", () => {
+    expect(dialogClosesAfter({ ok: true })).toBe(true);
   });
 
   it("closes for the open-in-browser prompt, which takes over", () => {
     const error = new InAppBrowserError(IN_APP_BROWSER.instagram);
-    expect(dialogStepAfter({ ok: false, error })).toBe(DIALOG_STEP.close);
+    expect(dialogClosesAfter({ ok: false, error })).toBe(true);
   });
 
   it("stays open after any other failure, to show why and try again", () => {
-    expect(dialogStepAfter({ ok: false, error: new Error("network") })).toBe(DIALOG_STEP.stay);
-    expect(dialogStepAfter({ ok: false, error: "closed" })).toBe(DIALOG_STEP.stay);
+    expect(dialogClosesAfter({ ok: false, error: new Error("network") })).toBe(false);
+    expect(dialogClosesAfter({ ok: false, error: "closed" })).toBe(false);
   });
 });

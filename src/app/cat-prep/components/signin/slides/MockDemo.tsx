@@ -18,11 +18,11 @@ export default function MockDemo({ playing }: DemoProps) {
 
   return (
     <div className="fs-mock" style={stepStyle(STEP_MS)}>
-      <p className="fs-mock__paper fs-roomy">{SAMPLE_MOCK.paper}, timed</p>
+      <p className="fs-mock__paper">{SAMPLE_MOCK.paper}, timed</p>
       <p className="fs-mock__score">
         <span className="fs-figure">{score}</span>
         <span className="fs-unit">/ {SAMPLE_MOCK.maxScore}</span>
-        {PERCENTILE !== null && <span className="fs-mock__pct">≈ {PERCENTILE} percentile</span>}
+        {PERCENTILE !== null && <span className="fs-mock__pct">≈ {PERCENTILE} est. percentile</span>}
       </p>
       <ul className="fs-bars">
         {SAMPLE_MOCK.sections.map((section) => (

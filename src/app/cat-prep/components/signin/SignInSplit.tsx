@@ -1,7 +1,7 @@
 // SignInSplit — the split sign-in: heading, reason and Google button on one half, the feature slideshow on the other (a strip above on phones), as a dialog or on a page (P018)
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { trackEvent } from "@/app/components/analytics";
 import { ANALYTICS_EVENT, SIGN_IN_SURFACE, type SignInSurface } from "@/constants/analyticsEvents";
@@ -9,6 +9,7 @@ import { PRIVACY_PATH, TERMS_PATH } from "@/constants/routes";
 import FeatureSlideshow from "./FeatureSlideshow";
 import { firstSlideFor } from "./featureSlides";
 import type { SignInPrompt } from "./signInScreen";
+import { registerPageSignIn } from "./pageSignIn";
 
 /** Google's "G" in its own colours, as its sign-in branding asks. */
 function GoogleMark() {
@@ -59,11 +60,16 @@ export default function SignInSplit({
   secondary: ReactNode;
 }) {
   const { location, title, reason } = prompt;
+  const onPage = surface === SIGN_IN_SURFACE.page;
   // The page's own heading on a page; a dialog sits under the page's.
-  const Heading = surface === SIGN_IN_SURFACE.page ? "h1" : "h2";
+  const Heading = onPage ? "h1" : "h2";
+  const shownReported = useRef(false);
 
-  // Next to signin_clicked, so a funnel can tell how many who saw it went on to Google.
+  // Next to signin_clicked, so a funnel can tell how many who saw it went on to Google. Once
+  // per showing: strict mode runs this effect twice on mount.
   useEffect(() => {
+    if (shownReported.current) return;
+    shownReported.current = true;
     trackEvent(ANALYTICS_EVENT.signinScreenShown, { trigger_location: location, surface });
   }, [location, surface]);
 
@@ -75,7 +81,8 @@ export default function SignInSplit({
         </Heading>
         <p className="signin-split__reason">{reason}</p>
 
-        {children}
+        {/* On phones it moves below the actions (CSS), so the Google button is not pushed below the fold. */}
+        {children && <div className="signin-split__extra">{children}</div>}
 
         {error && (
           <p className="ed-notice signin-split__error" data-state="wrong" role="alert">
@@ -84,6 +91,7 @@ export default function SignInSplit({
         )}
 
         <button
+          ref={onPage ? registerPageSignIn : undefined}
           type="button"
           onClick={onSignIn}
           disabled={signing}

@@ -29,7 +29,6 @@ const FIRST_SLIDE: Record<SignInLocation, FeatureSlideId> = {
   [SIGN_IN_LOCATION.pyqMockReview]: FEATURE_SLIDE.mock,
   [SIGN_IN_LOCATION.pyqAnalysis]: FEATURE_SLIDE.mock,
   [SIGN_IN_LOCATION.catPrepGate]: FEATURE_SLIDE.syllabus,
-  [SIGN_IN_LOCATION.practiceGate]: FEATURE_SLIDE.devices,
   [SIGN_IN_LOCATION.practiceStrip]: FEATURE_SLIDE.devices,
   [SIGN_IN_LOCATION.profile]: FEATURE_SLIDE.activity,
 };

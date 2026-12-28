@@ -23,7 +23,7 @@ export default function ActivityDemo() {
           </div>
         ))}
       </div>
-      <p className="fs-activity__note fs-roomy">
+      <p className="fs-activity__note">
         {SAMPLE_ACTIVE_DAYS} active days in {SAMPLE_ACTIVITY.length} weeks
       </p>
     </div>

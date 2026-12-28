@@ -75,9 +75,11 @@ export default function SignInGate({
                 </li>
               ))}
             </ul>
-            <p className="gate__note">
-              Sections are taken in order and timed separately, the way the real exam runs.
-            </p>
+            {test.sections.length > 1 && (
+              <p className="gate__note">
+                Sections are taken in order and timed separately, the way the real exam runs.
+              </p>
+            )}
           </div>
         )}
       </SignInPanel>

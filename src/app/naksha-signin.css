@@ -119,6 +119,18 @@
   .signin-split__legal {
     padding-top: 16px;
   }
+  /* The summary of what is behind the sign-in goes under the actions, so the Google button
+     stays above the fold; the legal line stays last. */
+  .signin-split__extra {
+    order: 1;
+    padding-top: 24px;
+  }
+  .signin-split__extra > :last-child {
+    margin-bottom: 0;
+  }
+  .signin-split__legal {
+    order: 2;
+  }
 }
 
 /* ---- On a page: a card between the header and the footer ---- */
@@ -136,11 +148,26 @@
 }
 
 /* ---- As a dialog: above the header (50) and the lesson drawer (200), under the open-in-browser prompt (301) ---- */
+/* On a dark page the dark card barely stood off it: a deeper scrim and a firmer edge there. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .nk {
+    --signin-scrim: color-mix(in srgb, var(--scrim) 60%, #000);
+    --signin-edge: var(--rule-hard);
+  }
+}
+:root[data-theme="dark"] .nk {
+  --signin-scrim: color-mix(in srgb, var(--scrim) 60%, #000);
+  --signin-edge: var(--rule-hard);
+}
+
 .signin-dialog__scrim {
   position: fixed;
   inset: 0;
   z-index: 201;
-  background: var(--scrim);
+  background: var(--signin-scrim, var(--scrim));
+}
+.signin-dialog .signin-split {
+  border-color: var(--signin-edge, var(--rule-firm));
 }
 
 .signin-dialog {

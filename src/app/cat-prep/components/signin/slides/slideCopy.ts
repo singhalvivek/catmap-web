@@ -6,7 +6,7 @@ export type SlideCopy = {
   name: string;
   /** The small label on the demo card, naming the part of the site it comes from. */
   card: string;
-  /** Kept to 18 characters: on phones it shares one line with the dots. */
+  /** Kept to 18 characters: on phones it heads the demo card, beside the Example tag. */
   title: string;
   text: string;
 };
@@ -14,6 +14,8 @@ export type SlideCopy = {
 export const CAROUSEL_LABEL = "What an account unlocks";
 
 export const EXAMPLE_TAG = "Example";
+
+export const ROTATION_LABEL = { pause: "Pause the slides", play: "Play the slides" } as const;
 
 export const SLIDE_COPY: Record<FeatureSlideId, SlideCopy> = {
   [FEATURE_SLIDE.streak]: {

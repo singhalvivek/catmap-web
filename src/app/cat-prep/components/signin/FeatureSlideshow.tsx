@@ -3,8 +3,8 @@
 
 import { useEffect, useRef, useState, type ComponentType, type FocusEvent, type PointerEvent, type TouchEvent } from "react";
 import { FEATURE_SLIDE, FEATURE_SLIDE_ORDER, type FeatureSlideId } from "./featureSlides";
-import { useReducedMotion, type DemoProps } from "./slides/demoMotion";
-import { CAROUSEL_LABEL, EXAMPLE_TAG, SLIDE_COPY, dotLabel, slideLabel } from "./slides/slideCopy";
+import { usePageHidden, useReducedMotion, type DemoProps } from "./slides/demoMotion";
+import { CAROUSEL_LABEL, EXAMPLE_TAG, ROTATION_LABEL, SLIDE_COPY, dotLabel, slideLabel } from "./slides/slideCopy";
 import {
   SLIDE_ADVANCE_MS,
   isRotating,
@@ -34,13 +34,14 @@ const MOUSE_POINTER = "mouse";
 
 export default function FeatureSlideshow({ first }: { first: FeatureSlideId }) {
   const reducedMotion = useReducedMotion();
+  const pageHidden = usePageHidden();
   const [rotation, setRotation] = useState(() => startRotation(FEATURE_SLIDE_ORDER, first));
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [stopped, setStopped] = useState(false);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
-  const rotating = isRotating({ hovered, focused, stopped, reducedMotion });
+  const rotating = isRotating({ hovered, focused, stopped, pageHidden, reducedMotion });
 
   useEffect(() => {
     if (!rotating) return;
@@ -106,6 +107,7 @@ export default function FeatureSlideshow({ first }: { first: FeatureSlideId }) {
                 <div className="fs-card" aria-hidden="true">
                   <div className="fs-card__head">
                     <span className="fs-card__label">{copy.card}</span>
+                    <span className="fs-card__title">{copy.title}</span>
                     <span className="nk-tag fs-card__tag">{EXAMPLE_TAG}</span>
                   </div>
                   <div className="fs-card__body">
@@ -127,7 +129,7 @@ export default function FeatureSlideshow({ first }: { first: FeatureSlideId }) {
           <button
             type="button"
             className="fs-toggle"
-            aria-label={stopped ? "Play the slides" : "Pause the slides"}
+            aria-label={stopped ? ROTATION_LABEL.play : ROTATION_LABEL.pause}
             onClick={() => setStopped(!stopped)}
           >
             <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">

@@ -1,4 +1,4 @@
-// Header — sticky nav for the roadmap pages; sign-in (the split sign-in dialog, the remembered user shown before Firebase answers, finishing a redirect, preloading the desktop flow), the first-sign-in profile prompt and the open-in-browser prompt
+// Header — sticky nav for the roadmap pages; sign-in (the split sign-in dialog, or the sign-in page's own button when one is showing; the remembered user shown before Firebase answers, finishing a redirect, preloading the desktop flow), the first-sign-in profile prompt and the open-in-browser prompt
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -21,6 +21,7 @@ import ProfileSetupModal from "./ProfileSetupModal";
 import OpenInBrowserDialog from "./OpenInBrowserDialog";
 import SignInDialog from "./signin/SignInDialog";
 import { SIGN_IN_PROMPT } from "./signin/signInScreen";
+import { focusPageSignIn } from "./signin/pageSignIn";
 
 export default function Header() {
   // The remembered user shows straight after hydration; the profile prompt and the practice
@@ -32,8 +33,6 @@ export default function Header() {
   // A redirect sign-in Google refused, or a sign-out that failed; a failed sign-in from the
   // button is said in its dialog.
   const [authError, setAuthError] = useState<string | null>(null);
-  // Another tab can sign in while the dialog is open here.
-  if (user && signInOpen) setSignInOpen(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const { showPrompt, dismissPrompt } = useProfileSetupPrompt(firebaseUser);
@@ -63,9 +62,10 @@ export default function Header() {
     return () => document.removeEventListener("mousedown", onDown);
   }, [menuOpen]);
 
+  // On a sign-in page, its own Google button is the sign-in; a dialog would be a second one over it.
   const openSignIn = () => {
     setAuthError(null);
-    setSignInOpen(true);
+    if (!focusPageSignIn()) setSignInOpen(true);
   };
 
   const handleSignOut = async () => {

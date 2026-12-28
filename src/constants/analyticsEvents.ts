@@ -3,6 +3,8 @@ export const ANALYTICS_EVENT = {
   signinClicked: "signin_clicked",
   signinCompleted: "signin_completed",
   signinFailed: "signin_failed",
+  // The reader closed Google's window: a choice, not an error, so it stays out of signin_failed.
+  signinCancelled: "signin_cancelled",
   signedOut: "signed_out",
   signinPromptShown: "signin_prompt_shown",
   signinPromptDismissed: "signin_prompt_dismissed",
@@ -31,7 +33,6 @@ export type SignInFlow = (typeof SIGN_IN_FLOW)[keyof typeof SIGN_IN_FLOW];
 // Where a sign-in started. The values are what GA4 reports as trigger_location.
 export const SIGN_IN_LOCATION = {
   header: "header",
-  practiceGate: "practice_gate",
   catPrepGate: "cat_prep_gate",
   dailyChallengeCard: "daily_challenge_card",
   dailyChallengeGate: "daily_challenge_gate",

@@ -1,4 +1,4 @@
-// demoMotion — reduced-motion preference and the step counter that drives a slide's demo (P018)
+// demoMotion — reduced-motion preference, whether the tab is visible, and the step counter that drives a slide's demo (P018)
 "use client";
 
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
@@ -23,6 +23,19 @@ const serverPrefersReducedMotion = () => false;
 
 export function useReducedMotion(): boolean {
   return useSyncExternalStore(subscribe, prefersReducedMotion, serverPrefersReducedMotion);
+}
+
+function subscribeVisibility(onChange: () => void) {
+  document.addEventListener("visibilitychange", onChange);
+  return () => document.removeEventListener("visibilitychange", onChange);
+}
+
+const pageHidden = () => document.hidden;
+
+const serverPageHidden = () => false;
+
+export function usePageHidden(): boolean {
+  return useSyncExternalStore(subscribeVisibility, pageHidden, serverPageHidden);
 }
 
 /**
