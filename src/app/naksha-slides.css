@@ -1,0 +1,570 @@
+/* naksha-slides.css — the feature slideshow beside the sign-in: slides, their live demos and controls (P018) */
+
+/*
+ * Every value comes from the .nk tokens on <body>, so the panel follows light and dark theme
+ * by inheritance. The base rules draw each demo finished; all motion sits in the
+ * no-preference block at the end, so reduced motion simply never starts it.
+ */
+
+/* =========================================== */
+/* The panel                                    */
+/* =========================================== */
+
+.feature-slides {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  flex: 1 1 auto;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  /* The dialog's close button takes the top-right corner, 40px square and 12px in. */
+  padding: 56px 32px 20px;
+  overflow: hidden;
+  background-color: var(--paper-sunk);
+  /* A faint dot grid, the paper a line map is drawn on. */
+  background-image: radial-gradient(var(--rule) 1px, transparent 1px);
+  background-size: 16px 16px;
+  color: var(--ink);
+}
+
+.fs-viewport {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  touch-action: pan-y;
+}
+
+/* Every slide sits in the same cell, so the panel keeps the tallest one's height. */
+.fs-slide {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  min-height: 0;
+  opacity: 0;
+  visibility: hidden;
+}
+.fs-slide[data-active="true"] {
+  opacity: 1;
+  visibility: visible;
+}
+
+.fs-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fs-card {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 340px;
+  padding: 14px 16px 18px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--nk-card);
+  box-shadow:
+    0 1px 2px rgba(17, 18, 20, 0.06),
+    0 12px 28px -16px rgba(17, 18, 20, 0.28);
+}
+.fs-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.fs-card__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.fs-card__tag {
+  flex-shrink: 0;
+  height: 20px;
+  font-size: 11px;
+}
+/* On phones the slide's title heads the card instead of the label; see the strip below. */
+.fs-card__title {
+  display: none;
+}
+
+/* Two lines kept for the sentence, so the card does not shift between slides. */
+.fs-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.fs-text {
+  min-height: 44px;
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--ink-soft);
+}
+
+/* =========================================== */
+/* Controls                                     */
+/* =========================================== */
+
+.fs-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.fs-dots {
+  display: flex;
+}
+.fs-toggle,
+.fs-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.fs-toggle svg {
+  fill: currentColor;
+}
+.fs-dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--rule-hard);
+}
+.fs-dot[aria-current="true"]::before {
+  width: 18px;
+  background: var(--ink);
+}
+@media (hover: hover) {
+  .fs-toggle:hover {
+    color: var(--ink);
+  }
+  .fs-dot:hover::before {
+    background: var(--ink-soft);
+  }
+  .fs-dot[aria-current="true"]:hover::before {
+    background: var(--ink);
+  }
+}
+.fs-toggle:focus-visible,
+.fs-dot:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 0;
+}
+/* A finger needs a bigger target than a cursor; the marks inside stay the same size. */
+@media (pointer: coarse) {
+  .fs-toggle,
+  .fs-dot {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* =========================================== */
+/* Demo pieces                                  */
+/* =========================================== */
+
+.fs-bars,
+.fs-lines,
+.fs-answers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fs-bar {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--rule);
+  overflow: hidden;
+}
+.fs-bar--line {
+  height: 8px;
+  border-radius: 4px;
+}
+.fs-bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--nk-line, var(--ink));
+  transform-origin: left center;
+}
+
+.fs-figure {
+  min-width: 2ch;
+  font-family: var(--nk-mono);
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.fs-unit {
+  font-family: var(--nk-mono);
+  font-size: 14px;
+  color: var(--ink-faint);
+}
+
+/* ---- Streak ---- */
+.fs-streak {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+/* ---- Mock ---- */
+.fs-mock__paper {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.fs-mock__score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 0 0 14px;
+}
+.fs-mock__pct {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.fs-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fs-bars__row,
+.fs-lines__row {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+}
+.fs-bars__row {
+  grid-template-columns: 44px minmax(0, 1fr) 40px;
+}
+.fs-bars__fig,
+.fs-lines__figs {
+  font-family: var(--nk-mono);
+  font-size: 13px;
+  text-align: right;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Syllabus ---- */
+.fs-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.fs-lines__row {
+  grid-template-columns: 56px minmax(0, 1fr) 68px;
+}
+
+/* ---- Devices ---- */
+.fs-devices {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 14px;
+}
+.fs-laptop {
+  flex: 0 1 184px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.fs-laptop__screen,
+.fs-phone__screen {
+  box-sizing: border-box;
+  width: 100%;
+  border: 2px solid var(--rule-hard);
+  background: var(--paper);
+}
+.fs-laptop__screen {
+  min-height: 104px;
+  padding: 10px;
+  border-radius: 8px 8px 2px 2px;
+}
+.fs-laptop__base {
+  box-sizing: border-box;
+  width: 112%;
+  height: 8px;
+  border: 2px solid var(--rule-hard);
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  background: var(--paper-sunk);
+}
+.fs-phone {
+  flex: 0 0 72px;
+}
+.fs-phone__screen {
+  min-height: 124px;
+  padding: 14px 8px;
+  border-radius: 14px;
+}
+.fs-answers {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fs-answer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 20px;
+}
+.fs-answer[data-shown="false"] {
+  visibility: hidden;
+}
+.fs-answer__q {
+  font-family: var(--nk-mono);
+  color: var(--ink);
+}
+.fs-answer__mark {
+  margin-left: auto;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.fs-answer__mark[data-state="correct"] {
+  color: var(--correct-text);
+}
+.fs-answer__mark[data-state="wrong"] {
+  color: var(--wrong-text);
+}
+/* The phone has room for the question and its mark only. */
+.fs-phone .nk-bullet,
+.fs-phone .fs-answer__word {
+  display: none;
+}
+
+/* ---- Activity ---- */
+.fs-activity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.fs-activity__note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+/* =========================================== */
+/* Phones: a short strip above the sign-in      */
+/* =========================================== */
+
+/* The sign-in layout makes .signin-split__aside a 184px strip here. The slide's title
+   moves into the card's head beside the Example tag, the words below stay for screen
+   readers only, and the controls get a row of their own with room for a finger. */
+@media (max-width: 719.98px) {
+  .signin-split__aside .feature-slides {
+    gap: 4px;
+    padding: 12px 16px 4px;
+  }
+  /* Room on the right keeps the card clear of the close button in the top-right corner. */
+  .signin-split__aside .fs-stage {
+    justify-content: flex-start;
+    padding-right: 44px;
+  }
+  .signin-split__aside .fs-card {
+    max-width: 300px;
+    padding: 8px 12px 10px;
+  }
+  .signin-split__aside .fs-card__head {
+    margin-bottom: 6px;
+  }
+  .signin-split__aside .fs-card__label {
+    display: none;
+  }
+  .signin-split__aside .fs-card__title {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 20px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--ink);
+  }
+  .signin-split__aside .fs-card__body {
+    zoom: 0.8;
+  }
+  /* The two demos that keep a caption line shrink a little more to fit it. */
+  .signin-split__aside .fs-mock,
+  .signin-split__aside .fs-activity {
+    zoom: 0.82;
+  }
+  .signin-split__aside .fs-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .signin-split__aside .fs-controls {
+    min-height: 32px;
+  }
+
+  .signin-split__aside .fs-mock__paper {
+    margin-bottom: 4px;
+  }
+  .signin-split__aside .fs-mock__score {
+    margin-bottom: 8px;
+  }
+  .signin-split__aside .fs-bars {
+    gap: 6px;
+  }
+  .signin-split__aside .fs-lines {
+    gap: 10px;
+  }
+  .signin-split__aside .fs-activity {
+    gap: 6px;
+  }
+  .signin-split__aside .fs-laptop__screen,
+  .signin-split__aside .fs-phone__screen {
+    min-height: 0;
+    padding: 6px;
+  }
+  .signin-split__aside .fs-answers {
+    gap: 4px;
+  }
+}
+
+/* =========================================== */
+/* Motion                                       */
+/* =========================================== */
+
+@keyframes fs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes fs-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fs-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes fs-stop-fill {
+  0% {
+    border-color: var(--rule-hard);
+    background: var(--paper);
+  }
+  50% {
+    transform: scale(1.35);
+  }
+}
+@keyframes fs-cell-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fs-slide {
+    transition:
+      opacity 400ms var(--nk-ease),
+      visibility 0s linear 400ms;
+  }
+  .fs-slide[data-active="true"] {
+    transition:
+      opacity 400ms var(--nk-ease),
+      visibility 0s;
+  }
+  .fs-slide[data-active="true"] .fs-card {
+    animation: fs-rise 500ms var(--nk-ease) backwards;
+  }
+  .fs-dot::before {
+    transition:
+      width 300ms var(--nk-ease),
+      background-color 300ms var(--nk-ease);
+  }
+
+  /* Streak: each done stop fills as the count reaches it, today last. --fs-step is the
+     count's step, set from StreakDemo; --run-done-i is the stop's place among the done
+     stops, set by StreakRun. */
+  .fs-slide[data-active="true"] .fs-streak .nk-dd-run__stop[data-done="true"] {
+    animation: fs-stop-fill 320ms var(--nk-ease) backwards;
+    animation-delay: calc(var(--fs-step) * (var(--run-done-i) + 0.5));
+  }
+
+  /* Mock: the bars grow while the score counts its 12 steps, then the percentile shows. */
+  .fs-slide[data-active="true"] .fs-mock .fs-bar__fill {
+    animation: fs-grow calc(var(--fs-step) * 12) var(--nk-ease) backwards;
+  }
+  .fs-slide[data-active="true"] .fs-mock .fs-bars__row:nth-child(2) .fs-bar__fill {
+    animation-delay: 80ms;
+  }
+  .fs-slide[data-active="true"] .fs-mock .fs-bars__row:nth-child(3) .fs-bar__fill {
+    animation-delay: 160ms;
+  }
+  .fs-slide[data-active="true"] .fs-mock .fs-mock__pct {
+    animation: fs-fade 400ms ease-out calc(var(--fs-step) * 12) backwards;
+  }
+
+  /* Syllabus: the count steps the width, the transition draws it. */
+  .fs-lines .fs-bar__fill {
+    transition: width 320ms var(--nk-ease);
+  }
+
+  /* Devices: an answer lands on the laptop, then on the phone half a step later. */
+  .fs-answer {
+    transition:
+      opacity 240ms ease-out,
+      transform 240ms var(--nk-ease),
+      visibility 0s;
+  }
+  .fs-answer[data-shown="false"] {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  .fs-phone .fs-answer[data-shown="true"] {
+    transition-delay: calc(var(--fs-step) * 0.5);
+  }
+
+  /* Activity: the weeks light up oldest first; --fs-i is the cell's place in the grid. */
+  .fs-slide[data-active="true"] .fs-activity .pf-cell {
+    animation: fs-cell-in 260ms var(--nk-ease) backwards;
+    animation-delay: calc(var(--fs-i) * 14ms);
+  }
+  .fs-slide[data-active="true"] .fs-activity__note {
+    animation: fs-fade 400ms ease-out 1200ms backwards;
+  }
+}

@@ -1280,7 +1280,7 @@ textarea.ed-field {
   padding-top: 18px;
 }
 
-/* ---- Sign-in dialog ---- */
+/* ---- Small dialogs: the open-in-browser prompt and the first-sign-in profile prompt ---- */
 .sign-in-modal {
   transform: translate(-50%, -50%);
   background: var(--paper);

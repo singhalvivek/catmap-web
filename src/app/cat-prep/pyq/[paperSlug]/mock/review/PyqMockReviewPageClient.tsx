@@ -27,9 +27,11 @@ export default function PyqMockReviewPageClient({ test, paperSlug, paperLabel }:
       <>
         <Header />
         <SignInPanel
+          location={SIGN_IN_LOCATION.pyqMockReview}
           title="Sign in to review your mock"
           reason="Your answers from this paper's mock are saved to your account, so you can go back through every question with its solution."
           error={page.signIn.error}
+          signing={page.signIn.signing}
           onSignIn={page.signIn.signIn}
           backHref={`/cat-prep/pyq/${paperSlug}`}
           backLabel="Read the paper instead"

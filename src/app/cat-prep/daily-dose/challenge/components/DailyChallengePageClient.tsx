@@ -45,10 +45,12 @@ export default function DailyChallengePageClient({ test, date }: Props) {
   if (screen === "sign_in" || !uid) {
     return (
       <SignInGate
+        location={ATTEMPT_PAGE.signInLocation}
         title="Sign in to take the challenge"
         reason="Your results are saved to your account so you can review them later."
         test={test}
         error={signIn.error}
+        signing={signIn.signing}
         onSignIn={signIn.signIn}
         backHref="/cat-prep/daily-dose"
         backLabel="Back to Daily Dose"

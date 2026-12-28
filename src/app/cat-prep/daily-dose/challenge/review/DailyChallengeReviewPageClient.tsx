@@ -24,10 +24,12 @@ export default function DailyChallengeReviewPageClient({ test, date }: Props) {
   if (page.screen === "sign_in") {
     return (
       <SignInGate
+        location={SIGN_IN_LOCATION.dailyChallengeReview}
         title="Sign in to see your review"
         reason="Your attempt is saved to your account, with every answer and its explanation."
         test={null}
         error={page.signIn.error}
+        signing={page.signIn.signing}
         onSignIn={page.signIn.signIn}
         backHref="/cat-prep/daily-dose"
         backLabel="Back to Daily Dose"

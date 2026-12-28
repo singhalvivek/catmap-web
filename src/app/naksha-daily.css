@@ -190,10 +190,6 @@
   line-height: 1.6;
   color: var(--ink-soft);
 }
-.nk-dd-today__error {
-  color: var(--wrong-text);
-}
-
 .nk-dd-score {
   margin: 0 0 8px;
   font-family: var(--nk-mono);

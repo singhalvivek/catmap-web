@@ -1,4 +1,4 @@
-// Header — sticky nav for the roadmap pages; Google sign-in (the remembered user shown before Firebase answers, finishing a redirect, preloading the desktop flow), the first-sign-in profile prompt and the open-in-browser prompt
+// Header — sticky nav for the roadmap pages; sign-in (the split sign-in dialog, or the sign-in page's own button when one is showing; the remembered user shown before Firebase answers, finishing a redirect, preloading the desktop flow), the first-sign-in profile prompt and the open-in-browser prompt
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -13,14 +13,15 @@ import {
   signInErrorMessage,
   signOutOfGoogle,
 } from "@/app/cat-prep/lib/googleSignIn";
-import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 import { PROFILE_PATH } from "@/constants/routes";
 import { useProfileSetupPrompt } from "@/app/cat-prep/lib/useProfileSetupPrompt";
 import { usePracticeProgressHydration } from "@/app/cat-prep/lib/usePracticeProgressHydration";
 import { useAuthSession } from "@/app/cat-prep/lib/authSession";
-import { useSignInAction } from "@/app/cat-prep/lib/useSignInAction";
 import ProfileSetupModal from "./ProfileSetupModal";
 import OpenInBrowserDialog from "./OpenInBrowserDialog";
+import SignInDialog from "./signin/SignInDialog";
+import { SIGN_IN_PROMPT } from "./signin/signInScreen";
+import { focusPageSignIn } from "./signin/pageSignIn";
 
 export default function Header() {
   // The remembered user shows straight after hydration; the profile prompt and the practice
@@ -28,11 +29,10 @@ export default function Header() {
   const session = useAuthSession();
   const { user, firebaseUser } = session;
   const loading = session.status === "unknown";
-  const { error: signInError, signIn } = useSignInAction(SIGN_IN_LOCATION.header);
-  // A redirect sign-in Google refused, or a sign-out that failed; the button's own failure is
-  // signInError, which means nothing once someone is signed in (and the button is gone).
+  const [signInOpen, setSignInOpen] = useState(false);
+  // A redirect sign-in Google refused, or a sign-out that failed; a failed sign-in from the
+  // button is said in its dialog.
   const [authError, setAuthError] = useState<string | null>(null);
-  const shownError = (user ? null : signInError) ?? authError;
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const { showPrompt, dismissPrompt } = useProfileSetupPrompt(firebaseUser);
@@ -62,9 +62,10 @@ export default function Header() {
     return () => document.removeEventListener("mousedown", onDown);
   }, [menuOpen]);
 
-  const handleGoogleSignIn = () => {
+  // On a sign-in page, its own Google button is the sign-in; a dialog would be a second one over it.
+  const openSignIn = () => {
     setAuthError(null);
-    void signIn();
+    if (!focusPageSignIn()) setSignInOpen(true);
   };
 
   const handleSignOut = async () => {
@@ -126,7 +127,7 @@ export default function Header() {
           ) : (
             <button
               type="button"
-              onClick={handleGoogleSignIn}
+              onClick={openSignIn}
               disabled={loading}
               aria-busy={loading}
               className="site-header__auth"
@@ -137,15 +138,16 @@ export default function Header() {
         </div>
       </div>
 
-      {shownError && (
+      {authError && (
         <p
           className="ed-shell"
           style={{ fontSize: 12, color: "#b91c1c", textAlign: "right", paddingBottom: 8 }}
         >
-          {shownError}
+          {authError}
         </p>
       )}
 
+      {signInOpen && <SignInDialog prompt={SIGN_IN_PROMPT.header} onClose={() => setSignInOpen(false)} />}
       {firebaseUser && showPrompt && <ProfileSetupModal user={firebaseUser} onDone={dismissPrompt} />}
       {/* Every page with a sign-in button has this header, so this one copy serves all of them. */}
       <OpenInBrowserDialog />
