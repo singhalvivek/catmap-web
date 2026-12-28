@@ -48,19 +48,21 @@ function ResourceThumbnail({ resource }: { resource: Resource }) {
   );
 }
 
-function NotesThumbnail() {
+export type ShortNotesLesson = {
+  title: string;
+  /** Null while the notes load. */
+  stats: { rules: number; questions: number } | null;
+};
+
+/** A miniature of the notes sheet: the subject's colour, the subtopic, and what is inside. */
+function NotesThumbnail({ notes }: { notes: ShortNotesLesson }) {
   return (
     <span className="nk-lesson__thumb nk-lesson__thumb--notes" aria-hidden="true">
-      <svg width="20" height="20" viewBox="0 0 20 20" focusable="false">
-        <path
-          d="M5 3.5h10v13H5v-13zM7.5 7h5M7.5 10h5M7.5 13h3"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-        />
-      </svg>
+      <span className="nk-notes-thumb__kicker">Short notes</span>
+      <span className="nk-notes-thumb__title">{notes.title}</span>
+      <span className="nk-notes-thumb__stats">
+        {notes.stats ? `${notes.stats.rules} rules · ${notes.stats.questions} PYQs` : " "}
+      </span>
     </span>
   );
 }
@@ -85,16 +87,16 @@ function LessonText({ title, meta }: { title: string; meta: string }) {
 export default function ResourceList({
   originalResources,
   onOpen,
-  shortNotesTitle = null,
+  shortNotes = null,
   onOpenShortNotes,
 }: {
   originalResources: Resource[];
   onOpen: (resource: Resource) => void;
-  /** The subtopic's title when it has revision notes: they lead the list as its first lesson. */
-  shortNotesTitle?: string | null;
+  /** The subtopic's revision notes, when it has them: they lead the list as its first lesson. */
+  shortNotes?: ShortNotesLesson | null;
   onOpenShortNotes?: () => void;
 }) {
-  const hasNotes = shortNotesTitle !== null && onOpenShortNotes !== undefined;
+  const hasNotes = shortNotes !== null && onOpenShortNotes !== undefined;
   const offset = hasNotes ? 1 : 0;
   const total = originalResources.length + offset;
 
@@ -113,9 +115,9 @@ export default function ResourceList({
             <li>
               <button type="button" onClick={onOpenShortNotes} className="nk-lesson">
                 <span className="nk-lesson__num">1</span>
-                <NotesThumbnail />
+                <NotesThumbnail notes={shortNotes} />
                 <LessonText
-                  title={`${shortNotesTitle}: short notes`}
+                  title={`${shortNotes.title}: short notes`}
                   meta={`Short notes, from CAT ${REVISION_FIRST_YEAR}–${REVISION_LAST_YEAR}`}
                 />
               </button>

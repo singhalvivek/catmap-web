@@ -24,6 +24,8 @@ import SignInDialog from "../signin/SignInDialog";
 import { SIGN_IN_PROMPT } from "../signin/signInScreen";
 import { trackEvent } from "@/app/components/analytics";
 import { REVISION_NOTES_ANCHOR } from "@/constants/revision";
+import { useRevisionNotes } from "../../lib/useRevisionNotes";
+import { notesPreviewStats } from "../../lib/revisionPresentation";
 
 export default function DetailsPanel({
   selected,
@@ -63,6 +65,18 @@ export default function DetailsPanel({
     setViewingResource(null);
     setShowSignInModal(false);
   }
+
+  // The notes also feed the "short notes" lesson's preview; the fetch is shared with the notes section.
+  const isSubtopic = selected.type === "SUBTOPIC";
+  const pageNotes = initialNotes?.subtopicId === selected.id ? initialNotes : undefined;
+  const notesState = useRevisionNotes(isSubtopic ? selected.id : null, pageNotes);
+  const shortNotes =
+    !isSubtopic || notesState.status === "none"
+      ? null
+      : {
+          title: selected.title,
+          stats: notesState.status === "ready" ? notesPreviewStats(notesState.notes) : null,
+        };
 
   const { progress, updateProgress, isLoggedIn } = useProgressContext();
   const status = progress[selected.id] ?? ProgressStatus.NOT_STARTED;
@@ -214,7 +228,7 @@ export default function DetailsPanel({
                   <NodeDescription originalDesc={originalDesc} />
                   <ResourceList
                     originalResources={originalResources}
-                    shortNotesTitle={selected.type === "SUBTOPIC" ? selected.title : null}
+                    shortNotes={shortNotes}
                     onOpenShortNotes={openShortNotes}
                     onOpen={(resource) => {
                       // An article whose site refuses framing opened in a new tab; only record it.
@@ -229,13 +243,13 @@ export default function DetailsPanel({
                       });
                     }}
                   />
-                  {selected.type === "SUBTOPIC" && (
+                  {isSubtopic && (
                     <ReaderRevisionNotes
                       key={selected.id}
                       subtopicId={selected.id}
                       subtopicTitle={selected.title}
                       topicTitle={topic?.title ?? ""}
-                      initial={initialNotes?.subtopicId === selected.id ? initialNotes : undefined}
+                      initial={pageNotes}
                     />
                   )}
                 </>

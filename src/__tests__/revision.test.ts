@@ -20,6 +20,7 @@ import {
   askedInLabel,
   displayTex,
   inlineTex,
+  notesPreviewStats,
   ruleAnchorId,
   splitVisible,
 } from "../app/cat-prep/lib/revisionPresentation";
@@ -288,6 +289,17 @@ describe("revision presentation", () => {
     expect(askedInHref({ ...asked, section: "DILR", n: 3 })).toBe(
       "/cat-prep/pyq/cat-2024-slot-1-question-paper-solved#q-dilr-3"
     );
+  });
+
+  it("counts a subtopic's rules and the distinct questions they were asked in", () => {
+    const rule = (id: string, askedIn: (typeof asked)[]) => ({ id, title: id, body: id, askedIn });
+    const notes = {
+      subtopicId: 16,
+      summary: "",
+      seeAlso: [],
+      rules: [rule("a", [asked, { ...asked, n: 13 }]), rule("b", [asked]), rule("c", [])],
+    };
+    expect(notesPreviewStats(notes)).toEqual({ rules: 3, questions: 2 });
   });
 
   it("shows the first chips and folds the rest", () => {

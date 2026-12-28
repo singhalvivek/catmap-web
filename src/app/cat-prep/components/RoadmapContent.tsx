@@ -34,6 +34,8 @@ import type { PyqPaperSummary } from "../models/pyq";
 import type { SubtopicRevisionView } from "../models/revision";
 import type { Mode } from "../models/mode";
 import RoadmapHero from "./RoadmapHero";
+import CitationAnchor from "@/app/components/CitationAnchor";
+import { buildSubtopicAnchor, buildTopicAnchor } from "@/lib/citationAnchor";
 
 export type { Mode };
 
@@ -173,24 +175,30 @@ export default function RoadmapContent({
   }, []);
 
   // The path the map shows for what is open: the subtopic in the reader, else the active topic.
-  const routePath = useMemo(() => {
+  const route = useMemo((): { path: string; topic: Node | null; subtopic: Node | null } => {
     if (selected?.type === "SUBTOPIC" && selected.parent_id != null) {
       const parent = allTopics.find((t) => t.id === selected.parent_id);
-      if (parent) return `/cat-prep/${toSlug(parent.title)}/${toSlug(selected.title)}`;
+      if (parent) {
+        return { path: `/cat-prep/${toSlug(parent.title)}/${toSlug(selected.title)}`, topic: parent, subtopic: selected };
+      }
     } else if (selected?.type === "TOPIC") {
-      return `/cat-prep/${toSlug(selected.title)}`;
+      return { path: `/cat-prep/${toSlug(selected.title)}`, topic: selected, subtopic: null };
     } else if (activeTopicId != null) {
       const topic = allTopics.find((t) => t.id === activeTopicId);
-      if (topic) return `/cat-prep/${toSlug(topic.title)}`;
+      if (topic) return { path: `/cat-prep/${toSlug(topic.title)}`, topic, subtopic: null };
     }
-    return "/cat-prep";
+    return { path: "/cat-prep", topic: null, subtopic: null };
   }, [selected, activeTopicId, allTopics]);
-  // overview and beforeFooter describe the page landed on. Browsing the map only rewrites the
-  // URL, so once it shows another topic or subtopic they would describe the wrong one: they are
-  // hidden until the map is back on the landing path. Both sit below the map, so hiding them
-  // never moves what was just clicked.
+  const routePath = route.path;
+  // overview and beforeFooter are server-rendered for the page landed on, and browsing the map
+  // only rewrites the URL. Off that path the overview is rebuilt for what the map shows (without
+  // its JSON-LD, which belongs to the landing URL) and the landing page's links are hidden.
   const [landingPath] = useState(routePath);
   const onLandingPage = routePath === landingPath;
+  const routeOverview = useMemo(() => {
+    if (onLandingPage || overview === null || route.topic === null) return null;
+    return route.subtopic ? buildSubtopicAnchor(route.subtopic, route.topic) : buildTopicAnchor(route.topic);
+  }, [onLandingPage, overview, route]);
 
   useEffect(() => {
     if (mode !== "learn") return;
@@ -363,7 +371,7 @@ export default function RoadmapContent({
       {/* Page-specific content, above the footer. Server-rendered by the route and passed
           through as a slot — this component owns <Footer />, so anything a page renders
           as a sibling of <RoadmapContent> lands below it. */}
-      {onLandingPage && isLearn && overview}
+      {isLearn && (onLandingPage ? overview : routeOverview && <CitationAnchor content={routeOverview} structuredData={false} />)}
       {onLandingPage && beforeFooter}
 
       <Footer />

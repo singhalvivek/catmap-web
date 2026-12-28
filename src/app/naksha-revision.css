@@ -335,9 +335,49 @@
 a.nk-lesson {
   text-decoration: none;
 }
+/* A miniature notes sheet: a stripe in the subject's colour, a kicker, the subtopic, the counts. */
 .nk-lesson__thumb--notes {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2px;
+  padding: 6px 8px 6px 11px;
   border: 1px solid var(--rule-firm);
+  background: var(--paper);
   color: var(--ink);
+  text-align: left;
+}
+.nk-lesson__thumb--notes::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--nk-line, var(--ink-soft));
+}
+.nk-notes-thumb__kicker {
+  font-family: var(--nk-mono);
+  font-size: 7.5px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--nk-line, var(--ink-soft));
+}
+.nk-notes-thumb__title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  width: 100%;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.nk-notes-thumb__stats {
+  font-family: var(--nk-mono);
+  font-size: 7.5px;
+  line-height: 1;
+  color: var(--ink-faint);
+  white-space: nowrap;
 }
 .nk-rev:focus {
   outline: none;

@@ -30,14 +30,15 @@ function fetchNotes(subtopicId: number): Promise<SubtopicRevisionView | null> {
   return request;
 }
 
+/** `subtopicId` null (a topic is open, which has no notes) asks for nothing and reports none. */
 export function useRevisionNotes(
-  subtopicId: number,
+  subtopicId: number | null,
   initial: SubtopicRevisionView | undefined
 ): RevisionNotesState {
   const [fetched, setFetched] = useState<{ id: number; notes: SubtopicRevisionView | null } | null>(null);
 
   useEffect(() => {
-    if (initial) return;
+    if (initial || subtopicId === null) return;
     let current = true;
     void fetchNotes(subtopicId).then((notes) => {
       if (current) setFetched({ id: subtopicId, notes });
@@ -48,6 +49,7 @@ export function useRevisionNotes(
   }, [subtopicId, initial]);
 
   if (initial) return { status: "ready", notes: initial };
+  if (subtopicId === null) return { status: "none" };
   if (fetched?.id !== subtopicId) return { status: "loading" };
   return fetched.notes ? { status: "ready", notes: fetched.notes } : { status: "none" };
 }
