@@ -45,12 +45,18 @@
 .nk-rev__formula {
   margin: 8px 0;
   overflow-x: auto;
+  overflow-y: hidden;
   overflow-wrap: anywhere;
   font-size: 15px;
   color: var(--ink);
 }
 .nk-rev__formula mjx-container[display="true"] {
   margin: 0;
+}
+/* MathJax gives display math its own overflow: auto, which showed a vertical scrollbar. */
+.nk-rev mjx-container[display="true"] {
+  overflow-y: hidden !important;
+  padding: 2px 0;
 }
 
 .nk-rev__rules {
