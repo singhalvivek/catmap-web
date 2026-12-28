@@ -15,6 +15,8 @@ type Options<T> = {
   load: (user: User) => Promise<T>;
   /** Module scope too; guards what comes back out of localStorage. */
   isValid: (value: unknown) => value is T;
+  /** Whether a load is good enough to keep for the next visit (module scope; default: always). */
+  shouldKeep?: (data: T) => boolean;
   enabled?: boolean;
 };
 
@@ -29,7 +31,7 @@ export type SignedInData<T> = {
 
 type Loaded<T> = { uid: string; key: string; data: T | null; failed: boolean };
 
-export function useSignedInData<T>({ cache, key, load, isValid, enabled = true }: Options<T>): SignedInData<T> {
+export function useSignedInData<T>({ cache, key, load, isValid, shouldKeep, enabled = true }: Options<T>): SignedInData<T> {
   const session = useAuthSession();
   const uid = session.user?.uid ?? null;
   const entry = key ?? "";
@@ -53,7 +55,7 @@ export function useSignedInData<T>({ cache, key, load, isValid, enabled = true }
     load(firebaseUser).then(
       (data) => {
         if (!stillSignedIn()) return;
-        writeUserCache(cache, forUid, data, key);
+        if (shouldKeep?.(data) ?? true) writeUserCache(cache, forUid, data, key);
         setLoaded({ uid: forUid, key: entry, data, failed: false });
       },
       () => {
@@ -63,7 +65,7 @@ export function useSignedInData<T>({ cache, key, load, isValid, enabled = true }
     return () => {
       cancelled = true;
     };
-  }, [enabled, firebaseUser, load, cache, key, entry]);
+  }, [enabled, firebaseUser, load, cache, key, entry, shouldKeep]);
 
   const mine = loaded !== null && loaded.uid === uid && loaded.key === entry ? loaded : null;
   const fresh = mine !== null && !mine.failed;

@@ -89,6 +89,19 @@ describe("useSignedInData", () => {
     expect(h.setLoaded).not.toHaveBeenCalled();
   });
 
+  it("publishes a load it is told not to keep, without keeping it", async () => {
+    h.session = h.current = { status: "signed_in", user: remembered, firebaseUser: { uid: "u1" } as User, confirmed: true };
+    useSignedInData({
+      cache: USER_CACHE.streak,
+      load: async () => ({ n: 1 }),
+      isValid: isAny,
+      shouldKeep: () => false,
+    });
+    await flush();
+    expect(h.written).toEqual([]);
+    expect(h.setLoaded).toHaveBeenCalledWith({ uid: "u1", key: "", data: { n: 1 }, failed: false });
+  });
+
   it("records a failed load without writing anything", async () => {
     h.session = h.current = { status: "signed_in", user: remembered, firebaseUser: { uid: "u1" } as User, confirmed: true };
     useSignedInData({ cache: USER_CACHE.streak, load: async () => Promise.reject(new Error("503")), isValid: isAny });

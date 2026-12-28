@@ -39,7 +39,8 @@ vi.mock("firebase/auth", () => ({
     return () => {};
   },
 }));
-vi.mock("@/lib/firebase", () => ({ auth: {} }));
+const firebaseAuth = vi.hoisted(() => ({ currentUser: null as unknown, authStateReady: vi.fn(async () => {}) }));
+vi.mock("@/lib/firebase", () => ({ auth: firebaseAuth }));
 const clearUserCaches = vi.hoisted(() => vi.fn());
 vi.mock("../app/cat-prep/lib/userDataCache", () => ({ clearUserCaches }));
 
@@ -156,5 +157,16 @@ describe("the session before and after Firebase answers", () => {
     const before = getAuthSession();
     h.authListener?.(firebaseUser(asha));
     expect(getAuthSession()).not.toBe(before);
+  });
+});
+
+describe("confirmedUser", () => {
+  it("waits for Firebase's answer, then returns its user", async () => {
+    const { confirmedUser } = await loadSession();
+    firebaseAuth.currentUser = firebaseUser(asha);
+    expect(await confirmedUser()).toBe(firebaseAuth.currentUser);
+    expect(firebaseAuth.authStateReady).toHaveBeenCalled();
+    firebaseAuth.currentUser = null;
+    expect(await confirmedUser()).toBeNull();
   });
 });

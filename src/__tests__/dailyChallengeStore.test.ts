@@ -1,4 +1,4 @@
-// dailyChallengeStore.test — saving today's result moves the kept streak on, drops it when it cannot say, and touches nothing for another account
+// dailyChallengeStore.test — saving today's result moves the kept streak on (or drops it when it cannot say), drops the kept profile, and touches nothing for another account
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { DailyChallengeResult } from "../app/cat-prep/models/dailyChallenge";
 
@@ -45,7 +45,7 @@ describe("dailyChallengeStore.saveResultLocally", () => {
     h.kept = { streak: 4, challengeDoneToday: false, date: h.today };
     saveResultLocally("u1", h.today, result);
     expect(h.written).toEqual([[USER_CACHE.streak, "u1", { streak: 5, challengeDoneToday: true, date: h.today }]]);
-    expect(h.forgotten).toEqual([]);
+    expect(h.forgotten).toEqual([[USER_CACHE.profile, "u1"]]);
   });
 
   it("drops the kept streak when it cannot say, or the result is for another day", () => {
@@ -55,7 +55,9 @@ describe("dailyChallengeStore.saveResultLocally", () => {
     expect(h.written).toEqual([]);
     expect(h.forgotten).toEqual([
       [USER_CACHE.streak, "u1"],
+      [USER_CACHE.profile, "u1"],
       [USER_CACHE.streak, "u1"],
+      [USER_CACHE.profile, "u1"],
     ]);
   });
 

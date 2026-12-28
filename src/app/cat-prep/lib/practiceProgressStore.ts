@@ -1,6 +1,8 @@
 // practiceProgressStore — localStorage + Firestore helpers for practice attempt persistence
 import { collection, doc, getDoc, getDocs, serverTimestamp, setDoc, type DocumentData } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { USER_CACHE } from "@/constants/userCache";
+import { forgetUserCache } from "./userDataCache";
 
 export type PracticeProgress = {
   answers: Record<number, string>;        // qNum → selected option (A/B/C/D)
@@ -98,8 +100,15 @@ export function saveLocalProgress(storageKey: string, data: PracticeProgress): v
 
 // ---- Firestore ----
 
+const PRACTICE_COLLECTION = "practiceProgress";
+
+/** The account's saved practice answers, one document per set. */
+export function practiceProgressCollection(uid: string) {
+  return collection(db, "users", uid, PRACTICE_COLLECTION);
+}
+
 function practiceDocRef(uid: string, storageKey: string) {
-  return doc(db, "users", uid, "practiceProgress", storageKey);
+  return doc(db, "users", uid, PRACTICE_COLLECTION, storageKey);
 }
 
 function progressFromDoc(data: DocumentData): PracticeProgress {
@@ -200,7 +209,7 @@ const isEmptyProgress = (p: PracticeProgress) =>
 export async function hydrateLocalFromFirestore(uid: string): Promise<number | null> {
   const remoteByKey = new Map<string, PracticeProgress>();
   try {
-    const snapshot = await getDocs(collection(db, "users", uid, "practiceProgress"));
+    const snapshot = await getDocs(practiceProgressCollection(uid));
     snapshot.forEach((d) => {
       remoteByKey.set(d.id, progressFromDoc(d.data()));
     });
@@ -246,6 +255,8 @@ export async function saveFirestoreProgress(
       { ...data, updatedAt: serverTimestamp() },
       { merge: true }
     );
+    // The profile counts practice answers, so its kept copy (P013) is out of date.
+    forgetUserCache(USER_CACHE.profile, uid);
   } catch {
     // fail silently — localStorage is the primary store
   }

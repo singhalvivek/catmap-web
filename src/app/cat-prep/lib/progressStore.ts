@@ -9,12 +9,9 @@ import {
 import type { FirestoreError } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { ProgressStatus } from "../models/progress";
+import { isProgressStatus } from "./progressMap";
 
 const PROGRESS_DOC_ID = "cat-prep";
-
-function isProgressStatus(value: unknown): value is ProgressStatus {
-  return Object.values(ProgressStatus).includes(value as ProgressStatus);
-}
 
 function progressDocRef(uid: string) {
   return doc(db, "users", uid, "progress", PROGRESS_DOC_ID);
