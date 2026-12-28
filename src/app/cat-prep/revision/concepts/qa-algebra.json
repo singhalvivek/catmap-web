@@ -290,7 +290,7 @@
     "n": 58,
     "section": "QA",
     "rules": [
-      "71-circle",
+      "32-circle-general-form",
       "71-region-area"
     ]
   },
@@ -376,7 +376,7 @@
     "n": 66,
     "section": "QA",
     "rules": [
-      "10-modulus-cases"
+      "14-modulus-cases"
     ]
   },
   {
@@ -560,7 +560,8 @@
     "n": 46,
     "section": "QA",
     "rules": [
-      "14-wavy-curve"
+      "14-wavy-curve",
+      "14-test-values"
     ]
   },
   {
@@ -1100,7 +1101,8 @@
     "section": "QA",
     "rules": [
       "14-modulus-distance",
-      "14-modulus-cases"
+      "14-modulus-cases",
+      "14-test-values"
     ]
   },
   {
@@ -1177,7 +1179,7 @@
     "n": 66,
     "section": "QA",
     "rules": [
-      "10-modulus-cases"
+      "14-modulus-cases"
     ]
   },
   {

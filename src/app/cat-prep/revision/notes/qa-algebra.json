@@ -1,677 +1,799 @@
 [
   {
     "subtopicId": 10,
-    "summary": "Use as few unknowns as you can, write one equation per fact, then let whole-number and inequality limits fix the answer.",
+    "summary": "Use as few unknowns as you can and write one equation per fact; when the equations run short, whole-number limits, inequalities or the options fix the answer.",
     "formulas": [
-      "a_1x+b_1y=c_1,\\; a_2x+b_2y=c_2",
-      "\\frac{a_1}{a_2}\\ne\\frac{b_1}{b_2}\\ \\Rightarrow\\ \\text{unique solution}"
+      "\\text{Unique solution: }\\frac{a_1}{a_2}\\ne\\frac{b_1}{b_2}",
+      "\\text{No solution: }\\frac{a_1}{a_2}=\\frac{b_1}{b_2}\\ne\\frac{c_1}{c_2}",
+      "\\text{Infinitely many: }\\frac{a_1}{a_2}=\\frac{b_1}{b_2}=\\frac{c_1}{c_2}",
+      "\\text{Integer solutions of } ax+by=c:\\ x=x_0+\\frac{b}{g}t,\\ y=y_0-\\frac{a}{g}t"
     ],
     "rules": [
       {
-        "id": "10-extremes-from-inequality",
-        "title": "Push to the limit for max or min",
-        "body": "Reduce the facts to one equation in two unknowns, then push the free unknown to the edge that the inequality allows. Check that the edge value is a whole number, else step back to the nearest one that is.",
-        "example": "2a + 3b = 60 with a ≥ b. To make b largest, put a = b: 5b = 60, b = 12, a = 12. Both are whole numbers, so the maximum of b is 12."
-      },
-      {
         "id": "10-frame-one-variable",
         "title": "Frame with the fewest unknowns",
-        "body": "When a total is given, write the second unknown in terms of the first (if B and C together are 20, C = 20 − B). One equation in one unknown is quicker and safer than two.",
-        "example": "30 coins of Rs 2 and Rs 5 make Rs 99. Let x be Rs 2 coins: 2x + 5(30 − x) = 99, so 150 − 3x = 99 and x = 17. Check: 34 + 65 = 99."
+        "body": "Name only the quantities you must, and write every other one through them. If a total is given (B and C together are 20), write C = 20 − B instead of using a new letter. Then write one equation for each fact in the question. One equation in one unknown is quicker, and leaves less room for slips, than two equations in two unknowns.",
+        "example": "30 coins of Rs 2 and Rs 5 make Rs 99. Let x = number of Rs 2 coins, so Rs 5 coins = 30 − x. Then 2x + 5(30 − x) = 99 → 150 − 3x = 99 → x = 17. Check: 17 × 2 + 13 × 5 = 34 + 65 = 99.",
+        "trap": "Check the answer against every fact, including the one you used to cut down the unknowns."
       },
       {
         "id": "10-combine-equations",
-        "title": "Combine equations, do not solve them",
-        "body": "If you have fewer equations than unknowns but are asked for one combination, find multipliers p and q so that p × (first) + q × (second) gives exactly that combination. Adding or subtracting the equations often does it.",
-        "example": "a + b + c = 6 and a + 2b + 3c = 10. Find 3a + 4b + 5c. Need p + q = 3 and p + 2q = 4, so q = 1, p = 2 (c: 2 + 3 = 5, fits). Answer 2 × 6 + 10 = 22.",
-        "trap": "Check the multipliers against every variable, not just the first two."
+        "title": "Asked for a combination? Combine, do not solve",
+        "body": "If there are fewer equations than unknowns, the question usually asks for one combination (like 3a + 4b + 5c) that is fixed even though a, b and c are not. Find numbers p and q so that p × (first equation) + q × (second equation) gives exactly the asked expression. Match two coefficients to find p and q, then confirm with the remaining ones.",
+        "example": "a + b + c = 6 and a + 2b + 3c = 10. Find 3a + 4b + 5c. Coefficient of a: p + q = 3. Of b: p + 2q = 4. So q = 1, p = 2. Check c: 2 × 1 + 1 × 3 = 5, fits. Answer = 2 × 6 + 1 × 10 = 22.",
+        "trap": "If the multipliers fail on any one variable, the combination is not fixed; you then need more facts or a whole-number condition."
+      },
+      {
+        "id": "10-consistency",
+        "title": "Unique, no or infinitely many solutions",
+        "body": "For a₁x + b₁y = c₁ and a₂x + b₂y = c₂ (two straight lines), compare the ratios a₁/a₂, b₁/b₂ and c₁/c₂. Unique solution when a₁/a₂ ≠ b₁/b₂ (the lines cross). No solution when a₁/a₂ = b₁/b₂ ≠ c₁/c₂ (parallel lines). Infinitely many when all three ratios are equal (the same line). If a coefficient is 0, use the cross-multiplied test a₁b₂ = a₂b₁ instead of dividing.",
+        "formula": "\\frac{a_1}{a_2}=\\frac{b_1}{b_2}=\\frac{c_1}{c_2}\\ \\Rightarrow\\ \\text{infinitely many}",
+        "example": "2x + ky = 6 and 4x + 6y = 12. Ratios: 2/4 = 1/2, k/6, 6/12 = 1/2. For k = 3 all three equal 1/2, so infinitely many solutions. With k = 3 but 10 in place of 12, the constants give 6/10 ≠ 1/2, so no solution. For any k ≠ 3 there is a unique solution.",
+        "trap": "Equal x and y ratios alone do not mean no solution; also compare the constants."
       },
       {
         "id": "10-integer-solutions",
         "title": "Whole-number solutions of ax + by = c",
-        "body": "Make one variable the subject and find the values of the other that keep it a whole number. After one solution, the next comes by moving x by b/g and y by a/g in opposite directions (g = HCF of a and b).",
+        "body": "Here a, b, c are integers and g = HCF of a and b. Integer solutions exist only if g divides c. Make one variable the subject and find one value of the other that keeps it whole; that gives a solution (x₀, y₀). The rest come by moving x by b/g and y by a/g in opposite directions. Count the steps that keep both values inside the allowed range.",
         "formula": "x=x_0+\\frac{b}{g}t,\\quad y=y_0-\\frac{a}{g}t",
-        "example": "3x + 5y = 47 in natural numbers: y = 1 gives x = 14, y = 4 gives x = 9, y = 7 gives x = 4; y = 10 makes x negative. So 3 solutions.",
-        "trap": "Read whether zero is allowed: natural numbers start at 1, non-negative integers start at 0."
+        "example": "3x + 5y = 47 in natural numbers (x, y ≥ 1). g = 1. Try y = 1: 3x = 42, x = 14. Next solutions: y up by 3, x down by 5, giving (9, 4) and (4, 7). The next one, (−1, 10), is not allowed. So 3 solutions.",
+        "trap": "Read whether zero is allowed: natural numbers start at 1, non-negative integers start at 0. This often changes the count by one."
       },
       {
-        "id": "10-factor-pairs",
-        "title": "Product equals a number: list factor pairs",
-        "body": "When a product of integer expressions equals a fixed number, list its factor pairs (with negatives if allowed) and solve each pair. Use parity or divisibility to drop pairs early.",
-        "example": "(x + y)(x − y) = 15 in positive integers: pairs (15, 1) and (5, 3). They give (8, 7) and (4, 1). Check: 64 − 49 = 15, 16 − 1 = 15.",
-        "trap": "x + y and x − y always have the same parity, so a pair like (6, 2) works but (5, 2) never does."
-      },
-      {
-        "id": "10-consistency",
-        "title": "Unique, none or infinitely many",
-        "body": "For two linear equations in x and y: unique solution if a₁/a₂ ≠ b₁/b₂; no solution if a₁/a₂ = b₁/b₂ ≠ c₁/c₂ (parallel lines); infinitely many if all three ratios are equal (same line).",
-        "formula": "\\frac{a_1}{a_2}=\\frac{b_1}{b_2}=\\frac{c_1}{c_2}\\ \\Rightarrow\\ \\text{infinitely many}",
-        "example": "2x + ky = 6 and 4x + 6y = 12: all ratios equal 1/2 when k = 3, so infinitely many solutions. With k = 3 but 10 in place of 12, the constants' ratio is 6/10, so no solution.",
-        "trap": "Equal coefficient ratios alone do not mean no solution; also compare the constants."
-      },
-      {
-        "id": "10-modulus-cases",
-        "title": "|x| and |y| in equations: test each sign",
-        "body": "Split by the signs of x and y (four quadrants), remove the modulus, solve the plain linear pair, and keep only the answer that matches the signs you assumed.",
-        "example": "|x| + y = 5 and x + |y| = 3. Only x < 0, y ≥ 0 works: −x + y = 5 and x + y = 3 give y = 4, x = −1. Check: 1 + 4 = 5 and −1 + 4 = 3."
+        "id": "10-extremes-from-inequality",
+        "title": "Max or min: push the free unknown to its limit",
+        "body": "Use the equations to write everything in terms of one free unknown. If the quantity asked is linear in that unknown (like 2x + y, or a total fee), its max and min occur at the two ends of the unknown's allowed range. So find that range from the inequalities and evaluate both ends. If an end value must be whole but is not, step back to the nearest whole value inside the range and recheck.",
+        "example": "Rs 200 buys pens at Rs 10 and notebooks at Rs 30, at least 2 of each. With n notebooks, pens = (200 − 30n)/10 = 20 − 3n ≥ 2, so 2 ≤ n ≤ 6. Items = (20 − 3n) + n = 20 − 2n. Ends: n = 2 gives 16 items (maximum), n = 6 gives 8 items (minimum)."
       },
       {
         "id": "10-integrality-check",
         "title": "Fractions of a count must be whole",
-        "body": "If a percentage or fraction of a count must be a whole number, the count is a multiple of the denominator. With several such conditions, take the LCM, then pick the smallest value that fits.",
-        "example": "40% of a stock and one-sixth of it are both whole numbers. 40% = 2/5 needs a multiple of 5, and 1/6 needs a multiple of 6. So the stock is a multiple of 30; the smallest is 30."
+        "body": "If a fraction or percentage of a count of people or objects must be whole, the count is a multiple of the fraction's denominator in lowest terms. For r%, the count is a multiple of 100 ÷ HCF(r, 100), the denominator of r/100 in lowest terms. With several such conditions, the count is a multiple of the LCM (lowest common multiple) of the denominators; pick the smallest value that fits the other facts.",
+        "example": "40% of a stock and one-sixth of it are both whole. 40% = 40/100 = 2/5 (100 ÷ HCF(40, 100) = 100 ÷ 20 = 5), so the stock is a multiple of 5. One-sixth needs a multiple of 6. LCM(5, 6) = 30, so the stock is 30, 60, 90, …; the smallest is 30.",
+        "trap": "Reduce first: 35% = 7/20 needs a multiple of 20, not of 100."
+      },
+      {
+        "id": "10-factor-pairs",
+        "title": "Product equals a number: list factor pairs",
+        "body": "When a product of integer expressions equals a fixed number N, each factor must divide N. List the factor pairs of N (include negative pairs if negative values are allowed), solve each pair, and keep the solutions that meet every condition. Use parity (odd or even) or divisibility to drop pairs early. To reach a product form, add a constant to both sides: xy + x + y = k becomes (x + 1)(y + 1) = k + 1.",
+        "example": "(x + y)(x − y) = 15 in positive integers. Pairs (15, 1) and (5, 3). x + y = 15, x − y = 1 → (8, 7). x + y = 5, x − y = 3 → (4, 1). Check: 64 − 49 = 15 and 16 − 1 = 15. Similarly xy + x + y = 11 → (x + 1)(y + 1) = 12.",
+        "trap": "x + y and x − y always have the same parity (both odd or both even), so a pair like (6, 2) can work but (5, 2) never can."
       },
       {
         "id": "10-work-backwards",
-        "title": "Step-by-step giving away: work from the end",
-        "body": "When someone repeatedly gives away 'half plus k' and ends with 0, reverse each step: amount before = 2 × (amount after + k).",
-        "example": "Half plus 2 to each of 3 people leaves nothing. Before 3rd: 2(0 + 2) = 4. Before 2nd: 2(4 + 2) = 12. Before 1st: 2(12 + 2) = 28. Check: 28 → 12 → 4 → 0."
+        "title": "Repeated giving away: work from the end",
+        "body": "When an amount changes step by step (gives away a fraction plus a fixed number, doubles, loses a third) and the final amount is known, undo the steps in reverse order. If a step gives away a fraction f of the amount plus k, then amount before = (amount after + k) ÷ (1 − f); for 'half plus k' that is 2 × (amount after + k).",
+        "example": "A girl gives each of 2 friends a third of her marbles plus 1, and has 9 left. Before the 2nd friend: (9 + 1) ÷ (2/3) = 15. Before the 1st: (15 + 1) ÷ (2/3) = 24. Check forwards: 24 − (8 + 1) = 15, then 15 − (5 + 1) = 9."
       }
+    ],
+    "seeAlso": [
+      "14-modulus-cases",
+      "69-plug-options"
     ]
   },
   {
     "subtopicId": 11,
-    "summary": "Most quadratic questions are settled by the sum and product of roots and by the sign of the discriminant, not by finding the roots.",
+    "summary": "Most quadratic questions are settled by the sum and product of the roots and the sign of the discriminant, so reach for these before you try to find the roots.",
     "formulas": [
-      "ax^2+bx+c=0:\\ x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}",
-      "\\alpha+\\beta=-\\frac{b}{a},\\quad \\alpha\\beta=\\frac{c}{a}",
-      "D=b^2-4ac"
+      "\\text{Roots of } ax^2+bx+c=0:\\ x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}",
+      "\\text{Sum and product: }\\alpha+\\beta=-\\frac{b}{a},\\ \\alpha\\beta=\\frac{c}{a}",
+      "\\text{Discriminant: } D=b^2-4ac",
+      "\\text{Equation from roots: } x^2-(\\alpha+\\beta)x+\\alpha\\beta=0",
+      "\\text{Vertex: } x=-\\frac{b}{2a},\\ \\text{value } -\\frac{D}{4a}"
     ],
     "rules": [
       {
         "id": "11-sum-product",
         "title": "Sum and product of roots",
-        "body": "For ax² + bx + c = 0, sum of roots = −b/a and product = c/a. Use these directly when asked for the sum or product of all solutions, but first check that the roots are real.",
+        "body": "For ax² + bx + c = 0 (a ≠ 0) with roots α and β: α + β = −b/a and αβ = c/a. Use these directly when a question asks for the sum or product of all solutions, or gives a relation between the roots. They hold even when the roots are not real, so if the question says real roots, first check that D = b² − 4ac ≥ 0.",
         "formula": "\\alpha+\\beta=-\\frac{b}{a},\\quad \\alpha\\beta=\\frac{c}{a}",
-        "example": "2x² − 7x + 3 = 0: sum = 7/2, product = 3/2. The roots are 3 and 1/2, and 3 + 0.5 = 3.5, 3 × 0.5 = 1.5."
+        "example": "2x² − 7x + 3 = 0: sum = −(−7)/2 = 7/2, product = 3/2. Check with the roots 3 and 1/2: 3 + 0.5 = 3.5 and 3 × 0.5 = 1.5.",
+        "trap": "x² + x + 1 = 0 gives −b/a = −1, but D = 1 − 4 = −3 < 0, so it has no real roots and the 'sum of real roots' is not −1."
       },
       {
         "id": "11-discriminant",
         "title": "Discriminant decides the roots",
-        "body": "D = b² − 4ac. D > 0: two distinct real roots; D = 0: equal roots; D < 0: no real roots. With integer coefficients, rational roots need D to be a perfect square.",
+        "body": "D = b² − 4ac (the discriminant) decides the nature of the roots of ax² + bx + c = 0. D > 0: two distinct real roots. D = 0: one repeated real root, x = −b/2a. D < 0: no real roots. With integer (or rational) coefficients, the roots are rational exactly when D is a perfect square.",
         "formula": "D=b^2-4ac",
-        "example": "x² + kx + 9 = 0 has no real roots when k² − 36 < 0, so −6 < k < 6. That is 11 integer values of k (−5 to 5).",
+        "example": "x² + kx + 9 = 0 has no real roots when D = k² − 36 < 0 → k² < 36 → −6 < k < 6. Integer values: −5 to 5, that is 11 values.",
         "trap": "'Real roots' allows D = 0; 'distinct real roots' needs D > 0."
       },
       {
-        "id": "11-substitution",
-        "title": "Replace a repeated block by t",
-        "body": "If the same expression appears more than once (x² + 3x, x + 1/x, a power), call it t, solve the quadratic in t, then go back to x and check each t gives real x.",
-        "example": "(x² + x)² − 8(x² + x) + 12 = 0. With t = x² + x: t = 2 or 6. Then x = 1, −2 or x = 2, −3. Four real roots with sum −2."
-      },
-      {
-        "id": "11-vertex",
-        "title": "Max or min at the vertex",
-        "body": "y = ax² + bx + c turns at x = −b/2a. The value there is a minimum if a > 0 and a maximum if a < 0.",
-        "formula": "y_{\\text{ext}}=c-\\frac{b^2}{4a}=-\\frac{D}{4a}",
-        "example": "x² − 6x + 14: vertex at x = 3, value 9 − 18 + 14 = 5. Formula: 14 − 36/4 = 5. So the minimum is 5."
-      },
-      {
-        "id": "11-sign-of-quadratic",
-        "title": "D < 0 means one sign everywhere",
-        "body": "If D < 0, the quadratic never crosses zero and has the sign of a for every x. f(x) ≥ 0 for all x needs a > 0 and D ≤ 0; if it also has a real root r, then f(x) = a(x − r)².",
-        "example": "x² + 2x + c ≥ 0 for all x needs 4 − 4c ≤ 0, so c ≥ 1. At c = 1 it is (x + 1)²."
-      },
-      {
-        "id": "11-modulus-quadratic",
-        "title": "|x| with x²: put t = |x|",
-        "body": "Since x² = |x|², an equation in x² and |x| is a quadratic in t = |x| ≥ 0. Each positive t gives two values of x (±t); t = 0 gives one; negative t gives none.",
-        "example": "x² − 5|x| + 6 = 0 becomes t² − 5t + 6 = 0, so t = 2 or 3. Then x = ±2, ±3: four solutions.",
-        "trap": "If x is a factor on both sides, do not divide by it; count x = 0 separately."
+        "id": "11-form-from-roots",
+        "title": "Build the equation from its roots",
+        "body": "A quadratic with roots α and β is x² − (α + β)x + αβ = 0, or any non-zero multiple of it. To get the equation whose roots are changed versions of the old roots, substitute for x: roots k times as large → replace x by x/k; roots increased by h → replace x by x − h; roots 1/α and 1/β → reverse the coefficients, cx² + bx + a = 0 (needs c ≠ 0).",
+        "formula": "x^2-(\\alpha+\\beta)x+\\alpha\\beta=0",
+        "example": "Roots 2 and 5: x² − 7x + 10 = 0. Roots doubled (4 and 10): replace x by x/2 → x²/4 − 7x/2 + 10 = 0 → x² − 14x + 40 = 0. Reciprocal roots (1/2 and 1/5): 10x² − 7x + 1 = 0. Check: (2x − 1)(5x − 1) = 10x² − 7x + 1."
       },
       {
         "id": "11-symmetric-expressions",
         "title": "Rewrite in sum and product",
-        "body": "Any symmetric expression in the roots can be built from α + β and αβ. Learn the common ones below.",
+        "body": "An expression in the roots that stays the same when α and β swap (a symmetric expression) can always be written using only α + β and αβ, so you never need the roots themselves. Common ones: α² + β² = (α + β)² − 2αβ; (α − β)² = (α + β)² − 4αβ; α³ + β³ = (α + β)³ − 3αβ(α + β); 1/α + 1/β = (α + β)/αβ.",
         "formula": "\\alpha^2+\\beta^2=(\\alpha+\\beta)^2-2\\alpha\\beta,\\quad \\alpha^3+\\beta^3=(\\alpha+\\beta)^3-3\\alpha\\beta(\\alpha+\\beta)",
-        "example": "Roots of x² − 5x + 3: sum 5, product 3. α² + β² = 25 − 6 = 19. α³ + β³ = 125 − 45 = 80. Also 1/α + 1/β = 5/3."
+        "example": "x² − 5x + 3 = 0: sum 5, product 3. α² + β² = 25 − 6 = 19. α³ + β³ = 125 − 3 × 3 × 5 = 80. 1/α + 1/β = 5/3. 1/α² + 1/β² = (α² + β²)/(αβ)² = 19/9.",
+        "trap": "α − β is not symmetric: here (α − β)² = 25 − 12 = 13, so α − β = ±√13. Use the order the question gives to pick the sign."
+      },
+      {
+        "id": "11-vertex",
+        "title": "Max or min at the vertex",
+        "body": "y = ax² + bx + c turns at x = −b/2a (the vertex). The value there is the minimum if a > 0 (the graph opens upward) and the maximum if a < 0. That value is c − b²/4a = −D/4a. If x is limited to an interval that does not contain −b/2a, that extreme moves to the end of the interval nearer the vertex, and the other extreme is at the farther end.",
+        "formula": "y_{\\text{ext}}=c-\\frac{b^2}{4a}=-\\frac{D}{4a}",
+        "example": "x² − 6x + 14: vertex at x = 6/2 = 3, value 9 − 18 + 14 = 5. By formula: 14 − 36/4 = 5. So the minimum is 5. If x is limited to 4 ≤ x ≤ 6, the vertex is outside, so the minimum is at x = 4: 16 − 24 + 14 = 6, and the maximum at x = 6: 36 − 36 + 14 = 14."
+      },
+      {
+        "id": "11-sign-of-quadratic",
+        "title": "D < 0 means one sign everywhere",
+        "body": "If D < 0, the graph never touches the x-axis, so ax² + bx + c has the same sign as a for every real x. Hence f(x) ≥ 0 for all x needs a > 0 and D ≤ 0, and f(x) > 0 for all x needs a > 0 and D < 0. If f(x) ≥ 0 for all x and f(r) = 0, then r is a repeated root and f(x) = a(x − r)².",
+        "example": "x² + 2x + c ≥ 0 for all x: a = 1 > 0, so we need D = 4 − 4c ≤ 0 → c ≥ 1. At c = 1 it is (x + 1)². Also, if f ≥ 0 everywhere with f(−1) = 0 and f(1) = 8, then f(x) = a(x + 1)² with 4a = 8, so a = 2 and f(3) = 2 × 16 = 32."
+      },
+      {
+        "id": "11-signs-of-roots",
+        "title": "Signs of the roots without solving",
+        "body": "For ax² + bx + c = 0 with real roots, read the signs from the product c/a and the sum −b/a. Product < 0: one positive and one negative root (D is then automatically positive). Product > 0 and sum > 0: both positive. Product > 0 and sum < 0: both negative. Product = 0: one root is 0.",
+        "example": "x² − 3x − 10 = 0: product −10 < 0, so one root of each sign (they are 5 and −2). x² + 7x + 12 = 0: D = 49 − 48 = 1 ≥ 0, product 12 > 0 and sum −7 < 0, so both are negative (−3 and −4).",
+        "trap": "Product > 0 and sum > 0 means 'both positive' only if the roots are real; check D ≥ 0 first."
       },
       {
         "id": "11-integer-roots",
-        "title": "Integer roots: list the pairs",
-        "body": "If x² − sx + p = 0 must have integer roots, the roots are an integer pair with sum s and product p. List the pairs instead of testing values of p.",
-        "example": "x² − 6x + k = 0 with non-negative integer roots: pairs (0, 6), (1, 5), (2, 4), (3, 3) give k = 0, 5, 8, 9. Four values."
+        "title": "Integer roots: list the root pairs",
+        "body": "If x² − sx + p = 0 (leading coefficient 1) must have integer roots, the roots are a pair of integers with sum s and product p. So list the integer pairs with the given sum, or the factor pairs of the given product, instead of testing values of the unknown coefficient one by one.",
+        "example": "x² + kx + 12 = 0 with integer roots. The roots multiply to 12: pairs (1, 12), (2, 6), (3, 4) and their negatives. Their sums are ±13, ±8, ±7, and k = −(sum of roots), so k takes 6 values: ±7, ±8, ±13.",
+        "trap": "If the leading coefficient a is not 1, divide by a first: the roots then need sum −b/a and product c/a."
+      },
+      {
+        "id": "11-substitution",
+        "title": "Replace a repeated block by t",
+        "body": "If the same expression appears more than once (x² + 3x, x + 1/x, 2^x), call it t and solve the simpler equation in t. Then go back: solve 'block = t' for each value of t, and check that each gives real x. A product like (x² + x)(x² + x + 4) also becomes t(t + 4).",
+        "example": "(x² + x)² − 8(x² + x) + 12 = 0. Put t = x² + x: t² − 8t + 12 = 0 → t = 2 or 6. x² + x = 2 → x = 1 or −2. x² + x = 6 → x = 2 or −3. Four real roots, with sum −2.",
+        "trap": "For real x, x + 1/x is never strictly between −2 and 2, so a value of t in that range gives no real x."
+      },
+      {
+        "id": "11-modulus-quadratic",
+        "title": "|x| with x²: put t = |x|",
+        "body": "Since x² = |x|², an equation in x² and |x| is a quadratic in t = |x|, where t ≥ 0. Each positive t gives two values of x (+t and −t), t = 0 gives one, and a negative t gives none. Count the solutions in x only after this check.",
+        "example": "x² − 5|x| + 6 = 0 → t² − 5t + 6 = 0 → t = 2 or 3, both positive. So x = ±2, ±3: four solutions.",
+        "trap": "If |x| or x is a factor on both sides (as in |x|(x² + 2) = 3x²), do not divide by it: x = 0 is a solution too and must be counted."
       },
       {
         "id": "11-common-root",
         "title": "Common root: subtract the equations",
-        "body": "If two quadratics with the same x² coefficient share a root, subtract them. The x² terms cancel and give the root (or a link between the unknowns). Substitute back to finish.",
-        "example": "x² − 3x + 2 = 0 and x² + x − 6 = 0. Subtract: −4x + 8 = 0, so x = 2. Check: 4 − 6 + 2 = 0 and 4 + 2 − 6 = 0."
+        "body": "If two quadratics share a root, make their x² coefficients equal (multiply one equation if needed) and subtract. The x² terms cancel, leaving a linear equation that gives the common root, or a link between the unknown coefficients. Put the root back into either equation to finish. The other roots then follow from each equation's product (or sum) of roots.",
+        "example": "x² − 3x + 2 = 0 and x² + x − 6 = 0. Subtract: −4x + 8 = 0 → x = 2. Check: 4 − 6 + 2 = 0 and 4 + 2 − 6 = 0. Other roots: product 2 gives 2/2 = 1; product −6 gives −6/2 = −3."
       },
       {
         "id": "11-conjugate-roots",
         "title": "Irrational roots come in pairs",
-        "body": "If a quadratic with rational coefficients has the root p + √q (√q irrational), the other root is p − √q. Then sum = 2p and product = p² − q.",
-        "example": "x² + bx + c = 0 with rational b, c has root 3 + √2. Other root 3 − √2. Sum 6, so b = −6. Product 9 − 2 = 7, so c = 7.",
-        "trap": "This needs rational coefficients. If a coefficient is irrational, the other root need not be p − √q."
+        "body": "If a quadratic with rational coefficients has the root p + √q (p, q rational, √q irrational), the other root is p − √q. Then sum of roots = 2p and product = p² − q, which give −b/a and c/a.",
+        "example": "x² + bx + c = 0 with rational b and c has the root 3 + √2. The other root is 3 − √2. Sum 6 = −b, so b = −6. Product 9 − 2 = 7 = c.",
+        "trap": "This needs rational coefficients. If any coefficient is irrational, the other root need not be p − √q."
       },
       {
         "id": "11-word-to-quadratic",
         "title": "Per-head word problems give a quadratic",
-        "body": "Statements like 'each gets Rs 5 more if 2 fewer share' lead to total/(n − 2) − total/n = 5, which becomes a quadratic. Reject negative or fractional answers, or just test the options.",
-        "example": "Rs 120 shared by n people; with 2 fewer, each gets Rs 5 more. 120/(n − 2) − 120/n = 5 gives n² − 2n − 48 = 0, so n = 8. Check: 20 − 15 = 5."
+        "body": "Statements like 'each gets Rs 5 more if 2 fewer people share' give total/(n − 2) − total/n = 5, which clears to a quadratic in n. Keep only the root that makes sense (positive, whole, within the limits). In an MCQ, testing the options is often faster than solving.",
+        "example": "Rs 120 is shared by n people; with 2 fewer people each gets Rs 5 more. 120/(n − 2) − 120/n = 5 → 240 = 5n(n − 2) → n² − 2n − 48 = 0 → (n − 8)(n + 6) = 0 → n = 8. Check: 120/6 − 120/8 = 20 − 15 = 5."
       }
+    ],
+    "seeAlso": [
+      "70-core-identities"
     ]
   },
   {
     "subtopicId": 12,
-    "summary": "Bring every term to prime bases, then compare powers; for a^x inside a quadratic, put t = a^x and keep only t > 0.",
+    "summary": "Bring every term to the same prime bases and compare powers; when a^x sits inside a quadratic, put t = a^x and keep only t > 0.",
     "formulas": [
-      "a^m a^n=a^{m+n},\\quad (a^m)^n=a^{mn},\\quad a^{-m}=\\frac{1}{a^m}",
-      "\\sqrt{a+2\\sqrt{b}}=\\sqrt{x}+\\sqrt{y}\\ \\text{ where } x+y=a,\\ xy=b"
+      "\\text{Laws: } a^m a^n=a^{m+n},\\ (a^m)^n=a^{mn},\\ a^{-m}=\\frac{1}{a^m}",
+      "\\text{Root as a power: } a^{1/n}=\\sqrt[n]{a}",
+      "\\text{Square root of a surd: }\\sqrt{a+2\\sqrt{b}}=\\sqrt{x}+\\sqrt{y},\\ x+y=a,\\ xy=b",
+      "\\text{Infinite root: }\\sqrt{a+\\sqrt{a+\\cdots}}=\\frac{1+\\sqrt{1+4a}}{2}"
     ],
     "rules": [
       {
+        "id": "12-exponent-laws",
+        "title": "Laws of indices",
+        "body": "For a positive base a: multiplying powers of the same base adds the powers (a^m × a^n = a^(m+n)); dividing subtracts them; a power of a power multiplies them ((a^m)^n = a^(mn)); a^(−m) = 1/a^m; a^0 = 1; and a^(1/n) is the n-th root of a. Group all the powers of one base before you compute anything.",
+        "formula": "a^{m}\\cdot a^{n}=a^{m+n},\\quad \\left(a^{m}\\right)^{n}=a^{mn},\\quad a^{1/n}=\\sqrt[n]{a}",
+        "example": "8^(2/3) × 4^(−1/2) = (2³)^(2/3) × (2²)^(−1/2) = 2² × 2^(−1) = 2. And 5^(1/4) × 25^(1/4) × 125^(1/4) = 5^(1/4) × 5^(2/4) × 5^(3/4) = 5^(6/4) = 5^(3/2) = 5√5.",
+        "trap": "(a^m)^n = a^(mn), but a^(m^n) is different: (2³)² = 64 while 2^(3²) = 512."
+      },
+      {
         "id": "12-same-base",
         "title": "Prime bases, then equate powers",
-        "body": "Write every number as powers of primes (4 = 2², 27 = 3³). Then a^m = a^n gives m = n, and with two primes, match the power of each prime separately.",
-        "example": "4^x × 8 = 32^(x − 1) means 2^(2x + 3) = 2^(5x − 5). So 2x + 3 = 5x − 5 and x = 8/3.",
-        "trap": "Equating powers fails for base 1, 0 or −1."
+        "body": "Write every number as a power of its primes (4 = 2², 27 = 3³, 12 = 2² × 3). If a^m = a^n with a > 0 and a ≠ 1, then m = n. With two or more primes and rational powers, match the power of each prime separately. Know these by heart: 2^10 = 1024, 2^12 = 4096 = 8^4, 3^5 = 243, 5^4 = 625, 7³ = 343.",
+        "example": "4^x × 8 = 32^(x − 1). Left: 2^(2x) × 2³ = 2^(2x + 3). Right: 2^(5(x − 1)) = 2^(5x − 5). So 2x + 3 = 5x − 5 → x = 8/3. Two primes: 2^a × 3^b = 72 = 2³ × 3² with integers a, b gives a = 3, b = 2.",
+        "trap": "Equating powers fails for base 1, 0 or −1 (1^5 = 1^9). With real powers, 2^a × 3^b = 72 has many solutions; matching primes needs rational powers."
       },
       {
         "id": "12-substitute-power",
         "title": "Put t = a^x",
-        "body": "Rewrite 4^x as (2^x)² and 2^(x+2) as 4 × 2^x, then put t = 2^x. Solve the quadratic in t and drop any t ≤ 0, because a^x is always positive.",
-        "example": "4^x − 6 × 2^x + 8 = 0 becomes t² − 6t + 8 = 0, so t = 2 or 4, giving x = 1 or 2. Check x = 2: 16 − 24 + 8 = 0."
+        "body": "Rewrite each term through one power: 4^x = (2^x)², 2^(x + 2) = 4 × 2^x, 2^(−x) = 1/2^x. Put t = 2^x, solve the quadratic in t, and drop any t ≤ 0, because a^x is positive for every real x. Then get x from 2^x = t. If only the sum of the x values is asked, use the log rule 'Sum of x from the product of t'.",
+        "example": "4^x − 6 × 2^x + 8 = 0. Put t = 2^x: t² − 6t + 8 = 0 → t = 2 or 4 → x = 1 or 2. Check x = 2: 16 − 24 + 8 = 0. Had the roots been t = 4 and t = −2, only t = 4 (x = 2) would count."
       },
       {
         "id": "12-power-equals-one",
         "title": "When a^b = 1",
-        "body": "For integer answers, a^b = 1 in exactly three ways: b = 0 with a ≠ 0; a = 1; or a = −1 with b even. Check all three.",
-        "example": "(x − 2)^(x + 3) = 1: x = −3 (power 0, base −5), x = 3 (base 1), x = 1 (base −1, power 4). Three solutions.",
+        "body": "For integer answers, a^b = 1 happens in exactly three ways: (1) b = 0 with a ≠ 0; (2) a = 1 with any b; (3) a = −1 with b even. Solve each case separately, then remove repeats and any value that breaks its case's condition.",
+        "example": "(x − 2)^(x + 3) = 1. Case 1: x + 3 = 0 → x = −3; base −5 ≠ 0, valid. Case 2: x − 2 = 1 → x = 3. Case 3: x − 2 = −1 → x = 1; power 4 is even, valid. Three solutions.",
         "trap": "The base −1 case is the one most people miss; and power 0 does not work if the base is also 0."
       },
       {
-        "id": "12-compare-rational-irrational",
-        "title": "Match rational and surd parts",
-        "body": "If a + b√k = c + d√k with a, b, c, d rational and k not a perfect square, then a = c and b = d. This turns one equation into two.",
-        "example": "(p + q√2)² = 27 + 10√2 with natural p, q: p² + 2q² = 27 and 2pq = 10. So pq = 5, and p = 5, q = 1 works (25 + 2 = 27)."
-      },
-      {
-        "id": "12-exponent-laws",
-        "title": "Laws of indices",
-        "body": "Add powers when multiplying the same base, multiply powers for a power of a power, and read a^(1/n) as the n-th root. Group the powers before you compute.",
-        "formula": "a^{m}\\cdot a^{n}=a^{m+n},\\quad \\left(a^{m}\\right)^{n}=a^{mn},\\quad a^{1/n}=\\sqrt[n]{a}",
-        "example": "8^(2/3) × 4^(−1/2) = 4 × 1/2 = 2. Also 10^(1/7) × (10^(1/7))² × (10^(1/7))³ = 10^(6/7)."
-      },
-      {
         "id": "12-compare-powers",
-        "title": "Compare powers on a common base or exponent",
-        "body": "To compare or bound powers, bring them to a common exponent or base, or use 2^10 = 1024 ≈ 10³. For 'smallest n' questions, test the values on both sides of the boundary.",
-        "example": "2^30 = 8^10 and 3^20 = 9^10, so 3^20 is larger. And 2^20 ≈ 1.05 million, just over a million."
-      },
-      {
-        "id": "12-surd-square-root",
-        "title": "Square root of a + 2√b",
-        "body": "√(a + 2√b) = √x + √y where x + y = a and xy = b. For a − 2√b, use √x − √y with x > y. Write the surd part as 2√b first.",
-        "example": "√(11 + 2√30) = √6 + √5, since 6 + 5 = 11 and 6 × 5 = 30. Check: (√6 + √5)² = 11 + 2√30."
-      },
-      {
-        "id": "12-radical-equations",
-        "title": "Equations with roots: square, then check",
-        "body": "Isolate one root and square; repeat if needed. If √A + √B = k, then √A − √B = (A − B)/k, which often gives the answer at once. Always check answers in the original equation.",
-        "example": "√(x + 5) − √(x − 3) = 2. Since (x + 5) − (x − 3) = 8, √(x + 5) + √(x − 3) = 4. Adding: 2√(x + 5) = 6, so x = 4. Check: 3 − 1 = 2.",
-        "trap": "Squaring can create extra roots; a root that makes either side negative is false."
+        "title": "Compare or bound powers",
+        "body": "To compare powers, bring them to a common exponent (2^30 = 8^10, 3^20 = 9^10) or a common base, then compare what is left. To bound a power, use landmarks: 2^10 = 1024 ≈ 10³, 3^5 = 243, 5³ = 125. For 'smallest n' questions, test the values on both sides of the boundary. For an integer base above 1 and an integer k, a^k is a whole number only when k ≥ 0.",
+        "example": "Compare 2^30 and 3^20: 2^30 = (2³)^10 = 8^10 and 3^20 = (3²)^10 = 9^10, so 3^20 is larger. Smallest n with 2^n > 10^6: 2^19 ≈ 0.52 × 10^6 and 2^20 = 1024² ≈ 1.05 × 10^6, so n = 20."
       },
       {
         "id": "12-different-bases-zero-power",
         "title": "Equal powers of different bases",
-        "body": "If a^k = b^k for different positive bases a and b, the only way is k = 0.",
-        "example": "3^(x − 4) = 5^(x − 4) forces x − 4 = 0, so x = 4. Both sides are then 1."
+        "body": "If a^k = b^k for two different positive bases a and b, then k = 0 (both sides are 1). The same holds for (a/b)^k = 1 with a ≠ b. Use it when an equation must hold 'for all values' of some letters.",
+        "example": "3^(x − 4) = 5^(x − 4) means (3/5)^(x − 4) = 1, so x − 4 = 0 and x = 4. Both sides are then 1.",
+        "trap": "For negative bases an even power can match: (−2)² = 2². The rule is for positive bases."
+      },
+      {
+        "id": "12-compare-rational-irrational",
+        "title": "Match rational and surd parts",
+        "body": "If a + b√k = c + d√k, where a, b, c, d are rational and k is not a perfect square, then a = c and b = d. This turns one equation into two. Use it after squaring an expression like (p + q√k).",
+        "example": "(1 + √2)³ = (3 + 2√2)(1 + √2) = 3 + 3√2 + 2√2 + 4 = 7 + 5√2. So if (1 + √2)³ = x + y√2 with rational x and y, then x = 7 and y = 5. Write every surd in the same form first: a + b√2 = 4 + √8 = 4 + 2√2 gives a = 4, b = 2.",
+        "trap": "The matching fails if a, b, c, d may be irrational: 1 + 2√2 also equals (1 + √2) + 1 × √2."
+      },
+      {
+        "id": "12-surd-square-root",
+        "title": "Square root of a + 2√b",
+        "body": "To find √(a + 2√b), look for two numbers x and y with x + y = a and xy = b; then √(a + 2√b) = √x + √y. For √(a − 2√b) the answer is √x − √y with x > y, so that it stays positive. First rewrite the surd part with a 2 in front: 4√3 = 2√12.",
+        "example": "√(11 + 2√30): need x + y = 11 and xy = 30, so 6 and 5. Answer √6 + √5. Check: (√6 + √5)² = 11 + 2√30. And √(7 − 4√3) = √(7 − 2√12) = √4 − √3 = 2 − √3."
+      },
+      {
+        "id": "12-radical-equations",
+        "title": "Equations with roots: square, then check",
+        "body": "Isolate one root and square; repeat if a root remains. Shortcut: if √A + √B = k, then √A − √B = (A − B)/k, because (√A + √B)(√A − √B) = A − B. Adding the two equations then gives √A at once. Always check answers in the original equation, because squaring can add false roots.",
+        "example": "√(x + 5) − √(x − 3) = 2. Since (x + 5) − (x − 3) = 8, √(x + 5) + √(x − 3) = 8/2 = 4. Adding: 2√(x + 5) = 6 → x + 5 = 9 → x = 4. Check: 3 − 1 = 2.",
+        "trap": "Squaring can create extra roots; a root that makes either side negative is false."
+      },
+      {
+        "id": "12-nested-radical",
+        "title": "Infinite roots: call the whole thing y",
+        "body": "If an expression repeats itself forever, call the whole expression y; the repeating part inside is also y. So √(a + √(a + √(a + …))) = y gives y² = a + y; keep the positive root. Likewise √(a√(a√(a…))) = y gives y² = ay, so y = a. The same idea solves continued fractions like 1/(2 + 1/(2 + …)).",
+        "example": "√(6 + √(6 + √(6 + …))) = y → y² = 6 + y → y² − y − 6 = 0 → (y − 3)(y + 2) = 0 → y = 3 (reject −2). And √(5√(5√(5…))) = 5.",
+        "trap": "Reject the negative root: a square root is never negative."
       }
+    ],
+    "seeAlso": [
+      "13-sum-of-logs-of-roots"
     ]
   },
   {
     "subtopicId": 13,
-    "summary": "Bring every log to one base, combine into a single log, convert to a power, and check that bases and arguments stay valid.",
+    "summary": "Bring every log to one base, collapse each side into a single log, turn it into a power, and finally check that every base is positive and not 1 and every argument is positive.",
     "formulas": [
-      "\\log_a x=k\\iff a^k=x\\quad(a>0,\\ a\\ne1,\\ x>0)",
-      "\\log_a(mn)=\\log_a m+\\log_a n,\\quad \\log_a m^k=k\\log_a m",
-      "\\log_a b=\\frac{\\log b}{\\log a},\\quad \\log_{a^p}b^q=\\frac{q}{p}\\log_a b"
+      "\\text{Definition: }\\log_a x=k\\iff a^k=x\\quad(a>0,\\ a\\ne1,\\ x>0)",
+      "\\text{Product and power: }\\log_a(mn)=\\log_a m+\\log_a n,\\ \\log_a m^k=k\\log_a m",
+      "\\text{Change of base: }\\log_a b=\\frac{\\log b}{\\log a}",
+      "\\text{Powers in base and argument: }\\log_{a^p}b^q=\\frac{q}{p}\\log_a b",
+      "\\text{Digits of } N:\\ \\lfloor\\log_{10}N\\rfloor+1"
     ],
     "rules": [
       {
-        "id": "13-change-of-base",
-        "title": "Change of base and chains",
-        "body": "log_a b = log b / log a. So log_a b × log_b c = log_a c, and log_a b = 1/log_b a. A ratio log_k X / log_k Y is log_Y X for any base k.",
-        "formula": "\\log_a b\\cdot\\log_b c=\\log_a c",
-        "example": "log_2 3 × log_3 5 × log_5 32 = log_2 32 = 5."
+        "id": "13-definition",
+        "title": "Turn a log into a power",
+        "body": "log_a x = k means a^k = x, where the base a > 0, a ≠ 1, and the argument x > 0. This is the main move in every log equation: once a side is a single log, rewrite it as a power. For nested logs, peel from the outside in, one layer at a time. Also log_a 1 = 0 and log_a a = 1.",
+        "example": "log_2 (1 + log_3 x) = 2 → 1 + log_3 x = 2² = 4 → log_3 x = 3 → x = 3³ = 27."
       },
       {
-        "id": "13-power-base-rule",
-        "title": "Powers in the base and argument",
-        "body": "log of b^q to base a^p equals (q/p) × log_a b. Use it to bring logs with bases like 4, 8, 64 or √3 to one base before adding them.",
-        "formula": "\\log_{a^p}b^q=\\frac{q}{p}\\log_a b",
-        "example": "log_8 x + log_4 x = 5. In base 2: (1/3 + 1/2) log_2 x = 5, so log_2 x = 6 and x = 64. Check: log_8 64 = 2, log_4 64 = 3."
+        "id": "13-domain-check",
+        "title": "Check the base and the argument",
+        "body": "In log_a x the base a must be positive and not 1, and the argument x must be positive. Write these conditions down before solving, and reject any final root that breaks them. A base containing x, like log_(x − 2), gives two conditions: x − 2 > 0 and x − 2 ≠ 1.",
+        "example": "log_x 4 = 2 → x² = 4 → x = ±2. x = −2 cannot be a base, so x = 2 only. For log_(x − 4) (x² − 9): x − 4 > 0, x − 4 ≠ 1 and x² − 9 > 0. Together: x > 4 and x ≠ 5.",
+        "trap": "A root of the final quadratic is not automatically a root of the log equation."
       },
       {
         "id": "13-product-sum-laws",
         "title": "Combine into one log",
-        "body": "Use log m + log n = log mn, log m − log n = log (m/n), and k log m = log m^k to collapse each side into one log. Then drop the log and solve.",
-        "example": "log_6 x + log_6 (x − 5) = 2 gives x(x − 5) = 36, so x² − 5x − 36 = 0 and x = 9 or −4. Only x = 9 is valid."
+        "body": "In the same base, log m + log n = log (mn), log m − log n = log (m/n) and k log m = log (m^k). Use these to collapse each side into a single log, then drop the log (or turn it into a power) and solve. Check the original logs at the end, since combining can hide a negative argument.",
+        "example": "log_6 x + log_6 (x − 5) = 2 → log_6 [x(x − 5)] = 2 → x(x − 5) = 36 → x² − 5x − 36 = 0 → x = 9 or −4. x = −4 makes log_6 x undefined, so x = 9 only.",
+        "trap": "log (m + n) is not log m + log n. Only a product splits into a sum."
       },
       {
-        "id": "13-domain-check",
-        "title": "Check base and argument",
-        "body": "The base must be positive and not 1; the argument must be positive. Find the allowed range before solving and reject any root outside it.",
-        "example": "log_x 4 = 2 gives x² = 4. x = −2 cannot be a base, so x = 2 only. In log_(x−2) (…), x must be above 2 and not equal to 3.",
-        "trap": "A root of the final quadratic is not automatically a root of the log equation."
+        "id": "13-change-of-base",
+        "title": "Change of base and chains",
+        "body": "log_a b = log b / log a, in any common base (10, 2 or e). So log_a b × log_b c = log_a c (the chain rule), log_a b = 1/log_b a, and a ratio log_k X / log_k Y equals log_Y X for any base k. Use the chain whenever each base equals the previous argument.",
+        "formula": "\\log_a b\\cdot\\log_b c=\\log_a c",
+        "example": "log_2 3 × log_3 5 × log_5 32 = log_2 32 = 5. Ratio form: log_7 25 / log_7 5 = log_5 25 = 2."
       },
       {
-        "id": "13-definition",
-        "title": "Turn a log into a power",
-        "body": "log_a x = k means a^k = x. For nested logs, peel from the outside in, one layer at a time.",
-        "example": "log_2 (1 + log_3 x) = 2 gives 1 + log_3 x = 4, so log_3 x = 3 and x = 27."
-      },
-      {
-        "id": "13-equal-powers-k",
-        "title": "a^x = b^y = c^z: set all equal to k",
-        "body": "Put each power equal to k (k > 0, k ≠ 1, so no exponent is 0). Then x = log_a k, so 1/x = log_k a. Relations among 1/x, 1/y, 1/z become simple log laws.",
-        "example": "2^x = 3^y = 6^z = k gives 1/x + 1/y = log_k 2 + log_k 3 = log_k 6 = 1/z."
-      },
-      {
-        "id": "13-bound-the-value",
-        "title": "Bracket the answer between powers",
-        "body": "When asked for a range or the greatest integer, convert to a power and place it between known powers or squares. Use log 2 ≈ 0.301 and log 3 ≈ 0.477 (base 10) if needed.",
-        "example": "log_10 x = 2.5 gives x = 100√10 ≈ 316.2, so the greatest integer not above x is 316. If x⁴ = 480, then 4 < x < 5 since 4⁴ = 256 and 5⁴ = 625."
-      },
-      {
-        "id": "13-inequality-base",
-        "title": "Log inequalities: watch the base",
-        "body": "With base above 1, the log keeps the direction of an inequality; with base between 0 and 1, it reverses it. Keep the argument positive in both cases.",
-        "example": "log_0.5 (x − 1) > 1: base below 1, so 0 < x − 1 < 0.5, giving 1 < x < 1.5. Check x = 1.25: log_0.5 0.25 = 2 > 1.",
-        "trap": "Forgetting to flip the sign for a base like 1/4 or 0.5."
-      },
-      {
-        "id": "13-sum-of-logs-of-roots",
-        "title": "Sum of x from the product of t",
-        "body": "If t = a^x and the quadratic in t has positive roots t1 and t2, then x1 + x2 = log_a (t1 × t2), the log of the product of roots. No need to solve.",
-        "example": "2^(2x) − 10 × 2^x + 16 = 0: product of t-roots is 16, so x1 + x2 = log_2 16 = 4. Check: t = 2, 8 give x = 1, 3."
-      },
-      {
-        "id": "13-reciprocal-pair",
-        "title": "log_a b + log_b a",
-        "body": "If log_a b is positive (a and b both above 1, or both between 0 and 1), then log_a b + log_b a ≥ 2, with equality only when a = b. If it is negative, the sum is at most −2.",
-        "example": "log_2 8 + log_8 2 = 3 + 1/3 = 10/3, which is above 2. So for a, b > 1, log_a (a/b) + log_b (b/a) = 2 − (log_a b + log_b a) is at most 0, reached only at a = b."
+        "id": "13-power-base-rule",
+        "title": "Powers in the base and argument",
+        "body": "The log of b^q to the base a^p equals (q/p) × log_a b. Use it to bring logs with bases like 4, 8, 64 or √3 to one base (2 or 3) before adding them. For example, log_8 x = (1/3) log_2 x and log_√3 x = 2 log_3 x.",
+        "formula": "\\log_{a^p}b^q=\\frac{q}{p}\\log_a b",
+        "example": "log_8 x + log_4 x = 5. In base 2: (1/3 + 1/2) log_2 x = 5 → (5/6) log_2 x = 5 → log_2 x = 6 → x = 64. Check: log_8 64 = 2 and log_4 64 = 3."
       },
       {
         "id": "13-swap-rule",
         "title": "Swap rule for powers with logs",
-        "body": "a^(log_b c) = c^(log_b a), and a^(log_a x) = x. Use it to make both sides have the same base.",
+        "body": "a^(log_b c) = c^(log_b a), for positive a and c and a valid base b. Also a^(log_a x) = x. Use it to make both sides of an equation have the same base, or to simplify a power whose exponent is a log.",
         "formula": "a^{\\log_b c}=c^{\\log_b a}",
-        "example": "4^(log_2 3) = 3^(log_2 4) = 3² = 9. Check: 4^(log_2 3) = (2^(log_2 3))² = 9."
+        "example": "4^(log_2 3) = 3^(log_2 4) = 3² = 9. Check another way: 4^(log_2 3) = (2^(log_2 3))² = 3² = 9."
+      },
+      {
+        "id": "13-equal-powers-k",
+        "title": "a^x = b^y = c^z: set all equal to k",
+        "body": "Put each power equal to k, with k > 0 and k ≠ 1 (so no exponent is 0). Then x = log_a k, so 1/x = log_k a; likewise 1/y = log_k b and 1/z = log_k c. Any product relation among a, b, c (such as c = ab) becomes a sum relation among 1/x, 1/y, 1/z.",
+        "example": "2^x = 3^y = 6^z = k. Then 1/x = log_k 2, 1/y = log_k 3 and 1/z = log_k 6. Since 6 = 2 × 3: 1/x + 1/y = log_k 2 + log_k 3 = log_k 6 = 1/z."
+      },
+      {
+        "id": "13-inequality-base",
+        "title": "Log inequalities: watch the base",
+        "body": "To remove a log from an inequality, write the other side as a log in the same base. If the base is above 1, the direction stays: log_a x > log_a y means x > y. If the base is between 0 and 1, the direction reverses: x < y. In both cases keep the argument positive.",
+        "example": "log_0.5 (x − 1) > 1 = log_0.5 0.5. The base is below 1, so 0 < x − 1 < 0.5 → 1 < x < 1.5. Check x = 1.25: log_0.5 0.25 = 2 > 1.",
+        "trap": "Forgetting to flip the sign for a base like 1/4 or 0.5, or forgetting that the argument must stay positive."
+      },
+      {
+        "id": "13-bound-the-value",
+        "title": "Bracket the answer between powers",
+        "body": "When asked for a range or the greatest integer, turn the log into a power and place it between known powers or squares. For base 10, estimate with log 2 ≈ 0.301, log 3 ≈ 0.477 and log 7 ≈ 0.845.",
+        "example": "log_10 x = 2.5 → x = 10^2.5 = 100√10 ≈ 316.2, so the greatest integer not above x is 316. If x⁴ = 480, then 4 < x < 5, since 4⁴ = 256 and 5⁴ = 625."
+      },
+      {
+        "id": "13-digits-count",
+        "title": "Number of digits from log base 10",
+        "body": "A whole number N has ⌊log₁₀ N⌋ + 1 digits, where ⌊ ⌋ means the greatest integer not above. So for N = a^n, compute n × log₁₀ a, drop the decimal part and add 1. Use log 2 ≈ 0.3010 and log 3 ≈ 0.4771; keep four decimals when n is large.",
+        "example": "Digits of 2^50: 50 × 0.3010 = 15.05 → 15 + 1 = 16 digits. Check: 2^50 ≈ 1.13 × 10^15, which has 16 digits.",
+        "trap": "If n × log a lands very close to a whole number, rounding in log a can push it across; use more decimals."
+      },
+      {
+        "id": "13-sum-of-logs-of-roots",
+        "title": "Sum of x from the product of t",
+        "body": "If t = a^x and the quadratic in t has two positive roots t₁ and t₂, then x₁ + x₂ = log_a t₁ + log_a t₂ = log_a (t₁ × t₂), where t₁ × t₂ is the product of roots of the t-quadratic. So the sum of the x values needs no solving. Check first that both t values are positive.",
+        "example": "2^(2x) − 10 × 2^x + 16 = 0. Product of the t-roots is 16, so x₁ + x₂ = log_2 16 = 4. Check: t = 2 and 8 give x = 1 and 3."
+      },
+      {
+        "id": "13-reciprocal-pair",
+        "title": "log_a b + log_b a",
+        "body": "Let L = log_a b, so log_b a = 1/L. If L > 0 (a and b both above 1, or both between 0 and 1), then L + 1/L ≥ 2 by AM ≥ GM, with equality only when L = 1, that is a = b. If L < 0, the sum is at most −2. Use it to find which values an expression can or cannot take.",
+        "example": "log_2 8 + log_8 2 = 3 + 1/3 = 10/3, above 2. Solve log_3 x + log_x 3 = 5/2: with L = log_3 x, L + 1/L = 5/2 gives 2L² − 5L + 2 = 0, so L = 2 or 1/2, and x = 9 or √3. But log_3 x + log_x 3 = 1 has no solution, since the sum is never strictly between −2 and 2."
       }
+    ],
+    "seeAlso": [
+      "12-compare-powers"
     ]
   },
   {
     "subtopicId": 14,
-    "summary": "For max or min use AM ≥ GM; for inequalities, factor, mark the critical points and test signs instead of cross-multiplying.",
+    "summary": "For the max or min of positive terms use AM ≥ GM; for an inequality, move everything to one side, factor, mark the critical points and test signs, and never cross-multiply by something of unknown sign.",
     "formulas": [
-      "\\frac{a_1+a_2+\\cdots+a_n}{n}\\ge\\sqrt[n]{a_1a_2\\cdots a_n}\\quad (a_i>0)",
-      "x+\\frac{k}{x}\\ge 2\\sqrt{k}\\quad (x>0,\\ k>0)"
+      "\\text{AM} \\ge \\text{GM}:\\ \\frac{a_1+\\cdots+a_n}{n}\\ge\\sqrt[n]{a_1\\cdots a_n}\\quad (a_i>0)",
+      "\\text{Number plus reciprocal: } x+\\frac{k}{x}\\ge 2\\sqrt{k}\\quad (x>0,\\ k>0)",
+      "\\text{Between the roots: }(x-a)(x-b)<0\\iff a<x<b\\quad (a<b)",
+      "\\text{Distance form: }|x-a|+|x-b|\\ge|a-b|"
     ],
     "rules": [
       {
-        "id": "14-am-gm",
-        "title": "AM ≥ GM for max and min",
-        "body": "For positive numbers, AM ≥ GM with equality when all are equal. Fixed product: sum is least when the numbers are equal. Fixed sum: product is greatest when equal. So x + k/x ≥ 2√k for x > 0.",
-        "formula": "\\frac{a+b}{2}\\ge\\sqrt{ab}",
-        "example": "For x > 0, 4x + 9/x ≥ 2√36 = 12, reached when 4x = 9/x, i.e. x = 3/2 (6 + 6 = 12). If xyz = 27 with x, y, z > 0, then x + y + z ≥ 9.",
-        "trap": "AM ≥ GM needs positive terms. For x < 0, x + k/x ≤ −2√k, so the value can never lie strictly between −2√k and 2√k."
-      },
-      {
-        "id": "14-modulus-cases",
-        "title": "Modulus: split at the critical points",
-        "body": "Find where each expression inside |…| becomes zero. These points split the line into intervals; remove the modulus with the right sign in each, solve, and keep only answers inside that interval.",
-        "example": "|x − 1| + |x − 4| = 5. For x ≥ 4: 2x − 5 = 5, x = 5. For 1 ≤ x < 4: 3 = 5, none. For x < 1: 5 − 2x = 5, x = 0. Answers 0 and 5."
-      },
-      {
-        "id": "14-wavy-curve",
-        "title": "Rational inequalities: sign chart",
-        "body": "Bring everything to one side as one fraction, factor, and mark the zeros of the top and bottom on a line. Signs alternate between points (for simple linear factors); pick the intervals you need and exclude zeros of the denominator.",
-        "example": "(x − 1)/(x + 2) ≤ 0. Points −2 and 1; signs +, −, + from left. So −2 < x ≤ 1. Check x = 0: −1/2 ≤ 0.",
-        "trap": "Do not cross-multiply by an expression whose sign you do not know; it can flip the inequality."
+        "id": "14-combine-inequalities",
+        "title": "Safe moves with inequalities",
+        "body": "You may add the same number to both sides, and multiply or divide both sides by a positive number. Multiplying or dividing by a negative number reverses the sign. Two inequalities in the same direction can be added (a < b and c < d give a + c < b + d), but never subtracted or divided. Multiply them only when all four sides are positive.",
+        "example": "2 < x < 5 and 1 < y < 3. Sum: 3 < x + y < 8. For x − y, first write −3 < −y < −1, then add: −1 < x − y < 4. Product: 2 < xy < 15, since every side is positive.",
+        "trap": "From −3 < x < 2 you cannot square each side to get 9 < x² < 4; the correct range is 0 ≤ x² < 9."
       },
       {
         "id": "14-quadratic-inequality",
         "title": "Quadratic inequalities",
-        "body": "If a < b, then (x − a)(x − b) < 0 means a < x < b, and (x − a)(x − b) > 0 means x < a or x > b. Factor first; make the x² coefficient positive.",
-        "example": "x² − 7x + 10 < 0 is (x − 2)(x − 5) < 0, so 2 < x < 5. Integer solutions: 3 and 4."
+        "body": "Make the x² coefficient positive (multiply by −1 and flip the sign if needed), then factor. If a < b: (x − a)(x − b) < 0 means a < x < b (between the roots), and (x − a)(x − b) > 0 means x < a or x > b (outside the roots). If the quadratic has no real roots (D < 0), it keeps one sign for all x.",
+        "example": "x² − 7x + 10 < 0 → (x − 2)(x − 5) < 0 → 2 < x < 5; integer solutions 3 and 4. And −x² + x + 6 > 0 → x² − x − 6 < 0 → (x − 3)(x + 2) < 0 → −2 < x < 3."
+      },
+      {
+        "id": "14-wavy-curve",
+        "title": "Rational inequalities: sign chart",
+        "body": "Bring everything to one side as one fraction, factor the top and bottom with each x coefficient positive, and mark the zeros of each factor on a number line (the critical points). With simple linear factors the sign is + to the right of the largest point and alternates across each point. Pick the intervals you need; include zeros of the top only if equality is allowed, and always exclude zeros of the bottom.",
+        "example": "1/(x − 1) ≤ 1 → 1/(x − 1) − 1 ≤ 0 → (2 − x)/(x − 1) ≤ 0 → (x − 2)/(x − 1) ≥ 0. Points 1 and 2; signs +, −, + from the left. So x < 1 or x ≥ 2 (x = 1 is excluded).",
+        "trap": "Do not cross-multiply by an expression whose sign you do not know; it can flip the inequality. A squared factor like (x − 3)² does not change sign at x = 3."
+      },
+      {
+        "id": "14-modulus-cases",
+        "title": "Modulus: split at the critical points",
+        "body": "|E| = E when E ≥ 0 and −E when E < 0. Find where each expression inside |…| becomes zero; these points split the line into intervals. In each interval remove every modulus with the right sign, solve, and keep only answers inside that interval. With |x| and |y| in a pair of equations, the cases are the four sign combinations of x and y (the quadrants); solve each and keep answers that match the signs assumed.",
+        "example": "|x − 1| + |x − 4| = 5. x ≥ 4: 2x − 5 = 5 → x = 5, valid. 1 ≤ x < 4: 3 = 5, none. x < 1: 5 − 2x = 5 → x = 0, valid. Answers 0 and 5. Pair: |x| + y = 5 and x + |y| = 3; only x < 0, y ≥ 0 works: −x + y = 5 and x + y = 3 give x = −1, y = 4.",
+        "trap": "An answer outside its own interval is false, even though it satisfies that interval's simplified equation."
       },
       {
         "id": "14-modulus-distance",
         "title": "|x − a| is a distance",
-        "body": "|x − a| is the distance from x to a. |x − a| + |x − b| is at least |a − b|, and equals it for every x between a and b. |x − a| < |x − b| means x is on a's side of the midpoint.",
-        "example": "|x − 2| + |x − 8| = 6 holds for every x from 2 to 8. |x − 2| < |x − 8| holds exactly when x < 5."
+        "body": "|x − a| is the distance on the number line from x to a. So |x − a| + |x − b| is at least |a − b|, and equals |a − b| for every x between a and b (infinitely many solutions). |x − a| < |x − b| means x is nearer to a, that is on a's side of the midpoint (a + b)/2. With three or more terms, the sum of distances is least at the middle (median) point.",
+        "example": "|x − 2| + |x − 8| = 6 holds for every x from 2 to 8; = 10 holds only at x = 0 and x = 10. |x − 2| < |x − 8| holds exactly when x < 5. |x − 1| + |x − 4| + |x − 9| is least at x = 4: 3 + 0 + 5 = 8."
+      },
+      {
+        "id": "14-am-gm",
+        "title": "AM ≥ GM for max and min",
+        "body": "For positive numbers, the arithmetic mean (AM, the average) is at least the geometric mean (GM, the n-th root of their product), with equality only when all are equal. So with a fixed product the sum is least when the numbers are equal, and with a fixed sum the product is greatest when they are equal. For x > 0 and k > 0, x + k/x ≥ 2√k. Split terms so that their product becomes a constant.",
+        "formula": "\\frac{a+b}{2}\\ge\\sqrt{ab}",
+        "example": "For x > 0, 4x + 9/x ≥ 2√(4x × 9/x) = 2√36 = 12, reached when 4x = 9/x, i.e. x = 3/2. Splitting: x² + 2/x = x² + 1/x + 1/x ≥ 3 × ∛(x² × 1/x × 1/x) = 3, reached at x = 1.",
+        "trap": "AM ≥ GM needs positive terms. For x < 0, x + k/x ≤ −2√k, so x + k/x never lies strictly between −2√k and 2√k. Equality must be reachable, else the bound is not the answer."
       },
       {
         "id": "14-count-integer-points",
         "title": "Count integer solutions row by row",
-        "body": "Fix one variable at each allowed value, count the values the other can take, then add. Check the last row where the count becomes zero.",
-        "example": "x > y ≥ 1 and x + y ≤ 10. y = 1: 8 values; y = 2: 6; y = 3: 4; y = 4: 2; y = 5: none. Total 20."
+        "body": "To count integer pairs (x, y) that satisfy inequalities, fix one variable at each allowed value, count the values the other can take, and add. Stop at the row where the count becomes zero. The counts often form an AP (arithmetic progression), so add them as (first + last)/2 × number of rows.",
+        "example": "x ≥ 0, y ≥ 0 and x + 2y ≤ 8. y = 0: x from 0 to 8, 9 values. y = 1: x from 0 to 6, 7 values. y = 2: 5. y = 3: 3. y = 4: 1. y = 5 would need x ≤ −2, none. Total 9 + 7 + 5 + 3 + 1 = 25, or (9 + 1)/2 × 5 = 25."
       },
       {
         "id": "14-average-bounds",
         "title": "The mean lies between the extremes",
-        "body": "The smallest value is at most the mean and the largest is at least the mean. In sorted lists, use this to bound one term, or set the others to their extremes to get the max or min mean.",
-        "example": "Five sorted marks have mean 60 and the lowest is 2m. Since lowest ≤ mean, 2m ≤ 60, so m ≤ 30."
+        "body": "The smallest value is at most the mean, and the largest is at least the mean. In a sorted list, use this to bound one term. To find the largest or smallest possible mean, push the unknown values to the extremes the order allows (a missing top score is at least the second-highest one).",
+        "example": "Five sorted marks have mean 60 and the lowest is 2m. Since lowest ≤ mean, 2m ≤ 60 → m ≤ 30. Four sorted scores have lowest 20 and highest 50, and the middle two are unknown: the mean is at least (20 + 20 + 20 + 50)/4 = 27.5 and at most (20 + 50 + 50 + 50)/4 = 42.5."
       },
       {
         "id": "14-spread-evenly",
         "title": "Spread as evenly as possible",
-        "body": "To make the largest part as small as possible, or a sum of squared differences as small as possible, make the numbers as equal as the whole-number condition allows (parts differing by at most 1).",
-        "example": "50 marbles in 6 boxes: some box has at least 9, since 50/6 ≈ 8.3. The split 9, 9, 8, 8, 8, 8 shows 9 is possible."
+        "body": "To make the largest part as small as possible, or a sum of squared differences as small as possible, make the numbers as equal as the whole-number condition allows (parts differ by at most 1). If N items go into k boxes, some box has at least N/k rounded up, and an even split shows this is reachable.",
+        "example": "50 marbles in 6 boxes: 50/6 ≈ 8.3, so some box has at least 9. The split 9, 9, 8, 8, 8, 8 (total 50) shows 9 is possible, so the least possible maximum is 9."
       },
       {
         "id": "14-bound-both-sides",
         "title": "One side ≥ m, other side ≤ m",
-        "body": "If the left side is always at least m and the right side at most m, they can be equal only where both equal m. If those happen at different x, there is no solution.",
-        "example": "(x − 1)² + 3 = 3 − |x − 2|. Left ≥ 3 (equal only at x = 1); right ≤ 3 (equal only at x = 2). Different points, so no real solution."
+        "body": "If one side of an equation is always at least m and the other side is always at most m, they can be equal only where both equal m at the same x. Find where each side reaches m; if those x values differ, there is no solution. Common bounds: squares ≥ 0, a^x + a^(−x) ≥ 2, and sin and cos lie between −1 and 1.",
+        "example": "(x − 1)² + 3 = 3 − |x − 2|. Left ≥ 3, equal only at x = 1. Right ≤ 3, equal only at x = 2. Different points, so no real solution."
+      },
+      {
+        "id": "14-test-values",
+        "title": "Test values to eliminate options",
+        "body": "For 'which is true', 'for all x' or 'necessarily holds' options, pick easy values allowed by the question (0, 1, −1, a large number, a value next to a critical point) and check the original inequality and each option. One failing value removes an option. For 'necessarily holds if' (a sufficient condition), the right option is an interval lying wholly inside the solution set.",
+        "example": "|x − 3| ≤ 2 has solution set 1 ≤ x ≤ 5. Options: (a) 0 < x < 4, (b) 2 < x < 4, (c) 3 < x < 6. Only (b) lies wholly inside, so the inequality necessarily holds if 2 < x < 4. Testing x = 0.5 kills (a), and x = 5.5 kills (c).",
+        "trap": "A value that satisfies an option proves nothing; only a counterexample removes an option."
       }
+    ],
+    "seeAlso": [
+      "45-max-min-extremes"
     ]
   },
   {
     "subtopicId": 15,
-    "summary": "Plug in small values to find the rule behind a function, and check every case and domain restriction before you answer.",
+    "summary": "Plug in small values to find the rule behind a function, then check every case and every domain restriction before you answer.",
     "formulas": [
-      "f(x+y)=f(x)f(y):\\ \\text{try } f(x)=a^x",
-      "f(xy)=f(x)+f(y):\\ \\text{try } f(x)=\\log_a x",
-      "f(a+x)=f(a-x)\\Rightarrow \\text{symmetric about } x=a"
+      "\\text{Exponential type: } f(x+y)=f(x)f(y)\\Rightarrow f(x)=a^x",
+      "\\text{Linear type: } f(x+y)=f(x)+f(y)\\Rightarrow f(x)=kx",
+      "\\text{Log type: } f(xy)=f(x)+f(y)\\Rightarrow f(x)=\\log_a x",
+      "\\text{Mirror symmetry: } f(a+x)=f(a-x)\\Rightarrow \\text{symmetric about } x=a",
+      "\\text{Onto functions, } m \\text{ to } n:\\ \\sum_{k=0}^{n}(-1)^k\\binom{n}{k}(n-k)^m"
     ],
     "rules": [
       {
-        "id": "15-greatest-integer",
-        "title": "Greatest integer function",
-        "body": "[x] is the greatest integer not above x, so [x] = n means n ≤ x < n + 1. For sums of [ ], find where the value jumps and count how many terms sit in each block.",
-        "example": "[−2.3] = −3. Sum of [n/6] for n = 1 to 20: n = 6 to 11 give 1, 12 to 17 give 2, 18 to 20 give 3. Total 6 + 12 + 9 = 27.",
-        "trap": "For negative numbers [x] moves down, not towards zero."
+        "id": "15-domain",
+        "title": "Domain: what x is allowed",
+        "body": "The domain is the set of x for which f(x) is defined. Exclude any x that makes a denominator zero, an even root (like √) of a negative number, or a log argument zero or negative. For f(g(x)), x must be allowed in g, and g(x) must be allowed in f.",
+        "example": "f(x) = 1/(x + 1), g(x) = 1/x. f(g(x)) = 1/(1/x + 1) = x/(x + 1), so x ≠ −1. Also x = 0 is excluded because g(0) is undefined, even though x/(x + 1) looks fine at 0. Domain: all real x except 0 and −1.",
+        "trap": "Simplifying the composite first can hide an excluded point."
       },
       {
         "id": "15-composition",
         "title": "Composite functions",
-        "body": "f(g(x)) means put g(x) into f. Work from the inside out; the order matters.",
-        "example": "f(x) = x², g(x) = x + 1. f(g(2)) = f(3) = 9, but g(f(2)) = g(4) = 5."
-      },
-      {
-        "id": "15-standard-forms",
-        "title": "Standard functional equations",
-        "body": "f(x + y) = f(x)f(y) suggests f(x) = a^x; f(x + y) = f(x) + f(y) suggests kx; f(xy) = f(x) + f(y) suggests a log. Fix the constant from a given value.",
-        "example": "f(x + y) = f(x)f(y) with f(1) = 3: f(2) = 9, f(3) = 27, so f(n) = 3^n and f(4) = 81. Also f(0) = 1 and f(−n) = 1/f(n)."
-      },
-      {
-        "id": "15-multiplicative-primes",
-        "title": "f(mn) = f(m)f(n): work with primes",
-        "body": "Then f(1) = 1 (unless f is always 0) and f(p^a q^b) = f(p)^a × f(q)^b, so values at primes fix everything. For f(xy) = f(x)f(y) + f(x) + f(y), use g = f + 1, which gives g(xy) = g(x)g(y).",
-        "example": "f(mn) = f(m)f(n), f(2) = 3, f(5) = 4. Then f(40) = f(2)³ × f(5) = 27 × 4 = 108."
+        "body": "f(g(x)) means: work out g(x) first, then put that value into f. Work from the inside out. The order matters: f(g(x)) and g(f(x)) are usually different. To get a formula, replace every x in f by the whole expression g(x).",
+        "example": "f(x) = x², g(x) = x + 1. f(g(2)) = f(3) = 9, but g(f(2)) = g(4) = 5. As formulas: f(g(x)) = (x + 1)² and g(f(x)) = x² + 1."
       },
       {
         "id": "15-piecewise",
         "title": "Piecewise rules: solve each case",
-        "body": "When a function is defined in pieces (by range or by odd and even), solve the equation in each piece separately and keep only answers that belong to that piece.",
-        "example": "f(n) = n/2 for even n and 3n + 1 for odd n. f(n) = 10: even case n = 20; odd case 3n + 1 = 10 gives n = 3, which is odd. Both work."
+        "body": "When a function is defined in pieces (by range of x, or separately for odd and even n), solve the equation in each piece, assuming x lies in that piece, and keep only answers that really belong to it. For f(f(x)), first find which piece f(x) lands in.",
+        "example": "f(n) = n/2 for even n and 3n + 1 for odd n. Solve f(n) = 10. Even case: n/2 = 10 → n = 20, even, valid. Odd case: 3n + 1 = 10 → n = 3, odd, valid. Both work."
       },
       {
-        "id": "15-range-discriminant",
-        "title": "Range by the discriminant",
-        "body": "For y = (quadratic or linear)/(quadratic), rewrite as a quadratic in x with y in the coefficients. Real x needs D ≥ 0; solve that inequality in y for the range.",
-        "example": "y = x/(x² + 1) gives yx² − x + y = 0. D = 1 − 4y² ≥ 0, so −1/2 ≤ y ≤ 1/2. y = 1/2 at x = 1.",
-        "trap": "Check y = 0 separately (not a quadratic then), and drop values of y that need x where the denominator is zero."
-      },
-      {
-        "id": "15-domain",
-        "title": "Domain: what x is allowed",
-        "body": "Exclude x that makes a denominator zero, an even root negative or a log argument non-positive. For f(g(x)), x must be allowed in g and g(x) must be allowed in f.",
-        "example": "f(x) = 1/(x − 2), g(x) = 1/x. f(g(x)) = x/(1 − 2x), but x = 0 is also excluded because g(0) is undefined. So the domain leaves out 0 and 1/2.",
-        "trap": "Simplifying the composite first can hide an excluded point."
-      },
-      {
-        "id": "15-reciprocal-substitution",
-        "title": "f(x) and f(1/x) together",
-        "body": "For f(x) + k·f(1/x) = h(x), replace x by 1/x to get a second equation. Solve the two as simultaneous equations in f(x) and f(1/x).",
-        "example": "f(x) + 2f(1/x) = x. Swap: f(1/x) + 2f(x) = 1/x. Twice the second minus the first: 3f(x) = 2/x − x. Check x = 1: f(1) = 1/3, and 1/3 + 2/3 = 1."
-      },
-      {
-        "id": "15-recursive-pattern",
-        "title": "Recursive rules: compute and spot the repeat",
-        "body": "For rules like f(x) + f(x − 1) = c, compute a few values. Here f(n) = f(n − 2), so values alternate between two numbers.",
-        "example": "f(x) + f(x − 1) = 4 and f(0) = 1: f(1) = 3, f(2) = 1, f(3) = 3. So f is 1 at even and 3 at odd integers; f(99) = 3."
-      },
-      {
-        "id": "15-symmetry",
-        "title": "Symmetric about x = a",
-        "body": "f(a + x) = f(a − x) for all x means the graph is a mirror image about x = a. Roots then come in pairs r and 2a − r, each pair adding to 2a; only a root at x = a itself is unpaired.",
-        "example": "If f(3 + x) = f(3 − x) and f has 6 distinct roots, they form 3 pairs each adding to 6, so the sum is 18."
+        "id": "15-greatest-integer",
+        "title": "Greatest integer function",
+        "body": "[x] (also written ⌊x⌋) is the greatest integer not above x, so [x] = n means n ≤ x < n + 1. For sums of [ ] terms, find where the value jumps and count how many terms sit in each block. The fractional part is {x} = x − [x], with 0 ≤ {x} < 1.",
+        "example": "[3.7] = 3 and [−2.3] = −3. Sum of [n/6] for n = 1 to 20: n = 1 to 5 give 0; 6 to 11 give 1 (6 terms); 12 to 17 give 2 (6 terms); 18 to 20 give 3 (3 terms). Total 6 + 12 + 9 = 27.",
+        "trap": "For negative numbers [x] moves down, not towards zero."
       },
       {
         "id": "15-max-min-functions",
         "title": "max and min of two numbers",
-        "body": "max(a, b) − min(a, b) = |a − b| and max(a, b) + min(a, b) = a + b. A max minus a min is never negative.",
-        "example": "max(x, 3) − min(x, 3) = 2 means |x − 3| = 2, so x = 1 or 5."
+        "body": "For two numbers a and b, max(a, b) − min(a, b) = |a − b| and max(a, b) + min(a, b) = a + b. So an equation with the max and min of the same two numbers becomes a modulus or linear equation. A max minus a min of the same pair is never negative.",
+        "example": "max(x, 3) − min(x, 3) = 2 → |x − 3| = 2 → x = 1 or 5. And max(x, 3) + min(x, 3) = 10 → x + 3 = 10 → x = 7."
       },
       {
-        "id": "15-range-by-split",
-        "title": "Range by splitting the fraction",
-        "body": "Write the function as a constant plus or minus k/(an expression whose range you know). Then read off the range, keeping track of open and closed ends.",
-        "example": "(x² + 1)/(x² + 2) = 1 − 1/(x² + 2). Since x² + 2 ≥ 2, the subtracted part is in (0, 1/2]. Range: from 1/2 (at x = 0) up to, but not including, 1."
+        "id": "15-standard-forms",
+        "title": "Standard functional equations",
+        "body": "Recognise these: f(x + y) = f(x)f(y) suggests f(x) = a^x; f(x + y) = f(x) + f(y) suggests f(x) = kx; f(xy) = f(x) + f(y) suggests f(x) = log_a x. Fix the constant from one given value. Put x = y = 0 (or 1) first to find f(0) (or f(1)).",
+        "example": "f(x + y) = f(x)f(y) with f(1) = 3. f(2) = f(1)² = 9, f(3) = 27, so f(n) = 3^n and f(4) = 81. x = y = 0 gives f(0) = f(0)², so f(0) = 1 (unless f is always 0), and then f(−n) = 1/f(n)."
       },
       {
-        "id": "15-counting-functions",
-        "title": "Counting functions and onto functions",
-        "body": "From a set of m elements to a set of n elements there are n^m functions. Onto functions (every element of the second set used) come by inclusion–exclusion.",
-        "formula": "n^m-\\binom{n}{1}(n-1)^m+\\binom{n}{2}(n-2)^m-\\cdots",
-        "example": "From 4 elements to 2 elements: 2⁴ = 16 functions. Onto: 16 − 2 × 1⁴ = 14 (drop the two constant functions)."
+        "id": "15-multiplicative-primes",
+        "title": "f(mn) = f(m)f(n): work with primes",
+        "body": "If f(mn) = f(m)f(n) for all positive integers m and n, then f(1) = 1 (unless f is always 0) and f(p^a × q^b) = f(p)^a × f(q)^b. So the values at primes fix everything: factorise the input into primes. For f(xy) = f(x)f(y) + f(x) + f(y), put g = f + 1; then g(xy) = g(x)g(y).",
+        "example": "f(mn) = f(m)f(n), f(2) = 3, f(5) = 4. 40 = 2³ × 5, so f(40) = 3³ × 4 = 108. Second type with f(2) = 3 and f(3) = 1: g(2) = 4 and g(3) = 2, so g(18) = g(2) × g(3)² = 16 and f(18) = 16 − 1 = 15."
+      },
+      {
+        "id": "15-reciprocal-substitution",
+        "title": "f(x) and f(1/x) together",
+        "body": "For an equation like f(x) + k × f(1/x) = h(x), replace x by 1/x to get a second equation. Then solve the two as simultaneous equations in the unknowns f(x) and f(1/x). The same trick works for pairs x and −x, or x and 1 − x.",
+        "example": "2f(x) + f(1/x) = x … (1). Replace x by 1/x: 2f(1/x) + f(x) = 1/x … (2). 2 × (1) − (2): 3f(x) = 2x − 1/x, so f(x) = (2x² − 1)/(3x). Check x = 1: f(1) = 1/3, and 2/3 + 1/3 = 1."
       },
       {
         "id": "15-linear-form-guess",
         "title": "Assume a linear form",
-        "body": "If f of two linear expressions equals a linear expression, assume f(u, v) = pu + qv and match coefficients of x and y.",
-        "example": "f(x + y, x − y) = 4x + 2y. With p(x + y) + q(x − y): p + q = 4 and p − q = 2, so p = 3, q = 1 and f(u, v) = 3u + v."
+        "body": "If f of two linear expressions in x and y equals a linear expression, assume f(u, v) = pu + qv, substitute u and v, and match the coefficients of x and y. The same works for one variable: if f(2x + 1) = 6x + 5, assume f(u) = pu + q.",
+        "example": "f(x + y, x − y) = 4x + 2y. p(x + y) + q(x − y) = 4x + 2y → p + q = 4 and p − q = 2 → p = 3, q = 1. So f(u, v) = 3u + v. One variable: f(2x + 1) = 6x + 5 gives f(u) = 3u + 2."
+      },
+      {
+        "id": "15-recursive-pattern",
+        "title": "Recursive rules: compute and spot the repeat",
+        "body": "For rules linking f(x) to f(x − 1) or f(x − 2), compute the first few values and look for a repeat. For f(x) + f(x − 1) = c, write the rule for x and for x − 1 and subtract: f(x) = f(x − 2), so the values alternate between two numbers.",
+        "example": "f(x) = f(x − 1) − f(x − 2) with f(1) = 2 and f(2) = 5: 2, 5, 3, −2, −5, −3, then 2, 5 again, so the values repeat every 6. 100 leaves remainder 4 on division by 6, so f(100) = f(4) = −2."
+      },
+      {
+        "id": "15-symmetry",
+        "title": "Symmetric about x = a",
+        "body": "f(a + x) = f(a − x) for all x (equivalently f(x) = f(2a − x)) means the graph is a mirror image about the line x = a. So the roots come in pairs r and 2a − r, each pair adding to 2a. With n distinct roots the sum is n × a; a root at x = a itself also counts as a.",
+        "example": "f(x) = f(4 − x) for all x is the same as f(2 + x) = f(2 − x), so a = 2. If f has 7 distinct roots, three pairs add to 4 each and the odd one out is x = 2 itself: sum = 3 × 4 + 2 = 14 = 7 × 2."
+      },
+      {
+        "id": "15-range-discriminant",
+        "title": "Range by the discriminant",
+        "body": "For y = (quadratic or linear)/(quadratic), cross-multiply to get a quadratic in x whose coefficients contain y. A value y is in the range only if some real x gives it, so the discriminant must be ≥ 0. Solve that inequality in y.",
+        "example": "y = x/(x² + 1) → yx² − x + y = 0. For y ≠ 0 we need D = 1 − 4y² ≥ 0 → −1/2 ≤ y ≤ 1/2. y = 0 comes from x = 0, and y = 1/2 from x = 1. Range: −1/2 ≤ y ≤ 1/2.",
+        "trap": "Check y = 0 separately (the equation is not a quadratic then), and drop values of y that need an x where the denominator is zero."
+      },
+      {
+        "id": "15-range-by-split",
+        "title": "Range by splitting the fraction",
+        "body": "Divide the top by the bottom to write the function as a constant plus or minus k/(an expression whose range you know). Then build the range step by step, noting which ends are reached (closed) and which are only approached (open).",
+        "example": "(x² + 1)/(x² + 2) = 1 − 1/(x² + 2). Since x² + 2 ≥ 2, the part 1/(x² + 2) lies in (0, 1/2]. So the range runs from 1/2 (reached at x = 0) up to, but not including, 1."
+      },
+      {
+        "id": "15-counting-functions",
+        "title": "Counting functions and onto functions",
+        "body": "From a set A with m elements to a set B with n elements there are n^m functions, since each element of A picks any image. One-one functions need m ≤ n and number n × (n − 1) × … × (n − m + 1). Onto functions (every element of B is used) are counted by inclusion–exclusion.",
+        "formula": "n^m-\\binom{n}{1}(n-1)^m+\\binom{n}{2}(n-2)^m-\\cdots",
+        "example": "From 4 elements to 2: 2⁴ = 16 functions; onto: 16 − 2 × 1⁴ = 14 (drop the 2 constant functions). From 4 to 3: onto = 3⁴ − 3 × 2⁴ + 3 × 1⁴ = 81 − 48 + 3 = 36."
       }
+    ],
+    "seeAlso": [
+      "14-test-values"
     ]
   },
   {
     "subtopicId": 35,
-    "summary": "Write every term through a and d (or a and r), use the standard sums, and for odd sequences list the first few terms to find the pattern.",
+    "summary": "Write every term through a and d (AP) or a and r (GP), use the standard sums, and for unusual sequences list the first few terms to find the pattern.",
     "formulas": [
-      "T_n=a+(n-1)d,\\quad S_n=\\frac{n}{2}\\left[2a+(n-1)d\\right]",
-      "T_n=ar^{n-1},\\quad S_n=\\frac{a(r^n-1)}{r-1}\\ (r\\ne1),\\quad S_\\infty=\\frac{a}{1-r}\\ (|r|<1)",
-      "\\sum k=\\frac{n(n+1)}{2},\\quad \\sum k^2=\\frac{n(n+1)(2n+1)}{6},\\quad \\sum k^3=\\left(\\frac{n(n+1)}{2}\\right)^2"
+      "\\text{AP term: } T_n=a+(n-1)d",
+      "\\text{AP sum: } S_n=\\frac{n}{2}\\left[2a+(n-1)d\\right]=\\frac{n}{2}(a+l)",
+      "\\text{GP term and sum: } T_n=ar^{n-1},\\ S_n=\\frac{a(r^n-1)}{r-1}\\ (r\\ne1)",
+      "\\text{Infinite GP: } S_\\infty=\\frac{a}{1-r}\\ (|r|<1)",
+      "\\text{Natural-number sums: }\\sum k=\\frac{n(n+1)}{2},\\ \\sum k^2=\\frac{n(n+1)(2n+1)}{6},\\ \\sum k^3=\\left(\\frac{n(n+1)}{2}\\right)^2",
+      "\\text{Means of two numbers: AM}\\ge\\text{GM}\\ge\\text{HM},\\ \\text{GM}^2=\\text{AM}\\times\\text{HM}"
     ],
     "rules": [
       {
         "id": "35-ap-term-sum",
         "title": "AP: terms and sums through a and d",
-        "body": "Write each given term as a + (n − 1)d, solve for a and d, then use the sum formula. S_n also equals n × (first + last)/2.",
+        "body": "In an AP (arithmetic progression: each term = previous + d), T_n = a + (n − 1)d, where a = first term and d = common difference. Write each given term this way and solve for a and d. Sum of n terms S_n = n/2 × [2a + (n − 1)d] = n × (first + last)/2. Number of terms from a to l = (l − a)/d + 1. Terms equally far from the ends have equal sums: T₂ + T₉ = T₁ + T₁₀.",
         "formula": "S_n=\\frac{n}{2}\\left(a+l\\right)",
-        "example": "T3 = 11 and T8 = 26 give 5d = 15, d = 3, a = 5. S10 = 10/2 × (5 + 32) = 185."
-      },
-      {
-        "id": "35-standard-sums",
-        "title": "Standard sums",
-        "body": "Sum of 1 to n = n(n + 1)/2; of squares = n(n + 1)(2n + 1)/6; of cubes = (n(n + 1)/2)²; first n odd numbers = n². Split a general term into these.",
-        "example": "1² + 2² + … + 10² = 10 × 11 × 21/6 = 385. 1 + 3 + … + 19 = 10² = 100. Sum of k(2k + 1) for k = 1 to n is 2Σk² + Σk."
+        "example": "T3 = 11 and T8 = 26: (a + 7d) − (a + 2d) = 5d = 15 → d = 3, a = 5. T10 = 5 + 27 = 32, so S10 = 10 × (5 + 32)/2 = 185. Terms in 5, 8, …, 98: (98 − 5)/3 + 1 = 32.",
+        "trap": "Count terms with (l − a)/d + 1, not (l − a)/d; the missing +1 is the usual slip."
       },
       {
         "id": "35-gp-sum",
         "title": "GP terms and sums",
-        "body": "T_n = ar^(n−1), so T_n/T_m = r^(n−m). Finite sum a(r^n − 1)/(r − 1) for r ≠ 1; infinite sum a/(1 − r), valid only when |r| < 1.",
-        "example": "12 + 6 + 3 + … = 12/(1 − 1/2) = 24. If T2 = 6 and T5 = 48, r³ = 8, so r = 2 and a = 3.",
+        "body": "In a GP (geometric progression: each term = previous × r), T_n = ar^(n−1), so T_n/T_m = r^(n−m). Sum of n terms = a(r^n − 1)/(r − 1) for r ≠ 1 (and n × a if r = 1). The infinite sum a/(1 − r) exists only when −1 < r < 1.",
+        "example": "12 + 6 + 3 + …: a = 12, r = 1/2, so the sum = 12/(1 − 1/2) = 24. If T2 = 6 and T5 = 48: r³ = 48/6 = 8 → r = 2, and a = 6/2 = 3.",
         "trap": "If a question gives two values of r, the infinite sum needs the one with |r| < 1."
       },
       {
-        "id": "35-tn-from-sn",
-        "title": "Term from the sum: T_n = S_n − S_(n−1)",
-        "body": "If the sum of n terms is given as a formula, T_n = S_n − S_(n−1) for n ≥ 2, and T_1 = S_1. For an alternating sum x1 − x2 + … ± xn = g(n), the n-th term with its sign is g(n) − g(n − 1).",
-        "example": "S_n = 3n² + 2n gives T_n = 6n − 1 (T1 = 5 = S1). It is an AP with d = 6."
-      },
-      {
-        "id": "35-find-the-cycle",
-        "title": "Odd sequences: list terms, find the cycle",
-        "body": "For unusual recurrences, write out the first 6 to 8 terms. They often repeat, settle into a constant, or follow a simple pattern. Then use the remainder of n by the cycle length.",
-        "example": "x1 = 2, next = 1/(1 − previous): 2, −1, 1/2, 2, … cycle of 3. x100: 100 leaves remainder 1 on division by 3, so x100 = x1 = 2."
-      },
-      {
-        "id": "35-common-terms",
-        "title": "Common terms of two APs",
-        "body": "The terms common to two APs form an AP whose difference is the LCM of the two differences, starting at the first common term. Then count or sum up to the smaller last term.",
-        "example": "3, 7, 11, … and 2, 7, 12, …: first common term 7, difference LCM(4, 5) = 20. Common terms: 7, 27, 47, …"
-      },
-      {
-        "id": "35-differences-in-ap",
-        "title": "When the differences form a pattern",
-        "body": "If x(n+1) − x(n) is n, or another AP, add up the differences: x(n) = x(1) + sum of the first (n − 1) differences. The n-th term is then quadratic in n.",
-        "example": "x1 = 2 and x(n+1) = x(n) + n give 2, 3, 5, 8, 12, … and x(n) = 2 + n(n − 1)/2. So x10 = 2 + 45 = 47."
+        "id": "35-standard-sums",
+        "title": "Standard sums",
+        "body": "Sum of 1 to n = n(n + 1)/2; of the squares 1² to n² = n(n + 1)(2n + 1)/6; of the cubes = [n(n + 1)/2]²; of the first n odd numbers = n². For a series whose general term is like k(2k + 1), expand the term and split the series into these standard sums.",
+        "example": "1² + 2² + … + 10² = 10 × 11 × 21/6 = 385. 1 + 3 + … + 19 (10 odd numbers) = 10² = 100. Sum of k(k + 1) for k = 1 to 5 = Σk² + Σk = 55 + 15 = 70. Check: 2 + 6 + 12 + 20 + 30 = 70."
       },
       {
         "id": "35-ap-condition",
-        "title": "Three numbers in AP or GP",
-        "body": "a, b, c are in AP exactly when 2b = a + c, and in GP exactly when b² = ac. Use this to turn 'are in AP' into an equation.",
-        "example": "x, x + 4, 3x are in AP: 2(x + 4) = x + 3x, so x = 4, giving 4, 8, 12."
-      },
-      {
-        "id": "35-split-series",
-        "title": "Split into simpler series",
-        "body": "Expand brackets and regroup a messy series into a few GPs or APs. Sum each one and combine.",
-        "example": "Sum over n ≥ 1 of (1/2^n + 1/3^n) = 1 + 1/2 = 3/2, since 1/2 + 1/4 + … = 1 and 1/3 + 1/9 + … = 1/2."
-      },
-      {
-        "id": "35-recurrence",
-        "title": "x(n+1) = k·x(n) + c",
-        "body": "For k ≠ 1, add c/(k − 1) to both sides: x(n) + c/(k − 1) then grows as a GP with ratio k. So x(n) = (x1 + c/(k − 1))k^(n−1) − c/(k − 1).",
-        "formula": "x_n=\\left(x_1+\\frac{c}{k-1}\\right)k^{n-1}-\\frac{c}{k-1}",
-        "example": "x1 = 1, x(n+1) = 2x(n) + 5. Then x(n) + 5 = 6 × 2^(n−1), so x4 = 48 − 5 = 43. Check: 1, 7, 19, 43."
+        "title": "Three numbers in AP, GP or HP",
+        "body": "a, b, c are in AP exactly when 2b = a + c (b is their average), and in GP exactly when b² = ac. They are in HP (harmonic progression) when 1/a, 1/b, 1/c are in AP, that is b = 2ac/(a + c). Use this to turn 'are in AP' into one equation.",
+        "example": "x, x + 4, 3x in AP: 2(x + 4) = x + 3x → 2x = 8 → x = 4, giving 4, 8, 12. And 4, 6, 9 are in GP since 6² = 36 = 4 × 9."
       },
       {
         "id": "35-symmetric-terms",
         "title": "Take terms symmetrically",
-        "body": "Take three AP terms as a − d, a, a + d (sum 3a) and three GP terms as a/r, a, ar (product a³). The sum or product then gives a at once.",
-        "example": "Three AP terms add to 15 and multiply to 80. a = 5, so 5(25 − d²) = 80, d² = 9. Terms 2, 5, 8."
+        "body": "Take three AP terms as a − d, a, a + d (sum 3a), and four as a − 3d, a − d, a + d, a + 3d (common difference 2d). Take three GP terms as a/r, a, ar (product a³). The given sum (AP) or product (GP) then gives the middle term at once.",
+        "example": "Three AP terms add to 15 and multiply to 80. 3a = 15 → a = 5. Then (5 − d) × 5 × (5 + d) = 80 → 25 − d² = 16 → d = ±3. Terms 2, 5, 8."
       },
       {
         "id": "35-ap-average",
         "title": "Average of an AP",
-        "body": "The average of the terms of an AP equals (first + last)/2: the middle term for an odd count, the mean of the two middle terms for an even count. No need to add them up.",
-        "example": "3-digit multiples of 7 run from 105 to 994. Their average is (105 + 994)/2 = 549.5; with 128 terms (even), it is not itself a term."
+        "body": "The average of the terms of an AP equals (first + last)/2, and this is also the median. For an odd number of terms it is the middle term; for an even number it is the mean of the two middle terms. So the sum = number of terms × (first + last)/2, with no need to add the terms.",
+        "example": "Multiples of 4 from 12 to 96: (96 − 12)/4 + 1 = 22 terms. Average = (12 + 96)/2 = 54, which is not itself a term (not a multiple of 4), since the count is even. Sum = 22 × 54 = 1188."
+      },
+      {
+        "id": "35-means",
+        "title": "AM, GM and HM of two numbers",
+        "body": "For positive a and b: AM (arithmetic mean) = (a + b)/2, GM (geometric mean) = √(ab), HM (harmonic mean) = 2ab/(a + b). Always AM ≥ GM ≥ HM, with equality only when a = b, and GM² = AM × HM. The average speed over two equal distances is the HM of the two speeds.",
+        "formula": "\\text{AM}\\ge\\text{GM}\\ge\\text{HM},\\quad \\text{GM}^2=\\text{AM}\\times\\text{HM}",
+        "example": "a = 4, b = 16: AM = 10, GM = 8, HM = 2 × 64/20 = 6.4. Check: 8² = 64 = 10 × 6.4. Speeds 40 and 60 km/h over equal distances: average = 2 × 40 × 60/100 = 48 km/h."
+      },
+      {
+        "id": "35-tn-from-sn",
+        "title": "Term from the sum: T_n = S_n − S_(n−1)",
+        "body": "If the sum of the first n terms is given as a formula S_n, then T_n = S_n − S_(n−1) for n ≥ 2, and T_1 = S_1. If S_n is a quadratic in n with no constant term, the sequence is an AP with d = 2 × (coefficient of n²). For an alternating sum x₁ − x₂ + x₃ − … ± x_n = g(n), the n-th term with its sign is g(n) − g(n − 1).",
+        "example": "S_n = 3n² + 2n → T_n = (3n² + 2n) − [3(n − 1)² + 2(n − 1)] = 6n − 1. T1 = 5 = S1, and d = 6 = 2 × 3. Alternating: x₁ − x₂ + … ± x_n = n² gives (−1)^(n+1) x_n = 2n − 1, so x₂ = −3.",
+        "trap": "If S_n has a constant term, T_1 = S_1 does not fit T_n's formula; find T_1 separately."
+      },
+      {
+        "id": "35-find-the-cycle",
+        "title": "Odd sequences: list terms, find the cycle",
+        "body": "For unusual recurrences, write out the first 6 to 8 terms. They often repeat in a cycle, settle into a constant, or follow a simple pattern. If they repeat with cycle length L, the n-th term equals the term at the position given by the remainder of n ÷ L, where remainder 0 means position L.",
+        "example": "x1 = 2, next = 1/(1 − previous): 2, −1, 1/2, 2, … a cycle of length 3. For x100: 100 ÷ 3 leaves remainder 1, so x100 = x1 = 2. For x99: remainder 0, so x99 = x3 = 1/2."
+      },
+      {
+        "id": "35-common-terms",
+        "title": "Common terms of two APs",
+        "body": "The terms common to two APs form an AP whose common difference is the LCM (lowest common multiple) of the two differences, starting at the first common term. Find the first common term by listing a few terms of the sequence with the larger difference. Then count or sum up to the smaller of the two last terms.",
+        "example": "2, 5, 8, …, 200 and 3, 10, 17, …, 300: listing the second (larger difference), 17 is the first term also in the first. Common difference LCM(3, 7) = 21. Common terms 17, 38, … up to 200; the last is 185 = 17 + 21 × 8, so there are 9 common terms."
+      },
+      {
+        "id": "35-differences-in-ap",
+        "title": "When the differences form a pattern",
+        "body": "If x(n+1) − x(n) follows a simple pattern (equal to n, or another AP), add up the differences: x(n) = x(1) + sum of the first (n − 1) differences. When the differences form an AP, the n-th term is a quadratic in n. Numbers split into groups whose sizes form an AP (1, 3, 5, …) work the same way: first find where the k-th group starts.",
+        "example": "x1 = 3 and x(n+1) = x(n) + 2n give 3, 5, 9, 15, 23, … Then x(n) = 3 + 2 × (1 + 2 + … + (n − 1)) = 3 + n(n − 1). So x10 = 3 + 90 = 93.",
+        "trap": "Watch the index: x(n) needs the first n − 1 differences, not n."
+      },
+      {
+        "id": "35-split-series",
+        "title": "Split into simpler series",
+        "body": "Expand brackets and regroup a messy series into a few GPs or APs. Sum each one separately and combine. A term that is itself a partial GP sum (like 1 + 1/3 + 1/9) can first be written in closed form, then split.",
+        "example": "Sum over n ≥ 1 of (1/2^n + 1/3^n) = 1 + 1/2 = 3/2, since 1/2 + 1/4 + … = (1/2)/(1 − 1/2) = 1 and 1/3 + 1/9 + … = (1/3)/(1 − 1/3) = 1/2."
       },
       {
         "id": "35-telescoping",
         "title": "Telescoping sums",
-        "body": "Write each term as a difference f(k + 1) − f(k), by partial fractions or by rationalising. Middle terms cancel and only the ends remain.",
-        "example": "1/(1×2) + 1/(2×3) + … + 1/(9×10). Each term is 1/k − 1/(k + 1), so the sum is 1 − 1/10 = 9/10."
+        "body": "Write each term as a difference f(k) − f(k + 1), by partial fractions or by rationalising. When you add, the middle parts cancel and only the first and last remain. Key forms: 1/[k(k + 1)] = 1/k − 1/(k + 1), and 1/(√(k + 1) + √k) = √(k + 1) − √k.",
+        "example": "1/(1×2) + 1/(2×3) + … + 1/(9×10) = (1 − 1/2) + (1/2 − 1/3) + … + (1/9 − 1/10) = 1 − 1/10 = 9/10. And 1/(√1 + √2) + 1/(√2 + √3) + … + 1/(√8 + √9) = √9 − √1 = 2."
+      },
+      {
+        "id": "35-recurrence",
+        "title": "x(n+1) = k × x(n) + c",
+        "body": "For k ≠ 1, add c/(k − 1) to both sides: then y(n) = x(n) + c/(k − 1) satisfies y(n+1) = k × y(n), a GP with ratio k. So x(n) = (x₁ + c/(k − 1))k^(n−1) − c/(k − 1). Use it when an amount is multiplied and then raised by a fixed number each period.",
+        "formula": "x_n=\\left(x_1+\\frac{c}{k-1}\\right)k^{n-1}-\\frac{c}{k-1}",
+        "example": "x1 = 1, x(n+1) = 3x(n) + 4. Here c/(k − 1) = 4/2 = 2. Then x(n) + 2 = (1 + 2) × 3^(n−1), so x4 = 3 × 27 − 2 = 79. Check: 1, 7, 25, 79."
+      },
+      {
+        "id": "35-agp-sum",
+        "title": "AP term × GP term: subtract r × S",
+        "body": "If each term is (an AP term) × (a GP term), like 1/2 + 2/4 + 3/8 + …, write the sum S, then r × S (the series times the common ratio r) shifted one place, and subtract. What remains is a plain GP. For an infinite series this needs |r| < 1.",
+        "formula": "\\sum_{n\\ge1} n x^{n}=\\frac{x}{(1-x)^2}\\quad (|x|<1)",
+        "example": "S = 1/2 + 2/4 + 3/8 + … Then S/2 = 1/4 + 2/8 + … Subtract: S − S/2 = 1/2 + 1/4 + 1/8 + … = 1, so S = 2. Formula check: (1/2)/(1/2)² = 2."
       }
     ]
   },
   {
     "subtopicId": 70,
-    "summary": "Look for a known identity: complete the square, use x + 1/x patterns, or factor; a sum of real squares equal to 0 forces each to be 0.",
+    "summary": "Look for a known identity first: complete the square, use x + 1/x patterns or factor; a sum of squares of real numbers equal to 0 forces each square to be 0.",
     "formulas": [
-      "a^3-b^3=(a-b)(a^2+ab+b^2)",
-      "(a^2+b^2)(x^2+y^2)=(ax+by)^2+(ay-bx)^2",
-      "x^3+\\frac{1}{x^3}=\\left(x+\\frac{1}{x}\\right)^3-3\\left(x+\\frac{1}{x}\\right)"
+      "\\text{Square of a sum: }(a+b+c)^2=a^2+b^2+c^2+2(ab+bc+ca)",
+      "\\text{Sum and difference of cubes: }a^3\\pm b^3=(a\\pm b)(a^2\\mp ab+b^2)",
+      "\\text{Three cubes: } a+b+c=0\\Rightarrow a^3+b^3+c^3=3abc",
+      "\\text{Reciprocal cubes: }x^3+\\frac{1}{x^3}=\\left(x+\\frac{1}{x}\\right)^3-3\\left(x+\\frac{1}{x}\\right)",
+      "\\text{Lagrange: }(a^2+b^2)(x^2+y^2)=(ax+by)^2+(ay-bx)^2"
     ],
     "rules": [
       {
+        "id": "70-core-identities",
+        "title": "Core identities",
+        "body": "Learn these: (a + b)² = a² + 2ab + b²; (a − b)² = (a + b)² − 4ab; a² − b² = (a − b)(a + b); (a + b + c)² = a² + b² + c² + 2(ab + bc + ca); a³ − b³ = (a − b)(a² + ab + b²); a³ + b³ = (a + b)(a² − ab + b²) = (a + b)³ − 3ab(a + b). Use them to get an expression from the sum and the product without finding a and b.",
+        "formula": "(a+b)^2-(a-b)^2=4ab",
+        "example": "p + q = 8, pq = 15. p² + q² = 64 − 30 = 34. (p − q)² = 64 − 60 = 4 → p − q = ±2. p³ + q³ = (p + q)³ − 3pq(p + q) = 512 − 360 = 152. Check with p = 5, q = 3: 125 + 27 = 152.",
+        "trap": "A square root brings two signs: p − q = ±2. Keep both unless the question fixes which is larger."
+      },
+      {
         "id": "70-sum-of-squares-zero",
         "title": "Sum of squares equal to zero",
-        "body": "Complete the squares. If a sum of squares of real numbers is 0, each square is 0. The same idea applies when an expression is a perfect square equal to 0.",
-        "example": "x² + y² − 6x + 4y + 13 = 0 is (x − 3)² + (y + 2)² = 0, so x = 3 and y = −2."
+        "body": "Group the terms into perfect squares (complete the square). If a sum of squares of real numbers equals 0, each square must be 0. This turns one equation into as many equations as there are squares. Signal: one equation in two or three unknowns, yet the question expects a single answer.",
+        "example": "x² + y² − 6x + 4y + 13 = 0 → (x² − 6x + 9) + (y² + 4y + 4) = 0 → (x − 3)² + (y + 2)² = 0 → x = 3 and y = −2.",
+        "trap": "This works only for real numbers. Split the constant to fit the squares: 13 = 9 + 4 here."
       },
       {
         "id": "70-x-plus-reciprocal",
         "title": "x + 1/x patterns",
-        "body": "If x + 1/x = t, then x² + 1/x² = t² − 2 and x³ + 1/x³ = t³ − 3t. Higher powers: (x^m + 1/x^m)(x^n + 1/x^n) = (x^(m+n) + 1/x^(m+n)) + (x^(m−n) + 1/x^(m−n)). For x > 0, x + 1/x ≥ 2.",
-        "example": "x + 1/x = 3 gives x² + 1/x² = 7 and x³ + 1/x³ = 27 − 9 = 18. Then x⁵ + 1/x⁵ = 7 × 18 − 3 = 123.",
-        "trap": "Taking a square root (from x² + 1/x² to x + 1/x) needs a sign; x > 0 makes it positive."
-      },
-      {
-        "id": "70-core-identities",
-        "title": "Core identities",
-        "body": "Use a² − b² = (a − b)(a + b), a³ − b³ = (a − b)(a² + ab + b²) and (a − b)² = (a + b)² − 4ab to get an expression from the sum and product.",
-        "example": "p + q = 7 and pq = 10: p² + q² = 29, (p − q)² = 9, so p − q = ±3 and p³ − q³ = ±3 × (29 + 10) = ±117. Check p = 5, q = 2: 125 − 8 = 117."
+        "body": "If x + 1/x = t, then x² + 1/x² = t² − 2 and x³ + 1/x³ = t³ − 3t. Higher powers come from (x^m + 1/x^m)(x^n + 1/x^n) = (x^(m+n) + 1/x^(m+n)) + (x^(m−n) + 1/x^(m−n)). Going back from a square: x + 1/x = √(x² + 1/x² + 2) when x > 0. For x > 0, x + 1/x ≥ 2.",
+        "example": "x + 1/x = 3 → x² + 1/x² = 9 − 2 = 7 and x³ + 1/x³ = 27 − 9 = 18. Then x⁵ + 1/x⁵ = 7 × 18 − (x + 1/x) = 126 − 3 = 123.",
+        "trap": "Taking a square root (from x² + 1/x² back to x + 1/x) needs a sign; x > 0 makes it positive."
       },
       {
         "id": "70-divide-equations",
         "title": "Add or divide equations with a shared factor",
-        "body": "When two equations share a factor, like x(x + y) and y(x + y), divide them to get a ratio, or add them to get a perfect square.",
-        "example": "x(x + y) = 12 and y(x + y) = 4. Adding: (x + y)² = 16, so x + y = ±4. Then (3, 1) or (−3, −1). Dividing instead gives x = 3y."
+        "body": "When two equations share a factor, like x(x + y) and y(x + y), add them to get a perfect square, or divide them to get a ratio of the unknowns. If no factor is visible, try adding or subtracting the equations to make one appear: x² + xy + x and y² + xy + y add to (x + y)² + (x + y).",
+        "example": "x(x + y) = 12 and y(x + y) = 4. Adding: (x + y)² = 16 → x + y = ±4. Dividing: x/y = 3 → x = 3y. With x + y = 4: y = 1, x = 3. With x + y = −4: (−3, −1)."
+      },
+      {
+        "id": "70-abc-cubes",
+        "title": "a + b + c = 0 gives a³ + b³ + c³ = 3abc",
+        "body": "a³ + b³ + c³ − 3abc = (a + b + c)(a² + b² + c² − ab − bc − ca). So if a + b + c = 0, then a³ + b³ + c³ = 3abc. Spot it when three bracketed terms add to zero, like (x − y), (y − z) and (z − x). The same equality also holds when a = b = c.",
+        "formula": "a^3+b^3+c^3-3abc=(a+b+c)(a^2+b^2+c^2-ab-bc-ca)",
+        "example": "(x − y)³ + (y − z)³ + (z − x)³: the brackets add to 0, so the sum is 3(x − y)(y − z)(z − x). With numbers: 5 + (−2) + (−3) = 0, and 125 − 8 − 27 = 90 = 3 × 5 × (−2) × (−3)."
       },
       {
         "id": "70-factor-theorem",
         "title": "Known root: divide it out",
-        "body": "If r is a root of a polynomial, (x − r) is a factor. Divide (synthetic division) to get the remaining quadratic, then use its discriminant or roots.",
-        "example": "x³ − 6x² + 11x − 6: x = 1 gives 0, so it is (x − 1)(x² − 5x + 6) = (x − 1)(x − 2)(x − 3)."
+        "body": "If p(r) = 0 for a polynomial p, then (x − r) is a factor. For an integer polynomial with leading coefficient 1, try the divisors of the constant term (±1, ±2, …) as roots. Divide out (x − r), for example by synthetic division, to get the remaining quadratic, then use its discriminant or roots.",
+        "example": "x³ − 6x² + 11x − 6: x = 1 gives 1 − 6 + 11 − 6 = 0, so (x − 1) is a factor. Dividing: (x − 1)(x² − 5x + 6) = (x − 1)(x − 2)(x − 3)."
+      },
+      {
+        "id": "70-remainder-theorem",
+        "title": "Remainder on dividing by x − a",
+        "body": "When a polynomial p(x) is divided by (x − a), the remainder is p(a). For a divisor (ax − b), the remainder is p(b/a). So 'find the remainder' or 'find k if p is divisible by x − a' needs only one substitution, not long division.",
+        "example": "p(x) = x³ + kx − 4 is divisible by (x − 2): p(2) = 8 + 2k − 4 = 0 → k = −2. Remainder of x⁴ + 1 divided by (x + 1): put x = −1 → 1 + 1 = 2."
       },
       {
         "id": "70-cubic-vieta",
         "title": "Sum and product of roots of a cubic",
-        "body": "For ax³ + bx² + cx + d = 0: sum of roots = −b/a, sum of products in pairs = c/a, product = −d/a.",
+        "body": "For ax³ + bx² + cx + d = 0 with roots α, β, γ: sum of roots = −b/a; sum of products in pairs (αβ + βγ + γα) = c/a; product αβγ = −d/a. If the roots are linked (like r and −r, or in AP as m − e, m, m + e), put that link into these three equations.",
         "formula": "\\alpha+\\beta+\\gamma=-\\frac{b}{a},\\ \\ \\alpha\\beta+\\beta\\gamma+\\gamma\\alpha=\\frac{c}{a},\\ \\ \\alpha\\beta\\gamma=-\\frac{d}{a}",
-        "example": "2x³ − 3x² − 11x + 6 = 0 has roots −2, 1/2, 3. Sum 3/2 = 3/2, pairs −1 − 6 + 3/2 = −11/2, product −3 = −6/2."
+        "example": "x³ − 9x² + kx − 15 = 0 has roots in AP: m − e, m, m + e. Sum 3m = 9, so m = 3 is a root: 27 − 81 + 3k − 15 = 0 → k = 23. Product (3 − e) × 3 × (3 + e) = 15 → 9 − e² = 5 → e = 2, so the roots are 1, 3, 5. Check pairs: 1 × 3 + 3 × 5 + 5 × 1 = 23."
       },
       {
         "id": "70-lagrange-identity",
         "title": "Two sums of squares multiplied",
-        "body": "(a² + b²)(x² + y²) = (ax + by)² + (ay − bx)². So |ax + by| is at most √(a² + b²) × √(x² + y²), with equality only when ay − bx = 0.",
-        "example": "Check with a = 1, b = 1, x = 2, y = 3: 2 × 13 = 26 and 5² + 1² = 26. If a² + b² = 4 and x² + y² = 9, then ax + by ≤ 6."
+        "body": "(a² + b²)(x² + y²) = (ax + by)² + (ay − bx)². So (ax + by)² ≤ (a² + b²)(x² + y²), with equality only when ay − bx = 0, that is a/x = b/y. Use it when two sums of squares are given and ax + by or ay − bx is asked.",
+        "example": "Check with a = 2, b = 3, x = 1, y = 2: (4 + 9)(1 + 4) = 65 and (2 + 6)² + (4 − 3)² = 64 + 1 = 65. Largest 3x + 4y when x² + y² = 1: (3x + 4y)² ≤ (9 + 16) × 1 = 25, so at most 5, reached when x/3 = y/4, i.e. x = 3/5, y = 4/5."
       }
     ]
   },
   {
     "subtopicId": 71,
-    "summary": "Sketch it: find the corner points of modulus graphs, then use simple shapes for areas and intersections for the number of solutions.",
+    "summary": "Sketch it: find the corner points of modulus graphs, break regions into simple shapes for areas, and count meeting points of two graphs for the number of solutions.",
     "formulas": [
-      "|x|+|y|=k:\\ \\text{square with vertices }(\\pm k,0),(0,\\pm k),\\ \\text{area }2k^2",
-      "(x-h)^2+(y-k)^2=r^2"
+      "\\text{Diamond: }|x|+|y|=k\\ \\text{has vertices }(\\pm k,0),(0,\\pm k),\\ \\text{area }2k^2",
+      "\\text{Square: }|x+y|+|x-y|=2k\\ \\text{has sides on } x=\\pm k,\\ y=\\pm k,\\ \\text{area } 4k^2",
+      "\\text{Shift: } y=f(x-a)+b\\ \\text{is } f \\text{ moved right by } a \\text{ and up by } b"
     ],
     "rules": [
       {
-        "id": "71-region-area",
-        "title": "Areas of regions with |x|",
-        "body": "Split by the sign of x (and y) to get straight lines, find the corner points, and break the region into rectangles, triangles and trapeziums. Use symmetry about the axes to halve the work.",
-        "example": "y ≤ 4 − |x| and y ≥ 0: a triangle with corners (−4, 0), (4, 0), (0, 4). Area = ½ × 8 × 4 = 16."
+        "id": "71-standard-shapes",
+        "title": "Know the basic graph shapes",
+        "body": "Sketch these from memory: y = mx + c is a line with slope m and y-intercept c; y = |x| is a V with its corner at the origin; y = x² is a U-shaped parabola; y = a^x (a > 1) rises, stays above 0 and passes through (0, 1); y = log_a x (a > 1) rises, exists only for x > 0 and passes through (1, 0); y = 1/x has two branches and never touches the axes.",
+        "example": "How many solutions does log₂ x = 1/x have? For x > 0, log₂ x rises and 1/x falls, so they meet at most once. At x = 1: 0 < 1; at x = 2: 1 > 0.5. So they cross exactly once, between 1 and 2."
       },
       {
         "id": "71-shift-graphs",
         "title": "Shifting graphs",
-        "body": "y = f(x − a) + b is the graph of f moved a to the right and b up. So y = |x − a| + b is a V with its corner at (a, b) and slopes ±1.",
-        "example": "y = |x − 2| + 1 has its corner at (2, 1). It meets the y-axis at (0, 3)."
+        "body": "y = f(x − a) + b is the graph of y = f(x) moved a units to the right and b units up (left or down when a or b is negative). So y = |x − a| + b is a V with its corner at (a, b) and slopes +1 and −1, and y = −|x − a| + b is an upside-down V with its peak at (a, b).",
+        "example": "y = |x − 2| + 1 has its corner at (2, 1) and meets the y-axis at x = 0: y = 2 + 1 = 3. y = −|x| + 4 has its peak at (0, 4) and meets the x-axis at x = ±4."
+      },
+      {
+        "id": "71-region-area",
+        "title": "Areas of regions with |x|",
+        "body": "Split by the sign of x (and of y) to turn each modulus into straight lines, find the corner points where the lines meet, and break the region into rectangles, triangles and trapeziums. Use symmetry about the axes to work out one half or one quarter and multiply.",
+        "example": "Region y ≤ 4 − |x|, y ≥ 0: the lines y = 4 − x (x ≥ 0) and y = 4 + x (x < 0) meet the x-axis at ±4 and each other at (0, 4). Triangle with base 8 and height 4: area = ½ × 8 × 4 = 16.",
+        "trap": "Check which side of each line the region lies on by testing a point such as (0, 0)."
       },
       {
         "id": "71-count-by-intersections",
         "title": "Number of solutions = meeting points",
-        "body": "The number of real solutions of f(x) = g(x) is the number of points where their graphs meet. Sketch both using intercepts, turning points and whether each rises or falls.",
-        "example": "2^x = 3 − x: the left side rises, the right side falls, so they meet once. At x = 1 both are 2."
+        "body": "The number of real solutions of f(x) = g(x) equals the number of points where the graphs y = f(x) and y = g(x) meet. Sketch both using intercepts, turning points and whether each rises or falls. If one side always rises and the other always falls, they meet at most once.",
+        "example": "2^x = 3 − x: the left side rises and the right side falls, so they meet at most once. At x = 1 both equal 2, so there is exactly one solution."
       },
       {
         "id": "71-modulus-diamond",
         "title": "|x| + |y| = k is a diamond",
-        "body": "|x| + |y| = k is a square turned 45°, with corners (±k, 0) and (0, ±k) and area 2k². |x − a| + |y − b| ≤ k is the same shape centred at (a, b).",
-        "example": "|x| + |y| ≤ 3 has diagonals of 6 and 6, so area = 6 × 6/2 = 18 = 2 × 3²."
+        "body": "|x| + |y| = k (k > 0) is a square turned 45°, with corners (±k, 0) and (0, ±k). Its diagonals are 2k each, so the area inside is 2k². |x − a| + |y − b| ≤ k is the same shape centred at (a, b). |x|/p + |y|/q = 1 is a rhombus with diagonals 2p and 2q.",
+        "example": "|x| + |y| ≤ 3: diagonals 6 and 6, area = 6 × 6/2 = 18 = 2 × 3². |x|/2 + |y|/3 = 1: diagonals 4 and 6, area = 4 × 6/2 = 12."
       },
       {
         "id": "71-reflect-modulus",
         "title": "Graph of |f(x)|",
-        "body": "|f(x)| keeps the part of the graph above the x-axis and flips the part below it. For |quadratic| = r with the vertex at depth h below the axis: r = 0 gives 2 roots, 0 < r < h gives 4, r = h gives 3, r > h gives 2.",
-        "example": "|x² − 4| = r: the vertex (0, −4) flips to (0, 4). At r = 4 the roots are 0 and ±2√2, three in all."
-      },
-      {
-        "id": "71-circle",
-        "title": "Circles by completing squares",
-        "body": "(x − h)² + (y − k)² = r² is a circle with centre (h, k) and radius r. Complete the squares in x and y to find them. A line through the centre cuts a circle, or a ring between two circles with that centre, in half.",
-        "example": "x² + y² − 6x + 8y = 0 becomes (x − 3)² + (y + 4)² = 25: centre (3, −4), radius 5."
+        "body": "The graph of y = |f(x)| keeps the part of y = f(x) above the x-axis and flips the part below it to above. For |quadratic| = r, where the parabola opens upward and its lowest point is h below the x-axis: r < 0 gives no roots, r = 0 gives 2, 0 < r < h gives 4, r = h gives 3, and r > h gives 2.",
+        "example": "|x² − 4| = r: the vertex (0, −4) flips to (0, 4), so h = 4. At r = 4: x² − 4 = 4 gives ±2√2, and x² − 4 = −4 gives 0; three roots. At r = 1: x² = 5 or 3, four roots."
       },
       {
         "id": "71-max-abs-square",
         "title": "|x + y| + |x − y| is 2 × max(|x|, |y|)",
-        "body": "|x + y| + |x − y| = 2 × max(|x|, |y|). So |x + y| + |x − y| = 2k is the square with sides on x = ±k and y = ±k.",
-        "example": "|x + y| + |x − y| = 6 means max(|x|, |y|) = 3: the border of the square from −3 to 3. Integer points on it: 4 × 6 = 24."
+        "body": "For all real x and y, |x + y| + |x − y| = 2 × max(|x|, |y|). So |x + y| + |x − y| = 2k (k > 0) is the boundary of the square with sides on x = ±k and y = ±k (side 2k), and ≤ 2k is the whole square with its inside.",
+        "example": "|x + y| + |x − y| ≤ 6 means max(|x|, |y|) ≤ 3: the square −3 ≤ x ≤ 3, −3 ≤ y ≤ 3, of side 6 and area 36. The point (2, −3) gives |−1| + |5| = 6, so it lies on the border."
       },
       {
         "id": "71-sign-regions",
         "title": "Regions like (x − a)(y − b) < 0",
-        "body": "(x − a)(y − b) < 0 means one factor is positive and the other negative: x > a with y < b, or x < a with y > b. These are two opposite corners around the point (a, b).",
+        "body": "(x − a)(y − b) < 0 means the two factors have opposite signs: x > a with y < b, or x < a with y > b. These are two opposite corners (quadrants) around the point (a, b); > 0 gives the other two. In one variable, (x − a)(x − b) ≤ 0 with a < b is the strip a ≤ x ≤ b.",
         "example": "(x − 1)(y − 2) < 0 includes (3, 0), since 2 × (−2) < 0, but not (3, 5), since 2 × 3 > 0."
       }
+    ],
+    "seeAlso": [
+      "14-modulus-cases",
+      "32-circle-general-form"
     ]
   }
 ]

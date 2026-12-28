@@ -5,8 +5,9 @@
   "n": 25,
   "section": "DILR",
   "rules": [
-   "41-case-tree",
-   "41-track-moves"
+   "45-case-split",
+   "45-state-table",
+   "41-circle-numbering"
   ]
  },
  {
@@ -15,8 +16,9 @@
   "n": 26,
   "section": "DILR",
   "rules": [
-   "41-track-moves",
-   "41-case-tree"
+   "45-state-table",
+   "45-case-split",
+   "41-circle-numbering"
   ]
  },
  {
@@ -25,8 +27,9 @@
   "n": 27,
   "section": "DILR",
   "rules": [
-   "41-track-moves",
-   "41-case-tree"
+   "45-state-table",
+   "45-case-split",
+   "41-circle-numbering"
   ]
  },
  {
@@ -35,8 +38,9 @@
   "n": 28,
   "section": "DILR",
   "rules": [
-   "41-track-moves",
-   "41-case-tree"
+   "45-state-table",
+   "45-case-split",
+   "41-circle-numbering"
   ]
  },
  {
@@ -76,7 +80,7 @@
   "section": "DILR",
   "rules": [
    "45-state-table",
-   "45-count-determinable"
+   "45-must-vs-could"
   ]
  },
  {
@@ -95,7 +99,7 @@
   "n": 34,
   "section": "DILR",
   "rules": [
-   "47-link-two-charts"
+   "46-ratio-of-ratios"
   ]
  },
  {
@@ -104,7 +108,7 @@
   "n": 35,
   "section": "DILR",
   "rules": [
-   "47-link-two-charts",
+   "46-ratio-of-ratios",
    "47-chart-to-table"
   ]
  },
@@ -114,7 +118,7 @@
   "n": 36,
   "section": "DILR",
   "rules": [
-   "47-link-two-charts",
+   "46-ratio-of-ratios",
    "46-two-way-flow-matrix"
   ]
  },
@@ -124,7 +128,7 @@
   "n": 37,
   "section": "DILR",
   "rules": [
-   "47-link-two-charts",
+   "46-ratio-of-ratios",
    "46-two-way-flow-matrix"
   ]
  },
@@ -343,7 +347,7 @@
   "section": "DILR",
   "rules": [
    "41-ordering-chain",
-   "45-count-determinable"
+   "45-must-vs-could"
   ]
  },
  {
@@ -352,7 +356,7 @@
   "n": 38,
   "section": "DILR",
   "rules": [
-   "48-scatter-percent-change",
+   "16-multiplier",
    "45-integer-bounds"
   ]
  },
@@ -362,7 +366,7 @@
   "n": 39,
   "section": "DILR",
   "rules": [
-   "48-scatter-percent-change",
+   "16-multiplier",
    "45-integer-bounds"
   ]
  },
@@ -372,7 +376,7 @@
   "n": 40,
   "section": "DILR",
   "rules": [
-   "48-scatter-percent-change",
+   "16-multiplier",
    "45-integer-bounds"
   ]
  },
@@ -382,7 +386,7 @@
   "n": 41,
   "section": "DILR",
   "rules": [
-   "48-scatter-percent-change",
+   "16-multiplier",
    "45-integer-bounds"
   ]
  },
@@ -394,7 +398,7 @@
   "rules": [
    "42-distinct-values",
    "45-integer-bounds",
-   "50-weighted-average"
+   "52-weighted-average"
   ]
  },
  {
@@ -405,7 +409,7 @@
   "rules": [
    "42-distinct-values",
    "45-integer-bounds",
-   "50-weighted-average"
+   "52-weighted-average"
   ]
  },
  {
@@ -416,7 +420,7 @@
   "rules": [
    "42-distinct-values",
    "45-integer-bounds",
-   "50-weighted-average"
+   "52-weighted-average"
   ]
  },
  {
@@ -436,7 +440,7 @@
   "section": "DILR",
   "rules": [
    "42-distinct-values",
-   "45-count-determinable"
+   "45-must-vs-could"
   ]
  },
  {
@@ -447,7 +451,7 @@
   "rules": [
    "41-fix-one-seat",
    "41-facing-direction",
-   "41-track-moves"
+   "45-state-table"
   ]
  },
  {
@@ -458,7 +462,7 @@
   "rules": [
    "41-fix-one-seat",
    "41-facing-direction",
-   "41-track-moves"
+   "45-state-table"
   ]
  },
  {
@@ -467,8 +471,8 @@
   "n": 27,
   "section": "DILR",
   "rules": [
-   "41-track-moves",
-   "45-count-determinable"
+   "45-state-table",
+   "45-must-vs-could"
   ]
  },
  {
@@ -477,8 +481,8 @@
   "n": 28,
   "section": "DILR",
   "rules": [
-   "41-track-moves",
-   "45-count-determinable"
+   "45-state-table",
+   "45-must-vs-could"
   ]
  },
  {
@@ -568,7 +572,7 @@
   "section": "DILR",
   "rules": [
    "48-step-curve",
-   "50-weighted-average"
+   "52-weighted-average"
   ]
  },
  {
@@ -708,7 +712,7 @@
   "section": "DILR",
   "rules": [
    "47-chart-to-table",
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "45-integer-bounds"
   ]
  },
@@ -719,7 +723,7 @@
   "section": "DILR",
   "rules": [
    "47-chart-to-table",
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "45-integer-bounds"
   ]
  },
@@ -730,7 +734,7 @@
   "section": "DILR",
   "rules": [
    "47-chart-to-table",
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "45-integer-bounds"
   ]
  },
@@ -740,8 +744,8 @@
   "n": 32,
   "section": "DILR",
   "rules": [
-   "42-row-column-totals",
-   "45-count-determinable"
+   "46-fill-from-totals",
+   "45-must-vs-could"
   ]
  },
  {
@@ -849,7 +853,7 @@
   "n": 43,
   "section": "DILR",
   "rules": [
-   "50-venn-regions",
+   "51-region-variables",
    "47-chart-to-table"
   ]
  },
@@ -859,7 +863,7 @@
   "n": 44,
   "section": "DILR",
   "rules": [
-   "50-venn-regions",
+   "51-region-variables",
    "47-chart-to-table"
   ]
  },
@@ -869,7 +873,7 @@
   "n": 45,
   "section": "DILR",
   "rules": [
-   "50-venn-regions",
+   "51-region-variables",
    "47-chart-to-table"
   ]
  },
@@ -879,7 +883,7 @@
   "n": 46,
   "section": "DILR",
   "rules": [
-   "50-venn-regions",
+   "51-region-variables",
    "47-chart-to-table"
   ]
  },
@@ -920,7 +924,7 @@
   "section": "DILR",
   "rules": [
    "41-grid-positions",
-   "45-count-determinable"
+   "45-must-vs-could"
   ]
  },
  {
@@ -979,7 +983,7 @@
   "n": 34,
   "section": "DILR",
   "rules": [
-   "50-cumulative-average"
+   "52-use-totals"
   ]
  },
  {
@@ -988,8 +992,8 @@
   "n": 35,
   "section": "DILR",
   "rules": [
-   "50-cumulative-average",
-   "50-median-mode"
+   "52-use-totals",
+   "72-median"
   ]
  },
  {
@@ -998,8 +1002,8 @@
   "n": 36,
   "section": "DILR",
   "rules": [
-   "50-cumulative-average",
-   "50-median-mode"
+   "52-use-totals",
+   "72-median"
   ]
  },
  {
@@ -1008,7 +1012,7 @@
   "n": 37,
   "section": "DILR",
   "rules": [
-   "50-cumulative-average"
+   "52-use-totals"
   ]
  },
  {
@@ -1017,7 +1021,7 @@
   "n": 38,
   "section": "DILR",
   "rules": [
-   "46-compound-growth",
+   "19-ci-factor",
    "48-slope-from-origin"
   ]
  },
@@ -1055,6 +1059,7 @@
   "n": 42,
   "section": "DILR",
   "rules": [
+   "42-size-patterns",
    "42-entity-attribute-grid",
    "45-must-vs-could"
   ]
@@ -1086,7 +1091,7 @@
   "section": "DILR",
   "rules": [
    "42-entity-attribute-grid",
-   "45-count-determinable"
+   "45-must-vs-could"
   ]
  },
  {
@@ -1105,7 +1110,7 @@
   "n": 25,
   "section": "DILR",
   "rules": [
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "45-integer-bounds"
   ]
  },
@@ -1115,7 +1120,7 @@
   "n": 26,
   "section": "DILR",
   "rules": [
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "45-integer-bounds"
   ]
  },
@@ -1125,7 +1130,7 @@
   "n": 27,
   "section": "DILR",
   "rules": [
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "45-must-vs-could"
   ]
  },
@@ -1135,7 +1140,7 @@
   "n": 28,
   "section": "DILR",
   "rules": [
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "45-must-vs-could"
   ]
  },
@@ -1145,8 +1150,8 @@
   "n": 29,
   "section": "DILR",
   "rules": [
-   "42-row-column-totals",
-   "45-count-determinable"
+   "46-fill-from-totals",
+   "45-must-vs-could"
   ]
  },
  {
@@ -1186,7 +1191,7 @@
   "section": "DILR",
   "rules": [
    "46-fill-from-totals",
-   "50-median-mode"
+   "72-median"
   ]
  },
  {
@@ -1196,7 +1201,8 @@
   "section": "DILR",
   "rules": [
    "49-shares-to-counts",
-   "46-percent-change"
+   "46-percent-change",
+   "16-base-100"
   ]
  },
  {
@@ -1206,7 +1212,8 @@
   "section": "DILR",
   "rules": [
    "49-shares-to-counts",
-   "46-percent-change"
+   "46-percent-change",
+   "16-base-100"
   ]
  },
  {
@@ -1216,7 +1223,8 @@
   "section": "DILR",
   "rules": [
    "49-shares-to-counts",
-   "46-percent-change"
+   "46-percent-change",
+   "16-base-100"
   ]
  },
  {
@@ -1226,7 +1234,8 @@
   "section": "DILR",
   "rules": [
    "49-shares-to-counts",
-   "45-max-min-extremes"
+   "45-max-min-extremes",
+   "16-base-100"
   ]
  },
  {
@@ -1245,7 +1254,7 @@
   "section": "DILR",
   "rules": [
    "46-ratio-of-ratios",
-   "46-compound-growth"
+   "19-ci-factor"
   ]
  },
  {
@@ -1255,7 +1264,7 @@
   "section": "DILR",
   "rules": [
    "46-ratio-of-ratios",
-   "46-compound-growth"
+   "19-ci-factor"
   ]
  },
  {
@@ -1264,7 +1273,7 @@
   "n": 41,
   "section": "DILR",
   "rules": [
-   "46-compound-growth",
+   "19-ci-factor",
    "46-ratio-of-ratios"
   ]
  },
@@ -1354,7 +1363,8 @@
   "section": "DILR",
   "rules": [
    "45-state-table",
-   "45-must-vs-could"
+   "45-must-vs-could",
+   "45-test-options"
   ]
  },
  {
@@ -1424,7 +1434,7 @@
   "section": "DILR",
   "rules": [
    "46-fill-from-totals",
-   "45-count-determinable"
+   "45-must-vs-could"
   ]
  },
  {
@@ -1454,7 +1464,7 @@
   "section": "DILR",
   "rules": [
    "46-fill-from-totals",
-   "50-median-mode"
+   "72-median"
   ]
  },
  {
@@ -1464,7 +1474,7 @@
   "section": "DILR",
   "rules": [
    "46-fill-from-totals",
-   "50-median-mode"
+   "72-median"
   ]
  },
  {
@@ -1527,7 +1537,7 @@
   "n": 25,
   "section": "DILR",
   "rules": [
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "45-integer-bounds"
   ]
  },
@@ -1537,9 +1547,9 @@
   "n": 26,
   "section": "DILR",
   "rules": [
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "45-integer-bounds",
-   "50-median-mode"
+   "72-median"
   ]
  },
  {
@@ -1548,9 +1558,9 @@
   "n": 27,
   "section": "DILR",
   "rules": [
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "45-integer-bounds",
-   "50-median-mode"
+   "72-median"
   ]
  },
  {
@@ -1559,9 +1569,9 @@
   "n": 28,
   "section": "DILR",
   "rules": [
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "45-integer-bounds",
-   "50-median-mode"
+   "72-median"
   ]
  },
  {
@@ -1570,9 +1580,9 @@
   "n": 29,
   "section": "DILR",
   "rules": [
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "45-integer-bounds",
-   "50-median-mode"
+   "72-median"
   ]
  },
  {
@@ -1582,7 +1592,7 @@
   "section": "DILR",
   "rules": [
    "42-timeline-grid",
-   "45-count-determinable"
+   "45-must-vs-could"
   ]
  },
  {
@@ -1732,7 +1742,8 @@
   "section": "DILR",
   "rules": [
    "50-two-by-two-table",
-   "45-variables-equations"
+   "45-variables-equations",
+   "50-percent-base"
   ]
  },
  {
@@ -1742,7 +1753,8 @@
   "section": "DILR",
   "rules": [
    "50-two-by-two-table",
-   "45-variables-equations"
+   "45-variables-equations",
+   "50-percent-base"
   ]
  },
  {
@@ -1836,7 +1848,7 @@
   "n": 35,
   "section": "DILR",
   "rules": [
-   "50-median-mode",
+   "72-median",
    "46-fill-from-totals"
   ]
  },
@@ -1846,7 +1858,7 @@
   "n": 36,
   "section": "DILR",
   "rules": [
-   "50-median-mode",
+   "72-median",
    "46-fill-from-totals"
   ]
  },
@@ -1856,7 +1868,7 @@
   "n": 37,
   "section": "DILR",
   "rules": [
-   "50-median-mode",
+   "72-median",
    "45-must-vs-could"
   ]
  },
@@ -1866,7 +1878,7 @@
   "n": 38,
   "section": "DILR",
   "rules": [
-   "50-median-mode",
+   "72-median",
    "45-must-vs-could"
   ]
  },
@@ -1876,7 +1888,7 @@
   "n": 39,
   "section": "DILR",
   "rules": [
-   "50-median-mode",
+   "72-median",
    "45-must-vs-could"
   ]
  },
@@ -1886,7 +1898,7 @@
   "n": 40,
   "section": "DILR",
   "rules": [
-   "50-weighted-average",
+   "52-weighted-average",
    "45-variables-equations"
   ]
  },
@@ -1896,7 +1908,7 @@
   "n": 41,
   "section": "DILR",
   "rules": [
-   "50-weighted-average",
+   "52-weighted-average",
    "45-variables-equations"
   ]
  },
@@ -1906,7 +1918,7 @@
   "n": 42,
   "section": "DILR",
   "rules": [
-   "50-weighted-average",
+   "52-weighted-average",
    "45-variables-equations"
   ]
  },
@@ -1916,7 +1928,7 @@
   "n": 43,
   "section": "DILR",
   "rules": [
-   "50-weighted-average",
+   "52-weighted-average",
    "45-variables-equations"
   ]
  },
@@ -1926,7 +1938,7 @@
   "n": 44,
   "section": "DILR",
   "rules": [
-   "50-weighted-average",
+   "52-weighted-average",
    "45-must-vs-could"
   ]
  },
@@ -1937,7 +1949,7 @@
   "section": "DILR",
   "rules": [
    "42-entity-attribute-grid",
-   "42-row-column-totals"
+   "46-fill-from-totals"
   ]
  },
  {
@@ -1947,7 +1959,7 @@
   "section": "DILR",
   "rules": [
    "42-entity-attribute-grid",
-   "42-row-column-totals"
+   "46-fill-from-totals"
   ]
  },
  {
@@ -1987,7 +1999,8 @@
   "section": "DILR",
   "rules": [
    "50-two-by-two-table",
-   "45-integer-bounds"
+   "45-integer-bounds",
+   "50-percent-base"
   ]
  },
  {
@@ -1997,7 +2010,8 @@
   "section": "DILR",
   "rules": [
    "50-two-by-two-table",
-   "45-integer-bounds"
+   "45-integer-bounds",
+   "50-nested-groups"
   ]
  },
  {
@@ -2007,7 +2021,8 @@
   "section": "DILR",
   "rules": [
    "50-two-by-two-table",
-   "45-integer-bounds"
+   "45-integer-bounds",
+   "50-nested-groups"
   ]
  },
  {
@@ -2017,7 +2032,8 @@
   "section": "DILR",
   "rules": [
    "50-two-by-two-table",
-   "45-integer-bounds"
+   "45-integer-bounds",
+   "50-nested-groups"
   ]
  },
  {
@@ -2027,7 +2043,8 @@
   "section": "DILR",
   "rules": [
    "50-two-by-two-table",
-   "45-integer-bounds"
+   "45-integer-bounds",
+   "50-nested-groups"
   ]
  },
  {
@@ -2207,7 +2224,7 @@
   "section": "DILR",
   "rules": [
    "44-draw-graph",
-   "50-independent-probability"
+   "37-independent-events"
   ]
  },
  {
@@ -2217,7 +2234,7 @@
   "section": "DILR",
   "rules": [
    "44-draw-graph",
-   "50-independent-probability"
+   "37-independent-events"
   ]
  },
  {
@@ -2540,7 +2557,7 @@
   "section": "DILR",
   "rules": [
    "42-entity-attribute-grid",
-   "42-row-column-totals"
+   "46-fill-from-totals"
   ]
  },
  {
@@ -2550,7 +2567,7 @@
   "section": "DILR",
   "rules": [
    "42-entity-attribute-grid",
-   "42-row-column-totals"
+   "46-fill-from-totals"
   ]
  },
  {
@@ -2590,7 +2607,7 @@
   "section": "DILR",
   "rules": [
    "42-entity-attribute-grid",
-   "42-row-column-totals"
+   "46-fill-from-totals"
   ]
  },
  {
@@ -2640,7 +2657,7 @@
   "section": "DILR",
   "rules": [
    "42-pair-matrix",
-   "42-row-column-totals"
+   "46-fill-from-totals"
   ]
  },
  {
@@ -2660,7 +2677,7 @@
   "section": "DILR",
   "rules": [
    "42-pair-matrix",
-   "42-row-column-totals"
+   "46-fill-from-totals"
   ]
  },
  {
@@ -2670,7 +2687,7 @@
   "section": "DILR",
   "rules": [
    "42-pair-matrix",
-   "42-row-column-totals"
+   "46-fill-from-totals"
   ]
  },
  {
@@ -2680,7 +2697,7 @@
   "section": "DILR",
   "rules": [
    "42-pair-matrix",
-   "42-row-column-totals"
+   "46-fill-from-totals"
   ]
  },
  {
@@ -2750,7 +2767,7 @@
   "section": "DILR",
   "rules": [
    "47-read-bar-ends",
-   "50-weighted-average"
+   "52-weighted-average"
   ]
  },
  {
@@ -2760,7 +2777,7 @@
   "section": "DILR",
   "rules": [
    "47-read-bar-ends",
-   "50-weighted-average"
+   "52-weighted-average"
   ]
  },
  {
@@ -2939,7 +2956,7 @@
   "n": 25,
   "section": "DILR",
   "rules": [
-   "50-weighted-average"
+   "52-weighted-average"
   ]
  },
  {
@@ -2949,7 +2966,7 @@
   "section": "DILR",
   "rules": [
    "45-pool-testing",
-   "50-weighted-average"
+   "52-weighted-average"
   ]
  },
  {
@@ -2959,7 +2976,7 @@
   "section": "DILR",
   "rules": [
    "45-pool-testing",
-   "50-weighted-average"
+   "52-weighted-average"
   ]
  },
  {
@@ -2969,7 +2986,7 @@
   "section": "DILR",
   "rules": [
    "45-pool-testing",
-   "50-weighted-average"
+   "52-weighted-average"
   ]
  },
  {
@@ -3009,7 +3026,7 @@
   "section": "DILR",
   "rules": [
    "47-read-bar-ends",
-   "50-weighted-average"
+   "52-weighted-average"
   ]
  },
  {
@@ -3079,7 +3096,7 @@
   "section": "DILR",
   "rules": [
    "42-selection-conditions",
-   "45-count-determinable"
+   "45-must-vs-could"
   ]
  },
  {
@@ -3089,7 +3106,7 @@
   "section": "DILR",
   "rules": [
    "42-selection-conditions",
-   "45-count-determinable"
+   "45-must-vs-could"
   ]
  },
  {
@@ -3099,7 +3116,7 @@
   "section": "DILR",
   "rules": [
    "42-selection-conditions",
-   "45-count-determinable"
+   "45-must-vs-could"
   ]
  },
  {
@@ -3109,7 +3126,7 @@
   "section": "DILR",
   "rules": [
    "42-selection-conditions",
-   "45-count-determinable"
+   "45-must-vs-could"
   ]
  },
  {
@@ -3188,7 +3205,7 @@
   "section": "DILR",
   "rules": [
    "42-entity-attribute-grid",
-   "45-count-determinable"
+   "45-must-vs-could"
   ]
  },
  {
@@ -3583,7 +3600,7 @@
   "n": 47,
   "section": "DILR",
   "rules": [
-   "41-track-moves",
+   "45-state-table",
    "41-linear-positions"
   ]
  },
@@ -3593,7 +3610,7 @@
   "n": 48,
   "section": "DILR",
   "rules": [
-   "41-track-moves",
+   "45-state-table",
    "41-linear-positions"
   ]
  },
@@ -3603,7 +3620,7 @@
   "n": 49,
   "section": "DILR",
   "rules": [
-   "41-track-moves",
+   "45-state-table",
    "45-must-vs-could"
   ]
  },
@@ -3613,7 +3630,7 @@
   "n": 50,
   "section": "DILR",
   "rules": [
-   "41-track-moves",
+   "45-state-table",
    "45-must-vs-could"
   ]
  },
@@ -3694,7 +3711,7 @@
   "section": "DILR",
   "rules": [
    "46-stock-flow",
-   "50-weighted-average"
+   "52-weighted-average"
   ]
  },
  {
@@ -3703,7 +3720,7 @@
   "n": 35,
   "section": "DILR",
   "rules": [
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "45-integer-bounds"
   ]
  },
@@ -3713,7 +3730,7 @@
   "n": 36,
   "section": "DILR",
   "rules": [
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "45-integer-bounds"
   ]
  },
@@ -3723,7 +3740,7 @@
   "n": 37,
   "section": "DILR",
   "rules": [
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "45-integer-bounds"
   ]
  },
@@ -3733,7 +3750,7 @@
   "n": 38,
   "section": "DILR",
   "rules": [
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "45-integer-bounds"
   ]
  },
@@ -3743,7 +3760,7 @@
   "n": 39,
   "section": "DILR",
   "rules": [
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "45-must-vs-could"
   ]
  },
@@ -3753,7 +3770,7 @@
   "n": 40,
   "section": "DILR",
   "rules": [
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "45-integer-bounds"
   ]
  },
@@ -3864,7 +3881,8 @@
   "section": "DILR",
   "rules": [
    "41-linear-positions",
-   "41-case-tree"
+   "45-case-split",
+   "41-blocks"
   ]
  },
  {
@@ -3874,7 +3892,7 @@
   "section": "DILR",
   "rules": [
    "41-linear-positions",
-   "41-case-tree"
+   "45-case-split"
   ]
  },
  {
@@ -3884,7 +3902,8 @@
   "section": "DILR",
   "rules": [
    "41-linear-positions",
-   "41-case-tree"
+   "45-case-split",
+   "41-blocks"
   ]
  },
  {
@@ -3982,7 +4001,7 @@
   "section": "DILR",
   "rules": [
    "47-chart-to-table",
-   "50-median-mode"
+   "72-median"
   ]
  },
  {
@@ -4110,7 +4129,8 @@
   "section": "DILR",
   "rules": [
    "41-linear-positions",
-   "45-must-vs-could"
+   "45-must-vs-could",
+   "45-test-options"
   ]
  },
  {
@@ -4160,7 +4180,8 @@
   "section": "DILR",
   "rules": [
    "45-integer-bounds",
-   "45-must-vs-could"
+   "45-must-vs-could",
+   "45-test-options"
   ]
  },
  {
@@ -4219,7 +4240,7 @@
   "n": 39,
   "section": "DILR",
   "rules": [
-   "48-scatter-percent-change",
+   "16-multiplier",
    "47-chart-to-table"
   ]
  },
@@ -4229,8 +4250,8 @@
   "n": 40,
   "section": "DILR",
   "rules": [
-   "48-scatter-percent-change",
-   "50-median-mode"
+   "16-multiplier",
+   "72-median"
   ]
  },
  {
@@ -4239,8 +4260,8 @@
   "n": 41,
   "section": "DILR",
   "rules": [
-   "48-scatter-percent-change",
-   "50-weighted-average"
+   "16-multiplier",
+   "52-weighted-average"
   ]
  },
  {
@@ -4249,8 +4270,8 @@
   "n": 42,
   "section": "DILR",
   "rules": [
-   "48-scatter-percent-change",
-   "50-weighted-average"
+   "16-multiplier",
+   "52-weighted-average"
   ]
  },
  {
@@ -4260,7 +4281,7 @@
   "section": "DILR",
   "rules": [
    "42-entity-attribute-grid",
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "41-linear-positions"
   ]
  },
@@ -4271,7 +4292,7 @@
   "section": "DILR",
   "rules": [
    "42-entity-attribute-grid",
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "41-linear-positions"
   ]
  },
@@ -4282,7 +4303,7 @@
   "section": "DILR",
   "rules": [
    "42-entity-attribute-grid",
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "41-linear-positions"
   ]
  },
@@ -4293,7 +4314,7 @@
   "section": "DILR",
   "rules": [
    "42-entity-attribute-grid",
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "41-linear-positions"
   ]
  },
@@ -4303,7 +4324,7 @@
   "n": 47,
   "section": "DILR",
   "rules": [
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "45-integer-bounds"
   ]
  },
@@ -4313,7 +4334,7 @@
   "n": 48,
   "section": "DILR",
   "rules": [
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "45-integer-bounds"
   ]
  },
@@ -4323,7 +4344,7 @@
   "n": 49,
   "section": "DILR",
   "rules": [
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "45-integer-bounds"
   ]
  },
@@ -4333,7 +4354,7 @@
   "n": 50,
   "section": "DILR",
   "rules": [
-   "42-row-column-totals",
+   "46-fill-from-totals",
    "45-integer-bounds"
   ]
  },
@@ -4431,7 +4452,6 @@
   "n": 60,
   "section": "DILR",
   "rules": [
-   "49-different-totals",
    "49-shares-to-counts",
    "47-stacked-segments"
   ]
@@ -4442,7 +4462,6 @@
   "n": 61,
   "section": "DILR",
   "rules": [
-   "49-different-totals",
    "49-shares-to-counts",
    "47-stacked-segments"
   ]

@@ -16,7 +16,7 @@
     "section": "QA",
     "rules": [
       "25-pair-twos-and-fives",
-      "73-prime-factorise-equate-powers"
+      "12-same-base"
     ]
   },
   {
@@ -54,7 +54,7 @@
     "n": 64,
     "section": "QA",
     "rules": [
-      "73-prime-factorise-equate-powers"
+      "12-same-base"
     ]
   },
   {
@@ -63,7 +63,7 @@
     "n": 53,
     "section": "QA",
     "rules": [
-      "73-same-base-exponents"
+      "12-same-base"
     ]
   },
   {
@@ -82,7 +82,7 @@
     "section": "QA",
     "rules": [
       "73-perfect-power-hcf",
-      "73-prime-factorise-equate-powers"
+      "12-same-base"
     ]
   },
   {
@@ -119,7 +119,7 @@
     "section": "QA",
     "rules": [
       "73-exponent-one",
-      "73-prime-factorise-equate-powers"
+      "12-same-base"
     ]
   },
   {
@@ -183,8 +183,8 @@
     "n": 48,
     "section": "QA",
     "rules": [
-      "72-extreme-mean-distinct",
-      "72-mean-total"
+      "45-max-min-extremes",
+      "52-use-totals"
     ]
   },
   {
@@ -202,7 +202,7 @@
     "n": 45,
     "section": "QA",
     "rules": [
-      "73-bounding-powers",
+      "12-compare-powers",
       "73-integers-from-inequalities"
     ]
   },
@@ -297,7 +297,7 @@
     "n": 79,
     "section": "QA",
     "rules": [
-      "73-cube-identities"
+      "70-core-identities"
     ]
   },
   {
@@ -373,7 +373,6 @@
     "n": 69,
     "section": "QA",
     "rules": [
-      "51-none-of-several-divisors",
       "74-count-multiples"
     ]
   },

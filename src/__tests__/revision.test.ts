@@ -55,9 +55,10 @@ const LINKED_QUESTION_COUNT = 1430;
 const RULES_PER_SUBTOPIC = { min: 3, max: 16 };
 const MAX_CHARS = { title: 70, body: 600, example: 600, trap: 300, summary: 260 };
 
-// Venn diagrams sit under DILR in the syllabus tree, but the counting rules there also decide
-// set questions in Quant, so QA questions may link subtopic 51. Every other link stays in its section.
-const ALLOWED_CROSS_SECTION: { section: PyqSection; subtopicId: number }[] = [{ section: "QA", subtopicId: 51 }];
+// Each idea lives in one subtopic, so Quant and DILR share rules both ways: a DILR set leans on
+// Quant's averages and percentages, a Quant question on DILR's extremes, 2×2 tables and Venn
+// counting. VARC never shares with either; a link across that line is a mistake.
+const SHARED_SECTIONS: readonly (readonly PyqSection[])[] = [["QA", "DILR"]];
 
 const allNodes = data as Node[];
 const nodeById = new Map(allNodes.map((n) => [n.id, n]));
@@ -121,9 +122,10 @@ function integrityProblems({ notes, concepts }: RevisionData): string[] {
         problems.push(`question ${concept.q} links missing rule ${id}`);
         continue;
       }
-      const sameSection = subjectOf(subtopicId) === PYQ_SECTION_SUBJECT_ID[concept.section];
-      const allowed = ALLOWED_CROSS_SECTION.some((x) => x.section === concept.section && x.subtopicId === subtopicId);
-      if (!sameSection && !allowed) {
+      const ruleSection = PYQ_SECTION_ORDER.find((section) => PYQ_SECTION_SUBJECT_ID[section] === subjectOf(subtopicId));
+      const sameSection = ruleSection === concept.section;
+      const shared = SHARED_SECTIONS.some((group) => group.includes(concept.section) && ruleSection !== undefined && group.includes(ruleSection));
+      if (!sameSection && !shared) {
         problems.push(`${concept.section} question ${concept.paper} Q${concept.n} links ${id}, from another section`);
       }
     }

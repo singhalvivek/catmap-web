@@ -1,574 +1,633 @@
 [
   {
     "subtopicId": 41,
-    "summary": "Number the seats or slots, branch on the tightest clue, and track every move in its own row before you answer.",
+    "summary": "Number every seat or slot first, turn each clue into a gap or a direction on that numbering, and place the most restrictive clue before the others.",
+    "formulas": [
+      "\\text{Circular seatings of } n \\text{ people: } (n-1)!",
+      "\\text{Block of } k \\text{ in a row of } n:\\ n-k+1 \\text{ positions}"
+    ],
     "rules": [
       {
-        "id": "41-grid-positions",
-        "title": "Grid cells as coordinates",
-        "body": "For 2D layouts (houses in rows and columns, numbers or beads in a grid), label each cell (row, column) and note which cells are adjacent before placing anything. Row and column order rules pin the corners first.",
-        "example": "Numbers 1 to 4 fill a 2×2 grid; rows increase left to right and columns increase top to bottom. So 1 is top-left and 4 is bottom-right, and 2 and 3 can take the other two cells either way: 2 arrangements.",
-        "trap": "After each placement, check every row and every column rule, not only the one you just used."
-      },
-      {
         "id": "41-linear-positions",
-        "title": "Number the slots",
-        "body": "In a row, a queue or a sequence of performances, write slot numbers 1 to n and turn each clue into a gap: 'next to' is a gap of 1, 'two people between them' is a gap of 3.",
-        "example": "A and B have two people between them in a row of 6. Possible (A, B) slots: (1, 4), (2, 5), (3, 6) and the three reverses, so 6 cases before any other clue.",
-        "trap": "'Two people between' means a gap of 3 slots, not 2."
+        "title": "Number the slots and turn clues into gaps",
+        "body": "For a row, a queue or an order of performances, write slots 1 to n before reading the clues. Then turn each clue into a gap between slot numbers: 'next to' is a gap of 1, 'one person between' is a gap of 2, and 'k people between' is a gap of k + 1. Unless the clue says 'to the left of' or 'before', allow both orders. List the few slot pairs each clue allows; that short list is what you branch on.",
+        "example": "Row of 6. A and B have two people between them, so the gap is 3. Allowed (A, B) slots: (1, 4), (2, 5), (3, 6) and the three reverses, 6 cases. Add 'A sits at an end': only (1, 4) and (6, 3) survive, 2 cases.",
+        "trap": "'Two people between' is a gap of 3 slots, not 2. 'Left of' alone does not mean 'immediately left of'."
       },
       {
-        "id": "41-track-moves",
-        "title": "Track the state turn by turn",
-        "body": "When people move seats, or cars arrive and leave, write one row per turn showing every seat or slot. Answer from the row the question names; do not jump ahead in your head.",
-        "example": "Slots 1 to 5; each car takes the first empty slot. Cars 1, 2, 3 park in 1, 2, 3. Car 2 leaves. Car 4 now takes slot 2, not slot 4.",
-        "trap": "Use only the seats empty at that moment; a seat freed in a later turn does not count yet."
+        "id": "41-grid-positions",
+        "title": "2D layouts: label each cell (row, column)",
+        "body": "For houses in rows, numbers in a grid or beads on a board, label each cell by (row, column) and note which cells are neighbours: same row and next column, or same column and next row (diagonals only if the set says so). Place first what the order rules force. If numbers increase along every row and down every column, the smallest must be top-left and the largest bottom-right, and the next smallest can only go in a cell whose cells above and to the left are already filled.",
+        "example": "Numbers 1 to 6 fill 2 rows × 3 columns, increasing left to right and top to bottom. 1 is at (1, 1) and 6 at (2, 3). 2 must go to (1, 2) or (2, 1): they are the only empty cells whose cell above and cell to the left are filled or absent. Following both branches gives 5 valid grids in all.",
+        "trap": "After each placement, recheck every row and every column rule, not only the one you just used."
       },
       {
         "id": "41-ordering-chain",
-        "title": "Build one order chain",
-        "body": "Turn every comparison (bigger, ranked above, passes through) into a chain such as A > C > B, and merge chains on common members. Any pair not linked by the chain stays undecided.",
-        "example": "A > B, C > B and A > D. A is above B and D, C is above B, but C versus A and C versus D are open. So 'C is second' is possible (A > C > B > D), not certain.",
-        "trap": "Two items both bigger than B can be in either order; do not assume a link you were never given."
+        "title": "Merge comparisons into one chain",
+        "body": "When clues compare items (taller, ranked above, finished earlier), write each as an arrow from the bigger to the smaller and merge arrows that share a member into one chain or tree. Two items are ordered only if a path of arrows links them; otherwise both orders are possible. An item's possible ranks run from (number that must be above it + 1) to (n − number that must be below it).",
+        "example": "4 items: A > B, C > B, A > D. Nothing must be above C and only B must be below it, so C can be 1st, 2nd or 3rd. A and C must be above B, so B is 3rd or 4th. 'C is second' is possible (A > C > B > D) but not certain.",
+        "trap": "Two items both above B can be in either order; do not assume a link you were never given."
       },
       {
-        "id": "41-case-tree",
-        "title": "Branch on the tightest clue",
-        "body": "Start with the clue that allows the fewest placements, draw each case side by side, and push the other clues into every case until cases die. For 'how many ways', count the surviving cases.",
-        "example": "Five shelves; P must be at an end and Q next to P. Only two cases: P on 1 with Q on 2, or P on 5 with Q on 4. Carry these two forward instead of trying all placements.",
-        "trap": "Do not stop at the first case that works; a second case may also survive and change the answer."
+        "id": "41-blocks",
+        "title": "Treat 'together' groups as blocks and count the slack",
+        "body": "Items that must sit together form one block. In a row of n slots, a block of length k can start at n − k + 1 places. When several blocks must also be separated by at least one empty slot, add the block lengths and the compulsory gaps; the slots left over (the slack) are the only freedom. List the ways to spread the slack instead of trying slots one by one.",
+        "example": "12 shelves hold three blocks of 4, 3 and 2 items in that order, with at least one empty shelf between blocks. Needed: 4 + 3 + 2 + 2 gaps = 11 shelves, so the slack is 1. It can go before the first block, in either gap or after the last block: only 4 layouts.",
+        "trap": "Inside a block the members can still swap places unless an order is given; multiply by those internal orders when counting."
       },
       {
         "id": "41-fix-one-seat",
-        "title": "Fix one person in a circle",
-        "body": "If the seats round a table are not numbered, seat one person first and place everyone else relative to them. n people round a table can sit in (n − 1)! ways.",
-        "example": "4 people round a table: fix A; the other 3 fill the remaining places in 3! = 6 ways.",
-        "trap": "If the chairs are numbered, rotations are different seatings, so do not fix anyone."
+        "title": "Circles: fix one person first",
+        "body": "If the seats round a table are not numbered, only positions relative to each other matter. Seat one person anywhere and place everyone else relative to them; this removes arrangements that are only rotations of each other. So n people can sit round a table in (n − 1)! ways. If the seats are numbered or otherwise different (a chair by the door), rotations are different seatings and you must not fix anyone.",
+        "formula": "\\text{Circular: } (n-1)!",
+        "example": "5 people round an unnumbered table: fix A; the other 4 fill the remaining seats in 4! = 24 ways, not 5! = 120.",
+        "trap": "If clockwise and anticlockwise orders count as the same (a necklace of beads), divide by 2 as well: (n − 1)! ÷ 2 for n ≥ 3."
+      },
+      {
+        "id": "41-circle-numbering",
+        "title": "Circles: number seats clockwise and wrap round",
+        "body": "Once seats round a circle are numbered 1 to n clockwise (given, or after fixing one person), seat n is next to seat 1. Moving k seats clockwise from seat s gives seat s + k, minus n if the result is above n. Moving anticlockwise gives s − k, plus n if the result is below 1. When n is even, the seat opposite s is s + n/2 (minus n if needed); when n is odd, no seat is directly opposite.",
+        "example": "7 chairs. 3 seats clockwise from chair 6: 6 + 3 = 9, and 9 − 7 = chair 2. 2 seats anticlockwise from chair 1: 1 − 2 = −1, and −1 + 7 = chair 6. With 8 chairs, chair 3 is opposite chair 3 + 4 = 7.",
+        "trap": "'The first empty chair clockwise' may lie past seat n, back at seat 1 or 2; check the wrap."
       },
       {
         "id": "41-facing-direction",
-        "title": "Facing in flips left and right",
-        "body": "For people in a circle facing the centre, their left is the clockwise direction; facing outward, their left is anticlockwise. Mark the direction once on your sketch and use it throughout.",
-        "example": "Six people facing the centre on seats 1 to 6 numbered clockwise. The person on seat 1 has seat 2 on the left and seat 6 on the right; second to the left is seat 3.",
-        "trap": "'Second to the left' is two seats away in that direction, skipping one person."
+        "title": "Facing the centre or outward flips left and right",
+        "body": "For people round a circle facing the centre, each person's left is the clockwise direction (seats numbered clockwise as seen from above). For people facing outward, left is anticlockwise. Mark the direction on your sketch once and use it for every clue. 'Second to the left' means two seats in that direction, with one person in between.",
+        "example": "Six people facing the centre on seats 1 to 6 numbered clockwise. For seat 1: immediate left is seat 2, second to the left is seat 3, immediate right is seat 6. If the person on seat 1 faced outward, the immediate left would be seat 6.",
+        "trap": "If some face the centre and some face outward, work out left and right separately for each person."
       }
+    ],
+    "seeAlso": [
+      "45-case-split",
+      "45-state-table",
+      "45-strongest-clue-first",
+      "45-set-selection"
     ]
   },
   {
     "subtopicId": 42,
-    "summary": "Put the people on one axis and the attributes or time on the other, then fill the grid from the totals.",
+    "summary": "Draw one grid with people as rows and the other variable as columns, record every cross as carefully as every tick, and let the counts per row and column force the cells.",
+    "formulas": [
+      "\\text{Shared items: } \\sum \\text{per-person counts} = \\sum_k k\\,N_k",
+      "\\text{Spell from year } a \\text{ to } b \\text{ (both included): } b-a+1"
+    ],
     "rules": [
       {
         "id": "42-entity-attribute-grid",
         "title": "One grid of ticks and crosses",
-        "body": "Make a table with people as rows and the other variable (coach, day, item, department) as columns. Mark facts and exclusions; when a row or column has only one open cell, it is forced.",
-        "example": "A, B and C each own a different pet: cat, dog or fish. A has no cat; B has neither cat nor dog. So B has the fish, C has the cat, and A has the dog.",
-        "trap": "Record exclusions (crosses) as carefully as facts; most forced cells come from them."
+        "body": "Make a table with the people as rows and the other variable (city, day, item, department) as columns. Put a tick for every fact and a cross for every exclusion. A cell is forced when its row or column has only one open cell left, or when a row or column already has all the ticks it needs, so its other cells become crosses. Rescan the rows and columns after every new tick.",
+        "example": "A, B and C each own a different pet: cat, dog or fish. A has no cat; B has neither cat nor dog. B's row has one open cell, so B has the fish. The fish column is now full, so A has no fish; A's only open cell is dog. C gets the cat.",
+        "trap": "Record exclusions as carefully as facts; most forced cells come from the crosses."
       },
       {
-        "id": "42-row-column-totals",
-        "title": "Use row and column totals",
-        "body": "When a grid has row and column totals, the grand total is the same both ways. A missing cell is its row total minus the known cells; fill the line with only one unknown first.",
-        "example": "A 2×3 table has row totals 12 and 9 and column totals 7, 8 and 6 (both add to 21). If row 1 reads 3, 5, ?, then ? = 4, and row 2 is 4, 3, 2.",
-        "trap": "Check that the grand totals match before you start; a mismatch means a value was misread."
+        "id": "42-size-patterns",
+        "title": "List the group-size patterns first",
+        "body": "When n people are split among groups with size rules (each group at least 2, A has more than B, all groups different), list every size pattern that adds up to n before placing anyone. Usually only one or two patterns survive the size clues, and each pattern tells you how many ticks every column of the grid needs.",
+        "example": "9 people go to teams P, Q and R; each team has at least 2, P has more than Q, and Q more than R. If R = 2, then Q ≥ 3, P ≥ Q + 1 and P + Q = 7, so only (4, 3, 2) works. If R = 3, then Q ≥ 4 and P ≥ 5, a total of at least 12. So the sizes are 4, 3, 2.",
+        "trap": "Check whether 'more than' is strict and whether a group may be empty; both change the list of patterns."
       },
       {
         "id": "42-timeline-grid",
         "title": "Lay time out as columns",
-        "body": "For schedules over years, days or time slots, draw time as columns and people or firms as rows, and shade each spell. Overlaps and 'how many in year X' are then read down one column.",
-        "example": "A trains 2016 to 2018, B 2017 to 2020, C 2019 to 2020. Year 2017 has A and B, 2019 has B and C, and no year has all three.",
+        "body": "For schedules over years, days or slots, draw time as columns and people or firms as rows, and shade each person's spell. Overlaps, gaps and 'how many in year X' are then read down one column. A spell from year a to year b, both included, lasts b − a + 1 years. When spells have fixed lengths, list where each can start inside the window before using other clues.",
+        "example": "A trains 2016 to 2018, B 2017 to 2020, C 2019 to 2020. Column 2017 has A and B, 2019 has B and C, and no column has all three. A 3-year spell inside 2015 to 2020 can start in 2015, 2016, 2017 or 2018: 4 choices.",
         "trap": "'From 2016 to 2018', both included, is 3 years, not 2."
       },
       {
         "id": "42-pair-matrix",
-        "title": "Mutual relations: mirror the grid",
-        "body": "For calls, friendships or meetings among the same people, use a person × person matrix. A mutual relation fills two cells at once (A–B and B–A), and each person's counts add to n − 1.",
-        "example": "5 people, each pair either friends or strangers. If A has 3 friends, A has 5 − 1 − 3 = 1 stranger. Marking A and B as friends fills both the A–B and the B–A cell.",
-        "trap": "The sum of everyone's friend counts is twice the number of friend pairs, so it must be even."
+        "title": "Mutual relations: a person × person grid",
+        "body": "For calls, friendships, handshakes or meetings among the same people, use a square grid with the same names along both sides. A mutual relation fills two cells at once (A–B and B–A), and the diagonal stays empty. Each person relates to n − 1 others, so friends + strangers (+ any third type) = n − 1. Adding everyone's counts counts each pair twice, so that sum is even and equals 2 × the number of pairs.",
+        "example": "5 people; each pair is friends or strangers. A has 3 friends, so A has 5 − 1 − 3 = 1 stranger. If the friend counts are 3, 3, 2, 2 and x, then 10 + x must be even, so x is 0, 2 or 4.",
+        "trap": "Do not count a mutual relation twice: number of friend pairs = (sum of friend counts) ÷ 2."
       },
       {
         "id": "42-selection-conditions",
-        "title": "Write conditions as if-then",
-        "body": "Turn each selection rule into 'if X then Y' and note its contrapositive, 'if not Y then not X'. Follow each item down the path of decisions to see where it can end up.",
-        "example": "Rule: if P is chosen, Q is chosen. So if Q is out, P is out. But Q being in tells you nothing about P.",
-        "trap": "'If P then Q' does not mean 'if Q then P'."
+        "title": "Write selection rules as if-then",
+        "body": "Turn each selection rule into 'if X then Y', and also write its contrapositive, 'if not Y then not X', which is equally true. 'X only if Y' means 'if X then Y'. 'X unless Y' means 'if not Y then X'. 'Not both X and Y' means at most one of them is chosen. Then follow each item through the chain of rules to see what choosing or dropping it forces.",
+        "example": "Rules: if P is in, Q is in; Q and R are not both in. Suppose R is in. Then Q is out, and by the contrapositive of the first rule P is out too. So choosing R removes both Q and P.",
+        "trap": "'If P then Q' does not give 'if Q then P': Q being in tells you nothing about P."
       },
       {
         "id": "42-distinct-values",
         "title": "Distinct values from a fixed list",
-        "body": "When n items take distinct values from a list of exactly n values, they use every value once, so their sum is fixed. Order clues then pin the smallest and largest first.",
-        "example": "Five scores are distinct multiples of 10 from 10 to 50, so they add to 150. If three of them are 10, 30 and 50, the other two add to 60 and must be 20 and 40."
+        "body": "When n items take distinct values from a list of exactly n allowed values, every value is used once, so their total is known before any clue. When there are more allowed values than items, the total is only bounded: at least the sum of the n smallest values and at most the sum of the n largest. Use the fixed total, or the bounds, to settle the last unknowns.",
+        "example": "Five scores are distinct multiples of 10 from 10 to 50, so they add to 150. If three of them are 10, 30 and 50, the other two add to 60 and must be 20 and 40. Three distinct ratings from 1 to 9 add to at least 1 + 2 + 3 = 6 and at most 9 + 8 + 7 = 24.",
+        "trap": "The fixed-total trick needs exactly as many allowed values as items; with spare values, use the bounds."
       },
       {
         "id": "42-multi-count",
         "title": "Shared items count once per member",
-        "body": "An item shared by k people (a paper by 3 authors, a team project) appears k times in the per-person totals. So the per-person totals add to the sum of k × (number of k-person items).",
+        "body": "An item shared by k people (a paper by 3 authors, a joint project) appears k times when you add the per-person counts. Let Nₖ be the number of items with k people. Then total items = N₁ + N₂ + N₃ + …, while the per-person counts add to 1 × N₁ + 2 × N₂ + 3 × N₃ + …. Use the two totals together to find the Nₖ.",
         "formula": "\\sum \\text{per-person counts} = \\sum_k k\\,N_k",
-        "example": "4 papers have 1 author, 3 have 2 authors and 2 have 3 authors. The authors' own counts add to 4 + 6 + 6 = 16, though there are only 9 papers.",
-        "trap": "Do not add per-person counts and call it the number of items."
+        "example": "4 papers have 1 author, 3 have 2 authors and 2 have 3 authors: 9 papers, but the authors' own counts add to 4 + 6 + 6 = 16. In reverse: 9 papers, no 3-author papers and a per-author total of 16 give N₁ + N₂ = 9 and N₁ + 2N₂ = 16, so N₂ = 7 and N₁ = 2.",
+        "trap": "Do not add the per-person counts and call it the number of items."
       }
+    ],
+    "seeAlso": [
+      "46-fill-from-totals",
+      "45-set-selection"
     ]
   },
   {
     "subtopicId": 43,
-    "summary": "Fix the format first: matches per round, total points per match, and who can still meet whom.",
+    "summary": "Before any clue, fix the format's totals (matches, points added per match, games per round); the players' totals must add up to them, which often gives the last unknown.",
     "formulas": [
-      "\\text{round robin: } \\frac{n(n-1)}{2}\\text{ matches}",
-      "\\text{knockout: } n-1\\text{ matches}"
+      "\\text{Round robin, each pair once: } \\frac{n(n-1)}{2} \\text{ matches}",
+      "\\text{Knockout: } n-1 \\text{ matches}",
+      "\\text{Win 3, draw 1: draws} = 3 \\times \\text{matches} - \\text{total points}"
     ],
     "rules": [
       {
-        "id": "43-tally-totals",
-        "title": "Totals must balance",
-        "body": "Every format has a fixed grand total: points given per round, taps heard, money in play. Write it first; the players' totals must add to it, which often fixes the last unknown.",
-        "example": "In each round of a 5-player event, places 1, 2, 3 get 5, 3 and 1 points. After 4 rounds the totals add to 4 × 9 = 36. If four players have 10, 9, 8 and 6, the fifth has 3.",
-        "trap": "In a betting game money only moves between players, so the total money never changes."
-      },
-      {
-        "id": "43-apply-scoring-rule",
-        "title": "Apply the scoring rule exactly",
-        "body": "Copy the scoring, bonus or ranking rule into a small table (outcome → points, tie-break order) and apply it literally to every round. Most slips come from a half-read tie-break or bonus condition.",
-        "example": "Rule: each round, players who pick the majority choice gain 1 and the rest lose 2. A player in the majority in 3 of 4 rounds ends at 3 × 1 − 2 = +1.",
-        "trap": "Check whether a score counts the best attempt, the last attempt or the sum; the rule decides, not habit."
-      },
-      {
-        "id": "43-round-schedule",
-        "title": "One game per team per round",
-        "body": "If every team plays exactly once per round, draw a round × team table. With n teams (n even), a round has n ÷ 2 games, and the number of rounds equals the games each team plays.",
-        "example": "6 teams, each plays every other once, one game per team per round. Each team plays 5 games, so there are 5 rounds of 3 games: 15 games.",
-        "trap": "A team cannot appear twice in one round; fill the rounds where an opponent is forced first."
-      },
-      {
         "id": "43-match-count",
-        "title": "Count the matches",
-        "body": "A round robin of n teams (each pair once) has n(n − 1) ÷ 2 matches; each pair twice doubles it. A knockout of n teams has n − 1 matches, since each match knocks out exactly one team.",
+        "title": "Count the matches first",
+        "body": "In a round robin (each team plays every other team once), n teams play n(n − 1) ÷ 2 matches and each team plays n − 1. If each pair meets twice, double it. In a knockout, n − 1 matches are needed to get one winner, because each match knocks out exactly one team. With groups, count each group separately and add the later stages.",
         "formula": "\\frac{n(n-1)}{2}\\ \\text{(round robin)},\\quad n-1\\ \\text{(knockout)}",
-        "example": "8 teams in a round robin: 8 × 7 ÷ 2 = 28 matches. The same 8 teams in a knockout: 7 matches."
-      },
-      {
-        "id": "43-knockout-bracket",
-        "title": "Games played tells the stage",
-        "body": "Draw the bracket. In a knockout, a loser stops, so a player's number of games tells how far they went. Two players met only if their paths cross in the bracket.",
-        "example": "8-player knockout in 3 rounds. Anyone with 1 game lost in round 1; anyone with 2 lost a semi-final; the two players with 3 games played the final.",
-        "trap": "With byes or seeded entries, a player can reach a stage with fewer games; count from the bracket, not the round number."
+        "example": "10 teams in two groups of 5; each group is a round robin, and the top 2 of each group play a knockout. Group matches: 2 × (5 × 4 ÷ 2) = 20. Knockout of 4 teams: 3 matches. Total: 23.",
+        "trap": "Each match appears in two teams' lists of games; divide the sum of games played by 2 to get matches."
       },
       {
         "id": "43-points-conservation",
-        "title": "Total points from results",
-        "body": "If a win gives 2 and a draw 1 each, every match adds 2 points, so the total is 2 × matches. If a win gives 3, each draw adds only 2, so draws = 3 × matches − total points.",
-        "example": "6 matches with win 3, draw 1, and 16 points in all. Draws = 3 × 6 − 16 = 2.",
-        "trap": "Under the 3-point system the total points change with the number of draws; do not assume 3 × matches."
+        "title": "Points added per match fix the total",
+        "body": "Find what one match adds to the points table. With win 2, draw 1 each and loss 0, every match adds 2, so total points = 2 × matches whatever the results. With win 3 and draw 1, a decided match adds 3 but a draw adds 2, so draws = 3 × matches − total points. Without draws, total wins = total losses = number of matches.",
+        "formula": "\\text{Win 3, draw 1: draws} = 3 \\times \\text{matches} - \\text{total points}",
+        "example": "6 matches with win 3, draw 1, and 16 points in all. Draws = 3 × 6 − 16 = 2. Check: 4 decided matches give 12 points and 2 draws give 4, total 16.",
+        "trap": "Under the 3-point system the total depends on the number of draws; do not assume 3 × matches."
+      },
+      {
+        "id": "43-tally-totals",
+        "title": "Every format has a fixed grand total",
+        "body": "Many formats fix a total per round besides match points: places 1, 2 and 3 earn fixed points, a game moves a fixed amount of money, each player answers every question once. Write the grand total first. The players' totals must add up to it, which often gives the last unknown at once or exposes a misread clue.",
+        "example": "In each round of a 5-player event, places 1, 2 and 3 get 5, 3 and 1 points. After 4 rounds the totals add to 4 × 9 = 36. If four players have 10, 9, 8 and 6, the fifth has 36 − 33 = 3.",
+        "trap": "When money only moves between players, the total never changes, so gains and losses must cancel."
+      },
+      {
+        "id": "43-round-schedule",
+        "title": "One game per team per round: a round × team table",
+        "body": "If every team plays exactly once in each round, draw a table with rounds as rows and teams as columns, and write each team's opponent in its cell. With n teams (n even), a round has n ÷ 2 games, and a full round robin needs n − 1 rounds. A team cannot appear twice in a round and a pair meets only once, so fill first the cells where only one opponent is still possible.",
+        "example": "4 teams A, B, C, D play one game each per round for 3 rounds. Round 1: A–B and C–D. Round 2: A–C, so B must play D. Round 3 is then forced: A–D and B–C.",
+        "trap": "When you fill a cell, fill its mirror: if A plays C in round 2, C's cell for round 2 is A."
+      },
+      {
+        "id": "43-knockout-bracket",
+        "title": "In a knockout, games played tell the stage",
+        "body": "Draw the bracket. A loser stops playing, so the number of games a player played shows how far they went. Two players can meet only in the round where their halves of the bracket join. If n is not a power of 2, the number of byes = next power of 2 − n, and those players skip round 1.",
+        "example": "12 players: the next power of 2 is 16, so 4 byes. Round 1: the other 8 players play 4 matches. Round 2: 4 winners + 4 bye players = 8. Matches: 4 + 4 + 2 + 1 = 11 = 12 − 1. A player with 4 games reached the final without a bye.",
+        "trap": "With byes, a player can reach a stage with fewer games; count from the bracket, not from the round number."
+      },
+      {
+        "id": "43-apply-scoring-rule",
+        "title": "Copy the scoring rule into a table",
+        "body": "Write the scoring, bonus or ranking rule as a small table (outcome → points, then the tie-break order) and apply it literally to every round. Most slips come from a half-read condition: best attempt versus sum of attempts, a bonus only for a unique winner, or ranks recalculated after each round.",
+        "example": "Rule: each round, players who pick the majority choice gain 1 point and the others lose 2. A player in the majority in 3 of 4 rounds ends at 3 × 1 − 1 × 2 = +1.",
+        "trap": "Check whether a score uses the best attempt, the last attempt or the sum; the rule decides, not habit."
       },
       {
         "id": "43-qualify-bounds",
-        "title": "Bound the qualifying points",
-        "body": "For the fewest points that can still qualify, let the teams above win almost everything and the rest split their points evenly. For points that guarantee a place, give your rivals the most they can get.",
-        "example": "4 teams, round robin, win 2, no draws, top two qualify. Three teams can finish on 4 points each (A beats B, B beats C, C beats A, all beat D), so 4 points does not guarantee a place; 6 points does.",
-        "trap": "Check ties: 'guaranteed' must hold even when the tie-break goes against you."
+        "title": "Bounds for qualifying",
+        "body": "Two different questions. Points that guarantee a place (worst case): give your rivals as many points as the format allows and check you still finish in the top places, even if every tie-break goes against you. Fewest points that can still qualify (best case): let the teams above you win nearly everything and let the teams below share their points so they all stay just under you.",
+        "example": "4 teams, round robin (6 matches), 2 points a win, no draws, top two qualify. 4 points is not safe: A, B and C can each beat one other of them and all beat D, giving 4, 4, 4, 0, and one 4-point team misses out. 6 points is safe: no other team can then reach more than 4.",
+        "trap": "'Guaranteed' must hold even when the tie-break goes against you; 'possible' may assume it goes your way."
       }
+    ],
+    "seeAlso": [
+      "45-max-min-extremes",
+      "45-set-selection"
     ]
   },
   {
     "subtopicId": 44,
-    "summary": "Redraw the map as dots and lines with the distance or time on every line, then list routes instead of guessing.",
+    "summary": "Redraw the map as dots and lines with the distance or time on every line, then list the few sensible routes and add them up instead of guessing.",
+    "formulas": [
+      "\\text{Sum of degrees} = 2 \\times \\text{number of lines}",
+      "\\text{Vehicles} = \\frac{\\text{full cycle time}}{\\text{gap between departures}}"
+    ],
     "rules": [
       {
         "id": "44-draw-graph",
         "title": "Redraw as a labelled graph",
-        "body": "Copy the map as dots (stations, junctions, people) and lines, writing the distance or time on each line. Who is linked, who sees whom and friends-of-friends are then read off as neighbours.",
-        "example": "Roads A–B 3 km, B–C 4 km and A–C 6 km. A's neighbours are B and C; going A–B–C is 7 km, longer than the direct 6 km.",
-        "trap": "Check whether a line is one-way and whether two lines cross at a junction or just pass."
+        "body": "Copy the map as dots (stations, junctions, people) joined by lines, and write the distance or time on each line; mark one-way lines with arrows. Then 'who is linked to whom', 'who can see whom' and 'friends of friends' are read off as neighbours. The number of lines at a dot is its degree, and the degrees of all dots add up to twice the number of lines.",
+        "example": "Roads A–B 3 km, B–C 4 km, A–C 6 km and C–D 2 km. Degrees: A 2, B 2, C 3, D 1, sum 8 = 2 × 4 roads. From A to D: A–C–D = 8 km beats A–B–C–D = 9 km.",
+        "trap": "Check whether lines that cross on the drawing meet at a junction or pass over each other."
       },
       {
         "id": "44-time-on-route",
-        "title": "Convert time into steps",
-        "body": "If every street or leg takes the same time, a time window equals a number of legs. Add halts at stations on top of the travel time.",
-        "example": "Each street takes 20 minutes; a team leaves at 9:00 and must be back by 11:00. Without rests it covers 6 streets, so its route is a closed walk of 6 streets.",
-        "trap": "A trip through 5 stations has 4 legs between them, not 5."
+        "title": "Convert time into a number of legs",
+        "body": "When every street or leg takes the same time, a time window allows only so many legs: without halts, legs = available time ÷ time per leg, rounded down. With a halt between legs, k legs take k × leg time + (k − 1) × halt time; find the largest k that fits the window. A trip that passes through k stations in a line has k − 1 legs.",
+        "example": "Each street takes 15 minutes and each stop between streets 5 minutes. A team leaving at 9:00 must be back by 10:40, so it has 100 minutes. 5 streets with 4 stops take 75 + 20 = 95 minutes; 6 streets with 5 stops take 90 + 25 = 115. So at most 5 streets.",
+        "trap": "A trip through 5 stations in a line has 4 legs between them, not 5."
       },
       {
         "id": "44-shortest-path",
-        "title": "List routes, prune long ones",
-        "body": "For the shortest or earliest route, list the few sensible paths and add them up; drop any path already longer than the best found. Include waiting and change-over time.",
-        "example": "P–Q–S = 5 + 4 = 9 and P–R–S = 3 + 7 = 10, so P–Q–S wins. A third route P–R–Q–S = 3 + 2 + 4 = 9 ties, so read the question for a tie-break.",
-        "trap": "When trains run on a timetable, the earliest arrival may not be the shortest path because of waiting time."
+        "title": "List routes and prune long ones",
+        "body": "For the shortest, cheapest or earliest route, list the few sensible paths and add up each one; stop extending any path that is already longer than the best complete path. Add waiting and change-over times where the set has them. On small CAT maps this is faster and safer than any formula, but list every path that could tie.",
+        "example": "P–Q–S = 5 + 4 = 9 and P–R–S = 3 + 7 = 10, so P–Q–S leads. P–R–Q–S = 3 + 2 + 4 = 9 ties with it, so read the question for a tie-break.",
+        "trap": "With a timetable, the earliest arrival may not use the shortest path, because of waiting time at changes."
       },
       {
         "id": "44-segment-load",
         "title": "Load every segment a trip covers",
-        "body": "A ticket from stop i to stop j uses every segment between them. The load on a segment is the sum of all trips that start at or before its start and end at or after its end.",
-        "example": "Stops A, B, C, D. Tickets: A→C 20, B→D 30, A→D 10. Segment B–C carries 20 + 30 + 10 = 60; segment C–D carries 30 + 10 = 40.",
-        "trap": "A trip ending at C does not load segment C–D."
+        "body": "On a line of stops, a ticket from stop i to stop j occupies a seat on every segment between them and frees it at j. So the load on a segment = all trips that start at or before its first stop and end at or after its last stop. Build a trips × segments table, add down each segment, and compare the busiest segment with the capacity.",
+        "example": "Stops A, B, C, D. Tickets: A→C 20, B→D 30, A→D 10. Segment A–B carries 20 + 10 = 30; B–C carries 20 + 30 + 10 = 60; C–D carries 30 + 10 = 40. With 50 seats, B–C is 10 over capacity.",
+        "trap": "A trip ending at C does not load segment C–D; the seat it frees at C can be sold again from C."
+      },
+      {
+        "id": "44-euler-route",
+        "title": "Each road once: count the odd junctions",
+        "body": "A walk that uses every road exactly once exists only if the map is connected and the number of junctions with an odd number of roads is 0 or 2. With 0 odd junctions, the walk can start anywhere and ends where it started. With 2, it must start at one odd junction and end at the other. With more than 2, some roads must be walked twice.",
+        "example": "A square with one diagonal: the two diagonal corners have 3 roads each and the other two corners have 2. Exactly 2 odd junctions, so all 5 roads can be walked once, from one diagonal corner to the other. Add the second diagonal and all four corners have 3 roads: impossible.",
+        "trap": "A dead end has 1 road, so it is an odd junction; count it."
       },
       {
         "id": "44-longest-walk",
         "title": "Longest walk: keep the long lines in",
-        "body": "To walk as far as possible without repeating a road or a junction, try to use the longest lines; a diagonal is extra distance, not a shortcut, if you reach its ends anyway. List candidate walks and check the no-repeat rule.",
-        "example": "Rectangle ABCD with AB = CD = 400 m, BC = DA = 300 m and diagonal AC = 500 m. No junction repeated: A–B–C–D is 1100 m, but B–A–C–D is 400 + 500 + 400 = 1300 m. No road repeated: all five roads from A to C, 1900 m.",
-        "trap": "Re-read whether the rule bans repeating a path (edge) or a point (junction); they give different answers."
+        "body": "To walk as far as possible without repeating, first read what may not repeat. 'No road repeated' still lets you pass a junction twice; 'no junction repeated' does not. Then try to include the longest lines, list the candidate walks and check each against the rule.",
+        "example": "Rectangle ABCD with AB = CD = 400 m, BC = DA = 300 m and diagonal AC = 500 m. No junction repeated: A–B–C–D = 1100 m, but B–A–C–D = 400 + 500 + 400 = 1300 m. No road repeated: A and C each have 3 roads, so a walk from A to C can use all five roads, 1900 m.",
+        "trap": "A road rule and a junction rule give different answers; re-read which one the question uses."
       },
       {
         "id": "44-fleet-size",
-        "title": "Vehicles needed on a line",
-        "body": "Trains needed = time for one full cycle ÷ gap between departures. A cycle is the trip out, the rest, then waiting for the next scheduled slot, and the same for the trip back.",
-        "example": "One-way trip 25 minutes, rest 10, a train every 20 minutes from each end. Ready after 35 minutes, so the train leaves back at the 40-minute slot; cycle 80 minutes, so 80 ÷ 20 = 4 trains.",
-        "trap": "Round the turnaround up to the next scheduled departure, not just to the rest time."
-      },
-      {
-        "id": "44-euler-route",
-        "title": "Each road once: count odd junctions",
-        "body": "A walk that uses every road exactly once is possible only if 0 or 2 junctions have an odd number of roads; with 2, it starts at one of them and ends at the other. With more odd junctions, some roads must be skipped or repeated.",
-        "example": "A square with one diagonal: the two diagonal corners have 3 roads each, the other corners 2. So all 5 roads can be walked once, starting at one diagonal corner and ending at the other."
+        "title": "Vehicles needed on a shuttle line",
+        "body": "For a shuttle between two ends on a fixed timetable, vehicles needed = time for one full cycle ÷ gap between departures, rounded up. A full cycle is the trip out, the rest at the far end, the wait for that end's next scheduled departure, the trip back, and the same rest and wait at the home end.",
+        "example": "One-way trip 25 minutes, rest at least 10, a train every 20 minutes from each end (0, 20, 40, …). A train leaving at 0 arrives at 25, is ready at 35 and leaves back at 40; it is home at 65, ready at 75 and leaves at 80. Cycle 80 minutes, so 80 ÷ 20 = 4 trains.",
+        "trap": "Round the turnaround up to the next scheduled departure, not just to the end of the rest."
       }
+    ],
+    "seeAlso": [
+      "36-lattice-paths",
+      "42-pair-matrix",
+      "45-set-selection"
     ]
   },
   {
     "subtopicId": 45,
-    "summary": "Name the unknowns, start from the tightest clue, and keep every case alive until a clue kills it.",
+    "summary": "Choose sets you can crack, start from the tightest clue, keep every case alive until a clue kills it, and call a fact certain only if it holds in all surviving cases.",
     "rules": [
       {
-        "id": "45-must-vs-could",
-        "title": "Must, could, cannot",
-        "body": "'Necessarily true' must hold in every surviving case; 'could be true' needs one case; 'necessarily false' fails in every case. 'What best can be concluded' asks for the tightest range across all cases.",
-        "example": "Cases left: (A = 2, B = 5) and (A = 3, B = 4). 'A + B = 7' is necessarily true, 'A = 2' could be true, 'B = 6' is necessarily false, and the best conclusion about B is '4 or 5'.",
-        "trap": "A statement true in the case you built first may fail in another case."
+        "id": "45-set-selection",
+        "title": "Choose your sets before solving",
+        "body": "In CAT 2024 and 2025, DILR (data interpretation and logical reasoning) had 40 minutes for 22 questions in 5 sets of 4 or 5 (2021 to 2023: 20 questions in 4 sets). Solving 2 or 3 sets fully and accurately is usually worth more than touching all of them. So spend the first 3 to 4 minutes reading each set's opening and clues, and rank the sets. Prefer few entities, clues that fix values outright, an obvious grid, and questions answerable from that grid. Push down sets with many 'at least / at most' conditions, mostly 'could be' questions, or heavy arithmetic.",
+        "example": "Set P: 5 people, 3 cities, 6 clues, 2 of which fix a city outright; questions ask who went where. Set Q: 8 firms over 6 years, 'at least one' and 'no two in the same year' rules, and three 'what best can be concluded' questions. Start with P and keep Q for the end.",
+        "trap": "Do not judge by text length alone; a long set with direct clues often beats a short set with open conditions."
       },
       {
-        "id": "45-variables-equations",
-        "title": "Name unknowns, write equations",
-        "body": "Give each unknown a letter, turn every numeric clue into an equation, and solve the simplest first. Compare the number of unknowns with equations to see if integer limits must finish the job.",
-        "example": "Tickets cost 3 and 5; 10 tickets sold for 38. x + y = 10 and 3x + 5y = 38 give 2y = 8, so y = 4 and x = 6.",
-        "trap": "A clue in words ('as many as', 'twice') is still an equation; write it down instead of keeping it in your head."
-      },
-      {
-        "id": "45-integer-bounds",
-        "title": "Use whole-number and range limits",
-        "body": "When values must be whole numbers in a range (ratings 1 to 5, multiples of 5, distinct, at least one), an equation that looks open often has only one or two solutions. List them.",
-        "example": "Three distinct ratings from 1 to 5 add to 12. The largest possible sum is 5 + 4 + 3 = 12, so the ratings must be 3, 4 and 5.",
-        "trap": "Check 'distinct', 'non-zero' and 'at least one' conditions before accepting a solution."
-      },
-      {
-        "id": "45-case-split",
-        "title": "Split into cases early",
-        "body": "When a clue allows two or three possibilities, write each as its own column and carry all the clues through each. Stop when only one survives, or keep the survivors for 'could be' questions.",
-        "example": "X is 2 or 3. If X = 2, clue 3 gives Y = 6, which breaks clue 5 (Y < 5). So X = 3.",
-        "trap": "Do not drop a case because it looks unlikely; drop it only when a clue breaks it."
-      },
-      {
-        "id": "45-state-table",
-        "title": "Simulate step by step",
-        "body": "For processes over rounds, quarters or time slots (queues, promotions, rides, deliveries), make one row per step with the full state. Update only what the rule changes, then read answers from the right row.",
-        "example": "One counter, 10 minutes per person; people arrive at 9:00, 9:05 and 9:30. They finish at 9:10, 9:20 and 9:40, and the counter is idle from 9:20 to 9:30.",
-        "trap": "A rule applied at the end of a step (promotion, scoring) uses that step's totals, not the next step's."
-      },
-      {
-        "id": "45-max-min-extremes",
-        "title": "Push to the extreme",
-        "body": "To maximise one quantity, give every other quantity its smallest allowed value, then check all rules still hold. For a minimum, do the reverse. 'At least one' rules usually set the floor.",
-        "example": "Four people share 20 sweets, each gets at least 2 and all shares differ. To maximise the top share, give the others 2, 3 and 4: the top share is 20 − 9 = 11.",
-        "trap": "After pushing to the extreme, re-check every clue; the extreme case must still be a valid case."
-      },
-      {
-        "id": "45-conditional-question",
-        "title": "An 'if' adds a clue for one question",
-        "body": "'If X, then …' adds X only for that question. Solve it from your main cases plus X, and do not carry X into the next question.",
-        "example": "Main cases: A sits on seat 2 or seat 4. 'If A is on 4, who is on 5?' uses only the A = 4 case; the next question goes back to both cases.",
-        "trap": "If the extra fact kills all your cases, recheck your main cases; the question setter's cases include it."
-      },
-      {
-        "id": "45-count-determinable",
-        "title": "Count what is fixed in all cases",
-        "body": "For 'how many can be determined', list every valid case. An item counts only if it has the same value in all of them.",
-        "example": "Two valid cases for (P, Q, R, S): (1, 2, 3, 4) and (1, 3, 2, 4). P and S are the same in both, so 2 values can be determined.",
-        "trap": "One more valid case can unfix a value; make sure your list of cases is complete."
-      },
-      {
-        "id": "45-pool-testing",
-        "title": "Read pooled tests as a code",
-        "body": "When samples are pooled, each item has a pattern of tests it belongs to. A negative test clears every item in it; the culprit is the item whose pattern matches exactly the positive tests.",
-        "example": "Exactly one of items 1 to 4 is bad. Test X holds 1 and 2; test Y holds 1 and 3. X is positive and Y negative: Y clears 1 and 3, and 4 is not in X, so item 2 is bad.",
-        "trap": "Mixing dilutes: a mixed sample can test clean if the impurity falls below the detection limit."
+        "id": "45-time-box",
+        "title": "Time-box each set and know when to leave",
+        "body": "Give a set about 10 to 12 minutes. If after 5 to 6 minutes you still cannot fix a single row of the grid, mark it and move to the next set on your list; return only if time is left. Answer each question as soon as your partial grid allows, because some need only part of the solution. In CAT a right answer earns 3 marks; a wrong TITA (type-in-the-answer) costs nothing, so enter a reasoned answer, but a wrong MCQ (multiple-choice question) costs 1 mark, so guess there only after eliminating options.",
+        "example": "40 minutes: 4 to scan and rank, 3 sets × 11 = 33 to solve, 3 to revisit one dropped question. At minute 6 of your second set nothing is fixed: switch to the third set and keep the second for the end.",
+        "trap": "Twelve minutes already spent is no reason to spend eight more on a set that is still open."
       },
       {
         "id": "45-strongest-clue-first",
         "title": "Start with the most restrictive clue",
-        "body": "Begin with the clue that fixes a value outright or leaves the fewest options (an end position, the largest value, a total). Clues with 'not' or 'or' come later, to remove cases.",
-        "example": "Four people in a queue: B is not first, D is last, A is just before C. With D fourth, A–C takes places 1–2 or 2–3; B not first rules out 2–3, so the order is A, C, B, D."
+        "body": "Begin with the clue that fixes a value outright or leaves the fewest options: a fixed position, an extreme (highest, last), a total, or a clue that ties two unknowns tightly. Clues with 'not' or 'either … or' come later, as filters that remove cases. Re-read the whole clue list after each new fact, because a clue that was useless at first often becomes decisive.",
+        "example": "Four people in a queue: B is not first, D is last, A is just before C. With D fourth, A–C takes places 1–2 or 2–3. If A–C is 2–3, B must be first, which is not allowed. So A–C is 1–2 and the order is A, C, B, D.",
+        "trap": "Leaving a 'not' clue for later is fine; forgetting it is not. Tick each clue as you use it."
+      },
+      {
+        "id": "45-variables-equations",
+        "title": "Name the unknowns and write equations",
+        "body": "Give each unknown a letter and turn every numeric clue into an equation, including the clues in words: 'as many as' means equal, 'twice' means × 2, 'the rest' means total minus the parts. Solve the simplest equations first and substitute. Then compare the number of unknowns with the number of independent equations; if the unknowns are more, whole-number and range limits must finish the job.",
+        "example": "Tickets cost Rs 3 and Rs 5; 10 tickets sold for Rs 38. x + y = 10 and 3x + 5y = 38. Subtract 3 × the first equation: 2y = 8, so y = 4 and x = 6.",
+        "trap": "A clue in words is still an equation; write it down instead of keeping it in your head."
+      },
+      {
+        "id": "45-case-split",
+        "title": "Split into cases early",
+        "body": "When a clue allows only 2 or 3 possibilities, branch. Pick the clue that allows the fewest placements, draw each case as its own small grid side by side, and push every other clue into every case until a clue breaks it. Stop when one case survives. If several survive, keep them all for 'could be' and 'must be' questions, and for 'how many ways' count the surviving cases.",
+        "example": "Five shelves; P must be at an end and Q next to P. Only two cases: P on 1 with Q on 2, or P on 5 with Q on 4. Add 'R is on shelf 2 or 3': case 1 forces R to 3, case 2 leaves R on 2 or 3. You carry 3 sub-cases, not 120 orders.",
+        "trap": "Drop a case only when a clue breaks it, never because it looks unlikely, and do not stop at the first case that works."
+      },
+      {
+        "id": "45-must-vs-could",
+        "title": "Must, could, cannot and 'determined'",
+        "body": "First list all surviving cases. A statement is 'necessarily true' if it holds in every case, 'could be true' if it holds in at least one, and 'necessarily false' if it fails in every case. 'What best can be concluded' asks for the tightest description that covers all cases. For 'how many can be determined', an item counts only if it has the same value in every surviving case.",
+        "example": "Cases left for (P, Q, R): (2, 5, 1) and (3, 4, 1). 'P + Q = 7' is necessarily true; 'P = 2' could be true; 'Q = 6' is necessarily false; the best conclusion about Q is '4 or 5'. Only R is the same in both cases, so 1 value can be determined.",
+        "trap": "One more valid case can unfix a value; make sure your list of cases is complete before you count."
+      },
+      {
+        "id": "45-conditional-question",
+        "title": "An 'if' adds a clue for one question only",
+        "body": "A question that begins 'If X, then …' adds X for that question only. Keep the surviving cases that agree with X, or extend them using X, and answer from those. Do not carry X into the next question; it goes back to all the cases.",
+        "example": "Main cases: A on seat 2 or seat 4. 'If A is on 4, who is on 5?' uses only the A = 4 case. The next question uses both cases again.",
+        "trap": "If the extra fact kills all your cases, recheck your main cases; the setter's cases must include it."
+      },
+      {
+        "id": "45-test-options",
+        "title": "Test the options against your cases",
+        "body": "For 'which of the following must be true / could be true / is false', do not try to prove each option from scratch. Test each option against your surviving cases: one case where it fails rules out 'must be true', and one valid case where it holds proves 'could be true'. For numeric options, plug each into the conditions and keep the one that breaks nothing. An option that contradicts a given clue can be struck out at once.",
+        "example": "Cases left: A, C, B, D or C, A, B, D. Options: (1) A is first; (2) B is third; (3) D is before B. (1) fails in the second case, so it is not 'must'. (2) holds in both, so it must be true. (3) fails in both, so it is necessarily false.",
+        "trap": "For 'could be true', one valid case is enough; do not demand that it hold in all cases."
+      },
+      {
+        "id": "45-integer-bounds",
+        "title": "Whole numbers and ranges close open equations",
+        "body": "When values must be whole numbers in a range (ratings 1 to 5, multiples of 5, distinct, at least one each), a system with more unknowns than equations often has only one or two solutions. Write the range of each unknown, use the extremes to bound the others, and list the few survivors. A percentage of a headcount must also be whole: 15% of x is whole only when x is a multiple of 20.",
+        "example": "Three distinct ratings from 1 to 5 add to 12. The largest possible sum is 5 + 4 + 3 = 12, so the ratings are 3, 4 and 5. For 2x + 3y = 20 in positive whole numbers, y must be even: y = 2, 4, 6 give x = 7, 4, 1, three solutions.",
+        "trap": "Check 'distinct', 'non-zero' and 'at least one' before accepting a solution."
+      },
+      {
+        "id": "45-max-min-extremes",
+        "title": "Push everything else to its limit",
+        "body": "Under a fixed total, to make one quantity as large as possible, make every other quantity as small as the rules allow (floors, 'at least one', distinct values). To make it as small as possible, make the others as large as allowed (caps, distinct values below it). The fixed total then gives the answer. With distinct whole numbers in order, push each free number to just beside its fixed neighbour. Re-check every clue: the extreme case must still be valid.",
+        "example": "Four people share 20 sweets, each gets at least 2 and all shares differ. Largest top share: give the others 2, 3 and 4, so the top share is 20 − 9 = 11. Smallest top share m: the others are at most m − 1, m − 2 and m − 3, so 4m − 6 ≥ 20 and m ≥ 7 (for example 7, 6, 5, 2).",
+        "trap": "After pushing to the extreme, re-check every clue; an extreme that breaks a rule is not the answer."
+      },
+      {
+        "id": "45-state-table",
+        "title": "Simulate step by step, one row per step",
+        "body": "For processes over turns, rounds or time slots (queues, seat changes, cars parking, promotions), make one row per step that shows the full state: every seat, slot or counter, not just what changed. Apply the rule exactly as worded to get the next row, and answer each question from the row it names. When people change seats, only the seats empty at that moment count.",
+        "example": "One counter, 10 minutes per person; people arrive at 9:00, 9:05 and 9:30. Rows: person 1 is served 9:00–9:10; person 2 waits and is served 9:10–9:20; the counter is idle 9:20–9:30; person 3 is served 9:30–9:40.",
+        "trap": "A rule applied at the end of a step uses that step's totals, and a seat freed in a later turn is not free yet."
+      },
+      {
+        "id": "45-pool-testing",
+        "title": "Pooled tests: read each item's pattern as a code",
+        "body": "When samples are pooled, write for each item the list of tests it is in (its pattern). If exactly one item is bad, the positive tests are exactly that item's pattern. So a negative test clears every item in it, and the culprit is the item whose pattern equals the set of positive tests. With exactly one bad item, k tests and a different pattern for every item, up to 2ᵏ items can be told apart: give each item a k-digit binary code and put it in test i when digit i is 1.",
+        "example": "Exactly one of items 1 to 4 is bad. Test X holds 1 and 2; test Y holds 1 and 3. Patterns: 1 → X and Y, 2 → X only, 3 → Y only, 4 → none. X positive and Y negative match only item 2. Two tests separate 4 = 2² items.",
+        "trap": "Two items with the same pattern cannot be told apart; two bad items make the union of their patterns positive."
       },
       {
         "id": "45-prime-factor-decode",
-        "title": "Products of primes decode uniquely",
-        "body": "If contributions are distinct primes and you are told their product, factorise it: each prime factor names one contributor, and its power shows how many times it was used.",
-        "example": "Tokens are worth 2, 3, 5 or 7, each value held by a different person. A product of 70 = 2 × 5 × 7 means the 2, 5 and 7 holders gave a token and the 3 holder did not."
+        "title": "Products of distinct primes decode uniquely",
+        "body": "If each contributor's value is a different prime and only the product is given, factorise it: each prime factor names one contributor, and its power shows how many times that contributor's value was used. This works because every whole number has only one prime factorisation.",
+        "example": "Tokens are worth 2, 3, 5 or 7, each value held by a different person. A product of 140 = 2² × 5 × 7 means the 2-holder gave 2 tokens, the 5- and 7-holders gave 1 each, and the 3-holder gave none.",
+        "trap": "The trick needs prime (or at least coprime) values; with values 2 and 4, a product of 8 could be 2 × 4 or 2 × 2 × 2."
       },
       {
         "id": "45-cryptarithm-carry",
         "title": "Coded sums: use the carries",
-        "body": "In a letter-coded addition of two numbers, a column carry is at most 1 (9 + 9 + 1 = 19). So a sum one digit longer than the addends starts with 1, and each column obeys a + b + carry-in = s + 10 × carry-out.",
-        "example": "AB + CD = EFG with distinct digits: E must be 1. If B + D = 13, then G = 3 and 1 is carried into the tens column.",
-        "trap": "Distinct letters mean distinct digits; check that no two letters end up with the same digit."
+        "body": "In a letter-coded addition where each letter is a distinct digit, a column of two digits plus a carry is at most 9 + 9 + 1 = 19, so every carry is 0 or 1. Hence a sum one digit longer than the two numbers starts with 1. Each column obeys: top + bottom + carry in = result digit + 10 × carry out. Start from the leftmost column, which the carry fixes, and from columns where a letter repeats.",
+        "example": "AB + CD = EFG with distinct digits: E = 1. If B + D = 13, then G = 3 and 1 is carried into the tens column, so A + C + 1 = 10 + F.",
+        "trap": "Distinct letters mean distinct digits, and a leading letter cannot be 0."
       }
+    ],
+    "seeAlso": [
+      "69-plug-options"
     ]
   },
   {
     "subtopicId": 46,
-    "summary": "Fill every blank you can from the totals first, then compare by rounding before you calculate.",
+    "summary": "Fill every blank you can from the row, column and grand totals first, then compare by ratios and rounding, and calculate exactly only when the options are close.",
     "formulas": [
-      "\\%\\ \\text{change}=\\frac{\\text{new}-\\text{old}}{\\text{old}}\\times 100",
-      "\\text{closing}=\\text{opening}+\\text{in}-\\text{out}"
+      "\\text{Percentage change} = \\frac{\\text{new}-\\text{old}}{\\text{old}} \\times 100",
+      "\\text{Closing} = \\text{opening} + \\text{in} - \\text{out}",
+      "\\text{Total} = \\text{average} \\times \\text{count}"
     ],
     "rules": [
       {
         "id": "46-fill-from-totals",
         "title": "Fill the blanks from totals",
-        "body": "Before the questions, fill every blank you can from row and column totals, averages (total = mean × count) or parts that add to 100. Missing cells are usually meant to be found this way.",
-        "example": "Five ratings have a mean of 3.4, so they add to 17. If four of them are 4, 3, 5 and 2, the fifth is 17 − 14 = 3.",
+        "body": "Before the questions, fill every blank you can. First check that the grand total is the same whether you add the row totals or the column totals; a mismatch means a misread. Then fill any row or column with only one unknown (unknown = total − known cells) and repeat until nothing moves. Averages give totals (total = mean × count), and parts of a whole add up to 100%.",
+        "example": "A 2 × 3 table has row totals 12 and 9 and column totals 7, 8 and 6; both add to 21. Row 1 reads 3, 5, ? so ? = 12 − 8 = 4. Then the columns give row 2: 7 − 3 = 4, 8 − 5 = 3 and 6 − 4 = 2, which adds to 9 as it should.",
         "trap": "Check the filled table against every given total; one wrong cell spreads into every later answer."
+      },
+      {
+        "id": "46-compute-on-demand",
+        "title": "Read the questions before computing",
+        "body": "In a calculation-heavy table, read the questions before deriving anything new. Compute a whole derived column (growth, share, ratio) only when two or more questions need it; otherwise compute just the cells a question asks about. For 'how many items satisfy …', check each item against the condition with rough numbers and work exactly only on the borderline ones.",
+        "example": "A table of 8 firms over 3 years has 4 questions, two of them about growth from year 2 to year 3. Compute that growth column once (8 divisions). For 'which year had the highest total', add the three columns roughly instead.",
+        "trap": "Filling blanks from totals is cheap and needed everywhere; deriving new columns is costly, so do it on demand."
       },
       {
         "id": "46-percent-change",
         "title": "Percentage change is on the old value",
-        "body": "Percentage change = (new − old) ÷ old × 100. Rank growth by change ÷ old value, not by the change alone.",
+        "body": "Percentage change = (new − old) ÷ old × 100. Rank growth by change ÷ old value, not by the change alone. A quick way: new ÷ old = 1.25 means +25%, and 0.8 means −20%. On a line chart, equal slopes mean equal absolute change, and the line that starts lower has the larger percentage change.",
         "formula": "\\frac{\\text{new}-\\text{old}}{\\text{old}}\\times 100",
-        "example": "Sales go 40 → 50 and 80 → 95. Growth is 25% and 18.75%; the smaller base grew faster though it added less.",
-        "trap": "A 25% rise then a 25% fall leaves 93.75% of the start, not 100%."
-      },
-      {
-        "id": "46-stock-flow",
-        "title": "Opening + in − out = closing",
-        "body": "For anything that carries over (staff, survivors, pending orders, stock), closing = opening + additions − removals, and the next period's opening is this period's closing.",
-        "example": "A firm starts the year with 120 staff, hires 30 and ends with 135. It lost 120 + 30 − 135 = 15 staff.",
-        "trap": "Read whether a figure is at the start or the end of the year; mixing them shifts every answer by one period."
-      },
-      {
-        "id": "46-two-way-flow-matrix",
-        "title": "From × to matrix for flows",
-        "body": "For trade, calls or transfers within one group, make a from × to matrix. Row sum = total sent (exports), column sum = total received (imports); over everyone, total sent = total received.",
-        "example": "P exports 50 to Q and 30 to R, and imports 20 from Q and 40 from R. P's trade balance is (50 + 30) − (20 + 40) = +20.",
-        "trap": "P's export to Q is Q's import from P: enter it once and read it both ways."
+        "example": "Sales go 40 → 50 and 80 → 95: growth 10 ÷ 40 = 25% and 15 ÷ 80 = 18.75%, so the smaller base grew faster though it added less. Lines from 20 to 30 and from 100 to 110 have the same slope but grew 50% and 10%.",
+        "trap": "A 25% rise then a 25% fall leaves 1.25 × 0.75 = 0.9375 of the start, not the start."
       },
       {
         "id": "46-approx-compare",
         "title": "Approximate before calculating",
-        "body": "For 'which is highest' or 'closest to', round to two significant figures and compare. Work exactly only when two options are within a few per cent.",
-        "example": "Compare 487 ÷ 62 and 612 ÷ 81: about 7.9 and 7.6, so the first is larger.",
-        "trap": "If the options are close together, rounding both numbers the same way can flip the order; then calculate."
+        "body": "For 'which is highest' or 'closest to', round each value to 2 significant figures and compare; compute exactly only the options that stay within a few per cent of each other. To compare fractions a/b and c/d, compare a × d with b × c, or compare each with an easy benchmark such as 1/2. When options are close, keep exact fractions until the last step.",
+        "example": "487 ÷ 62 and 612 ÷ 81 are about 7.9 and 7.6, so the first is larger. For 13/29 and 16/37: 13 × 37 = 481 and 16 × 29 = 464, so 13/29 is larger.",
+        "trap": "If two options are within 2 to 3%, rounding both numbers the same way can flip the order; then calculate."
       },
       {
         "id": "46-ratio-of-ratios",
-        "title": "Derive the hidden quantity",
-        "body": "Combine given ratios to get what is missing: population = GDP ÷ GDP per capita, profit per employee = profit ÷ staff. If values are fractions of the same references, the references cancel when you compare.",
-        "example": "X has GDP 0.5 and per-capita GDP 0.25 of the references; Y has 0.3 and 0.3. Populations compare as 0.5 ÷ 0.25 = 2 to 0.3 ÷ 0.3 = 1, so X has twice Y's population."
+        "title": "Recover a hidden quantity by dividing",
+        "body": "Many tables give two derived figures whose ratio is the figure you need: population = GDP ÷ GDP per capita, staff = profit ÷ profit per employee, base = amount ÷ rate. When one chart gives a rate and another the resulting amount (tariff %, tariff collected), divide to get the base and build one combined table before answering. If values are fractions of a common reference, the reference cancels when you compare.",
+        "example": "A tariff rate of 20% that raised 4 billion means imports worth 4 ÷ 0.2 = 20 billion. X has GDP 0.5 and per-capita GDP 0.25 of a reference country; Y has 0.3 and 0.3. Populations: 0.5 ÷ 0.25 = 2 against 0.3 ÷ 0.3 = 1, so X has twice Y's population.",
+        "trap": "Match each value to the right item; two charts may list the countries in different orders."
       },
       {
-        "id": "46-compound-growth",
-        "title": "Constant growth multiplies",
-        "body": "Growth at a constant rate r a year multiplies the value by (1 + r) each year. To compare two growing values later, multiply today's ratio by the ratio of their growth factors.",
-        "formula": "V_n=V_0(1+r)^n",
-        "example": "A = 100 grows 10% a year and B = 120 does not grow. After 2 years A = 121 and B = 120, so A has overtaken B.",
-        "trap": "Two years at 10% is 21%, not 20%."
+        "id": "46-stock-flow",
+        "title": "Opening + in − out = closing",
+        "body": "For anything that carries over between periods (staff, survivors, pending orders, stock), closing = opening + additions − removals, and the next period's opening is this period's closing. Set up one row per period with these four columns; any single unknown in a row can then be found.",
+        "formula": "\\text{closing}=\\text{opening}+\\text{in}-\\text{out}",
+        "example": "A firm starts the year with 120 staff, hires 30 and ends with 135. It lost 120 + 30 − 135 = 15 staff, and next year opens with 135.",
+        "trap": "Read whether a figure is at the start or the end of a period; mixing them shifts every answer by one period."
+      },
+      {
+        "id": "46-two-way-flow-matrix",
+        "title": "From × to matrix for flows",
+        "body": "For trade, calls or transfers within a group, make a from × to matrix with the same names on both sides. Row sum = total sent (exports); column sum = total received (imports). Over the whole group, total sent = total received, so the balances (sent − received) add to zero. Add a 'rest of world' row and column if flows leave the group.",
+        "example": "P exports 50 to Q and 30 to R, and imports 20 from Q and 40 from R. P's trade balance is (50 + 30) − (20 + 40) = +20. If P, Q and R trade only with each other, Q's and R's balances add to −20.",
+        "trap": "P's export to Q is Q's import from P: enter it once and read it both ways."
       }
+    ],
+    "seeAlso": [
+      "69-fraction-percent",
+      "19-ci-factor",
+      "52-use-totals",
+      "45-set-selection"
     ]
   },
   {
     "subtopicId": 47,
-    "summary": "Copy the chart into a small table first, and be clear what each bar, segment or bar end stands for.",
+    "summary": "Read the scale and what each bar, segment or bar end stands for, copy the values into a small table, and compute only the bars the questions need.",
     "rules": [
       {
         "id": "47-chart-to-table",
         "title": "Copy the chart into a table",
-        "body": "Before the questions, write the chart's values (bars, radar spokes, plotted points) into a table with clear rows and columns. Each question then becomes a lookup or a quick sum.",
-        "example": "A radar chart of 3 vendors on 4 aspects becomes a 3 × 4 table; 'median score on an aspect' is then the middle of that column's 3 values once sorted.",
+        "body": "Before the questions, write the chart's values (bars, radar spokes, plotted points) into a table with clear rows and columns, and note the unit. Each question then becomes a lookup or a quick sum, and you read the chart only once. For 'highest' or 'lowest', rank the bars by eye and compute only the ones that look close.",
+        "example": "A radar chart of 3 vendors on 4 aspects becomes a 3 × 4 table. 'Median score on an aspect' is then the middle of that column's 3 values once sorted: scores 6, 9 and 7 give a median of 7.",
         "trap": "Read the axis scale and units first; one gridline may stand for 5 or for 20."
       },
       {
+        "id": "47-scale-and-baseline",
+        "title": "Check where the axis starts",
+        "body": "Bar heights compare values correctly only when the value axis starts at zero. If it starts higher, a bar's height shows value minus the starting value, so read the numbers instead of judging ratios by eye. Also check for two y-axes with different scales, and for units such as 'in thousands' or 'Rs crore'.",
+        "example": "An axis starts at 50. Bars reaching 60 and 70 look like 1 : 2 in height (10 and 20 above the base), but the values are in the ratio 6 : 7.",
+        "trap": "With two y-axes, check which series uses which axis before comparing bars."
+      },
+      {
+        "id": "47-stacked-segments",
+        "title": "Stacked bars: subtract the boundaries",
+        "body": "In a stacked bar, a segment's value is its top reading minus its bottom reading; only the bottom segment starts at zero, and the bar's top is the total. In a 100% stacked bar, each segment is a percentage of that bar's own total, so compare amounts across bars only after multiplying by each bar's total.",
+        "example": "A stacked bar with boundaries at 30, 55 and 70 has segments of 30, 25 and 15, total 70. In a 100% stacked chart, 40% of a total of 200 (that is 80) is more than 50% of a total of 120 (that is 60).",
+        "trap": "Do not read a middle segment's top edge as its value."
+      },
+      {
         "id": "47-read-bar-ends",
-        "title": "Floating bars: start and end",
-        "body": "When bars float on a timeline (a Gantt chart), the left end is the start, the right end is the finish, and the length is the duration. Check whether both end days are counted.",
-        "example": "An order booked on day 3 and dispatched on day 7 took 7 − 3 = 4 days. A task from the start of March to the end of May spans 3 months.",
+        "title": "Floating bars: start, end and duration",
+        "body": "When bars float on a timeline (a Gantt chart), the left end is the start, the right end is the finish, and the length is the duration. Fix one counting rule from the set's wording: end − start gives elapsed days, while 'from day 3 to day 7, both included' covers 7 − 3 + 1 = 5 days. Two bars overlap on the days when both are active.",
+        "example": "An order booked on day 3 and dispatched on day 7 took 7 − 3 = 4 days. A task from the start of March to the end of May covers 3 months. Bars covering days 4 to 6 and days 5 to 9 overlap on days 5 and 6.",
         "trap": "Mixing 'end − start' with 'both ends included' changes every duration by 1."
       },
       {
         "id": "47-candlestick",
         "title": "Candles: open, close, high, low",
-        "body": "In a candlestick, the box spans the open and close prices (green when close is above open, red when below) and the thin wicks reach the day's high and low.",
-        "example": "A green candle with box from 120 to 150 and wicks from 110 to 160: it opened at 120, closed at 150 (a 25% gain), and the day's range was 160 − 110 = 50.",
-        "trap": "For a red candle the top of the box is the open, not the close."
-      },
-      {
-        "id": "47-link-two-charts",
-        "title": "Link two charts by their formula",
-        "body": "When one chart gives a rate and another gives the resulting amount (tariff %, tariff collected), divide to recover the base: base = amount ÷ rate. Build the combined table before answering.",
-        "example": "A tariff rate of 20% that raised 4 billion means imports worth 4 ÷ 0.2 = 20 billion.",
-        "trap": "Match each value to the right pair of countries or items; one chart may be ordered differently from the other."
-      },
-      {
-        "id": "47-stacked-segments",
-        "title": "Stacked bars: subtract the boundaries",
-        "body": "In a stacked bar, a segment's value is its top reading minus its bottom reading. In a 100% stacked bar, each segment is a percentage of that bar's own total.",
-        "example": "A stacked bar with boundaries at 30, 55 and 70 has segments of 30, 25 and 15.",
-        "trap": "Do not read a middle segment's top edge as its value."
+        "body": "In a candlestick, the box spans the opening and closing prices; it is usually green (or hollow) when the close is above the open and red (or filled) when below. The thin wicks reach the day's high and low. Day's change = close − open, percentage change = change ÷ open × 100, and range = high − low.",
+        "example": "A green candle with box from 120 to 150 and wicks from 110 to 160 opened at 120 and closed at 150, a gain of 30 ÷ 120 = 25%; the day's range was 160 − 110 = 50.",
+        "trap": "For a red candle the top of the box is the open, not the close; check the legend for the colours used."
       }
+    ],
+    "seeAlso": [
+      "46-ratio-of-ratios",
+      "46-approx-compare",
+      "45-set-selection"
     ]
   },
   {
     "subtopicId": 48,
-    "summary": "Slope shows absolute change; for percentage change, divide by the starting value. On x–y plots, y ÷ x is the slope from the origin.",
+    "summary": "Slope shows absolute change per unit of x; for percentage change divide by the starting value, and on an x–y scatter read y ÷ x as the slope of the line from the origin.",
     "rules": [
       {
-        "id": "48-scatter-percent-change",
-        "title": "Chain percentage changes",
-        "body": "If a point's x is the % change in one period and y the % change in the next, the final value = start × (1 + x) × (1 + y). Likewise actual = average × (1 + deviation). Whole-number values often fix the start.",
-        "example": "x = 25% and y = −20%: final = start × 1.25 × 0.8 = start. A start of 60 goes to 75 and back to 60.",
-        "trap": "Percentage changes multiply; +25% and −20% do not add to +5%."
+        "id": "48-slope-is-rate",
+        "title": "Slope is the rate of change",
+        "body": "On a straight piece of a line chart, rate = change in value ÷ change in time. Use it to read a value between gridlines, or to find when a level is reached: time taken = gap in value ÷ rate. A steeper piece means a faster absolute change, not a faster percentage change.",
+        "example": "Temperature falls from 30° at 9:00 to 24° at 10:00, a rate of 6° an hour. At 9:20 it is 30 − 6 × 20/60 = 28°. It reaches 26° after (30 − 26) ÷ 6 = 2/3 hour, at 9:40.",
+        "trap": "Check the time scale: 10 minutes per gridline gives a different rate from 15."
+      },
+      {
+        "id": "48-slope-from-origin",
+        "title": "Per-unit value is the slope from the origin",
+        "body": "On an x–y scatter, y ÷ x for a point is the slope of the line from the origin to that point. The steeper that line, the higher the per-unit value (profit per employee, price per unit). To rank points by y ÷ x, imagine rays from the origin: a point on a steeper ray has the higher ratio, even if it sits lower on the chart.",
+        "example": "Points (200, 600) and (500, 1000) have ratios 600 ÷ 200 = 3 and 1000 ÷ 500 = 2. The first has more y per x, though the second sits higher.",
+        "trap": "If the axes do not start at zero, draw the ray to the true origin (0, 0), not to the chart's corner."
+      },
+      {
+        "id": "48-y-equals-x",
+        "title": "Before-and-after scatter: draw y = x",
+        "body": "When both axes show the same quantity at two times (x = last year, y = this year) or plan against actual, draw the line y = x. Points above it rose, points below it fell, and points on it did not change. Growth = y ÷ x − 1, so the ray y = 1.2x separates growth above 20% from growth below it.",
+        "example": "Points (40, 50), (60, 66) and (80, 72) have y ÷ x = 1.25, 1.1 and 0.9: the first grew 25%, the second 10%, and the third fell 10%. Only the first lies above the ray y = 1.2x.",
+        "trap": "Height above y = x is the absolute rise, not the percentage rise; for percentages use the ratio y ÷ x."
       },
       {
         "id": "48-slope-change-events",
         "title": "A kink marks an event",
-        "body": "On a time line made of straight pieces, each change of slope means something changed: a switch on or off, a new setting. Count the kinks to count the events.",
-        "example": "A temperature line falls for 30 minutes, is flat for 20, then rises. The slope changes twice, so at least two switch events happened.",
+        "body": "On a time line made of straight pieces, each change of slope means something changed: a machine switched on or off, a mode changed, a new rate began. Count the kinks to count the events, and read each piece's slope to tell which mode was running.",
+        "example": "A temperature line falls for 30 minutes, stays flat for 20, then rises: 2 changes of slope, so at least 2 switch events. If one mode cools at 0.5° a minute and the other at 1° a minute, a piece falling 15° in 15 minutes ran the second mode.",
         "trap": "A change in the rate of rise is also an event, even if the line keeps rising."
       },
       {
         "id": "48-step-curve",
         "title": "Cumulative step charts",
-        "body": "On a cumulative (staircase) chart the height is the running total; each jump is one event, and the gap between jumps is the time the next one took.",
-        "example": "Steps at minute 4 (1 solved) and minute 9 (2 solved): the second puzzle took 9 − 4 = 5 minutes.",
+        "body": "On a cumulative (staircase) chart, the height is the running total. Each jump is one event, or a batch if the jump is more than 1, and the flat gap before a jump is the time that event took. Subtract heights to get the count in any interval.",
+        "example": "Jumps at minute 4 (total 1), minute 9 (total 2) and minute 15 (total 4). The second puzzle took 9 − 4 = 5 minutes, and two puzzles were finished together at minute 15.",
         "trap": "The time for an event is the gap since the previous jump, not the time at which the jump happens."
-      },
-      {
-        "id": "48-slope-is-rate",
-        "title": "Slope is the rate",
-        "body": "On a straight piece, rate = change in value ÷ change in time. Use it to find a value between gridlines or the time a level is reached.",
-        "example": "A temperature falls from 30° at 9:00 to 24° at 10:00, a rate of 6° an hour, so at 9:20 it is 30 − 2 = 28°.",
-        "trap": "Check the time scale: 10 minutes per gridline gives a different rate from 15."
-      },
-      {
-        "id": "48-slope-from-origin",
-        "title": "Ratio is the slope from the origin",
-        "body": "On an x–y plot, y ÷ x for a point is the slope of the line from the origin to it. The steeper that line, the higher the per-unit value (profit per employee, price per unit).",
-        "example": "Points (200, 600) and (500, 1000): ratios 3 and 2. The first point has more y per x, though the second sits higher.",
-        "trap": "If the axes do not start at zero, draw the line to the true origin, not to the chart's corner."
       },
       {
         "id": "48-bubble-area",
         "title": "Bubble size is area",
-        "body": "When a bubble's area shows a value, value ratio = (radius ratio)². A bubble twice as wide stands for 4 times the value.",
-        "example": "Bubbles of radius 1 cm and 1.5 cm show values in the ratio 1 : 2.25.",
+        "body": "When a bubble's area shows a value, value ratio = (radius ratio)² = (diameter ratio)². A bubble twice as wide stands for 4 times the value, so square the widths before comparing.",
+        "example": "Bubbles of diameter 2 cm and 3 cm show values in the ratio 2² : 3² = 4 : 9, that is 1 : 2.25.",
         "trap": "Comparing widths directly understates the difference between bubbles."
-      },
-      {
-        "id": "48-steep-not-fastest",
-        "title": "Steepest is not fastest growth",
-        "body": "Equal slopes mean equal absolute change. The line that starts lower has the higher percentage change, so divide the rise by the starting value before ranking growth.",
-        "example": "A rises from 20 to 30 and B from 100 to 110: the same slope, but A grew 50% and B only 10%."
       }
+    ],
+    "seeAlso": [
+      "16-multiplier",
+      "46-percent-change",
+      "45-set-selection"
     ]
   },
   {
     "subtopicId": 49,
-    "summary": "Within one pie compare percentages directly; across pies or years, convert shares to values using each total.",
+    "summary": "Within one pie compare the percentages directly; across pies or years, first convert each share to a value using that pie's own total.",
     "formulas": [
-      "\\text{part}=\\text{share}\\times\\text{total}",
-      "1\\%=3.6^\\circ"
+      "\\text{Part} = \\text{share} \\times \\text{total}",
+      "\\text{Angle} = \\text{share} \\times 360^\\circ\\ (1\\% = 3.6^\\circ)"
     ],
     "rules": [
       {
-        "id": "49-shares-to-counts",
-        "title": "Convert shares to values",
-        "body": "Value of a part = its share × the total. Convert before comparing years, groups or charts, since the totals usually differ.",
-        "example": "Kids are 30% of 1000 users in year 1 and 25% of 1200 in year 2: 300 and 300, so no change in number though the share fell.",
-        "trap": "A falling share can hide a rising number when the total grows."
-      },
-      {
-        "id": "49-different-totals",
-        "title": "Two pies, two totals",
-        "body": "When revenue shares and cost shares come from different totals, a part's profit = its revenue share × total revenue − its cost share × total cost. Never subtract the percentages directly.",
-        "example": "Revenue 200 and cost 160. A department with 40% of revenue and 50% of cost has profit 80 − 80 = 0, not '−10%'.",
-        "trap": "Percentage profit is profit ÷ cost here, not profit ÷ revenue, unless the set says otherwise."
-      },
-      {
         "id": "49-degrees-to-percent",
         "title": "Degrees and percentages",
-        "body": "In a pie drawn in degrees, share = angle ÷ 360. Multiply a percentage by 3.6 to get degrees.",
+        "body": "In a pie drawn in degrees, share = angle ÷ 360. Multiply a percentage by 3.6 to get degrees, and divide degrees by 3.6 to get the percentage. Value of a sector = angle ÷ 360 × total.",
         "formula": "1\\%=3.6^\\circ",
-        "example": "A 54° sector is 54 ÷ 360 = 15% of the total; of 2000 it is 300."
+        "example": "A 54° sector is 54 ÷ 360 = 15% of the total; of a total of 2000 it is 300. A share of 35% is drawn as 35 × 3.6 = 126°."
       },
       {
         "id": "49-compare-within-pie",
-        "title": "Same pie: ratio of shares",
-        "body": "Within one pie, the ratio of two parts equals the ratio of their percentages; the total is not needed.",
-        "example": "Shares of 24% and 16% are in the ratio 3 : 2 whatever the total.",
+        "title": "Same pie: compare the shares directly",
+        "body": "Within one pie, the ratio of two parts equals the ratio of their percentages (or angles), so the total is not needed. Two parts together are the sum of their shares.",
+        "example": "Shares of 24% and 16% are in the ratio 3 : 2 whatever the total, and together they are 40% of it.",
         "trap": "This works only inside one pie; across two pies you need both totals."
+      },
+      {
+        "id": "49-total-from-one-part",
+        "title": "One known part gives the whole pie",
+        "body": "If one sector's actual value is given, total = that value ÷ its share. Any other sector = its share × total, or faster, known value × (its share ÷ known share).",
+        "example": "A sector of 18% equals 360 units, so the total is 360 ÷ 0.18 = 2000. A 27% sector is 360 × 27/18 = 540 units.",
+        "trap": "Use a share from the same pie; another year's pie belongs to a different total."
+      },
+      {
+        "id": "49-shares-to-counts",
+        "title": "Convert shares to values before comparing pies",
+        "body": "Value of a part = its share × that pie's total. Convert before comparing years, groups or charts, because the totals usually differ. When revenue shares and cost shares come from different totals, a part's profit = revenue share × total revenue − cost share × total cost; never subtract the percentages directly.",
+        "example": "Kids are 30% of 1000 users in year 1 and 25% of 1200 in year 2: 300 both times, so the number did not change though the share fell. Revenue 200 and cost 160: a part with 40% of revenue and 50% of cost has profit 80 − 80 = 0, not '−10%'.",
+        "trap": "A falling share can hide a rising number when the total grows. Percentage profit is profit ÷ cost unless the set defines it otherwise."
       }
+    ],
+    "seeAlso": [
+      "16-base-100",
+      "50-percent-base",
+      "45-set-selection"
     ]
   },
   {
     "subtopicId": 50,
-    "summary": "Turn the text into a table or Venn diagram with one variable per region, then answer from it.",
+    "summary": "Turn the paragraph into a table, a 2 × 2 grid or a Venn diagram with one unknown per cell, check what each percentage is 'of', and answer from the filled table.",
     "formulas": [
-      "n(A\\cup B)=n(A)+n(B)-n(A\\cap B)",
-      "\\bar{x}=\\frac{\\sum w_i x_i}{\\sum w_i}"
+      "\\text{Two-way table, neither} =\\text{total} - n(A) - n(B) + n(A \\cap B)"
     ],
     "rules": [
       {
-        "id": "50-venn-regions",
-        "title": "One variable per Venn region",
-        "body": "Draw the Venn and give each region (only A, A and B only, all three, none) its own variable. 'At least one' is the union; 'exactly one' adds the only-regions. Fill from the innermost region outward.",
-        "formula": "n(A\\cup B\\cup C)=\\sum n(A)-\\sum n(A\\cap B)+n(A\\cap B\\cap C)",
-        "example": "60 students: 35 like tea, 30 like coffee, 10 like neither. So 50 like at least one, both = 35 + 30 − 50 = 15, only tea = 20 and only coffee = 15.",
-        "trap": "'Likes tea and coffee' may include those who also like a third drink; check whether the clue says 'only'."
-      },
-      {
-        "id": "50-weighted-average",
-        "title": "Weighted average",
-        "body": "A combined average weights each group by its size or weight; it lies between the group averages, nearer the heavier group. The same idea gives the impurity % of a mixture.",
-        "formula": "\\bar{x}=\\frac{\\sum w_i x_i}{\\sum w_i}",
-        "example": "Weights 0.4 for the project and 0.6 for the test: scores 70 and 50 give 0.4 × 70 + 0.6 × 50 = 58.",
-        "trap": "Never average two averages unless the groups are the same size."
-      },
-      {
-        "id": "50-median-mode",
-        "title": "Median and mode from counts",
-        "body": "Sort the values; the median is the middle one, or the average of the middle two when the count is even. The mode is the most frequent value. With a frequency table, find the median from running totals.",
-        "example": "Ratings 1 to 5 with counts 3, 2, 4, 6, 5 (20 ratings): running totals 3, 5, 9, 15, 20. The 10th and 11th ratings are both 4, so the median is 4.",
-        "trap": "Sort first; the middle of the list as given is not the median."
-      },
-      {
         "id": "50-two-by-two-table",
         "title": "Two yes/no traits: a 2 × 2 table",
-        "body": "When items split two ways (domestic or foreign, passed or failed), use a 2 × 2 table with row and column totals. With a third trait, make one such table for each of its values.",
-        "example": "100 phones: 60 are 5G, 30 are foldable, 20 are both. Neither 5G nor foldable = 100 − 60 − 30 + 20 = 30.",
+        "body": "When items split two ways (domestic or foreign, passed or failed), draw a 2 × 2 table with row totals, column totals and the grand total in the corner. Each unknown cell is then a total minus a known cell, so three independent facts plus the grand total fill all four cells. With a third trait, make one such table for each of its values, or a 2 × 2 × 2 grid of 8 cells.",
+        "example": "100 phones: 60 are 5G, 30 are foldable, 20 are both. 5G but not foldable = 60 − 20 = 40; foldable but not 5G = 30 − 20 = 10; neither = 100 − 40 − 10 − 20 = 30.",
         "trap": "Percentages in a clue may be of a row, not of the whole; check 'of the 5G phones' versus 'of all phones'."
       },
       {
-        "id": "50-enumerate-scenarios",
-        "title": "Tabulate every combination",
-        "body": "When each side picks from a few options, list all combinations in a table with the outcome of each. Maximum, minimum and 'guaranteed' questions are then a scan of that table.",
-        "example": "Two players each choose High or Low, giving 4 combinations (HH, HL, LH, LL). With the payoff of each written down, player 1's guaranteed result for a choice is the worse of its two outcomes.",
-        "trap": "'Guaranteed' means the worst case over the other side's choices, not the average."
+        "id": "50-percent-base",
+        "title": "Check what each percentage is 'of'",
+        "body": "Every percentage clue has its own base. '30% of the students are boys' uses all students; '30% of the boys play chess' uses only the boys; '20% of the chess players are boys' uses the chess players. Write each clue as an equation on its own base, then link the bases. A percentage of a headcount must give a whole number, which can also fix the base.",
+        "example": "40% of 200 students are boys: 80 boys. 25% of the boys play chess: 20 boys. If 50 students play chess, the boys are 20 ÷ 50 = 40% of the chess players, not 25%.",
+        "trap": "'A% of X are Y' and 'A% of Y are X' are different statements; do not swap the base."
+      },
+      {
+        "id": "50-nested-groups",
+        "title": "Nested groups: subtract to get each layer",
+        "body": "When every member of one group also belongs to a bigger group (everyone keen on a 3-day trip is keen on a 2-day trip, and everyone keen on a 2-day trip is keen on a 1-day trip), the counts satisfy 3-day ≤ 2-day ≤ 1-day. The people in exactly one layer come by subtraction: exactly 2-day = 2-day − 3-day. Draw it as a ladder or as circles inside circles, not as overlapping circles.",
+        "example": "50 students: 40 want the 1-day trip, 25 the 2-day trip and 10 the 3-day trip. Exactly 1 day: 40 − 25 = 15. Exactly 2 days: 25 − 10 = 15. All 3 days: 10. None: 50 − 40 = 10.",
+        "trap": "'60% of those keen on 2 days' uses the whole 2-day group as its base, which includes the 3-day group."
       },
       {
         "id": "50-rate-chain",
         "title": "Chain the conversion rates",
-        "body": "Convert through a common unit: if 1 A = 2 B and 1 B = 3 C, then 1 A = 6 C. Write every amount in one unit before adding or comparing.",
-        "example": "1 kron = 4 lex and 1 lex = 2.5 zel, so 1 kron = 10 zel. A spend of 30 kron is 300 zel.",
+        "body": "Convert everything through one common unit: if 1 A = 2 B and 1 B = 3 C, then 1 A = 2 × 3 = 6 C. Write every amount in that unit before adding or comparing. For a round trip of conversions (A to B to C and back to A), multiply the rates round the loop: a product above 1 means a gain.",
+        "example": "1 kron = 4 lex and 1 lex = 2.5 zel, so 1 kron = 10 zel and a spend of 30 kron is 300 zel. If also 1 zel = 0.11 kron, then kron → lex → zel → kron multiplies by 10 × 0.11 = 1.1, a 10% gain.",
         "trap": "If 1 A = 2 B, then 1 B = 0.5 A; invert the rate when converting the other way."
       },
       {
-        "id": "50-cumulative-average",
-        "title": "Cumulative average needs totals",
-        "body": "Turn averages into totals (total = average × count). The new cumulative average = (old total + new total) ÷ (old count + new count).",
-        "example": "Average 3.0 over 100 ratings, then 50 new ratings averaging 4.2: the cumulative average becomes (300 + 210) ÷ 150 = 3.4.",
-        "trap": "The day's own average and the cumulative average are different numbers; read which one the chart shows."
-      },
-      {
-        "id": "50-independent-probability",
-        "title": "Independent chances multiply",
-        "body": "For independent events, P(both) = P(A) × P(B). Add the probabilities of separate ways that lead to the same outcome.",
-        "example": "Demand is high at shop 1 with chance 0.4 and at shop 2 with 0.3. Both high: 0.12. Exactly one high: 0.4 × 0.7 + 0.6 × 0.3 = 0.46.",
-        "trap": "For 'exactly one', count both ways it can happen."
+        "id": "50-enumerate-scenarios",
+        "title": "Tabulate every combination",
+        "body": "When each side picks from a few options, list all combinations in a table with the outcome of each. Maximum, minimum and 'guaranteed' questions are then a scan of the table. 'Guaranteed' means the worst outcome over everything the other side can do; 'best possible' means the best outcome over all combinations.",
+        "example": "Two players each choose High or Low: HH, HL, LH, LL. If player 1 gets 5, 1, 3 and 2 in these, then High guarantees min(5, 1) = 1 and Low guarantees min(3, 2) = 2, so Low is the safer choice.",
+        "trap": "'Guaranteed' means the worst case over the other side's choices, not the average."
       }
+    ],
+    "seeAlso": [
+      "51-region-variables",
+      "52-weighted-average",
+      "52-use-totals",
+      "72-median",
+      "37-independent-events",
+      "46-fill-from-totals",
+      "16-base-100",
+      "45-set-selection"
     ]
   }
 ]

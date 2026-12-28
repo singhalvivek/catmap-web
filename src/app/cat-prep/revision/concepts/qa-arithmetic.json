@@ -34,7 +34,7 @@
     "n": 57,
     "section": "QA",
     "rules": [
-      "16-fraction-whole-count",
+      "10-integrality-check",
       "17-integer-counts"
     ]
   },
@@ -54,7 +54,7 @@
     "n": 61,
     "section": "QA",
     "rules": [
-      "19-split-investment"
+      "16-weighted-percent-change"
     ]
   },
   {
@@ -139,7 +139,8 @@
     "n": 67,
     "section": "QA",
     "rules": [
-      "21-efficiency-ratio"
+      "21-efficiency-ratio",
+      "21-days-worked"
     ]
   },
   {
@@ -319,7 +320,7 @@
     "section": "QA",
     "rules": [
       "33-cuboid-diagonals",
-      "69-identity",
+      "70-core-identities",
       "33-sphere"
     ]
   },
@@ -329,7 +330,7 @@
     "n": 47,
     "section": "QA",
     "rules": [
-      "18-chain-sales",
+      "16-multiplier",
       "18-cp-base"
     ]
   },
@@ -339,7 +340,7 @@
     "n": 49,
     "section": "QA",
     "rules": [
-      "16-fraction-whole-count",
+      "10-integrality-check",
       "17-integer-counts"
     ]
   },
@@ -406,8 +407,8 @@
     "n": 47,
     "section": "QA",
     "rules": [
-      "16-range-ends",
-      "16-two-way-table"
+      "10-extremes-from-inequality",
+      "50-two-by-two-table"
     ]
   },
   {
@@ -483,7 +484,7 @@
     "n": 68,
     "section": "QA",
     "rules": [
-      "16-successive-change",
+      "16-multiplier",
       "69-fraction-percent"
     ]
   },
@@ -598,7 +599,7 @@
     "n": 55,
     "section": "QA",
     "rules": [
-      "18-chain-sales",
+      "16-multiplier",
       "69-fraction-percent"
     ]
   },
@@ -726,7 +727,7 @@
     "section": "QA",
     "rules": [
       "30-perpendicular-bisects-chord",
-      "52-am-gm"
+      "14-am-gm"
     ]
   },
   {
@@ -804,7 +805,7 @@
     "section": "QA",
     "rules": [
       "31-square-rectangle",
-      "69-identity"
+      "70-core-identities"
     ]
   },
   {
@@ -849,7 +850,7 @@
     "n": 45,
     "section": "QA",
     "rules": [
-      "19-split-investment",
+      "16-weighted-percent-change",
       "19-si-linear"
     ]
   },
@@ -906,7 +907,7 @@
     "n": 64,
     "section": "QA",
     "rules": [
-      "52-extremes"
+      "45-max-min-extremes"
     ]
   },
   {
@@ -915,7 +916,7 @@
     "n": 65,
     "section": "QA",
     "rules": [
-      "52-extremes"
+      "45-max-min-extremes"
     ]
   },
   {
@@ -942,7 +943,7 @@
     "n": 53,
     "section": "QA",
     "rules": [
-      "19-split-investment"
+      "16-weighted-percent-change"
     ]
   },
   {
@@ -1038,7 +1039,7 @@
     "n": 50,
     "section": "QA",
     "rules": [
-      "52-average-rate"
+      "22-average-speed"
     ]
   },
   {
@@ -1084,6 +1085,7 @@
     "n": 64,
     "section": "QA",
     "rules": [
+      "16-product-change",
       "16-multiplier",
       "69-fraction-percent"
     ]
@@ -1123,7 +1125,7 @@
     "section": "QA",
     "rules": [
       "31-rhombus-diagonals",
-      "69-identity"
+      "70-core-identities"
     ]
   },
   {
@@ -1132,7 +1134,8 @@
     "n": 59,
     "section": "QA",
     "rules": [
-      "21-pay-by-work"
+      "21-pay-by-work",
+      "21-days-worked"
     ]
   },
   {
@@ -1141,7 +1144,7 @@
     "n": 60,
     "section": "QA",
     "rules": [
-      "16-two-way-table"
+      "50-two-by-two-table"
     ]
   },
   {
@@ -1216,7 +1219,7 @@
     "n": 52,
     "section": "QA",
     "rules": [
-      "52-extremes"
+      "45-max-min-extremes"
     ]
   },
   {
@@ -1235,7 +1238,7 @@
     "n": 54,
     "section": "QA",
     "rules": [
-      "52-am-gm"
+      "14-am-gm"
     ]
   },
   {
@@ -1350,7 +1353,7 @@
     "n": 62,
     "section": "QA",
     "rules": [
-      "18-weighted-profit"
+      "16-weighted-percent-change"
     ]
   },
   {
@@ -1406,7 +1409,7 @@
     "n": 73,
     "section": "QA",
     "rules": [
-      "16-two-way-table"
+      "50-two-by-two-table"
     ]
   },
   {
@@ -1516,7 +1519,7 @@
     "n": 52,
     "section": "QA",
     "rules": [
-      "52-extremes",
+      "45-max-min-extremes",
       "52-use-totals"
     ]
   },
@@ -1667,7 +1670,7 @@
     "n": 82,
     "section": "QA",
     "rules": [
-      "19-split-investment"
+      "16-weighted-percent-change"
     ]
   },
   {
@@ -1686,7 +1689,7 @@
     "section": "QA",
     "rules": [
       "16-base-100",
-      "16-two-way-table"
+      "50-two-by-two-table"
     ]
   },
   {
@@ -1731,7 +1734,7 @@
     "n": 67,
     "section": "QA",
     "rules": [
-      "52-extremes"
+      "45-max-min-extremes"
     ]
   },
   {
@@ -1797,7 +1800,7 @@
     "n": 90,
     "section": "QA",
     "rules": [
-      "18-chain-sales"
+      "16-multiplier"
     ]
   },
   {
@@ -1806,7 +1809,7 @@
     "n": 94,
     "section": "QA",
     "rules": [
-      "18-weighted-profit"
+      "16-weighted-percent-change"
     ]
   },
   {
@@ -1835,7 +1838,8 @@
     "n": 99,
     "section": "QA",
     "rules": [
-      "21-lcm-units"
+      "21-lcm-units",
+      "21-days-worked"
     ]
   },
   {

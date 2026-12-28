@@ -26,7 +26,7 @@
     "n": 7,
     "section": "VARC",
     "rules": [
-      "62-explanation-after-claim",
+      "61-idea-then-detail",
       "62-fit-both-neighbours"
     ]
   },
@@ -58,7 +58,7 @@
     "section": "VARC",
     "rules": [
       "60-cover-every-key-point",
-      "60-check-the-logic-links",
+      "65-distortion",
       "60-state-the-core-point"
     ]
   },
@@ -89,7 +89,7 @@
     "section": "VARC",
     "rules": [
       "62-fit-both-neighbours",
-      "62-explanation-after-claim"
+      "61-idea-then-detail"
     ]
   },
   {
@@ -120,7 +120,7 @@
     "section": "VARC",
     "rules": [
       "60-cover-every-key-point",
-      "60-check-who-said-what"
+      "65-distortion"
     ]
   },
   {
@@ -149,8 +149,8 @@
     "n": 15,
     "section": "VARC",
     "rules": [
-      "62-read-the-sentence-hooks",
-      "62-dont-split-a-linked-pair",
+      "61-follow-the-references",
+      "61-lock-mandatory-pairs",
       "62-fit-both-neighbours"
     ]
   },
@@ -170,7 +170,7 @@
     "n": 1,
     "section": "VARC",
     "rules": [
-      "63-use-links-to-place",
+      "63-build-the-four-first",
       "63-same-topic-different-focus"
     ]
   },
@@ -181,7 +181,7 @@
     "section": "VARC",
     "rules": [
       "60-cover-every-key-point",
-      "60-watch-qualifiers"
+      "65-extreme-words"
     ]
   },
   {
@@ -191,7 +191,7 @@
     "section": "VARC",
     "rules": [
       "62-fit-both-neighbours",
-      "62-explanation-after-claim"
+      "61-idea-then-detail"
     ]
   },
   {
@@ -231,7 +231,7 @@
     "n": 15,
     "section": "VARC",
     "rules": [
-      "62-summary-after-points",
+      "61-spot-the-closer",
       "62-fit-both-neighbours"
     ]
   },
@@ -252,7 +252,7 @@
     "section": "VARC",
     "rules": [
       "60-state-the-core-point",
-      "60-check-the-logic-links"
+      "65-distortion"
     ]
   },
   {
@@ -261,7 +261,7 @@
     "n": 10,
     "section": "VARC",
     "rules": [
-      "62-explanation-after-claim",
+      "61-idea-then-detail",
       "62-fit-both-neighbours"
     ]
   },
@@ -271,8 +271,8 @@
     "n": 11,
     "section": "VARC",
     "rules": [
-      "62-summary-after-points",
-      "62-check-opener-and-closer"
+      "61-spot-the-closer",
+      "61-find-the-opener"
     ]
   },
   {
@@ -292,7 +292,7 @@
     "section": "VARC",
     "rules": [
       "60-state-the-core-point",
-      "60-reject-new-ideas"
+      "65-out-of-scope"
     ]
   },
   {
@@ -301,7 +301,7 @@
     "n": 18,
     "section": "VARC",
     "rules": [
-      "62-check-opener-and-closer",
+      "61-find-the-opener",
       "62-fit-both-neighbours"
     ]
   },
@@ -312,7 +312,7 @@
     "section": "VARC",
     "rules": [
       "60-state-the-core-point",
-      "60-check-the-logic-links"
+      "65-distortion"
     ]
   },
   {
@@ -331,8 +331,8 @@
     "n": 1,
     "section": "VARC",
     "rules": [
-      "62-explanation-after-claim",
-      "62-dont-split-a-linked-pair"
+      "61-idea-then-detail",
+      "61-lock-mandatory-pairs"
     ]
   },
   {
@@ -351,6 +351,7 @@
     "n": 3,
     "section": "VARC",
     "rules": [
+      "62-new-point-at-the-boundary",
       "62-fit-both-neighbours",
       "62-find-the-jump"
     ]
@@ -362,7 +363,7 @@
     "section": "VARC",
     "rules": [
       "60-cover-every-key-point",
-      "60-check-who-said-what"
+      "65-distortion"
     ]
   },
   {
@@ -381,7 +382,7 @@
     "n": 6,
     "section": "VARC",
     "rules": [
-      "62-read-the-sentence-hooks",
+      "61-follow-the-references",
       "62-fit-both-neighbours"
     ]
   },
@@ -411,8 +412,9 @@
     "n": 1,
     "section": "VARC",
     "rules": [
-      "62-read-the-sentence-hooks",
-      "62-fit-both-neighbours"
+      "61-follow-the-references",
+      "62-fit-both-neighbours",
+      "62-new-point-at-the-boundary"
     ]
   },
   {
@@ -422,7 +424,7 @@
     "section": "VARC",
     "rules": [
       "62-find-the-jump",
-      "62-dont-split-a-linked-pair"
+      "61-lock-mandatory-pairs"
     ]
   },
   {
@@ -442,7 +444,7 @@
     "section": "VARC",
     "rules": [
       "62-fit-both-neighbours",
-      "62-check-opener-and-closer"
+      "61-find-the-opener"
     ]
   },
   {
@@ -451,8 +453,8 @@
     "n": 17,
     "section": "VARC",
     "rules": [
-      "60-match-the-authors-stance",
-      "60-watch-qualifiers"
+      "68-passage-type",
+      "65-extreme-words"
     ]
   },
   {
@@ -462,7 +464,7 @@
     "section": "VARC",
     "rules": [
       "60-keep-the-contrast",
-      "60-match-the-authors-stance"
+      "68-passage-type"
     ]
   },
   {
@@ -471,7 +473,6 @@
     "n": 19,
     "section": "VARC",
     "rules": [
-      "63-use-links-to-place",
       "63-build-the-four-first"
     ]
   },
@@ -482,7 +483,7 @@
     "section": "VARC",
     "rules": [
       "60-cover-every-key-point",
-      "60-watch-qualifiers"
+      "65-extreme-words"
     ]
   },
   {
@@ -491,7 +492,7 @@
     "n": 17,
     "section": "VARC",
     "rules": [
-      "62-explanation-after-claim",
+      "61-idea-then-detail",
       "62-fit-both-neighbours"
     ]
   },
@@ -501,7 +502,7 @@
     "n": 18,
     "section": "VARC",
     "rules": [
-      "62-explanation-after-claim",
+      "61-idea-then-detail",
       "62-fit-both-neighbours"
     ]
   },
@@ -570,7 +571,7 @@
     "n": 17,
     "section": "VARC",
     "rules": [
-      "62-explanation-after-claim",
+      "61-idea-then-detail",
       "62-fit-both-neighbours"
     ]
   },
@@ -580,8 +581,8 @@
     "n": 18,
     "section": "VARC",
     "rules": [
-      "62-dont-split-a-linked-pair",
-      "62-explanation-after-claim"
+      "61-lock-mandatory-pairs",
+      "61-idea-then-detail"
     ]
   },
   {
@@ -649,7 +650,7 @@
     "n": 17,
     "section": "VARC",
     "rules": [
-      "62-check-opener-and-closer",
+      "61-find-the-opener",
       "62-fit-both-neighbours"
     ]
   },
@@ -660,7 +661,7 @@
     "section": "VARC",
     "rules": [
       "62-fit-both-neighbours",
-      "62-explanation-after-claim"
+      "61-idea-then-detail"
     ]
   },
   {
@@ -711,7 +712,7 @@
     "section": "VARC",
     "rules": [
       "60-keep-the-contrast",
-      "60-watch-qualifiers"
+      "65-extreme-words"
     ]
   },
   {
@@ -720,7 +721,7 @@
     "n": 24,
     "section": "VARC",
     "rules": [
-      "60-check-the-logic-links",
+      "65-distortion",
       "60-state-the-core-point"
     ]
   },
@@ -730,8 +731,8 @@
     "n": 17,
     "section": "VARC",
     "rules": [
-      "62-summary-after-points",
-      "62-check-opener-and-closer"
+      "61-spot-the-closer",
+      "61-find-the-opener"
     ]
   },
   {
@@ -740,8 +741,8 @@
     "n": 18,
     "section": "VARC",
     "rules": [
-      "60-reject-new-ideas",
-      "60-match-the-authors-stance"
+      "65-out-of-scope",
+      "68-passage-type"
     ]
   },
   {
@@ -750,7 +751,7 @@
     "n": 19,
     "section": "VARC",
     "rules": [
-      "62-explanation-after-claim",
+      "61-idea-then-detail",
       "62-fit-both-neighbours"
     ]
   },
@@ -761,7 +762,7 @@
     "section": "VARC",
     "rules": [
       "60-keep-the-contrast",
-      "60-reject-new-ideas"
+      "65-out-of-scope"
     ]
   },
   {
@@ -792,7 +793,7 @@
     "section": "VARC",
     "rules": [
       "60-state-the-core-point",
-      "60-reject-new-ideas"
+      "65-out-of-scope"
     ]
   },
   {
@@ -822,8 +823,8 @@
     "n": 18,
     "section": "VARC",
     "rules": [
-      "62-explanation-after-claim",
-      "62-read-the-sentence-hooks"
+      "61-idea-then-detail",
+      "61-follow-the-references"
     ]
   },
   {
@@ -853,7 +854,7 @@
     "section": "VARC",
     "rules": [
       "60-state-the-core-point",
-      "60-reject-new-ideas",
+      "65-out-of-scope",
       "60-point-not-example"
     ]
   },
@@ -864,7 +865,7 @@
     "section": "VARC",
     "rules": [
       "60-state-the-core-point",
-      "60-watch-qualifiers",
+      "65-extreme-words",
       "60-point-not-example"
     ]
   },
@@ -874,9 +875,9 @@
     "n": 23,
     "section": "VARC",
     "rules": [
-      "60-watch-qualifiers",
+      "65-extreme-words",
       "60-cover-every-key-point",
-      "60-reject-new-ideas"
+      "65-out-of-scope"
     ]
   },
   {
@@ -885,7 +886,7 @@
     "n": 24,
     "section": "VARC",
     "rules": [
-      "62-read-the-sentence-hooks",
+      "61-follow-the-references",
       "62-fit-both-neighbours"
     ]
   },
@@ -896,7 +897,7 @@
     "section": "VARC",
     "rules": [
       "60-state-the-core-point",
-      "60-watch-qualifiers"
+      "65-extreme-words"
     ]
   },
   {
@@ -915,7 +916,7 @@
     "n": 19,
     "section": "VARC",
     "rules": [
-      "62-explanation-after-claim",
+      "61-idea-then-detail",
       "62-fit-both-neighbours"
     ]
   },
@@ -926,7 +927,7 @@
     "section": "VARC",
     "rules": [
       "60-cover-every-key-point",
-      "60-check-the-logic-links"
+      "65-distortion"
     ]
   },
   {
@@ -956,7 +957,7 @@
     "n": 23,
     "section": "VARC",
     "rules": [
-      "62-summary-after-points",
+      "61-spot-the-closer",
       "62-fit-both-neighbours"
     ]
   },
@@ -967,7 +968,7 @@
     "section": "VARC",
     "rules": [
       "60-cover-every-key-point",
-      "60-match-the-authors-stance"
+      "68-passage-type"
     ]
   },
   {
@@ -1007,7 +1008,7 @@
     "section": "VARC",
     "rules": [
       "60-cover-every-key-point",
-      "60-reject-new-ideas"
+      "65-out-of-scope"
     ]
   },
   {
@@ -1038,7 +1039,7 @@
     "section": "VARC",
     "rules": [
       "60-keep-the-contrast",
-      "60-check-the-logic-links"
+      "65-distortion"
     ]
   },
   {
@@ -1058,7 +1059,7 @@
     "section": "VARC",
     "rules": [
       "60-cover-every-key-point",
-      "60-check-who-said-what"
+      "65-distortion"
     ]
   },
   {
@@ -1088,7 +1089,6 @@
     "n": 20,
     "section": "VARC",
     "rules": [
-      "63-use-links-to-place",
       "63-build-the-four-first"
     ]
   },
@@ -1108,8 +1108,8 @@
     "n": 22,
     "section": "VARC",
     "rules": [
-      "60-watch-qualifiers",
-      "60-check-the-logic-links"
+      "65-extreme-words",
+      "65-distortion"
     ]
   },
   {
@@ -1130,7 +1130,7 @@
     "section": "VARC",
     "rules": [
       "60-cover-every-key-point",
-      "60-reject-new-ideas"
+      "65-out-of-scope"
     ]
   },
   {
@@ -1172,7 +1172,7 @@
     "rules": [
       "60-keep-the-contrast",
       "60-cover-every-key-point",
-      "60-match-the-authors-stance"
+      "68-passage-type"
     ]
   },
   {
@@ -1192,8 +1192,8 @@
     "section": "VARC",
     "rules": [
       "60-state-the-core-point",
-      "60-reject-new-ideas",
-      "60-check-who-said-what"
+      "65-out-of-scope",
+      "65-distortion"
     ]
   },
   {
@@ -1254,7 +1254,7 @@
     "section": "VARC",
     "rules": [
       "60-cover-every-key-point",
-      "60-check-the-logic-links"
+      "65-distortion"
     ]
   },
   {
@@ -1264,7 +1264,7 @@
     "section": "VARC",
     "rules": [
       "60-state-the-core-point",
-      "60-reject-new-ideas"
+      "65-out-of-scope"
     ]
   },
   {
@@ -1304,7 +1304,7 @@
     "n": 19,
     "section": "VARC",
     "rules": [
-      "60-reject-new-ideas",
+      "65-out-of-scope",
       "60-state-the-core-point"
     ]
   },
@@ -1314,7 +1314,7 @@
     "n": 20,
     "section": "VARC",
     "rules": [
-      "60-watch-qualifiers",
+      "65-extreme-words",
       "60-state-the-core-point"
     ]
   },
@@ -1324,8 +1324,7 @@
     "n": 21,
     "section": "VARC",
     "rules": [
-      "63-build-the-four-first",
-      "63-use-links-to-place"
+      "63-build-the-four-first"
     ]
   },
   {
@@ -1345,7 +1344,7 @@
     "n": 23,
     "section": "VARC",
     "rules": [
-      "60-check-who-said-what",
+      "65-distortion",
       "60-cover-every-key-point"
     ]
   },
@@ -1416,8 +1415,7 @@
     "n": 22,
     "section": "VARC",
     "rules": [
-      "63-build-the-four-first",
-      "63-use-links-to-place"
+      "63-build-the-four-first"
     ]
   },
   {
@@ -1437,7 +1435,7 @@
     "section": "VARC",
     "rules": [
       "60-cover-every-key-point",
-      "60-reject-new-ideas"
+      "65-out-of-scope"
     ]
   },
   {
@@ -1446,7 +1444,7 @@
     "n": 25,
     "section": "VARC",
     "rules": [
-      "60-watch-qualifiers",
+      "65-extreme-words",
       "60-cover-every-key-point"
     ]
   },
@@ -1466,7 +1464,6 @@
     "n": 25,
     "section": "VARC",
     "rules": [
-      "63-use-links-to-place",
       "63-build-the-four-first"
     ]
   },
@@ -1508,7 +1505,7 @@
     "n": 29,
     "section": "VARC",
     "rules": [
-      "60-check-who-said-what",
+      "65-distortion",
       "60-cover-every-key-point"
     ]
   },
@@ -1518,7 +1515,7 @@
     "n": 30,
     "section": "VARC",
     "rules": [
-      "60-watch-qualifiers",
+      "65-extreme-words",
       "60-state-the-core-point"
     ]
   },
@@ -1539,7 +1536,6 @@
     "n": 32,
     "section": "VARC",
     "rules": [
-      "63-use-links-to-place",
       "63-build-the-four-first"
     ]
   },
@@ -1559,9 +1555,8 @@
     "n": 34,
     "section": "VARC",
     "rules": [
-      "63-use-links-to-place",
-      "63-check-the-stance",
-      "63-build-the-four-first"
+      "63-build-the-four-first",
+      "63-check-the-stance"
     ]
   },
   {
