@@ -7,7 +7,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { USER_CACHE } from "@/constants/userCache";
 import { useSignedInData } from "@/app/cat-prep/lib/useSignedInData";
-import { isProfilePayload, loadProfile, NO_ACTIVITY, NO_EXTRA } from "@/app/cat-prep/lib/profilePayload";
+import {
+  isCompleteProfile,
+  isProfilePayload,
+  loadProfile,
+  NO_ACTIVITY,
+  NO_EXTRA,
+} from "@/app/cat-prep/lib/profilePayload";
 import Header from "@/app/cat-prep/components/Header";
 import Footer from "@/app/cat-prep/components/Footer";
 import SignInPanel from "@/app/cat-prep/components/SignInPanel";
@@ -30,6 +36,7 @@ export default function ProfileDashboard({ sections }: { sections: Node[] }) {
     cache: USER_CACHE.profile,
     load: loadProfile,
     isValid: isProfilePayload,
+    shouldKeep: isCompleteProfile,
   });
   const [signInError, setSignInError] = useState<SignInError>(null);
   const name = session.user?.displayName ?? session.user?.email ?? "";

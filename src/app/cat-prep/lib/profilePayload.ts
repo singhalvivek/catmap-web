@@ -19,6 +19,8 @@ export type ProfilePayload = {
   trend: MockTrendPoint[];
   statuses: ProgressMap;
   extra: ProfileExtra;
+  /** False when a part failed and read as empty: shown, but never kept for the next visit. */
+  complete: boolean;
 };
 
 export const NO_ACTIVITY: ProfileActivity = {
@@ -66,12 +68,18 @@ export async function loadProfile(user: User): Promise<ProfilePayload> {
       started: sv.filter((s) => s === ProgressStatus.IN_PROGRESS).length,
       percentylAnswered,
     },
+    complete: failure === undefined,
   };
+}
+
+export function isCompleteProfile(profile: ProfilePayload): boolean {
+  return profile.complete;
 }
 
 export function isProfilePayload(value: unknown): value is ProfilePayload {
   if (typeof value !== "object" || value === null) return false;
-  const { activity, trend, statuses, extra } = value as Record<string, unknown>;
+  const { activity, trend, statuses, extra, complete } = value as Record<string, unknown>;
+  if (complete !== true) return false;
   if (typeof activity !== "object" || activity === null) return false;
   const a = activity as Record<string, unknown>;
   if (!Array.isArray(a.days) || typeof a.totals !== "object" || a.totals === null) return false;

@@ -50,11 +50,12 @@ describe("loadProfile", () => {
       trend: [],
       statuses: h.statuses,
       extra: { completed: 2, started: 1, percentylAnswered: 2 },
+      complete: true,
     });
   });
 
   it("throws when any part fails and a copy is kept, so the copy stays", async () => {
-    h.kept = { activity: NO_ACTIVITY, trend: [], statuses: {}, extra: NO_EXTRA };
+    h.kept = { activity: NO_ACTIVITY, trend: [], statuses: {}, extra: NO_EXTRA, complete: true };
     h.responses[PROFILE_ACTIVITY_API_PATH] = json({}, 500);
     await expect(loadProfile(user)).rejects.toThrow("500");
     h.responses[PROFILE_ACTIVITY_API_PATH] = json(NO_ACTIVITY);
@@ -74,12 +75,13 @@ describe("loadProfile", () => {
       trend: [],
       statuses: {},
       extra: { completed: 0, started: 0, percentylAnswered: 2 },
+      complete: false,
     });
   });
 });
 
 describe("isProfilePayload", () => {
-  const good = { activity: NO_ACTIVITY, trend: [], statuses: { 1: "COMPLETED" }, extra: NO_EXTRA };
+  const good = { activity: NO_ACTIVITY, trend: [], statuses: { 1: "COMPLETED" }, extra: NO_EXTRA, complete: true };
 
   it("accepts a loaded profile", () => {
     expect(isProfilePayload(good)).toBe(true);
@@ -90,6 +92,7 @@ describe("isProfilePayload", () => {
     expect(isProfilePayload({ ...good, activity: { days: [] } })).toBe(false);
     expect(isProfilePayload({ ...good, extra: { completed: 1 } })).toBe(false);
     expect(isProfilePayload({ ...good, trend: null })).toBe(false);
+    expect(isProfilePayload({ ...good, complete: false })).toBe(false);
     expect(isProfilePayload(null)).toBe(false);
   });
 });
