@@ -7,6 +7,7 @@ import { useReviewPage } from "@/app/cat-prep/lib/useReviewPage";
 import ReviewTestView from "@/app/cat-prep/daily-dose/challenge/components/ReviewTestView";
 import Header from "@/app/cat-prep/components/Header";
 import SignInPanel from "@/app/cat-prep/components/SignInPanel";
+import Footer from "@/app/cat-prep/components/Footer";
 import PageLoading from "@/app/cat-prep/components/PageLoading";
 import MockNoAttempt from "../../../MockNoAttempt";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
@@ -24,19 +25,20 @@ export default function PyqMockReviewPageClient({ test, paperSlug, paperLabel }:
 
   if (page.screen === "sign_in") {
     return (
-      <>
+      <div className="min-h-screen flex flex-col" style={{ background: "var(--paper)" }}>
         <Header />
         <SignInPanel
           location={SIGN_IN_LOCATION.pyqMockReview}
-          title="Sign in to review your mock"
-          reason="Your answers from this paper's mock are saved to your account, so you can go back through every question with its solution."
+          title="Sign in to review this mock"
+          reason="Sit this paper as a timed mock, then go back through every question with your answer and its solution. Sign in to start."
           error={page.signIn.error}
           signing={page.signIn.signing}
           onSignIn={page.signIn.signIn}
           backHref={`/cat-prep/pyq/${paperSlug}`}
           backLabel="Read the paper instead"
         />
-      </>
+        <Footer />
+      </div>
     );
   }
 

@@ -12,6 +12,7 @@ import { useSignedInData } from "@/app/cat-prep/lib/useSignedInData";
 import AnalysisView from "@/app/cat-prep/daily-dose/challenge/components/AnalysisView";
 import Header from "@/app/cat-prep/components/Header";
 import SignInPanel from "@/app/cat-prep/components/SignInPanel";
+import Footer from "@/app/cat-prep/components/Footer";
 import MockNoAttempt from "../../MockNoAttempt";
 import { useSignInAction } from "@/app/cat-prep/lib/useSignInAction";
 import PageLoading from "@/app/cat-prep/components/PageLoading";
@@ -41,7 +42,7 @@ export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel, revie
 
   if (session.status === "signed_out") {
     return (
-      <>
+      <div className="min-h-screen flex flex-col" style={{ background: "var(--paper)" }}>
         <Header />
         <SignInPanel
           location={SIGN_IN_LOCATION.pyqAnalysis}
@@ -53,7 +54,8 @@ export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel, revie
           backHref={`/cat-prep/pyq/${paperSlug}`}
           backLabel="Read the paper instead"
         />
-      </>
+        <Footer />
+      </div>
     );
   }
 
