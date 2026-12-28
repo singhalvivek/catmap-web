@@ -13,9 +13,13 @@ export type Rotation = {
   runs: readonly number[];
 };
 
+/**
+ * No pause on hover: people rest the mouse on a slideshow to watch it, and it looked broken
+ * standing still under the cursor (28 Dec 2026). The pause button is the way to stop it.
+ */
 export type PauseReasons = {
-  hovered: boolean;
-  focused: boolean;
+  /** Keyboard focus is inside (tabbing through the dots); a mouse click on a dot doesn't count. */
+  keyboardFocus: boolean;
   /** The reader pressed the pause button. */
   stopped: boolean;
   /** The tab is in the background, so nobody is watching. */
@@ -48,7 +52,7 @@ export function stepSlide(rotation: Rotation, step: SlideStep): Rotation {
 }
 
 export function isRotating(reasons: PauseReasons): boolean {
-  return !reasons.hovered && !reasons.focused && !reasons.stopped && !reasons.pageHidden && !reasons.reducedMotion;
+  return !reasons.keyboardFocus && !reasons.stopped && !reasons.pageHidden && !reasons.reducedMotion;
 }
 
 /** Announcing every automatic change would talk over the sign-in; a paused one is the reader's doing. */
