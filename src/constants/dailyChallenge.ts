@@ -12,6 +12,7 @@ export const DAILY_CHALLENGE_SECONDS = 15 * 60;
 
 // Where the picked units live. scripts/build-daily-pool.mjs writes the same collection name (POOL there).
 export const DAILY_POOL_COLLECTION = "daily_pool";
+export const DAILY_QUIZZES_COLLECTION = "daily_quizzes";
 
 // The current CAT's marking, used for every daily question whatever paper it came from.
 export const DAILY_MARKS = { correct: 3, wrongMcq: -1, wrongTita: 0 } as const;
