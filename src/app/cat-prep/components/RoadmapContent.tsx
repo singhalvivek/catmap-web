@@ -13,6 +13,7 @@ import { toSlug } from "../lib/nodeMetadata";
 import Header from "./Header";
 import Footer from "./Footer";
 import { trackEvent } from "@/app/components/analytics";
+import { TELEGRAM_URL } from "@/constants/social";
 import { auth } from "@/lib/firebase";
 import ErrorBoundary from "./ErrorBoundary";
 import TopicRow from "./TopicRow";
@@ -316,7 +317,7 @@ export default function RoadmapContent({
             </p>
           </div>
           <a
-            href="https://t.me/studynaksha"
+            href={TELEGRAM_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="ed-btn roadmap-feedback__cta"
