@@ -1,15 +1,15 @@
-// PyqMockPageClient — auth gate; checks for prior attempt, then renders PyqMockTestView or ResultView
+// PyqMockPageClient — sign-in gate, then the paper's result, the resume prompt or the mock; shown from what this device knows before Firebase answers (P013)
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { onAuthStateChanged, type User } from "firebase/auth";
-import { auth } from "@/lib/firebase";
-import type { DailyChallengeDraft, DailyTest, DailyChallengeResult } from "@/app/cat-prep/models/dailyChallenge";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { DailyTest } from "@/app/cat-prep/models/dailyChallenge";
 import {
-  getPyqMockResult,
+  pyqMockResults,
   getPyqMockDraft,
   clearPyqMockDraft,
 } from "@/app/cat-prep/lib/pyqMockStore";
+import { useStoredResult } from "@/app/cat-prep/lib/useStoredResult";
+import { attemptScreen, landedState, type DraftChoice } from "@/app/cat-prep/lib/attemptScreen";
 import PyqMockTestView from "./PyqMockTestView";
 import ResultView from "@/app/cat-prep/daily-dose/challenge/components/ResultView";
 import ExamNotice from "@/app/cat-prep/components/ExamNotice";
@@ -24,61 +24,37 @@ type Props = {
   paperLabel: string;
 };
 
-type PageStatus = "loading" | "unauthenticated" | "checking" | "ready" | "resume_prompt" | "completed";
+const LOADING = (
+  <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--paper)" }}>
+    <p className="ed-muted" style={{ fontSize: 15 }}>Loading…</p>
+  </div>
+);
 
 export default function PyqMockPageClient({ test, paperSlug, paperLabel }: Props) {
-  const [user, setUser] = useState<User | null>(null);
-  const [status, setStatus] = useState<PageStatus>("loading");
-  const [priorResult, setPriorResult] = useState<DailyChallengeResult | null>(null);
-  const [draft, setDraft] = useState<DailyChallengeDraft | null>(null);
+  const { session, result: priorResult, settled } = useStoredResult(pyqMockResults, paperSlug);
+  const uid = session.user?.uid ?? null;
+  // Tied to the account it was made for: if Firebase answers with someone else, they are asked.
+  const [picked, setPicked] = useState<{ uid: string; choice: DraftChoice } | null>(null);
+  const choice = picked !== null && picked.uid === uid ? picked.choice : null;
   const [authError, setAuthError] = useState<string | null>(null);
   const landedFired = useRef(false);
 
+  const storedDraft = useMemo(() => (uid ? getPyqMockDraft(uid, paperSlug) : null), [uid, paperSlug]);
+  const draft = storedDraft && storedDraft.testId === test.testId ? storedDraft : null;
+  const screen = attemptScreen({
+    status: session.status,
+    hasTest: true,
+    hasResult: priorResult !== null,
+    hasDraft: draft !== null,
+    choice,
+  });
+
+  // Once, with the final state: after Firebase has answered and the result is known.
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
-      setUser(nextUser);
-      if (!nextUser) {
-        setStatus("unauthenticated");
-        if (!landedFired.current) {
-          landedFired.current = true;
-          trackEvent("pyq_mock_landed", { paper_slug: paperSlug, auth_state: "signed_out", resuming_draft: false });
-        }
-        return;
-      }
-      setStatus("checking");
-      try {
-        const result = await getPyqMockResult(nextUser.uid, paperSlug);
-        if (result) {
-          setPriorResult(result);
-          setStatus("completed");
-          if (!landedFired.current) {
-            landedFired.current = true;
-            trackEvent("pyq_mock_landed", { paper_slug: paperSlug, auth_state: "signed_in", resuming_draft: false });
-          }
-        } else {
-          const existingDraft = getPyqMockDraft(nextUser.uid, paperSlug);
-          if (existingDraft && existingDraft.testId === test.testId) {
-            setDraft(existingDraft);
-            setStatus("resume_prompt");
-            if (!landedFired.current) {
-              landedFired.current = true;
-              trackEvent("pyq_mock_landed", { paper_slug: paperSlug, auth_state: "signed_in", resuming_draft: true });
-            }
-          } else {
-            setStatus("ready");
-            if (!landedFired.current) {
-              landedFired.current = true;
-              trackEvent("pyq_mock_landed", { paper_slug: paperSlug, auth_state: "signed_in", resuming_draft: false });
-            }
-          }
-        }
-      } catch (err) {
-        console.error("[PyqMockPageClient] check failed:", err);
-        setStatus("ready");
-      }
-    });
-    return () => unsubscribe();
-  }, [paperSlug, test.testId]);
+    if (landedFired.current || !session.confirmed || !settled || screen === "loading") return;
+    landedFired.current = true;
+    trackEvent("pyq_mock_landed", { paper_slug: paperSlug, ...landedState(screen, draft !== null) });
+  }, [session.confirmed, settled, screen, paperSlug, draft]);
 
   const handleLogin = async () => {
     setAuthError(null);
@@ -94,28 +70,22 @@ export default function PyqMockPageClient({ test, paperSlug, paperLabel }: Props
       paper_slug: paperSlug,
       questions_answered: draft ? Object.keys(draft.responses ?? {}).length : 0,
     });
-    setStatus("ready");
+    if (uid) setPicked({ uid, choice: "resume" });
   };
 
   const handleFreshStart = () => {
-    if (!user) return;
-    clearPyqMockDraft(user.uid, paperSlug);
-    setDraft(null);
-    setStatus("ready");
+    if (!uid) return;
+    // Deleted only for Firebase's own user. Before it answers, the fresh mock's first autosave
+    // (once Firebase confirms this user) overwrites the draft, and a remembered user who turns
+    // out to be someone else keeps theirs.
+    if (session.firebaseUser?.uid === uid) clearPyqMockDraft(uid, paperSlug);
+    setPicked({ uid, choice: "fresh" });
   };
 
-  if (status === "loading" || status === "checking") {
-    return (
-      <div
-        className="min-h-screen flex items-center justify-center"
-        style={{ background: "var(--paper)" }}
-      >
-        <p className="ed-muted" style={{ fontSize: 15 }}>Loading…</p>
-      </div>
-    );
-  }
+  // Only while hydrating: from the next render the remembered user (or nobody) is known.
+  if (screen === "loading") return LOADING;
 
-  if (status === "unauthenticated") {
+  if (screen === "sign_in" || !uid) {
     return (
       <SignInGate
         title="Sign in to take the mock test"
@@ -129,7 +99,7 @@ export default function PyqMockPageClient({ test, paperSlug, paperLabel }: Props
     );
   }
 
-  if (status === "completed" && priorResult) {
+  if (screen === "result" && priorResult) {
     return (
       <ResultView
         result={priorResult}
@@ -146,7 +116,7 @@ export default function PyqMockPageClient({ test, paperSlug, paperLabel }: Props
     );
   }
 
-  if (status === "resume_prompt" && draft) {
+  if (screen === "resume") {
     return (
       <ExamNotice
         title="Resume your mock?"
@@ -163,12 +133,16 @@ export default function PyqMockPageClient({ test, paperSlug, paperLabel }: Props
   }
 
   return (
+    // Keyed by account, so a different user from Firebase restarts the mock under that account.
     <PyqMockTestView
+      key={uid}
       test={test}
       paperSlug={paperSlug}
       paperLabel={paperLabel}
-      uid={user!.uid}
-      initialState={draft ?? undefined}
+      uid={uid}
+      initialState={choice === "resume" && draft ? draft : undefined}
+      trackStart={session.confirmed && settled}
+      canSave={session.firebaseUser?.uid === uid}
     />
   );
 }

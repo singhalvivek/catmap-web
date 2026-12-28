@@ -84,13 +84,15 @@ export default function DetailsPanel({
   async function handleStatusChange(newStatus: ProgressStatus) {
     setProgressError(null);
     setSavingProgress(true);
-    const updated = await updateProgress(selected.id, newStatus);
-    if (updated) {
+    const saved = await updateProgress(selected.id, newStatus);
+    if (saved === "saved") {
       trackEvent("progress_status_changed", {
         subtopic_id: String(selected.id),
         subtopic_name: selected.title,
         new_status: newStatus,
       });
+    } else if (saved === "sign_in") {
+      setShowSignInModal(true);
     } else {
       setProgressError("Could not save. Please try again.");
     }

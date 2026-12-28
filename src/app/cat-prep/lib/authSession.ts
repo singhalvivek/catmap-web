@@ -97,6 +97,12 @@ export function getAuthSession(): AuthSession {
   return session;
 }
 
+/** Firebase's user, waiting for its answer first: for an action taken before it had answered. */
+export async function confirmedUser(): Promise<User | null> {
+  await auth.authStateReady();
+  return auth.currentUser;
+}
+
 const serverSession = () => UNKNOWN;
 
 /**

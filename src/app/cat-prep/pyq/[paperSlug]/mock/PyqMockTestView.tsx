@@ -25,6 +25,16 @@ type Props = {
   paperLabel: string;
   uid: string;
   initialState?: DailyChallengeDraft;
+  /**
+   * The page opens the mock before Firebase has answered (P013), so the start is counted only
+   * once this is true: signed in for sure and no result from another device.
+   */
+  trackStart: boolean;
+  /**
+   * Drafts are saved only once Firebase has confirmed `uid`, so a mock opened for a remembered
+   * user who turns out to be someone else, or signed out, never writes over their draft.
+   */
+  canSave: boolean;
 };
 
 // "answered" takes ink on a sunk ground, not the correct tokens: nothing is graded while
@@ -38,7 +48,7 @@ const PALETTE_STYLES: Record<VisitStatus | "current", { bg: string; color: strin
   current:           { bg: "var(--ink)", color: "var(--paper)", border: "var(--ink)" },
 };
 
-export default function PyqMockTestView({ test, paperSlug, paperLabel, uid, initialState }: Props) {
+export default function PyqMockTestView({ test, paperSlug, paperLabel, uid, initialState, trackStart, canSave }: Props) {
   const [result, setResult] = useState<DailyChallengeResult | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
@@ -80,14 +90,17 @@ export default function PyqMockTestView({ test, paperSlug, paperLabel, uid, init
   const totalQuestions = test.sections.reduce((sum, s) => sum + s.questions.length, 0);
 
   const startParams = useRef({ initialState, paperSlug, total_questions: totalQuestions });
+  const startTracked = useRef(false);
   useEffect(() => {
+    if (!trackStart || startTracked.current) return;
+    startTracked.current = true;
     if (!startParams.current.initialState) {
       trackEvent("pyq_mock_started", {
         paper_slug: startParams.current.paperSlug,
         total_questions: startParams.current.total_questions,
       });
     }
-  }, []);
+  }, [trackStart]);
 
   // Keep the current question button centred in the mobile palette bar
   useEffect(() => {
@@ -97,9 +110,10 @@ export default function PyqMockTestView({ test, paperSlug, paperLabel, uid, init
     btn?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
   }, [questionIndex]);
 
-  // Auto-save draft on every answer or section change (debounced 1s); skip when complete
+  // Auto-save draft on every answer or section change (debounced 1s); skip when complete.
+  // canSave is a dependency, so the first save follows Firebase's confirmation.
   useEffect(() => {
-    if (isComplete) return;
+    if (isComplete || !canSave) return;
     const id = setTimeout(() => {
       savePyqMockDraft(uid, paperSlug, {
         testId: test.testId,
@@ -111,7 +125,7 @@ export default function PyqMockTestView({ test, paperSlug, paperLabel, uid, init
       });
     }, 1000);
     return () => clearTimeout(id);
-  }, [responses, sectionIndex, isComplete, paperSlug, uid, test.testId]);
+  }, [responses, sectionIndex, isComplete, paperSlug, uid, test.testId, canSave]);
 
   // When the test ends: submit to API, save result to localStorage
   useEffect(() => {
