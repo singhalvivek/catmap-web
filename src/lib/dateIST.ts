@@ -6,6 +6,12 @@ export function getTodayIST(): string {
   return new Date(Date.now() + IST_OFFSET_MS).toISOString().slice(0, 10);
 }
 
+/** The date `deltaDays` days from `dateStr` (YYYY-MM-DD), in UTC-safe arithmetic. */
+export function shiftDate(dateStr: string, deltaDays: number): string {
+  const ms = Date.parse(`${dateStr}T00:00:00Z`) + deltaDays * 86_400_000;
+  return new Date(ms).toISOString().slice(0, 10);
+}
+
 /** Calendar year and 0-based month in IST, so browser and server (UTC) agree at month ends. */
 export function yearMonthIST(now: Date = new Date()): { year: number; month: number } {
   const ist = new Date(now.getTime() + IST_OFFSET_MS);

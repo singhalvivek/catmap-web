@@ -2,11 +2,21 @@
 import type { DailyChallengeDraft, DailyChallengeResult } from "../models/dailyChallenge";
 import { DAILY_CHALLENGE_RESULT_API_PATH } from "@/constants/routes";
 import * as store from "./sectionedTestStore";
+import { USER_CACHE } from "@/constants/userCache";
+import { getTodayIST } from "@/lib/dateIST";
+import { forgetUserCache, readUserCache, writeUserCache } from "./userDataCache";
+import { isKeptStreak, streakAfterDone } from "./dailyDoseStreak";
 
 const PREFIX = "dc";
 
 export function saveResultLocally(uid: string, date: string, result: DailyChallengeResult): void {
-  store.saveResultLocally(PREFIX, uid, date, result);
+  if (!store.saveResultLocally(PREFIX, uid, date, result)) return;
+  // Today's set just counted: the kept streak moves on by the server's rule, so Daily Dose
+  // shows the new count at once, or is dropped when the copy cannot say.
+  const today = getTodayIST();
+  const moved = date === today ? streakAfterDone(readUserCache(USER_CACHE.streak, uid, isKeptStreak), today) : null;
+  if (moved) writeUserCache(USER_CACHE.streak, uid, moved);
+  else forgetUserCache(USER_CACHE.streak, uid);
 }
 
 /**

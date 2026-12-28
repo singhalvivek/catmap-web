@@ -1,12 +1,12 @@
-// DailyChallengeCard — today's set on Daily Dose, its sections as line bullets: pending / absent / login / cta / done
+// DailyChallengeCard — today's set on Daily Dose, its sections as line bullets: pending / absent / login / cta / done; shown from this device's result before Firebase answers (P013)
 "use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "@/lib/firebase";
-import { getDailyChallengeResult } from "../lib/dailyChallengeStore";
-import type { DailyChallengeResult, DailyTest } from "../models/dailyChallenge";
+import { dailyChallengeResults } from "../lib/dailyChallengeStore";
+import { useStoredResult } from "../lib/useStoredResult";
+import { cardStatusFor } from "../lib/dailyChallengeCardStatus";
+import type { DailyTest } from "../models/dailyChallenge";
 import { getTodayIST, formatISTDateLong, formatDuration } from "@/lib/dateIST";
 import { useIsHydrated } from "../lib/useIsHydrated";
 import { trackEvent } from "@/app/components/analytics";
@@ -18,8 +18,6 @@ import { signInErrorMessage, signInWithGoogle } from "@/app/cat-prep/lib/googleS
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 import LineBullet from "@/app/components/LineBullet";
 import { subjectIdForSection } from "../lib/sectionSubject";
-
-type CardStatus = "pending" | "absent" | "login" | "cta" | "done";
 
 /** What today's set holds, read from the same response that says whether there is one. */
 type TodaySet = {
@@ -78,10 +76,11 @@ function signState(value: number): string {
 }
 
 export default function DailyChallengeCard() {
-  const [cardStatus, setCardStatus] = useState<CardStatus>("pending");
-  const [result, setResult] = useState<DailyChallengeResult | null>(null);
-  const [todaySet, setTodaySet] = useState<TodaySet | null>(null);
+  // undefined while loading; null when there is no set today.
+  const [todaySet, setTodaySet] = useState<TodaySet | null | undefined>(undefined);
   const [loginError, setLoginError] = useState<string | null>(null);
+  const { session, result } = useStoredResult(dailyChallengeResults, todaySet?.testId ?? null);
+  const cardStatus = cardStatusFor(todaySet === undefined ? undefined : todaySet !== null, session.status, result !== null);
 
   const date = getTodayIST();
   // Client-only: this card sits on a statically prerendered page, so rendering the date
@@ -89,47 +88,27 @@ export default function DailyChallengeCard() {
   const hydrated = useIsHydrated();
   const today = hydrated ? formatISTDateLong(date) : "";
 
+  // Fetched straight away, not after Firebase answers: today's set is the same for everyone.
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      // No date: the server decides what today is, and says which day it served.
-      const set = await fetch("/api/daily-quiz")
-        .then((r) => (r.ok ? r.json() : null))
-        .then((t: DailyTest | null) => (t?.testId ? summarise(t) : null))
-        .catch(() => null);
-      const challengeDate = set?.testId ?? null;
-      setTodaySet(set);
-
-      if (!challengeDate) {
-        setCardStatus("absent");
-        return;
-      }
-
-      if (!user) {
-        setCardStatus("login");
-        return;
-      }
-
-      try {
-        const r = await getDailyChallengeResult(user.uid, challengeDate);
-        if (r) {
-          setResult(r);
-          setCardStatus("done");
-        } else {
-          setCardStatus("cta");
-        }
-      } catch (err) {
-        console.error("[DailyChallengeCard] result check failed:", err);
-        setCardStatus("cta");
-      }
-    });
-    return () => unsubscribe();
+    let cancelled = false;
+    // No date: the server decides what today is, and says which day it served.
+    fetch("/api/daily-quiz")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((t: DailyTest | null) => (t?.testId ? summarise(t) : null))
+      .catch(() => null)
+      .then((set) => {
+        if (!cancelled) setTodaySet(set);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [date]);
 
   const handleSignIn = async () => {
     setLoginError(null);
     try {
       await signInWithGoogle(SIGN_IN_LOCATION.dailyChallengeCard);
-      // onAuthStateChanged will fire and update the card
+      // The session updates when Firebase answers, and the card with it
     } catch (err) {
       setLoginError(signInErrorMessage(err));
     }
