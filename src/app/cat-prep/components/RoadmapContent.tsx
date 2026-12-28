@@ -51,7 +51,7 @@ export default function RoadmapContent({
   initialMode = "learn",
   initialPapers = null,
   beforeFooter = null,
-  aboveSurface = null,
+  overview = null,
   initialNotes = null,
 }: {
   subjects: Node[];
@@ -64,8 +64,8 @@ export default function RoadmapContent({
   initialPapers?: PyqPaperSummary[] | null;
   /** Server-rendered page content placed just above the footer. */
   beforeFooter?: ReactNode;
-  /** Server-rendered block placed between the hero and the roadmap. */
-  aboveSurface?: ReactNode;
+  /** Server-rendered overview and FAQ of the landing page, placed below the roadmap. */
+  overview?: ReactNode;
   /** initialNode's revision notes, so the reader server-renders them; other subtopics fetch theirs. */
   initialNotes?: SubtopicRevisionView | null;
 }) {
@@ -172,24 +172,35 @@ export default function RoadmapContent({
     return () => window.removeEventListener("keydown", handler);
   }, []);
 
-  useEffect(() => {
-    if (mode !== "learn") return;
-    let url = "/cat-prep";
+  // The path the map shows for what is open: the subtopic in the reader, else the active topic.
+  const routePath = useMemo(() => {
     if (selected?.type === "SUBTOPIC" && selected.parent_id != null) {
       const parent = allTopics.find((t) => t.id === selected.parent_id);
-      if (parent) url = `/cat-prep/${toSlug(parent.title)}/${toSlug(selected.title)}`;
+      if (parent) return `/cat-prep/${toSlug(parent.title)}/${toSlug(selected.title)}`;
     } else if (selected?.type === "TOPIC") {
-      url = `/cat-prep/${toSlug(selected.title)}`;
+      return `/cat-prep/${toSlug(selected.title)}`;
     } else if (activeTopicId != null) {
       const topic = allTopics.find((t) => t.id === activeTopicId);
-      if (topic) url = `/cat-prep/${toSlug(topic.title)}`;
+      if (topic) return `/cat-prep/${toSlug(topic.title)}`;
     }
+    return "/cat-prep";
+  }, [selected, activeTopicId, allTopics]);
+  // overview and beforeFooter describe the page landed on. Browsing the map only rewrites the
+  // URL, so once it shows another topic or subtopic they would describe the wrong one: they are
+  // hidden until the map is back on the landing path. Both sit below the map, so hiding them
+  // never moves what was just clicked.
+  const [landingPath] = useState(routePath);
+  const onLandingPage = routePath === landingPath;
+
+  useEffect(() => {
+    if (mode !== "learn") return;
+    const url = routePath;
     // Keep the query while the path is unchanged: this runs on mount, and dropping it there erased ?utm_*
     // before analytics recorded the landing page. Once the reader opens a topic, the campaign tags go.
     // The #fragment stays too, so a link to one revision rule (#rule-…) still points there.
     const query = url === window.location.pathname ? window.location.search + window.location.hash : "";
     window.history.replaceState(null, "", url + query);
-  }, [mode, selected, activeTopicId, allTopics]);
+  }, [mode, routePath]);
 
   const activeSubject = subjects.find((s) => s.id === activeSubjectId);
   const meta = SUBJECT_META[activeSubjectId];
@@ -234,7 +245,6 @@ export default function RoadmapContent({
         pyq={{ solved: pyqSolved.solved, target: pyqSolved.target }}
       />
 
-      {isLearn && aboveSurface}
 
       {/* Main content */}
       <div className="flex-1 nk-surface">
@@ -353,7 +363,8 @@ export default function RoadmapContent({
       {/* Page-specific content, above the footer. Server-rendered by the route and passed
           through as a slot — this component owns <Footer />, so anything a page renders
           as a sibling of <RoadmapContent> lands below it. */}
-      {beforeFooter}
+      {onLandingPage && isLearn && overview}
+      {onLandingPage && beforeFooter}
 
       <Footer />
 

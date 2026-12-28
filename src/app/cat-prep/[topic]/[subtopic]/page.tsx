@@ -104,7 +104,7 @@ export default async function SubtopicPage({ params }: Props) {
           allFaqs={faqs as FaqType[]}
           initialNode={subtopicNode}
           initialExpandedTopicId={topicNode.id}
-          aboveSurface={<CitationAnchor content={buildSubtopicAnchor(subtopicNode, topicNode)} />}
+          overview={<CitationAnchor content={buildSubtopicAnchor(subtopicNode, topicNode)} />}
           initialNotes={revisionNotesView(subtopicNode.id) ?? null}
           beforeFooter={
             <NodeContent
