@@ -1,3 +1,4 @@
+/* globals.css — site-wide styles: Tailwind, design tokens, editorial and U002 primitives, header, footer, roadmap and shared components */
 @import "tailwindcss";
 
 :root {
@@ -383,10 +384,22 @@ body {
   gap: 36px;
   padding-bottom: 40px;
 }
+/* Four columns are too narrow below 1024px, so there the brand takes a row of its own. */
 @media (min-width: 760px) {
   .site-footer__top {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 3fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 48px;
+  }
+  .site-footer__about {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1024px) {
+  .site-footer__top {
+    grid-template-columns: minmax(0, 5fr) repeat(3, minmax(0, 3fr));
+  }
+  .site-footer__about {
+    grid-column: auto;
   }
 }
 

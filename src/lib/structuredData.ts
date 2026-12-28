@@ -1,5 +1,6 @@
 // structuredData — pure schema.org JSON-LD builders (site graph, breadcrumbs, learning resource, quiz) shared by every page
 import { GITHUB_URL } from "@/constants/contact";
+import { SOCIAL_PROFILES } from "@/constants/social";
 import { LEARN_INDEX, PRACTICE_INDEX, PYQ_INDEX } from "@/constants/routes";
 import {
   CAT_PREP_CRUMB_NAME,
@@ -55,7 +56,7 @@ export function buildSiteSchema(siteUrl: string, description: string): JsonLdNod
         "@id": organizationId(siteUrl),
         name: ORGANIZATION_NAME,
         url: siteUrl,
-        sameAs: [GITHUB_URL],
+        sameAs: [...SOCIAL_PROFILES.map((profile) => profile.url), GITHUB_URL],
       },
       {
         "@type": "WebSite",
