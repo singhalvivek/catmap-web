@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { dailyChallengeResults } from "../lib/dailyChallengeStore";
 import { useStoredResult } from "../lib/useStoredResult";
-import type { AuthSession } from "../lib/authSession";
-import type { DailyChallengeResult, DailyTest } from "../models/dailyChallenge";
+import { cardStatusFor } from "../lib/dailyChallengeCardStatus";
+import type { DailyTest } from "../models/dailyChallenge";
 import { getTodayIST, formatISTDateLong, formatDuration } from "@/lib/dateIST";
 import { useIsHydrated } from "../lib/useIsHydrated";
 import { trackEvent } from "@/app/components/analytics";
@@ -18,8 +18,6 @@ import { signInErrorMessage, signInWithGoogle } from "@/app/cat-prep/lib/googleS
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 import LineBullet from "@/app/components/LineBullet";
 import { subjectIdForSection } from "../lib/sectionSubject";
-
-type CardStatus = "pending" | "absent" | "login" | "cta" | "done";
 
 /** What today's set holds, read from the same response that says whether there is one. */
 type TodaySet = {
@@ -77,28 +75,12 @@ function signState(value: number): string {
   return "inert";
 }
 
-/**
- * Who is signed in comes after today's set is known, and a signed-in reader with no result on
- * this device sees "take it" at once; if the server then has one from another device, the
- * card switches to done.
- */
-function cardStatusFor(
-  todaySet: TodaySet | null | undefined,
-  authStatus: AuthSession["status"],
-  result: DailyChallengeResult | null
-): CardStatus {
-  if (todaySet === undefined || authStatus === "unknown") return "pending";
-  if (todaySet === null) return "absent";
-  if (authStatus === "signed_out") return "login";
-  return result ? "done" : "cta";
-}
-
 export default function DailyChallengeCard() {
   // undefined while loading; null when there is no set today.
   const [todaySet, setTodaySet] = useState<TodaySet | null | undefined>(undefined);
   const [loginError, setLoginError] = useState<string | null>(null);
   const { session, result } = useStoredResult(dailyChallengeResults, todaySet?.testId ?? null);
-  const cardStatus = cardStatusFor(todaySet, session.status, result);
+  const cardStatus = cardStatusFor(todaySet === undefined ? undefined : todaySet !== null, session.status, result !== null);
 
   const date = getTodayIST();
   // Client-only: this card sits on a statically prerendered page, so rendering the date

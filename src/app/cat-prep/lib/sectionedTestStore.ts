@@ -33,22 +33,25 @@ function purgeLegacyKeys(keyPrefix: string): void {
 
 // ---- Result helpers ----
 
+/** True when the result is kept for `uid`: false for another account, or when storage refuses. */
 export function saveResultLocally(
   keyPrefix: string,
   uid: string,
   id: string,
   result: DailyChallengeResult
-): void {
+): boolean {
   // The test can open for the remembered user before Firebase answers (P013); a result is
   // kept only under the account Firebase says submitted it.
-  if (auth.currentUser?.uid !== uid) return;
+  if (auth.currentUser?.uid !== uid) return false;
   try {
     localStorage.setItem(
       resultKey(keyPrefix, uid, id),
       JSON.stringify({ ...result, completedAt: result.completedAt.toISOString() })
     );
+    return true;
   } catch {
     // localStorage unavailable (e.g. private browsing quota exceeded) — silently skip
+    return false;
   }
 }
 

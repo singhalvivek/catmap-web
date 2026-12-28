@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { User } from "firebase/auth";
 import type { UserCacheName } from "@/constants/userCache";
-import { useAuthSession, type AuthSession } from "./authSession";
+import { getAuthSession, useAuthSession, type AuthSession } from "./authSession";
 import { readUserCache, writeUserCache } from "./userDataCache";
 
 type Options<T> = {
@@ -46,16 +46,18 @@ export function useSignedInData<T>({ cache, key, load, isValid, enabled = true }
     if (!enabled || !firebaseUser) return;
     const forUid = firebaseUser.uid;
     // Cancelled when the user changes or signs out, so a late answer is neither shown nor
-    // written under an account that is no longer signed in.
+    // written under an account that is no longer signed in. The session check covers the gap
+    // between sign-out clearing the caches and React running this cleanup.
     let cancelled = false;
+    const stillSignedIn = () => !cancelled && getAuthSession().firebaseUser?.uid === forUid;
     load(firebaseUser).then(
       (data) => {
-        if (cancelled) return;
+        if (!stillSignedIn()) return;
         writeUserCache(cache, forUid, data, key);
         setLoaded({ uid: forUid, key: entry, data, failed: false });
       },
       () => {
-        if (!cancelled) setLoaded({ uid: forUid, key: entry, data: null, failed: true });
+        if (stillSignedIn()) setLoaded({ uid: forUid, key: entry, data: null, failed: true });
       }
     );
     return () => {

@@ -6,33 +6,20 @@ import { USER_CACHE } from "@/constants/userCache";
 import { getTodayIST } from "@/lib/dateIST";
 import { authedFetch } from "@/app/cat-prep/lib/authedFetch";
 import { useSignedInData } from "@/app/cat-prep/lib/useSignedInData";
-import type { AuthSession } from "@/app/cat-prep/lib/authSession";
 import {
   isKeptStreak,
-  streakForToday,
+  streakBannerState,
   type KeptStreak,
   type StreakData,
 } from "@/app/cat-prep/lib/dailyDoseStreak";
 
-type BannerState =
-  | { status: "loading" }
-  | { status: "signed-out" }
-  | { status: "ready"; data: StreakData };
-
 async function loadStreak(): Promise<KeptStreak> {
+  const day = getTodayIST();
   const res = await authedFetch(DAILY_DOSE_STREAK_API_PATH);
   if (!res.ok) throw new Error(`GET ${DAILY_DOSE_STREAK_API_PATH} ${res.status}`);
   const data = (await res.json()) as StreakData;
-  return { ...data, date: getTodayIST() };
-}
-
-function bannerState(status: AuthSession["status"], kept: KeptStreak | null, failed: boolean): BannerState {
-  if (status === "unknown") return { status: "loading" };
-  if (status === "signed_out") return { status: "signed-out" };
-  const today = kept ? streakForToday(kept, getTodayIST()) : null;
-  if (today) return { status: "ready", data: today };
-  // As before: a streak that cannot be loaded reads as how to start one.
-  return failed ? { status: "signed-out" } : { status: "loading" };
+  // A request that crossed IST midnight may hold either day's answer, so it is asked again.
+  return getTodayIST() === day ? { ...data, date: day } : loadStreak();
 }
 
 /** Days drawn in the run. A week reads at a glance; the count beside it carries the rest. */
@@ -61,12 +48,13 @@ function StreakRun({ streak, doneToday }: { streak: number; doneToday: boolean }
 }
 
 export default function DailyDoseStreakBanner() {
-  const { session, data, failed } = useSignedInData({
+  const { session, data, failed, fresh } = useSignedInData({
     cache: USER_CACHE.streak,
     load: loadStreak,
     isValid: isKeptStreak,
   });
-  const state = bannerState(session.status, data, failed);
+  // Today only once the session is known, never in the server or hydration render.
+  const state = streakBannerState(session.status, data, failed, fresh, session.status === "unknown" ? "" : getTodayIST());
 
   if (state.status === "loading") {
     return (
