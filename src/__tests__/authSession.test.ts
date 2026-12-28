@@ -1,4 +1,4 @@
-// authSession.test — the remembered user shows before Firebase answers, Firebase's answer replaces it, and signing out forgets it
+// authSession.test — the remembered user shows before Firebase answers, Firebase's answer replaces it, and signing out forgets it and every kept figure
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { User } from "firebase/auth";
 
@@ -40,6 +40,8 @@ vi.mock("firebase/auth", () => ({
   },
 }));
 vi.mock("@/lib/firebase", () => ({ auth: {} }));
+const clearUserCaches = vi.hoisted(() => vi.fn());
+vi.mock("../app/cat-prep/lib/userDataCache", () => ({ clearUserCaches }));
 
 import { SIGNED_IN_USER_KEY } from "../constants/userCache";
 import type { SessionUser } from "../app/cat-prep/lib/authSession";
@@ -57,6 +59,7 @@ const firebaseUser = (u: SessionUser) => u as unknown as User;
 beforeEach(() => {
   h.store.clear();
   h.authListener = null;
+  clearUserCaches.mockReset();
 });
 
 describe("parseRememberedUser", () => {
@@ -119,6 +122,13 @@ describe("the session before and after Firebase answers", () => {
     h.authListener?.(null);
     expect(getAuthSession()).toEqual({ status: "signed_out", user: null, firebaseUser: null, confirmed: true });
     expect(h.store.has(SIGNED_IN_USER_KEY)).toBe(false);
+    expect(clearUserCaches).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the cached figures while someone is signed in", async () => {
+    await loadSession();
+    h.authListener?.(firebaseUser(asha));
+    expect(clearUserCaches).not.toHaveBeenCalled();
   });
 
   it("tells subscribers when Firebase answers, until they unsubscribe", async () => {

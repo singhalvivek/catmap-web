@@ -1,21 +1,39 @@
-// DailyDoseStreakBanner — the streak as a short run of days on a line, or how to start one
+// DailyDoseStreakBanner — the streak as a short run of days on a line, or how to start one; the kept streak shows before Firebase answers (P013)
 "use client";
 
-import { useEffect, useState } from "react";
-import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "@/lib/firebase";
 import { DAILY_DOSE_STREAK_API_PATH } from "@/constants/routes";
+import { USER_CACHE } from "@/constants/userCache";
+import { getTodayIST } from "@/lib/dateIST";
 import { authedFetch } from "@/app/cat-prep/lib/authedFetch";
-
-type StreakData = {
-  streak: number;
-  challengeDoneToday: boolean;
-};
+import { useSignedInData } from "@/app/cat-prep/lib/useSignedInData";
+import type { AuthSession } from "@/app/cat-prep/lib/authSession";
+import {
+  isKeptStreak,
+  streakForToday,
+  type KeptStreak,
+  type StreakData,
+} from "@/app/cat-prep/lib/dailyDoseStreak";
 
 type BannerState =
   | { status: "loading" }
   | { status: "signed-out" }
   | { status: "ready"; data: StreakData };
+
+async function loadStreak(): Promise<KeptStreak> {
+  const res = await authedFetch(DAILY_DOSE_STREAK_API_PATH);
+  if (!res.ok) throw new Error(`GET ${DAILY_DOSE_STREAK_API_PATH} ${res.status}`);
+  const data = (await res.json()) as StreakData;
+  return { ...data, date: getTodayIST() };
+}
+
+function bannerState(status: AuthSession["status"], kept: KeptStreak | null, failed: boolean): BannerState {
+  if (status === "unknown") return { status: "loading" };
+  if (status === "signed_out") return { status: "signed-out" };
+  const today = kept ? streakForToday(kept, getTodayIST()) : null;
+  if (today) return { status: "ready", data: today };
+  // As before: a streak that cannot be loaded reads as how to start one.
+  return failed ? { status: "signed-out" } : { status: "loading" };
+}
 
 /** Days drawn in the run. A week reads at a glance; the count beside it carries the rest. */
 const RUN_DAYS = 7;
@@ -43,25 +61,12 @@ function StreakRun({ streak, doneToday }: { streak: number; doneToday: boolean }
 }
 
 export default function DailyDoseStreakBanner() {
-  const [state, setState] = useState<BannerState>({ status: "loading" });
-
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        setState({ status: "signed-out" });
-        return;
-      }
-      try {
-        const res = await authedFetch(DAILY_DOSE_STREAK_API_PATH);
-        if (!res.ok) throw new Error(`GET ${DAILY_DOSE_STREAK_API_PATH} ${res.status}`);
-        const data = (await res.json()) as StreakData;
-        setState({ status: "ready", data });
-      } catch {
-        setState({ status: "signed-out" });
-      }
-    });
-    return () => unsub();
-  }, []);
+  const { session, data, failed } = useSignedInData({
+    cache: USER_CACHE.streak,
+    load: loadStreak,
+    isValid: isKeptStreak,
+  });
+  const state = bannerState(session.status, data, failed);
 
   if (state.status === "loading") {
     return (

@@ -2,11 +2,15 @@
 import type { DailyChallengeDraft, DailyChallengeResult } from "../models/dailyChallenge";
 import { DAILY_CHALLENGE_RESULT_API_PATH } from "@/constants/routes";
 import * as store from "./sectionedTestStore";
+import { USER_CACHE } from "@/constants/userCache";
+import { forgetUserCache } from "./userDataCache";
 
 const PREFIX = "dc";
 
 export function saveResultLocally(uid: string, date: string, result: DailyChallengeResult): void {
   store.saveResultLocally(PREFIX, uid, date, result);
+  // Today's set just counted, so the kept streak is out of date.
+  forgetUserCache(USER_CACHE.streak, uid);
 }
 
 /**
