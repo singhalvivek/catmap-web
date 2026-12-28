@@ -25,6 +25,12 @@ export async function getDailyChallengeResult(
   );
 }
 
+/** Today's result for useStoredResult: this device's copy at once, the account's once signed in. */
+export const dailyChallengeResults: store.ResultStore = {
+  readLocal: (uid, date) => store.getLocalResult(PREFIX, uid, date),
+  fetch: getDailyChallengeResult,
+};
+
 export function getDailyChallengeDraft(uid: string, date: string): DailyChallengeDraft | null {
   return store.getDraft(PREFIX, uid, date);
 }

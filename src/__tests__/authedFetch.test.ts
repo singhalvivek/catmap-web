@@ -1,7 +1,12 @@
 // authedFetch.test — the browser helper sends the signed-in user's ID token, and refuses to send anything when nobody is signed in
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const firebase = vi.hoisted(() => ({ auth: { currentUser: null as { getIdToken: () => Promise<string> } | null } }));
+const firebase = vi.hoisted(() => ({
+  auth: {
+    currentUser: null as { getIdToken: () => Promise<string> } | null,
+    authStateReady: async () => {},
+  },
+}));
 vi.mock("@/lib/firebase", () => firebase);
 
 import { SignInRequiredError, authedFetch, bearerHeader } from "../app/cat-prep/lib/authedFetch";
