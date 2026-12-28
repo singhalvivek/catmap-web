@@ -6,6 +6,7 @@ import { USER_CACHE } from "@/constants/userCache";
 import { getTodayIST } from "@/lib/dateIST";
 import { authedFetch } from "@/app/cat-prep/lib/authedFetch";
 import { useSignedInData } from "@/app/cat-prep/lib/useSignedInData";
+import StreakRun from "@/app/cat-prep/components/StreakRun";
 import {
   isKeptStreak,
   streakBannerState,
@@ -20,31 +21,6 @@ async function loadStreak(): Promise<KeptStreak> {
   const data = (await res.json()) as StreakData;
   // A request that crossed IST midnight may hold either day's answer, so it is asked again.
   return getTodayIST() === day ? { ...data, date: day } : loadStreak();
-}
-
-/** Days drawn in the run. A week reads at a glance; the count beside it carries the rest. */
-const RUN_DAYS = 7;
-
-/**
- * The streak as the last week of stops on one line, oldest first, today last. Only the count
- * and today's state are known, so the run is derived from them: an unbroken streak ends today
- * when today is done and yesterday when it is not.
- */
-function StreakRun({ streak, doneToday }: { streak: number; doneToday: boolean }) {
-  const pastDays = Math.min(doneToday ? streak - 1 : streak, RUN_DAYS - 1);
-  const stops = Array.from({ length: RUN_DAYS }, (_, i) => {
-    const isToday = i === RUN_DAYS - 1;
-    const done = isToday ? doneToday : i >= RUN_DAYS - 1 - pastDays;
-    return { done, isToday };
-  });
-
-  return (
-    <ol className="nk-dd-run" aria-hidden="true">
-      {stops.map((stop, i) => (
-        <li key={i} className="nk-dd-run__stop" data-done={stop.done} data-today={stop.isToday} />
-      ))}
-    </ol>
-  );
 }
 
 export default function DailyDoseStreakBanner() {

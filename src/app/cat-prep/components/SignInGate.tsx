@@ -5,6 +5,7 @@ import Header from "./Header";
 import SignInPanel from "./SignInPanel";
 import Footer from "./Footer";
 import type { DailyTest } from "../models/dailyChallenge";
+import type { SignInLocation } from "@/constants/analyticsEvents";
 
 function minutes(seconds: number): string {
   const m = Math.round(seconds / 60);
@@ -20,19 +21,23 @@ function minutes(seconds: number): string {
  * Asking for an account is a bigger request than the page was making the case for.
  */
 export default function SignInGate({
+  location,
   title,
   reason,
   test,
   error,
+  signing,
   onSignIn,
   backHref,
   backLabel,
 }: {
+  location: SignInLocation;
   title: string;
   reason: string;
   /** Null when there is nothing scheduled; the summary is simply omitted. */
   test: DailyTest | null;
   error?: string | null;
+  signing: boolean;
   onSignIn: () => void;
   backHref: string;
   backLabel: string;
@@ -45,9 +50,11 @@ export default function SignInGate({
       <Header />
 
       <SignInPanel
+        location={location}
         title={title}
         reason={reason}
         error={error}
+        signing={signing}
         onSignIn={onSignIn}
         backHref={backHref}
         backLabel={backLabel}

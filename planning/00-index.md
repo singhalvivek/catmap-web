@@ -77,6 +77,7 @@ See [README.md](./README.md) for the workflow and [instructions.md](./instructio
 | P015 | ✅ | [P015-clear-tests-on-sign-out.md](./P015-clear-tests-on-sign-out.md) | Signing out clears this browser's saved Daily Challenge and PYQ mock results and drafts (every account, legacy keys too) in every tab, via a sign-out marker; an expired session clears nothing; practice answers stay on the device by design |
 | P016 | ✅ | [P016-sign-in-loading-shared.md](./P016-sign-in-loading-shared.md) | Every other Sign in button (Daily Dose card, header, practice strip, profile, PYQ analysis) uses useSignInAction, and the PYQ analysis page uses PageLoading; behaviour unchanged, SignInModal deliberately left as is |
 | P017 | ✅ | [P017-sign-in-modal-hook.md](./P017-sign-in-modal-hook.md) | SignInModal uses useSignInAction, whose signIn() now reports the outcome so the modal still closes on success or the open-in-browser prompt; the one visible change: the modal now shows why a real sign-in failure failed |
+| P018 | 🔄 | [P018-split-sign-in.md](./P018-split-sign-in.md) | Canva-style split sign-in everywhere: sign in on the left, a slideshow of live mini-demos (streak, mock analysis, syllabus, devices, activity) on the right, opening on the slide for where the reader was; a strip above the button on phones; signin_screen_shown measures the extra click |
 
 ---
 

@@ -1,1 +1,194 @@
 /* naksha-signin.css — the split sign-in: the sign-in half and its layout, as a dialog and on a page (P018) */
+
+/* ---- The split: sign-in half, slideshow half ---- */
+.signin-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 500px;
+  background: var(--nk-card);
+  color: var(--ink);
+  border: 1px solid var(--rule-firm);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.signin-split__main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 48px 44px 28px;
+}
+
+.nk .signin-split__title {
+  font-size: clamp(26px, 3vw, 32px);
+  line-height: 1.15;
+  color: var(--ink);
+  margin: 0 0 12px;
+}
+
+.signin-split__reason {
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  margin: 0 0 28px;
+  max-width: 42ch;
+}
+
+.nk .signin-split__error {
+  margin: 0 0 16px;
+}
+
+.nk .signin-split .ed-btn {
+  width: 100%;
+}
+.nk .signin-split__google {
+  min-height: 48px;
+  gap: 12px;
+  border-radius: 10px;
+  font-size: 16px;
+}
+/* A white disc, so the G keeps Google's colours on the ink button in both themes. */
+.signin-split__g {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.signin-split__secondary {
+  margin-top: 8px;
+}
+
+.signin-split__legal {
+  margin: 0;
+  padding-top: 24px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-faint);
+  text-align: center;
+}
+.signin-split__legal a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (hover: hover) {
+  .signin-split__legal a:hover {
+    color: var(--ink);
+  }
+}
+
+/* A grid, so the slideshow fills the half without this file reaching inside it. */
+.signin-split__aside {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  background: var(--paper-sunk);
+  border-left: 1px solid var(--rule);
+}
+
+/* Phones: the slideshow becomes a short strip above the sign-in half. */
+@media (max-width: 719.98px) {
+  .signin-split {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    min-height: 0;
+    border-radius: 16px;
+  }
+  .signin-split__aside {
+    order: -1;
+    height: 184px;
+    border-left: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .signin-split__main {
+    padding: 24px 20px 20px;
+  }
+  .nk .signin-split__title {
+    font-size: 24px;
+  }
+  .signin-split__reason {
+    font-size: 15px;
+    margin-bottom: 20px;
+  }
+  .signin-split__legal {
+    padding-top: 16px;
+  }
+}
+
+/* ---- On a page: a card between the header and the footer ---- */
+.signin-page {
+  flex: 1;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 48px 24px 80px;
+}
+@media (max-width: 719.98px) {
+  .signin-page {
+    padding: 20px 12px 48px;
+  }
+}
+
+/* ---- As a dialog: above the header (50) and the lesson drawer (200), under the open-in-browser prompt (301) ---- */
+.signin-dialog__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 201;
+  background: var(--scrim);
+}
+
+.signin-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 202;
+  transform: translate(-50%, -50%);
+  width: min(940px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 20px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.32);
+}
+.signin-dialog:focus {
+  outline: none;
+}
+
+.signin-dialog__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--rule-firm);
+  border-radius: 50%;
+  background: var(--nk-card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .signin-dialog__close:hover {
+    background: var(--paper-sunk);
+  }
+}
+
+@media (max-width: 719.98px) {
+  .signin-dialog {
+    width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+    border-radius: 16px;
+  }
+}

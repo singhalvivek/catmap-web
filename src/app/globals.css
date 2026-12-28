@@ -1280,7 +1280,7 @@ textarea.ed-field {
   padding-top: 18px;
 }
 
-/* ---- Sign-in dialog ---- */
+/* ---- Small dialogs: the open-in-browser prompt and the first-sign-in profile prompt ---- */
 .sign-in-modal {
   transform: translate(-50%, -50%);
   background: var(--paper);
@@ -1299,9 +1299,6 @@ textarea.ed-field {
   line-height: 1.6;
   color: var(--ink-soft);
   margin: 0 0 22px;
-}
-.sign-in-modal__error {
-  margin: 0 0 16px;
 }
 /* OpenInBrowserDialog: the iOS fallback steps and the page's URL, for copying by hand */
 .sign-in-modal .in-app-steps__lead {

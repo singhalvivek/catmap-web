@@ -6,6 +6,7 @@ export const ANALYTICS_EVENT = {
   signedOut: "signed_out",
   signinPromptShown: "signin_prompt_shown",
   signinPromptDismissed: "signin_prompt_dismissed",
+  signinScreenShown: "signin_screen_shown",
   practiceAnswerChecked: "practice_answer_checked",
   dailyChallengeLanded: "daily_challenge_landed",
   dailyChallengeResumed: "daily_challenge_resumed",
@@ -42,6 +43,11 @@ export const SIGN_IN_LOCATION = {
   practiceStrip: "practice_strip",
 } as const;
 export type SignInLocation = (typeof SIGN_IN_LOCATION)[keyof typeof SIGN_IN_LOCATION];
+
+// How the split sign-in was shown, reported as `surface` on signin_screen_shown: over the page
+// after a Sign in button, or as the page itself where the page needs an account.
+export const SIGN_IN_SURFACE = { dialog: "dialog", page: "page" } as const;
+export type SignInSurface = (typeof SIGN_IN_SURFACE)[keyof typeof SIGN_IN_SURFACE];
 
 // The practice surface an answer was checked on, reported as `feature`.
 export const PRACTICE_FEATURE = {

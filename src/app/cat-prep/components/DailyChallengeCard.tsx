@@ -14,8 +14,8 @@ import DailyDoseCardShell, {
   DailyDoseCardRow,
   DailyDoseCardSkeleton,
 } from "./DailyDoseCardShell";
-import { useSignInAction } from "@/app/cat-prep/lib/useSignInAction";
-import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
+import SignInDialog from "./signin/SignInDialog";
+import { SIGN_IN_PROMPT } from "./signin/signInScreen";
 import LineBullet from "@/app/components/LineBullet";
 import { subjectIdForSection } from "../lib/sectionSubject";
 
@@ -78,7 +78,7 @@ function signState(value: number): string {
 export default function DailyChallengeCard() {
   // undefined while loading; null when there is no set today.
   const [todaySet, setTodaySet] = useState<TodaySet | null | undefined>(undefined);
-  const { error: loginError, signIn: handleSignIn } = useSignInAction(SIGN_IN_LOCATION.dailyChallengeCard);
+  const [signInOpen, setSignInOpen] = useState(false);
   const { session, result } = useStoredResult(dailyChallengeResults, todaySet?.testId ?? null);
   const cardStatus = cardStatusFor(todaySet === undefined ? undefined : todaySet !== null, session.status, result !== null);
 
@@ -137,17 +137,11 @@ export default function DailyChallengeCard() {
         {todaySet && <SetSummary set={todaySet} />}
         <DailyDoseCardRow
           title="Timed, then scored with every solution"
-          sub={
-            loginError ? (
-              <span className="nk-dd-today__error">{loginError}</span>
-            ) : (
-              "Sign in to take it. Your score and streak are saved to your account"
-            )
-          }
+          sub="Sign in to take it. Your score and streak are saved to your account"
           action={
             <button
               type="button"
-              onClick={handleSignIn}
+              onClick={() => setSignInOpen(true)}
               className="ed-btn"
               data-weight="primary"
             >
@@ -155,6 +149,9 @@ export default function DailyChallengeCard() {
             </button>
           }
         />
+        {signInOpen && (
+          <SignInDialog prompt={SIGN_IN_PROMPT.dailyChallengeCard} onClose={() => setSignInOpen(false)} />
+        )}
       </DailyDoseCardShell>
     );
   }
