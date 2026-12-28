@@ -20,9 +20,13 @@ const IS_NON_PRODUCTION_DEPLOY = VERCEL_ENV !== undefined && VERCEL_ENV !== "pro
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
-  // cat-prep/lib/revision reads these with fs, which tracing cannot follow; pages rendered on
-  // request (topic sets, mock and daily reviews) need them in their function bundle.
-  outputFileTracingIncludes: { [`${LEARN_INDEX}/**`]: [REVISION_FILES_GLOB] },
+  // cat-prep/lib/revision reads these with fs, which tracing cannot follow. Pages rendered on
+  // request (topic sets, mock and daily reviews) and the API routes that return explanations
+  // (paper, result, submit, daily challenge) need them in their function bundle.
+  outputFileTracingIncludes: {
+    [`${LEARN_INDEX}/**`]: [REVISION_FILES_GLOB],
+    "/api/**": [REVISION_FILES_GLOB],
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "img.youtube.com" },
