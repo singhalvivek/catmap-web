@@ -70,8 +70,8 @@
     "summary": "Turn every percentage change into a multiplier and chain them; take 100 as the base whenever no actual value is given.",
     "formulas": [
       "\\text{New}=\\text{Old}\\times\\left(1+\\frac{r}{100}\\right)",
-      "a+b+\\frac{ab}{100}",
-      "\\frac{r}{100+r}\\times100"
+      "\\text{Successive } a\\%,\\ b\\%\\text{ change: }\\ a+b+\\frac{ab}{100}",
+      "\\text{Price up } r\\%\\text{, cut use by: }\\ \\frac{r}{100+r}\\times100\\%"
     ],
     "rules": [
       {

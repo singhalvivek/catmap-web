@@ -246,7 +246,12 @@
     background: none !important;
   }
 
-  /* Paper is white whatever the screen theme was. */
+  /* Paper is white whatever the screen theme was, even with "Background graphics" switched on. */
+  html:has(.nk-rev),
+  body:has(.nk-rev) {
+    background: #fff !important;
+    color-scheme: light;
+  }
   .nk-rev,
   .nk-rev * {
     color: #000 !important;
