@@ -1,9 +1,9 @@
 // KeepAnswersStrip — the practice players' one sign-in ask: after 5 checked answers, signed out, say they live on this device only
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { trackEvent } from "@/app/components/analytics";
-import { signInErrorMessage, signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
+import { useSignInAction } from "@/app/cat-prep/lib/useSignInAction";
 import { useKeepAnswersPrompt } from "@/app/cat-prep/lib/keepAnswersPrompt";
 import { ANALYTICS_EVENT, SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 
@@ -14,8 +14,7 @@ const reportedStages = new Set<number>();
 
 export default function KeepAnswersStrip() {
   const prompt = useKeepAnswersPrompt();
-  const [error, setError] = useState<string | null>(null);
-  const [signing, setSigning] = useState(false);
+  const { error, signing, signIn: keep } = useSignInAction(SIGN_IN_LOCATION.practiceStrip);
   const stage = prompt?.stage ?? null;
   const checkedCount = prompt?.checkedCount ?? 0;
 
@@ -26,18 +25,6 @@ export default function KeepAnswersStrip() {
   }, [stage, checkedCount]);
 
   if (!prompt) return null;
-
-  async function keep() {
-    setError(null);
-    setSigning(true);
-    try {
-      await signInWithGoogle(SIGN_IN_LOCATION.practiceStrip);
-    } catch (err) {
-      setError(signInErrorMessage(err));
-    } finally {
-      setSigning(false);
-    }
-  }
 
   const { dismiss } = prompt;
   const notNow = () => {

@@ -3,7 +3,6 @@
 // practice are read from Firestore client-side.
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { USER_CACHE } from "@/constants/userCache";
 import { useSignedInData } from "@/app/cat-prep/lib/useSignedInData";
@@ -23,11 +22,9 @@ import { SUBJECT_LINE, SUBJECT_META } from "@/app/cat-prep/lib/subjectMeta";
 import { subjectIdForSection } from "@/app/cat-prep/lib/sectionSubject";
 import type { Node } from "@/app/cat-prep/models/node";
 import { getPyqPaper, pyqPaperLabel } from "@/constants/pyqPapers";
-import { signInErrorMessage, signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
+import { useSignInAction } from "@/app/cat-prep/lib/useSignInAction";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 import YourDetails from "./YourDetails";
-
-type SignInError = string | null;
 
 const dayKey = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -38,17 +35,12 @@ export default function ProfileDashboard({ sections }: { sections: Node[] }) {
     isValid: isProfilePayload,
     shouldKeep: isCompleteProfile,
   });
-  const [signInError, setSignInError] = useState<SignInError>(null);
+  const { error: signInError, signIn: handleSignIn } = useSignInAction(SIGN_IN_LOCATION.profile);
   const name = session.user?.displayName ?? session.user?.email ?? "";
   const activity = data?.activity ?? null;
   const trend = data?.trend ?? [];
   const statuses = data?.statuses ?? {};
   const extra = data?.extra ?? NO_EXTRA;
-
-  const handleSignIn = () => {
-    setSignInError(null);
-    signInWithGoogle(SIGN_IN_LOCATION.profile).catch((err) => setSignInError(signInErrorMessage(err)));
-  };
 
   // Waiting only while hydrating, or for a first visit's data (or its failure, which shows the
   // profile empty, as before).

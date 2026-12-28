@@ -1,7 +1,7 @@
 // PyqMockAnalysisPageClient — sign-in gate, then the user's mock analysis; the copy kept from the last visit shows before Firebase answers (P013)
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import type { User } from "firebase/auth";
 import { USER_CACHE } from "@/constants/userCache";
 import { isAnalysisPayload, loadPyqAnalysis } from "@/app/cat-prep/lib/pyqAnalysisPayload";
@@ -13,7 +13,8 @@ import AnalysisView from "@/app/cat-prep/daily-dose/challenge/components/Analysi
 import Header from "@/app/cat-prep/components/Header";
 import SignInPanel from "@/app/cat-prep/components/SignInPanel";
 import MockNoAttempt from "../../MockNoAttempt";
-import { signInErrorMessage, signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
+import { useSignInAction } from "@/app/cat-prep/lib/useSignInAction";
+import PageLoading from "@/app/cat-prep/components/PageLoading";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 
 type Props = {
@@ -23,7 +24,7 @@ type Props = {
 };
 
 export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel, reviewTest }: Props) {
-  const [authError, setAuthError] = useState<string | null>(null);
+  const { error: authError, signIn: handleLogin } = useSignInAction(SIGN_IN_LOCATION.pyqAnalysis);
   const { result } = useStoredResult(pyqMockResults, paperSlug);
   const load = useCallback((user: User) => loadPyqAnalysis(paperSlug, user.uid), [paperSlug]);
   const { session, data, failed } = useSignedInData({
@@ -34,21 +35,8 @@ export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel, revie
   });
   const analysis = data?.analysis ?? null;
 
-  const handleLogin = async () => {
-    setAuthError(null);
-    try {
-      await signInWithGoogle(SIGN_IN_LOCATION.pyqAnalysis);
-    } catch (err) {
-      setAuthError(signInErrorMessage(err));
-    }
-  };
-
   if (session.status === "unknown" || (session.status === "signed_in" && !data && !failed)) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--paper)" }}>
-        <p className="text-ink-faint text-sm">Loading…</p>
-      </div>
-    );
+    return <PageLoading />;
   }
 
   if (session.status === "signed_out") {
