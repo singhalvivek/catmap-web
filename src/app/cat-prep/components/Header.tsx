@@ -11,7 +11,6 @@ import {
   completeRedirectSignIn,
   preloadSignIn,
   signInErrorMessage,
-  signInWithGoogle,
   signOutOfGoogle,
 } from "@/app/cat-prep/lib/googleSignIn";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
@@ -19,6 +18,7 @@ import { PROFILE_PATH } from "@/constants/routes";
 import { useProfileSetupPrompt } from "@/app/cat-prep/lib/useProfileSetupPrompt";
 import { usePracticeProgressHydration } from "@/app/cat-prep/lib/usePracticeProgressHydration";
 import { useAuthSession } from "@/app/cat-prep/lib/authSession";
+import { useSignInAction } from "@/app/cat-prep/lib/useSignInAction";
 import ProfileSetupModal from "./ProfileSetupModal";
 import OpenInBrowserDialog from "./OpenInBrowserDialog";
 
@@ -28,7 +28,10 @@ export default function Header() {
   const session = useAuthSession();
   const { user, firebaseUser } = session;
   const loading = session.status === "unknown";
+  const { error: signInError, signIn } = useSignInAction(SIGN_IN_LOCATION.header);
+  // A redirect sign-in Google refused, or a sign-out that failed; the button's own failure is signInError.
   const [authError, setAuthError] = useState<string | null>(null);
+  const shownError = signInError ?? authError;
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const { showPrompt, dismissPrompt } = useProfileSetupPrompt(firebaseUser);
@@ -58,13 +61,9 @@ export default function Header() {
     return () => document.removeEventListener("mousedown", onDown);
   }, [menuOpen]);
 
-  const handleGoogleSignIn = async () => {
+  const handleGoogleSignIn = () => {
     setAuthError(null);
-    try {
-      await signInWithGoogle(SIGN_IN_LOCATION.header);
-    } catch (err) {
-      setAuthError(signInErrorMessage(err));
-    }
+    void signIn();
   };
 
   const handleSignOut = async () => {
@@ -137,12 +136,12 @@ export default function Header() {
         </div>
       </div>
 
-      {authError && (
+      {shownError && (
         <p
           className="ed-shell"
           style={{ fontSize: 12, color: "#b91c1c", textAlign: "right", paddingBottom: 8 }}
         >
-          {authError}
+          {shownError}
         </p>
       )}
 

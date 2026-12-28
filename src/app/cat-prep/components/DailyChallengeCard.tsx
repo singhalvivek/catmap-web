@@ -14,7 +14,7 @@ import DailyDoseCardShell, {
   DailyDoseCardRow,
   DailyDoseCardSkeleton,
 } from "./DailyDoseCardShell";
-import { signInErrorMessage, signInWithGoogle } from "@/app/cat-prep/lib/googleSignIn";
+import { useSignInAction } from "@/app/cat-prep/lib/useSignInAction";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 import LineBullet from "@/app/components/LineBullet";
 import { subjectIdForSection } from "../lib/sectionSubject";
@@ -78,7 +78,8 @@ function signState(value: number): string {
 export default function DailyChallengeCard() {
   // undefined while loading; null when there is no set today.
   const [todaySet, setTodaySet] = useState<TodaySet | null | undefined>(undefined);
-  const [loginError, setLoginError] = useState<string | null>(null);
+  // The session updates when Firebase answers, and the card with it.
+  const { error: loginError, signIn: handleSignIn } = useSignInAction(SIGN_IN_LOCATION.dailyChallengeCard);
   const { session, result } = useStoredResult(dailyChallengeResults, todaySet?.testId ?? null);
   const cardStatus = cardStatusFor(todaySet === undefined ? undefined : todaySet !== null, session.status, result !== null);
 
@@ -103,16 +104,6 @@ export default function DailyChallengeCard() {
       cancelled = true;
     };
   }, [date]);
-
-  const handleSignIn = async () => {
-    setLoginError(null);
-    try {
-      await signInWithGoogle(SIGN_IN_LOCATION.dailyChallengeCard);
-      // The session updates when Firebase answers, and the card with it
-    } catch (err) {
-      setLoginError(signInErrorMessage(err));
-    }
-  };
 
   if (cardStatus === "pending") {
     return (
