@@ -119,17 +119,17 @@
   .signin-split__legal {
     padding-top: 16px;
   }
-  /* The summary of what is behind the sign-in goes under the actions, so the Google button
-     stays above the fold; the legal line stays last. */
+  /* The summary of what is behind the sign-in goes under the actions and the legal line, so
+     the Google button and the terms it agrees to stay together above the fold. */
   .signin-split__extra {
-    order: 1;
+    order: 2;
     padding-top: 24px;
   }
   .signin-split__extra > :last-child {
     margin-bottom: 0;
   }
   .signin-split__legal {
-    order: 2;
+    order: 1;
   }
 }
 
