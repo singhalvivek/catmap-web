@@ -1,29 +1,31 @@
-// RevisionNotes — server-rendered revision notes for one subtopic: summary, key formulas, and numbered rules with where each was asked
-import type { Node } from "../../models/node";
-import { askedIn, revisionForSubtopic } from "../../lib/revision";
-import {
-  REVISION_NOTES_ANCHOR,
-  displayTex,
-  ruleAnchorId,
-} from "../../lib/revisionPresentation";
-import { REVISION_FIRST_YEAR, REVISION_LAST_YEAR } from "@/constants/revision";
+// RevisionNotesView — one subtopic's revision notes from props: summary, key formulas, numbered rules with where each was asked, and related rules
+import type { SubtopicRevisionView } from "../../models/revision";
+import { displayTex, ruleAnchorId } from "../../lib/revisionPresentation";
+import { REVISION_FIRST_YEAR, REVISION_LAST_YEAR, REVISION_NOTES_ANCHOR } from "@/constants/revision";
+import MathText from "../../daily-dose/challenge/components/MathText";
 import RevisionNotesFrame from "./RevisionNotesFrame";
 import AskedInRow from "./AskedInRow";
+import RuleLinkList from "./RuleLinkList";
 
 const TITLE_ID = `${REVISION_NOTES_ANCHOR}-title`;
 
-export default function RevisionNotes({ subtopic, topic }: { subtopic: Node; topic: Node }) {
-  const notes = revisionForSubtopic(subtopic.id);
-  if (!notes) return null;
-
+export default function RevisionNotesView({
+  notes,
+  subtopicTitle,
+  topicTitle,
+}: {
+  notes: SubtopicRevisionView;
+  subtopicTitle: string;
+  topicTitle: string;
+}) {
   return (
     <section id={REVISION_NOTES_ANCHOR} className="nk-reader__section nk-rev" aria-labelledby={TITLE_ID}>
-      <RevisionNotesFrame titleId={TITLE_ID} subtopicId={subtopic.id}>
+      <RevisionNotesFrame titleId={TITLE_ID} subtopicId={notes.subtopicId}>
         {/* The printed sheet loses the reader's header, so it carries its own. */}
         <div className="nk-rev__print-head">
-          <p className="nk-rev__print-title">{subtopic.title}: revision notes</p>
+          <p className="nk-rev__print-title">{subtopicTitle}: revision notes</p>
           <p className="nk-rev__print-source">
-            {topic.title}, from CAT {REVISION_FIRST_YEAR}–{REVISION_LAST_YEAR} papers · StudyNaksha
+            {topicTitle}, from CAT {REVISION_FIRST_YEAR}–{REVISION_LAST_YEAR} papers · StudyNaksha
           </p>
         </div>
 
@@ -33,7 +35,7 @@ export default function RevisionNotes({ subtopic, topic }: { subtopic: Node; top
           <div className="nk-rev__formulas">
             {notes.formulas.map((formula, i) => (
               <p key={i} className="nk-rev__formula">
-                {displayTex(formula)}
+                <MathText text={displayTex(formula)} />
               </p>
             ))}
           </div>
@@ -44,7 +46,11 @@ export default function RevisionNotes({ subtopic, topic }: { subtopic: Node; top
             <li key={rule.id} id={ruleAnchorId(rule.id)} className="nk-rev__rule">
               <h4 className="nk-rev__rule-title">{rule.title}</h4>
               <p className="nk-rev__body">{rule.body}</p>
-              {rule.formula && <p className="nk-rev__formula">{displayTex(rule.formula)}</p>}
+              {rule.formula && (
+                <p className="nk-rev__formula">
+                  <MathText text={displayTex(rule.formula)} />
+                </p>
+              )}
               {rule.example && (
                 <p className="nk-rev__line">
                   <span className="nk-rev__tag">Example:</span> {rule.example}
@@ -55,10 +61,17 @@ export default function RevisionNotes({ subtopic, topic }: { subtopic: Node; top
                   <span className="nk-rev__tag">Watch out:</span> {rule.trap}
                 </p>
               )}
-              <AskedInRow asked={askedIn(rule.id)} />
+              <AskedInRow asked={rule.askedIn} />
             </li>
           ))}
         </ol>
+
+        {notes.seeAlso.length > 0 && (
+          <div className="nk-rev__see-also nk-concept">
+            <h4 className="nk-concept__label">Also useful here</h4>
+            <RuleLinkList links={notes.seeAlso} />
+          </div>
+        )}
       </RevisionNotesFrame>
     </section>
   );

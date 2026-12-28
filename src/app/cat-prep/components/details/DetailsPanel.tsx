@@ -1,11 +1,12 @@
 // DetailsPanel — the lesson reader: a right drawer on desktop, a bottom sheet on phones, around one subtopic
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useDialog } from "../../lib/useDialog";
 import { Node } from "../../models/node";
 import { Description } from "../../models/description";
 import { Resource } from "../../models/resource";
+import type { SubtopicRevisionView } from "../../models/revision";
 import { ProgressStatus } from "../../models/progress";
 import { useProgressContext } from "../../lib/ProgressContext";
 import { calculateNodeProgress } from "../../lib/progressCalculator";
@@ -18,6 +19,7 @@ import NodeDescription from "./NodeDescription";
 import ResourceList from "./ResourceList";
 import FeedbackForm from "./FeedbackForm";
 import ResourceViewer from "./ResourceViewer";
+import ReaderRevisionNotes from "../revision/ReaderRevisionNotes";
 import SignInDialog from "../signin/SignInDialog";
 import { SIGN_IN_PROMPT } from "../signin/signInScreen";
 import { trackEvent } from "@/app/components/analytics";
@@ -26,14 +28,14 @@ export default function DetailsPanel({
   selected,
   descriptions,
   resources,
-  notes = null,
+  initialNotes = null,
   onClose,
 }: {
   selected: Node;
   descriptions: Description[];
   resources: Resource[];
-  /** Server-rendered revision notes for `selected`, shown below its resources. */
-  notes?: ReactNode;
+  /** The notes of the subtopic the page was opened on; any other subtopic's are fetched. */
+  initialNotes?: SubtopicRevisionView | null;
   onClose: () => void;
 }) {
   const originalDesc = useMemo(
@@ -206,7 +208,15 @@ export default function DetailsPanel({
                       });
                     }}
                   />
-                  {notes}
+                  {selected.type === "SUBTOPIC" && (
+                    <ReaderRevisionNotes
+                      key={selected.id}
+                      subtopicId={selected.id}
+                      subtopicTitle={selected.title}
+                      topicTitle={topic?.title ?? ""}
+                      initial={initialNotes?.subtopicId === selected.id ? initialNotes : undefined}
+                    />
+                  )}
                 </>
               )}
             </div>

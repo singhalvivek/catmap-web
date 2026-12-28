@@ -31,6 +31,7 @@ import { usePracticeMasterySummary } from "../lib/usePracticeMasterySummary";
 import { usePyqSolvedSummary } from "../lib/usePyqSolvedSummary";
 import { lineProgress, topicAnchorId } from "../lib/lineProgress";
 import type { PyqPaperSummary } from "../models/pyq";
+import type { SubtopicRevisionView } from "../models/revision";
 import type { Mode } from "../models/mode";
 import RoadmapHero from "./RoadmapHero";
 
@@ -51,7 +52,7 @@ export default function RoadmapContent({
   initialPapers = null,
   beforeFooter = null,
   aboveSurface = null,
-  initialNodeNotes = null,
+  initialNotes = null,
 }: {
   subjects: Node[];
   allDescriptions: Description[];
@@ -65,8 +66,8 @@ export default function RoadmapContent({
   beforeFooter?: ReactNode;
   /** Server-rendered block placed between the hero and the roadmap. */
   aboveSurface?: ReactNode;
-  /** Server-rendered revision notes for initialNode, shown in the reader while that node is open. */
-  initialNodeNotes?: ReactNode;
+  /** initialNode's revision notes, so the reader server-renders them; other subtopics fetch theirs. */
+  initialNotes?: SubtopicRevisionView | null;
 }) {
   const allTopics = useMemo(() => subjects.flatMap((s) => s.children ?? []), [subjects]);
 
@@ -362,7 +363,7 @@ export default function RoadmapContent({
           selected={selected}
           descriptions={allDescriptions}
           resources={allResources}
-          notes={selected.id === initialNode?.id ? initialNodeNotes : null}
+          initialNotes={initialNotes}
           onClose={() => setSelected(null)}
         />
       )}

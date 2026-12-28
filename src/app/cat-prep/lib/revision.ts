@@ -7,6 +7,7 @@ import type {
   RuleAskedIn,
   RuleLink,
   SubtopicRevision,
+  SubtopicRevisionView,
 } from "../models/revision";
 import { PYQ_PAPERS } from "@/constants/pyqPapers";
 import {
@@ -21,24 +22,26 @@ import { syllabusNodeHref } from "./nodeMetadata";
 import { ruleAnchorId } from "./revisionPresentation";
 
 /*
- * Read with fs, not imported. The six groups are written separately, and a static import of a
- * file that is not there yet fails the build; here a missing file is a group with no notes.
- * The learning and paper pages are prerendered, so for them this runs at build time. Pages
- * rendered on request (topic sets, mock and daily reviews) get the files through
- * outputFileTracingIncludes in next.config.
+ * Read with fs, not imported: pyqQueries and dailyQuizQueries pull this module into many server
+ * bundles (the API routes among them), and only the few pages that show notes should carry
+ * their half a megabyte. The learning pages and the notes API route are prerendered, so for them this
+ * runs at build time; pages rendered on request (topic sets, mock and daily reviews) get the
+ * files through outputFileTracingIncludes in next.config.
  */
 
 export type RevisionData = { notes: SubtopicRevision[]; concepts: QuestionConcept[] };
 
 function readJsonArray<T>(file: string): T[] {
-  return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as T[]) : [];
+  // A missing group would otherwise build a site with its notes and "Concept behind" quietly gone.
+  if (!existsSync(file)) throw new Error(`Revision notes file missing: ${file}`);
+  return JSON.parse(readFileSync(file, "utf8")) as T[];
 }
 
 function groupFiles(root: string, folder: string): string[] {
   return REVISION_GROUPS.map((group) => path.join(root, folder, `${group}.json`));
 }
 
-/** Every group's notes and question links under `root`. A group whose file is absent adds nothing. */
+/** Every group's notes and question links under `root`; throws if any group's file is missing. */
 export function readRevisionData(root: string): RevisionData {
   return {
     notes: groupFiles(root, REVISION_NOTES_FOLDER).flatMap((f) => readJsonArray<SubtopicRevision>(f)),
@@ -47,13 +50,9 @@ export function readRevisionData(root: string): RevisionData {
 }
 
 export type Revision = {
-  revisionForSubtopic(subtopicId: number): SubtopicRevision | undefined;
-  ruleById(ruleId: string): RevisionRule | undefined;
-  /** The rules a question leans on, most important first; empty for a question with no link. */
-  conceptsForQuestion(questionId: string): RevisionRule[];
-  /** Every question that used the rule, newest paper first. */
-  askedIn(ruleId: string): RuleAskedIn[];
-  /** The question's rules as "Concept behind" shows them, each linked to its notes. */
+  /** A subtopic's notes with each rule's "Asked in" questions, newest paper first, and its "Also useful here" links. */
+  notesView(subtopicId: number): SubtopicRevisionView | undefined;
+  /** The question's rules as "Concept behind" shows them, most important first, each linked to its notes. */
   ruleLinksForQuestion(questionId: string): RuleLink[];
 };
 
@@ -87,26 +86,30 @@ export function buildRevision({ notes, concepts }: RevisionData): Revision {
   }
   for (const list of asked.values()) list.sort(compareAskedIn);
 
-  function linkedRules(questionId: string): { rule: RevisionRule; subtopicId: number }[] {
-    return (byQuestion.get(questionId)?.rules ?? []).flatMap((id) => {
+  function ruleLinks(ruleIds: string[]): RuleLink[] {
+    return ruleIds.flatMap((id) => {
       const entry = rules.get(id);
-      return entry ? [entry] : [];
+      const page = entry && syllabusNodeHref(entry.subtopicId);
+      if (!entry || !page) return [];
+      const { rule } = entry;
+      const short = rule.formula && rule.formula.length <= CONCEPT_FORMULA_MAX_CHARS;
+      const link: RuleLink = { id: rule.id, title: rule.title, body: rule.body, href: `${page}#${ruleAnchorId(rule.id)}` };
+      return [short ? { ...link, formula: rule.formula } : link];
     });
   }
 
   return {
-    revisionForSubtopic: (subtopicId) => bySubtopic.get(subtopicId),
-    ruleById: (ruleId) => rules.get(ruleId)?.rule,
-    conceptsForQuestion: (questionId) => linkedRules(questionId).map((entry) => entry.rule),
-    askedIn: (ruleId) => asked.get(ruleId) ?? [],
-    ruleLinksForQuestion: (questionId) =>
-      linkedRules(questionId).flatMap(({ rule, subtopicId }) => {
-        const page = syllabusNodeHref(subtopicId);
-        if (!page) return [];
-        const short = rule.formula && rule.formula.length <= CONCEPT_FORMULA_MAX_CHARS;
-        const link: RuleLink = { id: rule.id, title: rule.title, body: rule.body, href: `${page}#${ruleAnchorId(rule.id)}` };
-        return [short ? { ...link, formula: rule.formula } : link];
-      }),
+    notesView: (subtopicId) => {
+      const note = bySubtopic.get(subtopicId);
+      if (!note) return undefined;
+      const { seeAlso = [], ...rest } = note;
+      return {
+        ...rest,
+        rules: note.rules.map((rule) => ({ ...rule, askedIn: asked.get(rule.id) ?? [] })),
+        seeAlso: ruleLinks(seeAlso),
+      };
+    },
+    ruleLinksForQuestion: (questionId) => ruleLinks(byQuestion.get(questionId)?.rules ?? []),
   };
 }
 
@@ -117,20 +120,8 @@ function revision(): Revision {
   return loaded;
 }
 
-export function revisionForSubtopic(subtopicId: number): SubtopicRevision | undefined {
-  return revision().revisionForSubtopic(subtopicId);
-}
-
-export function ruleById(ruleId: string): RevisionRule | undefined {
-  return revision().ruleById(ruleId);
-}
-
-export function conceptsForQuestion(questionId: string): RevisionRule[] {
-  return revision().conceptsForQuestion(questionId);
-}
-
-export function askedIn(ruleId: string): RuleAskedIn[] {
-  return revision().askedIn(ruleId);
+export function revisionNotesView(subtopicId: number): SubtopicRevisionView | undefined {
+  return revision().notesView(subtopicId);
 }
 
 export function ruleLinksForQuestion(questionId: string): RuleLink[] {

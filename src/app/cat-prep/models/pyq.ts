@@ -49,7 +49,7 @@ export type PyqExplanation = {
   text: string | null;
   imageUrls: string[];
   imagePositions?: number[];
-  /** The revision-note rules the question leans on ("Concept behind"); empty when it has none. */
+  /** The revision-note rules the question leans on ("Concept behind"); absent when it has no explanation, empty when it has no link. */
   concepts?: RuleLink[];
 };
 

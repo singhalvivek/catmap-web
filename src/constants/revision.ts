@@ -1,4 +1,4 @@
-// revision — where the P019 revision notes live on disk, their six content groups, and the years they cover
+// revision — where the P019 revision notes live on disk, their six content groups, the years they cover, and their anchors
 
 /** Project-relative folder holding `notes/<group>.json` and `concepts/<group>.json`. */
 export const REVISION_DIR = "src/app/cat-prep/revision";
@@ -14,7 +14,6 @@ export const REVISION_GROUPS = [
   "varc-rc",
   "varc-va",
 ] as const;
-export type RevisionGroup = (typeof REVISION_GROUPS)[number];
 
 export const REVISION_NOTES_FOLDER = "notes";
 export const REVISION_CONCEPTS_FOLDER = "concepts";
@@ -25,6 +24,12 @@ export const REVISION_LAST_YEAR = 2025;
 
 /** "Asked in" chips shown before the rest fold behind "+N more". */
 export const ASKED_IN_VISIBLE_CHIPS = 6;
+
+/** The notes section's own anchor on a learning page. */
+export const REVISION_NOTES_ANCHOR = "revision-notes";
+
+/** A rule's anchor is this plus its id; "Concept behind" links land there. */
+export const RULE_ANCHOR_PREFIX = "rule-";
 
 /** A rule's formula rides along in "Concept behind" only when it is this short; longer ones are on the notes page. */
 export const CONCEPT_FORMULA_MAX_CHARS = 48;

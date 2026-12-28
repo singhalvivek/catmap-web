@@ -4,12 +4,8 @@
 import { Fragment, useState } from "react";
 import type { PyqSolvedQuestion } from "@/app/cat-prep/models/pyq";
 import { interleaveImages } from "@/lib/interleaveImages";
-import {
-  PYQ_QUESTION_ANCHOR_PREFIX,
-  buildComprehensionGroups,
-  letterFromIndex,
-  pyqQuestionAnchorId,
-} from "@/lib/pyqPresentation";
+import { buildComprehensionGroups, letterFromIndex, pyqQuestionAnchorId } from "@/lib/pyqPresentation";
+import { PYQ_QUESTION_ANCHOR_PREFIX } from "@/constants/routes";
 import type { usePracticeProgress } from "@/app/cat-prep/lib/usePracticeProgress";
 import { PracticeOptionButton, type OptionState } from "@/app/cat-prep/components/practice/PracticeOptionButton";
 import TITAInput from "@/app/cat-prep/daily-dose/challenge/components/TITAInput";

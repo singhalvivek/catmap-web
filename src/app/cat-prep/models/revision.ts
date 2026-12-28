@@ -25,6 +25,11 @@ export type SubtopicRevision = {
   /** Optional block of the subtopic's key formulas (MathJax TeX, no delimiters), shown before the rules. */
   formulas?: string[];
   rules: RevisionRule[];
+  /**
+   * Rule ids from other subtopics that matter here too. Shown as links ("Also useful here"),
+   * never copied, so each idea lives in one place and collects all its Asked-in questions.
+   */
+  seeAlso?: string[];
 };
 
 /** The note rules a past-paper question leans on: shown as "Concept behind" with its explanation. */
@@ -57,4 +62,16 @@ export type RuleLink = {
   formula?: string;
   /** The learning page, at the rule's own anchor. */
   href: string;
+};
+
+/** A rule with every question it was asked in, newest first. */
+export type RevisionRuleView = RevisionRule & { askedIn: RuleAskedIn[] };
+
+/**
+ * A subtopic's notes ready to render: server-rendered on a direct landing, fetched by the reader
+ * otherwise. `seeAlso` is resolved to links; an id that names no rule is dropped.
+ */
+export type SubtopicRevisionView = Omit<SubtopicRevision, "rules" | "seeAlso"> & {
+  rules: RevisionRuleView[];
+  seeAlso: RuleLink[];
 };

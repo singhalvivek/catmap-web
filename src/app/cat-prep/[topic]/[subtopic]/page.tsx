@@ -13,7 +13,7 @@ import type { Faq as FaqType } from "../../models/faq";
 import { ProgressProvider } from "../../lib/ProgressContext";
 import RoadmapContent from "../../components/RoadmapContent";
 import NodeContent from "../../components/NodeContent";
-import RevisionNotes from "../../components/revision/RevisionNotes";
+import { revisionNotesView } from "../../lib/revision";
 import { JsonLd } from "@/app/components/JsonLd";
 import CitationAnchor from "@/app/components/CitationAnchor";
 import { buildSubtopicAnchor } from "@/lib/citationAnchor";
@@ -105,7 +105,7 @@ export default async function SubtopicPage({ params }: Props) {
           initialNode={subtopicNode}
           initialExpandedTopicId={topicNode.id}
           aboveSurface={<CitationAnchor content={buildSubtopicAnchor(subtopicNode, topicNode)} />}
-          initialNodeNotes={<RevisionNotes subtopic={subtopicNode} topic={topicNode} />}
+          initialNotes={revisionNotesView(subtopicNode.id) ?? null}
           beforeFooter={
             <NodeContent
               node={subtopicNode}

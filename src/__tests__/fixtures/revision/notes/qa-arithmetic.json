@@ -39,6 +39,7 @@
         "example": "Mark up 50% and give 20% off: 1.5 × 0.8 = 1.2, a 20% profit.",
         "trap": "The discount is a percentage of the marked price, not of the cost."
       }
-    ]
+    ],
+    "seeAlso": ["16-successive-change"]
   }
 ]

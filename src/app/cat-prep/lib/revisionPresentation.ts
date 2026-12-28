@@ -3,13 +3,11 @@ import type { RuleAskedIn } from "../models/revision";
 import { PYQ_INDEX } from "@/constants/routes";
 import { pyqPaperSearchName } from "@/constants/pyqPapers";
 import { pyqQuestionAnchorId } from "@/lib/pyqPresentation";
-
-/** The notes section's own anchor on a learning page. */
-export const REVISION_NOTES_ANCHOR = "revision-notes";
+import { RULE_ANCHOR_PREFIX } from "@/constants/revision";
 
 /** Where a rule sits on its learning page; "Concept behind" links land here. */
 export function ruleAnchorId(ruleId: string): string {
-  return `rule-${ruleId}`;
+  return `${RULE_ANCHOR_PREFIX}${ruleId}`;
 }
 
 /** The chip text: "2024 S1 Q12", or "2008 Q12" for a paper with no slots. */

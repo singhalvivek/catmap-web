@@ -107,12 +107,13 @@ function toPyqSolvedQuestion(
     ...toPyqQuestion(doc, compMap),
     correctOptionIndex: doc.correctOptionIndex ?? null,
     correctAnswer: doc.correctAnswer ?? null,
-    explanation: {
-      ...(doc.explanation
-        ? { ...doc.explanation, imageUrls: deliveryUrls(doc.explanation.imageUrls) }
-        : { text: null, imageUrls: [] }),
-      concepts: ruleLinksForQuestion(doc._id.toString()),
-    },
+    explanation: doc.explanation
+      ? {
+          ...doc.explanation,
+          imageUrls: deliveryUrls(doc.explanation.imageUrls),
+          concepts: ruleLinksForQuestion(doc._id.toString()),
+        }
+      : { text: null, imageUrls: [] },
   };
 }
 

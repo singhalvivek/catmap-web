@@ -1,10 +1,11 @@
-// RevisionNotesFrame — the client shell around server-rendered revision notes: heading, Print notes, and MathJax over the formulas
+// RevisionNotesFrame — the client shell around revision notes: heading, Print notes, print counting, and landing on a #rule- link
 "use client";
 
-import { useRef, type ReactNode } from "react";
-import { useMathJax } from "../../lib/useMathJax";
+import { useEffect, useRef, type ReactNode } from "react";
+import { useHashTargetInView } from "../../lib/useHashTargetInView";
 import { trackEvent } from "@/app/components/analytics";
-import { ANALYTICS_EVENT } from "@/constants/analyticsEvents";
+import { ANALYTICS_EVENT, PRINT_METHOD } from "@/constants/analyticsEvents";
+import { RULE_ANCHOR_PREFIX } from "@/constants/revision";
 
 export default function RevisionNotesFrame({
   titleId,
@@ -16,9 +17,21 @@ export default function RevisionNotesFrame({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  // MathJax typesets the whole page once it loads; this covers arriving by client navigation,
-  // and the reader rebuilding the notes after a resource is closed.
-  useMathJax(ref, subtopicId);
+  const fromButton = useRef(false);
+  useHashTargetInView(ref, RULE_ANCHOR_PREFIX);
+
+  // beforeprint fires once per print, from the button or the browser's own print alike, so it is
+  // the one place a print is counted and the button cannot count twice.
+  useEffect(() => {
+    const onBeforePrint = () => {
+      trackEvent(ANALYTICS_EVENT.revisionNotesPrinted, {
+        subtopic_id: String(subtopicId),
+        method: fromButton.current ? PRINT_METHOD.button : PRINT_METHOD.browser,
+      });
+    };
+    window.addEventListener("beforeprint", onBeforePrint);
+    return () => window.removeEventListener("beforeprint", onBeforePrint);
+  }, [subtopicId]);
 
   return (
     <div ref={ref}>
@@ -31,8 +44,10 @@ export default function RevisionNotesFrame({
           className="ed-btn nk-rev__print"
           data-weight="quiet"
           onClick={() => {
-            trackEvent(ANALYTICS_EVENT.revisionNotesPrinted, { subtopic_id: String(subtopicId) });
+            // print() blocks until the dialog closes, and beforeprint fires inside it.
+            fromButton.current = true;
             window.print();
+            fromButton.current = false;
           }}
         >
           Print notes

@@ -90,12 +90,14 @@
 }
 .nk-rev__body {
   margin: 0;
+  overflow-wrap: break-word;
   font-size: 15px;
   line-height: 1.65;
   color: var(--ink);
 }
 .nk-rev__line {
   margin: 8px 0 0;
+  overflow-wrap: break-word;
   font-size: 14px;
   line-height: 1.6;
   color: var(--ink-soft);
@@ -146,11 +148,8 @@
 }
 .nk-rev__more-toggle {
   border-style: dashed;
+  background: transparent;
   color: var(--ink-soft);
-  list-style: none;
-}
-.nk-rev__more-toggle::-webkit-details-marker {
-  display: none;
 }
 @media (hover: hover) {
   .nk-rev__chip:hover,
@@ -159,12 +158,15 @@
     background: var(--paper-sunk);
   }
 }
-/* Open, the folded chips take a line of their own under the first ones. */
-.nk-rev__more[open] {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  flex-basis: 100%;
+
+.nk-rev__loading {
+  font-size: 14px;
+  color: var(--ink-faint);
+}
+
+/* "Also useful here": rules that live on other subtopics' pages, after this page's own. */
+.nk-rev__see-also {
+  margin-top: 8px;
 }
 
 @media (max-width: 400px) {
@@ -291,9 +293,34 @@
   .nk-rev__formula {
     overflow: visible;
   }
-  .nk-rev__chip,
-  .nk-rev__more-toggle {
+  .nk-rev__chip {
     min-height: 0;
     padding: 0 4px;
+  }
+  /* Every chip prints, folded or not; the toggle has nothing to do on paper. */
+  .nk-rev__chips > li[hidden] {
+    display: list-item !important;
+  }
+  .nk-rev__more-toggle {
+    display: none !important;
+  }
+  /* Related rules print as a short plain list: title and body, no formula, no link styling. */
+  .nk-rev__see-also {
+    break-inside: avoid;
+  }
+  .nk-rev__see-also .nk-concept__list {
+    display: block;
+    padding-left: 18px;
+    list-style: disc;
+  }
+  .nk-rev__see-also .nk-concept__title {
+    display: inline;
+    text-decoration: none;
+  }
+  .nk-rev__see-also .nk-concept__title::after {
+    content: ": ";
+  }
+  .nk-rev__see-also .nk-concept__formula {
+    display: none;
   }
 }
