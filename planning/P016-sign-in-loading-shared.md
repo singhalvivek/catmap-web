@@ -6,7 +6,7 @@ P014 added `useSignInAction` (a Sign in button's action and its error message) a
 ## Decisions
 1. `useSignInAction` also returns `signing` (true from the click until Google's window closes), which the practice "keep your answers" strip needs for its busy button. The other callers ignore it.
 2. Moved: Daily Dose card, header Sign in button, practice keep-your-answers strip, profile sign-in panel, PYQ analysis sign-in panel. Sign-in locations, error text and where it shows are unchanged.
-3. The header keeps its own error state for the two failures that are not its button's: a redirect sign-in Google refused, and a failed sign-out. It shows whichever error is present, the button's first; clicking Sign in clears both, as before.
+3. The header keeps its own error state for the two failures that are not its button's: a redirect sign-in Google refused, and a failed sign-out. It shows whichever error is present, the button's first, but only while signed out (once someone is signed in the button is gone, so its old error can never hide a sign-out failure); clicking Sign in clears both, as before.
 4. `SignInModal` stays as it is: it closes itself when sign-in succeeds or the open-in-browser prompt takes over, shows no error message, and so needs the raw outcome the hook deliberately swallows.
 5. The PYQ analysis page's loading screen becomes `PageLoading`. Its "Loading…" text goes from 14px to 15px, matching the review pages since P014. The profile keeps its own loading view, which keeps the header on screen.
 

@@ -29,9 +29,10 @@ export default function Header() {
   const { user, firebaseUser } = session;
   const loading = session.status === "unknown";
   const { error: signInError, signIn } = useSignInAction(SIGN_IN_LOCATION.header);
-  // A redirect sign-in Google refused, or a sign-out that failed; the button's own failure is signInError.
+  // A redirect sign-in Google refused, or a sign-out that failed; the button's own failure is
+  // signInError, which means nothing once someone is signed in (and the button is gone).
   const [authError, setAuthError] = useState<string | null>(null);
-  const shownError = signInError ?? authError;
+  const shownError = (user ? null : signInError) ?? authError;
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const { showPrompt, dismissPrompt } = useProfileSetupPrompt(firebaseUser);

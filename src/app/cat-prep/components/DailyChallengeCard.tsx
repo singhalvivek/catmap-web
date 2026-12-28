@@ -78,7 +78,6 @@ function signState(value: number): string {
 export default function DailyChallengeCard() {
   // undefined while loading; null when there is no set today.
   const [todaySet, setTodaySet] = useState<TodaySet | null | undefined>(undefined);
-  // The session updates when Firebase answers, and the card with it.
   const { error: loginError, signIn: handleSignIn } = useSignInAction(SIGN_IN_LOCATION.dailyChallengeCard);
   const { session, result } = useStoredResult(dailyChallengeResults, todaySet?.testId ?? null);
   const cardStatus = cardStatusFor(todaySet === undefined ? undefined : todaySet !== null, session.status, result !== null);
