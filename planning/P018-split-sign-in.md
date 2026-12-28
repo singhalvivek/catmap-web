@@ -15,7 +15,7 @@ Asking for an account was a bare request: a Google button, a line of text, or (f
    - practice → devices;
    - topic marking → syllabus;
    - profile → activity.
-4. **Motion.** Slides advance about every 4.5 s and pause on hover or focus; dots jump to a slide; on touch, a swipe moves between slides. With reduced motion the slides stay still and only the dots move between them.
+4. **Motion.** Slides advance about every 4.5 s. A dot jumps to its slide, and a swipe moves between slides on touch. The slideshow pauses only for the pause button, keyboard focus inside it, or a hidden tab. It does not pause on mouse hover: people rest the cursor on it to watch, and on 28 Dec it looked broken standing still. With reduced motion the slides stay still and only the dots move between them.
 5. **Phones.** The slideshow becomes a short strip above the sign-in half.
 6. **Sign-in behaviour is unchanged.** One `useSignInAction` per screen: the same locations, busy state and error messages. The dialog closes on success and on the open-in-browser case, and otherwise stays open with the error (P017). It also closes itself whenever someone is signed in (another tab, a redirect), so it can never reopen by itself after a sign-out.
 7. **Measure the extra click.** A new `signin_screen_shown` event, with `trigger_location` (the same key `signin_clicked` and `signin_completed` use) and `surface` (dialog or page), sits next to `signin_clicked` and `signin_completed`, so a drop in sign-ups from the extra click would show.

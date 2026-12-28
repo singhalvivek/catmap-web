@@ -1,7 +1,7 @@
 // FeatureSlideshow — what an account unlocks, as a slideshow of small live demos beside the sign-in (P018)
 "use client";
 
-import { useEffect, useRef, useState, type ComponentType, type FocusEvent, type PointerEvent, type TouchEvent } from "react";
+import { useEffect, useRef, useState, type ComponentType, type FocusEvent, type TouchEvent } from "react";
 import { FEATURE_SLIDE, FEATURE_SLIDE_ORDER, type FeatureSlideId } from "./featureSlides";
 import { usePageHidden, useReducedMotion, type DemoProps } from "./slides/demoMotion";
 import { CAROUSEL_LABEL, EXAMPLE_TAG, ROTATION_LABEL, SLIDE_COPY, dotLabel, slideLabel } from "./slides/slideCopy";
@@ -30,18 +30,15 @@ const DEMO: Record<FeatureSlideId, ComponentType<DemoProps>> = {
 
 const SLIDE_COUNT = FEATURE_SLIDE_ORDER.length;
 
-const MOUSE_POINTER = "mouse";
-
 export default function FeatureSlideshow({ first }: { first: FeatureSlideId }) {
   const reducedMotion = useReducedMotion();
   const pageHidden = usePageHidden();
   const [rotation, setRotation] = useState(() => startRotation(FEATURE_SLIDE_ORDER, first));
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
+  const [keyboardFocus, setKeyboardFocus] = useState(false);
   const [stopped, setStopped] = useState(false);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
-  const rotating = isRotating({ hovered, focused, stopped, pageHidden, reducedMotion });
+  const rotating = isRotating({ keyboardFocus, stopped, pageHidden, reducedMotion });
 
   useEffect(() => {
     if (!rotating) return;
@@ -49,14 +46,15 @@ export default function FeatureSlideshow({ first }: { first: FeatureSlideId }) {
     return () => clearTimeout(timer);
   }, [rotating, rotation.index]);
 
-  // A touch also fires pointerenter with no pointerleave to follow, which would pause for good.
-  function onPointerEnter(event: PointerEvent) {
-    if (event.pointerType === MOUSE_POINTER) setHovered(true);
+  // A dot clicked with the mouse takes focus too; only keyboard focus (:focus-visible) pauses,
+  // so a click jumps to that slide and the slideshow carries on from there.
+  function onFocus(event: FocusEvent<HTMLElement>) {
+    setKeyboardFocus(event.target.matches(":focus-visible"));
   }
 
   function onBlur(event: FocusEvent<HTMLElement>) {
     const next = event.relatedTarget;
-    if (!(next instanceof Node && event.currentTarget.contains(next))) setFocused(false);
+    if (!(next instanceof Node && event.currentTarget.contains(next))) setKeyboardFocus(false);
   }
 
   function onTouchStart(event: TouchEvent) {
@@ -78,9 +76,7 @@ export default function FeatureSlideshow({ first }: { first: FeatureSlideId }) {
       className="feature-slides"
       aria-roledescription="carousel"
       aria-label={CAROUSEL_LABEL}
-      onPointerEnter={onPointerEnter}
-      onPointerLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
+      onFocus={onFocus}
       onBlur={onBlur}
     >
       <div
