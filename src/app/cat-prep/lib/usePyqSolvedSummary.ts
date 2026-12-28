@@ -1,13 +1,13 @@
-// usePyqSolvedSummary — PYQ questions solved (browse + mock, max per paper), per paper and in total
+// usePyqSolvedSummary — PYQ questions solved (browse + mock, max per paper), per paper and in total; the kept mock counts show before Firebase answers (P013)
 "use client";
 
 import { useEffect, useState } from "react";
-import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "@/lib/firebase";
 import { PYQ_PAPERS } from "@/constants/pyqPapers";
 import { PYQ_PROGRESS_API_PATH } from "@/constants/routes";
+import { USER_CACHE } from "@/constants/userCache";
 import { authedFetch } from "./authedFetch";
 import { loadLocalProgress, subscribePracticeProgress } from "./practiceProgressStore";
+import { useSignedInData } from "./useSignedInData";
 
 // 20 official CAT questions is treated as sufficient hands-on exposure to the real format.
 const PYQ_SOLVED_TARGET = 20;
@@ -21,15 +21,38 @@ export type PyqSolvedSummary = {
 
 const EMPTY: PyqSolvedSummary = { solved: 0, target: PYQ_SOLVED_TARGET, byPaper: {} };
 
+type MockCounts = Record<string, number>;
+
+async function loadMockCounts(): Promise<MockCounts> {
+  const res = await authedFetch(PYQ_PROGRESS_API_PATH);
+  if (!res.ok) throw new Error(`GET ${PYQ_PROGRESS_API_PATH} ${res.status}`);
+  return (await res.json()) as MockCounts;
+}
+
+function isMockCounts(value: unknown): value is MockCounts {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.values(value).every((count) => typeof count === "number")
+  );
+}
+
 export function usePyqSolvedSummary(enabled = true): PyqSolvedSummary {
   const [summary, setSummary] = useState<PyqSolvedSummary>(EMPTY);
+  // The kept counts for the remembered user at once, fresh ones once Firebase answers; none
+  // when signed out or when the API fails, which leaves the browse-only count, as before.
+  const { data: mockCounts } = useSignedInData({
+    cache: USER_CACHE.pyqMockCounts,
+    load: loadMockCounts,
+    isValid: isMockCounts,
+    enabled,
+  });
 
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
-
-    // Fetched once per sign-in; the browse counts are re-read from localStorage on every change.
-    let mockCounts: Record<string, number> = {};
+    const counts = mockCounts ?? {};
 
     function publish() {
       const browseCounts: Record<string, number> = {};
@@ -47,7 +70,7 @@ export function usePyqSolvedSummary(enabled = true): PyqSolvedSummary {
       const byPaper: Record<string, number> = {};
       let total = 0;
       for (const paper of PYQ_PAPERS) {
-        const count = Math.max(browseCounts[paper.slug] ?? 0, mockCounts[paper.slug] ?? 0);
+        const count = Math.max(browseCounts[paper.slug] ?? 0, counts[paper.slug] ?? 0);
         byPaper[paper.slug] = count;
         total += count;
       }
@@ -55,29 +78,15 @@ export function usePyqSolvedSummary(enabled = true): PyqSolvedSummary {
       if (!cancelled) setSummary({ solved: total, target: PYQ_SOLVED_TARGET, byPaper });
     }
 
-    async function loadMockCounts(uid: string | null) {
-      mockCounts = {};
-      if (uid) {
-        try {
-          const res = await authedFetch(PYQ_PROGRESS_API_PATH);
-          if (res.ok) mockCounts = await res.json();
-        } catch {
-          // network/API failure — fall back to the browse-only count
-        }
-      }
-      publish();
-    }
-
-    const unsubscribeAuth = onAuthStateChanged(auth, (user) => loadMockCounts(user?.uid ?? null));
+    publish();
     // Answers pulled from the account after sign-in land in localStorage after the first
     // publish above, so the figures have to follow the store rather than be read once.
     const unsubscribeProgress = subscribePracticeProgress(publish);
     return () => {
       cancelled = true;
-      unsubscribeAuth();
       unsubscribeProgress();
     };
-  }, [enabled]);
+  }, [enabled, mockCounts]);
 
   return summary;
 }

@@ -2,6 +2,8 @@
 import type { DailyChallengeDraft, DailyChallengeResult } from "../models/dailyChallenge";
 import { pyqPaperApiPath } from "@/constants/routes";
 import * as store from "./sectionedTestStore";
+import { USER_CACHE } from "@/constants/userCache";
+import { forgetUserCache } from "./userDataCache";
 
 const PREFIX = "pyq_mock";
 
@@ -11,6 +13,9 @@ export function saveResultLocally(
   result: DailyChallengeResult
 ): void {
   store.saveResultLocally(PREFIX, uid, paperSlug, result);
+  // A new mock changes the solved counts and every paper's trend, so their kept copies go.
+  forgetUserCache(USER_CACHE.pyqMockCounts, uid);
+  forgetUserCache(USER_CACHE.pyqAnalysis, uid);
 }
 
 /**
@@ -28,6 +33,12 @@ export async function getPyqMockResult(
     pyqPaperApiPath(paperSlug, "result")
   );
 }
+
+/** A paper's mock result for useStoredResult: this device's copy at once, the account's once signed in. */
+export const pyqMockResults: store.ResultStore = {
+  readLocal: (uid, paperSlug) => store.getLocalResult(PREFIX, uid, paperSlug),
+  fetch: getPyqMockResult,
+};
 
 export function getPyqMockDraft(uid: string, paperSlug: string): DailyChallengeDraft | null {
   return store.getDraft(PREFIX, uid, paperSlug);

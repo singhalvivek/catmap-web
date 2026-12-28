@@ -1,29 +1,25 @@
-// usePyqSolvedSummary.test — the PYQ solved figures follow practice progress, so answers pulled after sign-in show without a reload
+// usePyqSolvedSummary.test — the PYQ solved figures follow practice progress, so answers pulled after sign-in show without a reload, and use the kept or fresh mock counts
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { User } from "firebase/auth";
 
 const h = vi.hoisted(() => ({
   setSummary: vi.fn(),
-  authListener: null as null | ((user: User | null) => void),
   progressListener: null as null | (() => void),
   local: {} as Record<string, { answers: Record<number, string> } | null>,
-  mock: {} as Record<string, number>,
+  mockCounts: null as Record<string, number> | null,
+  signedInOptions: null as null | { enabled?: boolean },
 }));
 
 vi.mock("react", () => ({
   useState: (initial: unknown) => [initial, h.setSummary],
   useEffect: (effect: () => void | (() => void)) => effect(),
 }));
-vi.mock("firebase/auth", () => ({
-  onAuthStateChanged: (_auth: unknown, cb: (user: User | null) => void) => {
-    h.authListener = cb;
-    return () => {};
+vi.mock("../app/cat-prep/lib/useSignedInData", () => ({
+  useSignedInData: (options: { enabled?: boolean }) => {
+    h.signedInOptions = options;
+    return { data: h.mockCounts };
   },
 }));
-vi.mock("@/lib/firebase", () => ({ auth: {} }));
-vi.mock("../app/cat-prep/lib/authedFetch", () => ({
-  authedFetch: async () => ({ ok: true, json: async () => h.mock }),
-}));
+vi.mock("../app/cat-prep/lib/authedFetch", () => ({ authedFetch: vi.fn() }));
 vi.mock("../app/cat-prep/lib/practiceProgressStore", () => ({
   loadLocalProgress: (slug: string) => h.local[slug] ?? null,
   subscribePracticeProgress: (cb: () => void) => {
@@ -37,21 +33,18 @@ import { PYQ_PAPERS } from "../constants/pyqPapers";
 
 const slug = PYQ_PAPERS[0].slug;
 const lastSolved = () => h.setSummary.mock.calls.at(-1)?.[0].solved;
-const flush = () => new Promise((resolve) => setTimeout(resolve));
 
 beforeEach(() => {
   h.setSummary.mockReset();
-  h.authListener = null;
   h.progressListener = null;
   h.local = {};
-  h.mock = {};
+  h.mockCounts = null;
+  h.signedInOptions = null;
 });
 
 describe("usePyqSolvedSummary", () => {
-  it("recomputes from localStorage when practice progress changes after the first figures", async () => {
+  it("publishes the browse count at once, then recomputes when practice progress changes", () => {
     usePyqSolvedSummary();
-    h.authListener?.({ uid: "u1" } as User);
-    await flush();
     expect(lastSolved()).toBe(0);
 
     h.local[slug] = { answers: { 1: "A", 2: "B" } };
@@ -59,11 +52,9 @@ describe("usePyqSolvedSummary", () => {
     expect(lastSolved()).toBe(2);
   });
 
-  it("keeps the mock-attempt counts across those recomputations and uses the larger per paper", async () => {
-    h.mock = { [slug]: 5 };
+  it("keeps the mock-attempt counts across those recomputations and uses the larger per paper", () => {
+    h.mockCounts = { [slug]: 5 };
     usePyqSolvedSummary();
-    h.authListener?.({ uid: "u1" } as User);
-    await flush();
     expect(lastSolved()).toBe(5);
 
     h.local[slug] = { answers: { 1: "A" } };
@@ -71,9 +62,16 @@ describe("usePyqSolvedSummary", () => {
     expect(lastSolved()).toBe(5);
   });
 
+  it("falls back to the browse count when there are no mock counts", () => {
+    h.local[slug] = { answers: { 1: "A", 2: "B", 3: "C" } };
+    usePyqSolvedSummary();
+    expect(lastSolved()).toBe(3);
+  });
+
   it("does nothing when disabled", () => {
     usePyqSolvedSummary(false);
-    expect(h.authListener).toBeNull();
+    expect(h.signedInOptions?.enabled).toBe(false);
     expect(h.progressListener).toBeNull();
+    expect(h.setSummary).not.toHaveBeenCalled();
   });
 });

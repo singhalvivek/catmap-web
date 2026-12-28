@@ -12,6 +12,10 @@ export const USER_CACHE_VERSION = 1;
 /** Each signed-in section's cache. */
 export const USER_CACHE = {
   streak: "streak",
+  /** Questions answered per paper in PYQ mocks. */
+  pyqMockCounts: "pyq_mock_counts",
+  /** One paper's mock analysis and the trend across mocks, keyed by paper. */
+  pyqAnalysis: "pyq_analysis",
 } as const;
 
 export type UserCacheName = (typeof USER_CACHE)[keyof typeof USER_CACHE];

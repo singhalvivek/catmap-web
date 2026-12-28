@@ -1,14 +1,15 @@
-// PyqMockAnalysisPageClient — auth gate; fetches the user's stored mock analysis and renders it
+// PyqMockAnalysisPageClient — sign-in gate, then the user's mock analysis; the copy kept from the last visit shows before Firebase answers (P013)
 "use client";
 
-import { useEffect, useState } from "react";
-import { onAuthStateChanged, type User } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { useCallback, useState } from "react";
 import { PYQ_MOCK_TREND_API_PATH, pyqPaperApiPath } from "@/constants/routes";
+import { USER_CACHE } from "@/constants/userCache";
 import { authedFetch } from "@/app/cat-prep/lib/authedFetch";
 import type { AttemptAnalysis, MockTrendPoint } from "@/app/cat-prep/models/analysis";
-import type { DailyTest, DailyChallengeResult } from "@/app/cat-prep/models/dailyChallenge";
-import { getPyqMockResult } from "@/app/cat-prep/lib/pyqMockStore";
+import type { DailyTest } from "@/app/cat-prep/models/dailyChallenge";
+import { pyqMockResults } from "@/app/cat-prep/lib/pyqMockStore";
+import { useStoredResult } from "@/app/cat-prep/lib/useStoredResult";
+import { useSignedInData } from "@/app/cat-prep/lib/useSignedInData";
 import AnalysisView from "@/app/cat-prep/daily-dose/challenge/components/AnalysisView";
 import Header from "@/app/cat-prep/components/Header";
 import SignInPanel from "@/app/cat-prep/components/SignInPanel";
@@ -22,44 +23,39 @@ type Props = {
   reviewTest: DailyTest | null;
 };
 
-type PageStatus = "loading" | "unauthenticated" | "checking" | "no_result" | "ready";
+/** One paper's analysis (null when it has no mock attempt) and the trend across mocks. */
+type AnalysisPayload = { analysis: AttemptAnalysis | null; trend: MockTrendPoint[] };
+
+function isAnalysisPayload(value: unknown): value is AnalysisPayload {
+  if (typeof value !== "object" || value === null) return false;
+  const { analysis, trend } = value as Record<string, unknown>;
+  if (!Array.isArray(trend)) return false;
+  if (analysis === null) return true;
+  if (typeof analysis !== "object" || analysis === undefined) return false;
+  const a = analysis as Record<string, unknown>;
+  return typeof a.version === "number" && typeof a.paperSlug === "string";
+}
 
 export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel, reviewTest }: Props) {
-  const [status, setStatus] = useState<PageStatus>("loading");
-  const [analysis, setAnalysis] = useState<AttemptAnalysis | null>(null);
-  const [result, setResult] = useState<DailyChallengeResult | null>(null);
-  const [trend, setTrend] = useState<MockTrendPoint[]>([]);
   const [authError, setAuthError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (nextUser: User | null) => {
-      if (!nextUser) {
-        setStatus("unauthenticated");
-        return;
-      }
-      setStatus("checking");
-      try {
-        const [res, storedResult, trendRes] = await Promise.all([
-          authedFetch(pyqPaperApiPath(paperSlug, "analysis")),
-          getPyqMockResult(nextUser.uid, paperSlug),
-          authedFetch(PYQ_MOCK_TREND_API_PATH),
-        ]);
-        const data: AttemptAnalysis | null = res.ok ? await res.json() : null;
-        setResult(storedResult);
-        setTrend(trendRes.ok ? await trendRes.json() : []);
-        if (data) {
-          setAnalysis(data);
-          setStatus("ready");
-        } else {
-          setStatus("no_result");
-        }
-      } catch (err) {
-        console.error("[PyqMockAnalysisPageClient] fetch failed:", err);
-        setStatus("no_result");
-      }
-    });
-    return () => unsubscribe();
+  const { result } = useStoredResult(pyqMockResults, paperSlug);
+  const load = useCallback(async (): Promise<AnalysisPayload> => {
+    const [res, trendRes] = await Promise.all([
+      authedFetch(pyqPaperApiPath(paperSlug, "analysis")),
+      authedFetch(PYQ_MOCK_TREND_API_PATH),
+    ]);
+    return {
+      analysis: res.ok ? ((await res.json()) as AttemptAnalysis | null) : null,
+      trend: trendRes.ok ? ((await trendRes.json()) as MockTrendPoint[]) : [],
+    };
   }, [paperSlug]);
+  const { session, data, failed } = useSignedInData({
+    cache: USER_CACHE.pyqAnalysis,
+    key: paperSlug,
+    load,
+    isValid: isAnalysisPayload,
+  });
+  const analysis = data?.analysis ?? null;
 
   const handleLogin = async () => {
     setAuthError(null);
@@ -70,7 +66,7 @@ export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel, revie
     }
   };
 
-  if (status === "loading" || status === "checking") {
+  if (session.status === "unknown" || (session.status === "signed_in" && !data && !failed)) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--paper)" }}>
         <p className="text-ink-faint text-sm">Loading…</p>
@@ -78,7 +74,7 @@ export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel, revie
     );
   }
 
-  if (status === "unauthenticated") {
+  if (session.status === "signed_out") {
     return (
       <>
         <Header />
@@ -94,7 +90,7 @@ export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel, revie
     );
   }
 
-  if (status === "no_result" || !analysis) {
+  if (!analysis) {
     return (
       <>
         <Header />
@@ -116,7 +112,7 @@ export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel, revie
         reviewHref={`/cat-prep/pyq/${paperSlug}/mock/review`}
         reviewTest={reviewTest}
         result={result}
-        trend={trend}
+        trend={data?.trend ?? []}
       />
     </>
   );
