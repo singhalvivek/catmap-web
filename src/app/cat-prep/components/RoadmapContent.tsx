@@ -51,6 +51,7 @@ export default function RoadmapContent({
   initialPapers = null,
   beforeFooter = null,
   aboveSurface = null,
+  initialNodeNotes = null,
 }: {
   subjects: Node[];
   allDescriptions: Description[];
@@ -64,6 +65,8 @@ export default function RoadmapContent({
   beforeFooter?: ReactNode;
   /** Server-rendered block placed between the hero and the roadmap. */
   aboveSurface?: ReactNode;
+  /** Server-rendered revision notes for initialNode, shown in the reader while that node is open. */
+  initialNodeNotes?: ReactNode;
 }) {
   const allTopics = useMemo(() => subjects.flatMap((s) => s.children ?? []), [subjects]);
 
@@ -182,7 +185,8 @@ export default function RoadmapContent({
     }
     // Keep the query while the path is unchanged: this runs on mount, and dropping it there erased ?utm_*
     // before analytics recorded the landing page. Once the reader opens a topic, the campaign tags go.
-    const query = url === window.location.pathname ? window.location.search : "";
+    // The #fragment stays too, so a link to one revision rule (#rule-…) still points there.
+    const query = url === window.location.pathname ? window.location.search + window.location.hash : "";
     window.history.replaceState(null, "", url + query);
   }, [mode, selected, activeTopicId, allTopics]);
 
@@ -358,6 +362,7 @@ export default function RoadmapContent({
           selected={selected}
           descriptions={allDescriptions}
           resources={allResources}
+          notes={selected.id === initialNode?.id ? initialNodeNotes : null}
           onClose={() => setSelected(null)}
         />
       )}

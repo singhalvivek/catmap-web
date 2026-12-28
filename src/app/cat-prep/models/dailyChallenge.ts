@@ -1,4 +1,5 @@
 // dailyChallenge — types for daily challenge tests and saved results
+import type { RuleLink } from "./revision";
 
 export type QuestionType = "mcq" | "tita";
 
@@ -26,6 +27,8 @@ export type Explanation = {
   text: string | null;
   imageUrls: string[];
   imagePositions?: number[];
+  /** Revision-note rules for a past-paper question with notes ("Concept behind"); absent or empty otherwise. */
+  concepts?: RuleLink[];
 };
 
 export type Question = {

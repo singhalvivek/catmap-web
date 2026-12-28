@@ -4,12 +4,18 @@
 import { Fragment, useState } from "react";
 import type { PyqSolvedQuestion } from "@/app/cat-prep/models/pyq";
 import { interleaveImages } from "@/lib/interleaveImages";
-import { buildComprehensionGroups, letterFromIndex } from "@/lib/pyqPresentation";
+import {
+  PYQ_QUESTION_ANCHOR_PREFIX,
+  buildComprehensionGroups,
+  letterFromIndex,
+  pyqQuestionAnchorId,
+} from "@/lib/pyqPresentation";
 import type { usePracticeProgress } from "@/app/cat-prep/lib/usePracticeProgress";
 import { PracticeOptionButton, type OptionState } from "@/app/cat-prep/components/practice/PracticeOptionButton";
 import TITAInput from "@/app/cat-prep/daily-dose/challenge/components/TITAInput";
 import KeepAnswersStrip from "@/app/cat-prep/components/practice/KeepAnswersStrip";
 import { markChecked, useLastCheckedAnchor } from "@/app/cat-prep/lib/keepAnswersPrompt";
+import ConceptBehind from "@/app/cat-prep/components/revision/ConceptBehind";
 import { NO_ANSWER_SENTINEL, answersMatch } from "../lib/practiceProgressStore";
 
 export type PyqProgress = ReturnType<typeof usePracticeProgress>;
@@ -176,6 +182,7 @@ function QuestionBlock({
           ) : (
             <p className="nk-pq__para">No explanation is available for this question.</p>
           )}
+          <ConceptBehind concepts={question.explanation.concepts} />
         </div>
       </details>
     </article>
@@ -190,7 +197,7 @@ function QuestionBlock({
 export default function PyqQuestionList({
   questions,
   progress,
-  anchorPrefix = "q",
+  anchorPrefix = PYQ_QUESTION_ANCHOR_PREFIX,
 }: {
   questions: PyqSolvedQuestion[];
   progress: PyqProgress;
@@ -221,7 +228,7 @@ export default function PyqQuestionList({
           )}
 
           {group.questions.map((question) => {
-            const anchorId = `${anchorPrefix}-${question.section.toLowerCase()}-${question.questionNumber}`;
+            const anchorId = pyqQuestionAnchorId(question.section, question.questionNumber, anchorPrefix);
             return (
               <Fragment key={question.id}>
                 <QuestionBlock

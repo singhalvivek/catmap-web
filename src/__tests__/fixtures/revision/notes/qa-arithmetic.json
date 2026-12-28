@@ -1,0 +1,44 @@
+[
+  {
+    "subtopicId": 16,
+    "summary": "Every percentage question is a fraction question: fix the base, then multiply the changes.",
+    "formulas": ["\\text{Net change} = a + b + \\frac{ab}{100}", "\\frac{100r}{100 + r}"],
+    "rules": [
+      {
+        "id": "16-successive-change",
+        "title": "Successive change",
+        "body": "Two changes of a% and b% in a row make one change of a + b + ab/100 percent. A fall is a negative change.",
+        "formula": "a + b + \\frac{ab}{100}",
+        "example": "A price rises 20% and then falls 10%: 20 − 10 + (20 × −10)/100 = 8% rise overall.",
+        "trap": "Adding the two percentages ignores that the second change acts on the new value."
+      },
+      {
+        "id": "16-change-of-base",
+        "title": "Change of base",
+        "body": "If A is r% more than B, then B is 100r/(100 + r) percent less than A.",
+        "formula": "\\frac{100r}{100 + r}",
+        "example": "A earns 25% more than B, so B earns 100 × 25 / 125 = 20% less than A."
+      },
+      {
+        "id": "16-fraction-equivalents",
+        "title": "Percentages as fractions",
+        "body": "Know 1/n as a percentage for n up to 12: 1/8 = 12.5%, 1/6 ≈ 16.67%, 1/12 ≈ 8.33%.",
+        "example": "37.5% of 640 is 3/8 × 640 = 240."
+      }
+    ]
+  },
+  {
+    "subtopicId": 18,
+    "summary": "Profit is always on cost price, discount always on marked price.",
+    "rules": [
+      {
+        "id": "18-markup-discount",
+        "title": "Mark-up then discount",
+        "body": "Selling price = cost × (1 + m/100) × (1 − d/100) for a mark-up of m% and a discount of d%.",
+        "formula": "SP = CP\\left(1 + \\frac{m}{100}\\right)\\left(1 - \\frac{d}{100}\\right)",
+        "example": "Mark up 50% and give 20% off: 1.5 × 0.8 = 1.2, a 20% profit.",
+        "trap": "The discount is a percentage of the marked price, not of the cost."
+      }
+    ]
+  }
+]

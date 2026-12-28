@@ -14,6 +14,7 @@ export const ANALYTICS_EVENT = {
   dailyChallengeResumed: "daily_challenge_resumed",
   pyqMockLanded: "pyq_mock_landed",
   pyqMockResumed: "pyq_mock_resumed",
+  revisionNotesPrinted: "revision_notes_printed",
   clientError: "client_error",
 } as const;
 

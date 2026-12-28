@@ -1,7 +1,7 @@
 // DetailsPanel — the lesson reader: a right drawer on desktop, a bottom sheet on phones, around one subtopic
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useDialog } from "../../lib/useDialog";
 import { Node } from "../../models/node";
 import { Description } from "../../models/description";
@@ -26,11 +26,14 @@ export default function DetailsPanel({
   selected,
   descriptions,
   resources,
+  notes = null,
   onClose,
 }: {
   selected: Node;
   descriptions: Description[];
   resources: Resource[];
+  /** Server-rendered revision notes for `selected`, shown below its resources. */
+  notes?: ReactNode;
   onClose: () => void;
 }) {
   const originalDesc = useMemo(
@@ -203,6 +206,7 @@ export default function DetailsPanel({
                       });
                     }}
                   />
+                  {notes}
                 </>
               )}
             </div>

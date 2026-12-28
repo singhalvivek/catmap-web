@@ -38,3 +38,23 @@ export type QuestionConcept = {
   /** One to three RevisionRule ids, most important first. */
   rules: string[];
 };
+
+/** One past-paper question a rule was asked in: an "Asked in" chip under the rule. */
+export type RuleAskedIn = {
+  paper: string;
+  year: number;
+  slot: number | null;
+  section: PyqSection;
+  n: number;
+};
+
+/** A rule as "Concept behind" shows it under an explanation: enough to recall it, and a link to its notes. */
+export type RuleLink = {
+  id: string;
+  title: string;
+  body: string;
+  /** Only a short formula; a long one stays on the notes page. */
+  formula?: string;
+  /** The learning page, at the rule's own anchor. */
+  href: string;
+};

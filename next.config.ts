@@ -1,7 +1,9 @@
-// next.config — Next.js config: compiler, image hosts, redirects (with the tagged short links), indexing headers and the Firebase auth proxy
+// next.config — Next.js config: compiler, image hosts, revision-note file tracing, redirects (with the tagged short links), indexing headers and the Firebase auth proxy
 import type { NextConfig } from "next";
 import { ENV } from "./src/config/env";
 import { shortLinkRedirects } from "./src/constants/shortLinks";
+import { REVISION_FILES_GLOB } from "./src/constants/revision";
+import { LEARN_INDEX } from "./src/constants/routes";
 
 const FIREBASE_HOST = `https://${ENV.FIREBASE_PROJECT_ID}.firebaseapp.com`;
 const SITE_URL = new URL(ENV.SITE_URL);
@@ -18,6 +20,9 @@ const IS_NON_PRODUCTION_DEPLOY = VERCEL_ENV !== undefined && VERCEL_ENV !== "pro
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  // cat-prep/lib/revision reads these with fs, which tracing cannot follow; pages rendered on
+  // request (topic sets, mock and daily reviews) need them in their function bundle.
+  outputFileTracingIncludes: { [`${LEARN_INDEX}/**`]: [REVISION_FILES_GLOB] },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "img.youtube.com" },
