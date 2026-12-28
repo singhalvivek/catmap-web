@@ -13,7 +13,7 @@ import ResultView from "@/app/cat-prep/daily-dose/challenge/components/ResultVie
 import ExamNotice from "@/app/cat-prep/components/ExamNotice";
 import SignInGate from "@/app/cat-prep/components/SignInGate";
 import PageLoading from "@/app/cat-prep/components/PageLoading";
-import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
+import { ANALYTICS_EVENT, SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 
 type Props = {
   test: DailyTest;
@@ -25,7 +25,7 @@ const ATTEMPT_PAGE: AttemptPageConfig = {
   results: pyqMockResults,
   drafts: { get: getPyqMockDraft, clear: clearPyqMockDraft },
   signInLocation: SIGN_IN_LOCATION.pyqMockGate,
-  events: { landed: "pyq_mock_landed", resumed: "pyq_mock_resumed", idParam: "paper_slug" },
+  events: { landed: ANALYTICS_EVENT.pyqMockLanded, resumed: ANALYTICS_EVENT.pyqMockResumed, idParam: "paper_slug" },
 };
 
 export default function PyqMockPageClient({ test, paperSlug, paperLabel }: Props) {

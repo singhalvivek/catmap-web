@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { DailyChallengeDraft, DailyChallengeResult } from "../models/dailyChallenge";
 import type { SignInLocation } from "@/constants/analyticsEvents";
 import { trackEvent } from "@/app/components/analytics";
-import type { AuthSession } from "./authSession";
 import type { ResultStore } from "./sectionedTestStore";
 import { useStoredResult } from "./useStoredResult";
 import { useSignInAction, type SignInAction } from "./useSignInAction";
@@ -19,7 +18,7 @@ import {
   type PickedChoice,
 } from "./attemptScreen";
 
-/** One feature's stores and events. Keep it a module constant, so it is the same on every render. */
+/** One feature's stores, sign-in location and events. */
 export type AttemptPageConfig = {
   results: ResultStore;
   drafts: {
@@ -36,7 +35,6 @@ export type AttemptPageConfig = {
 };
 
 export type AttemptPage = {
-  session: AuthSession;
   uid: string | null;
   screen: AttemptScreen;
   priorResult: DailyChallengeResult | null;
@@ -50,6 +48,10 @@ export type AttemptPage = {
 /** `testId` is the test on the page, or null when there is none (no Daily Challenge today). */
 export function useAttemptPage(config: AttemptPageConfig, id: string, testId: string | null): AttemptPage {
   const { results, drafts, signInLocation, events } = config;
+  // Each dependency is a function or string, so a config written inline still reads the draft
+  // once per account and test, not on every render.
+  const { get: getDraft, clear: clearDraft } = drafts;
+  const { landed, resumed, idParam } = events;
   const { session, result: priorResult, settled } = useStoredResult(results, id);
   const signIn = useSignInAction(signInLocation);
   const uid = session.user?.uid ?? null;
@@ -57,7 +59,7 @@ export function useAttemptPage(config: AttemptPageConfig, id: string, testId: st
   const choice = choiceFor(picked, uid);
   const landedFired = useRef(false);
 
-  const storedDraft = useMemo(() => (uid ? drafts.get(uid, id) : null), [drafts, uid, id]);
+  const storedDraft = useMemo(() => (uid ? getDraft(uid, id) : null), [getDraft, uid, id]);
   const draft = draftForTest(storedDraft, testId);
   const screen = attemptScreen({
     status: session.status,
@@ -73,11 +75,11 @@ export function useAttemptPage(config: AttemptPageConfig, id: string, testId: st
   useEffect(() => {
     if (landedFired.current || !session.confirmed || !settled || screen === "loading") return;
     landedFired.current = true;
-    trackEvent(events.landed, { [events.idParam]: id, ...landedState(screen, draft !== null) });
-  }, [events, session.confirmed, settled, screen, id, draft]);
+    trackEvent(landed, { [idParam]: id, ...landedState(screen, draft !== null) });
+  }, [landed, idParam, session.confirmed, settled, screen, id, draft]);
 
   const resume = () => {
-    trackEvent(events.resumed, { [events.idParam]: id, questions_answered: answeredCount(draft) });
+    trackEvent(resumed, { [idParam]: id, questions_answered: answeredCount(draft) });
     if (uid) setPicked({ uid, choice: "resume" });
   };
 
@@ -86,12 +88,11 @@ export function useAttemptPage(config: AttemptPageConfig, id: string, testId: st
     // Deleted only for Firebase's own user. Before it has answered, the fresh test's first
     // autosave (once Firebase confirms this user) overwrites the draft, and a remembered user
     // who turns out to be someone else keeps theirs.
-    if (isFirebaseUser) drafts.clear(uid, id);
+    if (isFirebaseUser) clearDraft(uid, id);
     setPicked({ uid, choice: "fresh" });
   };
 
   return {
-    session,
     uid,
     screen,
     priorResult,

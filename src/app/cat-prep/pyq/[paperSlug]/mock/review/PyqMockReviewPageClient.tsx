@@ -18,19 +18,19 @@ type Props = {
 };
 
 export default function PyqMockReviewPageClient({ test, paperSlug, paperLabel }: Props) {
-  const { screen, result, signIn } = useReviewPage(pyqMockResults, paperSlug, SIGN_IN_LOCATION.pyqMockReview);
+  const page = useReviewPage(pyqMockResults, paperSlug, SIGN_IN_LOCATION.pyqMockReview);
 
-  if (screen === "loading") return <PageLoading />;
+  if (page.screen === "loading") return <PageLoading />;
 
-  if (screen === "sign_in") {
+  if (page.screen === "sign_in") {
     return (
       <>
         <Header />
         <SignInPanel
           title="Sign in to review your mock"
           reason="Your answers from this paper's mock are saved to your account, so you can go back through every question with its solution."
-          error={signIn.error}
-          onSignIn={signIn.signIn}
+          error={page.signIn.error}
+          onSignIn={page.signIn.signIn}
           backHref={`/cat-prep/pyq/${paperSlug}`}
           backLabel="Read the paper instead"
         />
@@ -38,7 +38,7 @@ export default function PyqMockReviewPageClient({ test, paperSlug, paperLabel }:
     );
   }
 
-  if (screen === "no_result" || !result) {
+  if (page.screen === "no_result") {
     return (
       <>
         <Header />
@@ -53,7 +53,7 @@ export default function PyqMockReviewPageClient({ test, paperSlug, paperLabel }:
   return (
     <ReviewTestView
       test={test}
-      result={result}
+      result={page.result}
       title={`${paperLabel} · Review`}
       backHref={`/cat-prep/pyq/${paperSlug}/mock`}
     />

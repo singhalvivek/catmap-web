@@ -14,7 +14,7 @@ import ResultView from "./ResultView";
 import SignInGate from "../../../components/SignInGate";
 import ExamNotice from "../../../components/ExamNotice";
 import PageLoading from "../../../components/PageLoading";
-import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
+import { ANALYTICS_EVENT, SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
 
 type Props = {
   test: DailyTest | null;
@@ -25,7 +25,11 @@ const ATTEMPT_PAGE: AttemptPageConfig = {
   results: dailyChallengeResults,
   drafts: { get: getDailyChallengeDraft, clear: clearDailyChallengeDraft },
   signInLocation: SIGN_IN_LOCATION.dailyChallengeGate,
-  events: { landed: "daily_challenge_landed", resumed: "daily_challenge_resumed", idParam: "challenge_date" },
+  events: {
+    landed: ANALYTICS_EVENT.dailyChallengeLanded,
+    resumed: ANALYTICS_EVENT.dailyChallengeResumed,
+    idParam: "challenge_date",
+  },
 };
 
 export default function DailyChallengePageClient({ test, date }: Props) {

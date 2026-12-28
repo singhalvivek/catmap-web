@@ -13,6 +13,9 @@ const h = vi.hoisted(() => ({
   trackEvent: vi.fn(),
 }));
 
+// Stands in for React with one stored pick: the hook has exactly one useState of its own
+// (useSignInAction's is mocked away), and every effect runs on every call, so these tests do
+// not exercise the effect dependencies.
 vi.mock("react", () => ({
   useMemo: (factory: () => unknown) => factory(),
   // Returns the stored pick, so a test can render as React would after setPicked.
@@ -27,6 +30,7 @@ vi.mock("../app/cat-prep/lib/useSignInAction", () => ({
 vi.mock("@/app/components/analytics", () => ({ trackEvent: h.trackEvent }));
 
 import { useAttemptPage, type AttemptPageConfig } from "../app/cat-prep/lib/useAttemptPage";
+import { SIGN_IN_LOCATION } from "../constants/analyticsEvents";
 
 const ID = "2026-12-28";
 const draft = { testId: "t1", responses: { q1: 1, q2: 3 } } as unknown as DailyChallengeDraft;
@@ -36,7 +40,7 @@ function configWith(saved: DailyChallengeDraft | null) {
   return {
     results: { readLocal: () => null, fetch: async () => null },
     drafts: { get: vi.fn(() => saved), clear: vi.fn() },
-    signInLocation: "daily_challenge_gate",
+    signInLocation: SIGN_IN_LOCATION.dailyChallengeGate,
     events: { landed: "x_landed", resumed: "x_resumed", idParam: "x_id" },
   } satisfies AttemptPageConfig;
 }
@@ -122,6 +126,16 @@ describe("useAttemptPage", () => {
     expect(useAttemptPage(configWith(null), ID, "t1").testView).toMatchObject({ trackStart: false, canSave: true });
     h.stored = { session: confirmed, result: null, settled: true };
     expect(useAttemptPage(configWith(null), ID, "t1").testView).toMatchObject({ trackStart: true, canSave: true });
+  });
+
+  it("neither saves nor clears the draft when Firebase answers with another account", () => {
+    const other: AuthSession = { ...confirmed, firebaseUser: { uid: "u2" } as AuthSession["firebaseUser"] };
+    h.stored = { session: other, result: null, settled: true };
+    const config = configWith(draft);
+    const page = useAttemptPage(config, ID, "t1");
+    expect(page.testView).toMatchObject({ trackStart: true, canSave: false });
+    page.startFresh();
+    expect(config.drafts.clear).not.toHaveBeenCalled();
   });
 
   it("does nothing on a fresh start with nobody signed in", () => {

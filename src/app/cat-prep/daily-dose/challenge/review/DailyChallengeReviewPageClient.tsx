@@ -17,25 +17,25 @@ type Props = {
 };
 
 export default function DailyChallengeReviewPageClient({ test, date }: Props) {
-  const { screen, result, signIn } = useReviewPage(dailyChallengeResults, date, SIGN_IN_LOCATION.dailyChallengeReview);
+  const page = useReviewPage(dailyChallengeResults, date, SIGN_IN_LOCATION.dailyChallengeReview);
 
-  if (screen === "loading") return <PageLoading />;
+  if (page.screen === "loading") return <PageLoading />;
 
-  if (screen === "sign_in") {
+  if (page.screen === "sign_in") {
     return (
       <SignInGate
         title="Sign in to see your review"
         reason="Your attempt is saved to your account, with every answer and its explanation."
         test={null}
-        error={signIn.error}
-        onSignIn={signIn.signIn}
+        error={page.signIn.error}
+        onSignIn={page.signIn.signIn}
         backHref="/cat-prep/daily-dose"
         backLabel="Back to Daily Dose"
       />
     );
   }
 
-  if (screen === "no_result" || !result) {
+  if (page.screen === "no_result") {
     return (
       <ExamNotice
         title="No attempt to review yet"
@@ -54,7 +54,7 @@ export default function DailyChallengeReviewPageClient({ test, date }: Props) {
   return (
     <ReviewTestView
       test={test}
-      result={result}
+      result={page.result}
       title="Daily Challenge · Review"
       backHref="/cat-prep/daily-dose/challenge"
     />

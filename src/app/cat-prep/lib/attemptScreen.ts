@@ -1,6 +1,6 @@
 // attemptScreen — which screen a timed test's page and its review page show, from who is signed in and what is saved, and what the landed event reports (P013, P014)
 import type { AuthSession } from "./authSession";
-import type { DailyChallengeDraft } from "../models/dailyChallenge";
+import type { DailyChallengeDraft, DailyChallengeResult } from "../models/dailyChallenge";
 
 export type AttemptScreen = "loading" | "sign_in" | "no_test" | "result" | "resume" | "test";
 
@@ -70,19 +70,24 @@ export function landedState(screen: Exclude<AttemptScreen, "loading">, hasDraft:
   return { auth_state: LANDED_AUTH_STATE.signedIn, resuming_draft: hasDraft };
 }
 
-export type ReviewScreen = "loading" | "sign_in" | "no_result" | "review";
+/** A review page's screen, carrying the result when there is one to review. */
+export type ReviewState =
+  | { screen: "loading" }
+  | { screen: "sign_in" }
+  | { screen: "no_result" }
+  | { screen: "review"; result: DailyChallengeResult };
 
 type ReviewInput = {
   status: AuthSession["status"];
-  hasResult: boolean;
+  result: DailyChallengeResult | null;
   /** From useStoredResult: the result is known for sure. */
   settled: boolean;
 };
 
 /** A result on this device shows at once; with none, the page waits for the server's answer. */
-export function reviewScreen({ status, hasResult, settled }: ReviewInput): ReviewScreen {
-  if (!hasResult && !settled) return "loading";
-  if (status === "signed_out") return "sign_in";
-  if (!hasResult) return "no_result";
-  return "review";
+export function reviewState({ status, result, settled }: ReviewInput): ReviewState {
+  if (!result && !settled) return { screen: "loading" };
+  if (status === "signed_out") return { screen: "sign_in" };
+  if (!result) return { screen: "no_result" };
+  return { screen: "review", result };
 }

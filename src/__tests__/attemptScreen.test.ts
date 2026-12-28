@@ -1,13 +1,13 @@
 // attemptScreen.test — which screen a timed test's page and its review page show before and after Firebase answers, and what the landed and resumed events report
 import { describe, expect, it } from "vitest";
-import type { DailyChallengeDraft } from "../app/cat-prep/models/dailyChallenge";
+import type { DailyChallengeDraft, DailyChallengeResult } from "../app/cat-prep/models/dailyChallenge";
 import {
   answeredCount,
   attemptScreen,
   choiceFor,
   draftForTest,
   landedState,
-  reviewScreen,
+  reviewState,
 } from "../app/cat-prep/lib/attemptScreen";
 
 const signedIn = { status: "signed_in" as const, hasTest: true, hasResult: false, hasDraft: false, choice: null };
@@ -58,6 +58,8 @@ describe("landedState", () => {
   });
 });
 
+const draft = { testId: "t1", responses: { q1: 2, q2: null } } as unknown as DailyChallengeDraft;
+
 describe("choiceFor", () => {
   it("keeps a pick only for the account it was made for", () => {
     expect(choiceFor({ uid: "u1", choice: "resume" }, "u1")).toBe("resume");
@@ -68,8 +70,6 @@ describe("choiceFor", () => {
 });
 
 describe("draftForTest", () => {
-  const draft = { testId: "t1", responses: { q1: 2, q2: null } } as unknown as DailyChallengeDraft;
-
   it("keeps a draft of the test on the page", () => {
     expect(draftForTest(draft, "t1")).toBe(draft);
   });
@@ -79,29 +79,35 @@ describe("draftForTest", () => {
     expect(draftForTest(draft, null)).toBeNull();
     expect(draftForTest(null, "t1")).toBeNull();
   });
+});
 
-  it("counts the answered questions, a skipped one included, and none without a draft", () => {
+describe("answeredCount", () => {
+  it("counts the answered questions, a skipped one included", () => {
     expect(answeredCount(draft)).toBe(2);
+  });
+
+  it("is zero without a draft, or for a stored draft missing its responses", () => {
     expect(answeredCount(null)).toBe(0);
     expect(answeredCount({ testId: "t1" } as unknown as DailyChallengeDraft)).toBe(0);
   });
 });
 
-describe("reviewScreen", () => {
-  const signedIn = { status: "signed_in" as const, hasResult: false, settled: true };
+describe("reviewState", () => {
+  const result = { score: 9 } as unknown as DailyChallengeResult;
+  const signedIn = { status: "signed_in" as const, result: null, settled: true };
 
   it("waits only while the result is unknown and none is on this device", () => {
-    expect(reviewScreen({ ...signedIn, status: "unknown", settled: false })).toBe("loading");
-    expect(reviewScreen({ ...signedIn, settled: false })).toBe("loading");
-    expect(reviewScreen({ ...signedIn, hasResult: true, settled: false })).toBe("review");
+    expect(reviewState({ ...signedIn, status: "unknown", settled: false })).toEqual({ screen: "loading" });
+    expect(reviewState({ ...signedIn, settled: false })).toEqual({ screen: "loading" });
+    expect(reviewState({ ...signedIn, result, settled: false })).toEqual({ screen: "review", result });
   });
 
   it("asks a signed-out reader to sign in", () => {
-    expect(reviewScreen({ ...signedIn, status: "signed_out" })).toBe("sign_in");
+    expect(reviewState({ ...signedIn, status: "signed_out" })).toEqual({ screen: "sign_in" });
   });
 
   it("says there is nothing to review once the server found no result", () => {
-    expect(reviewScreen(signedIn)).toBe("no_result");
-    expect(reviewScreen({ ...signedIn, hasResult: true })).toBe("review");
+    expect(reviewState(signedIn)).toEqual({ screen: "no_result" });
+    expect(reviewState({ ...signedIn, result })).toEqual({ screen: "review", result });
   });
 });
