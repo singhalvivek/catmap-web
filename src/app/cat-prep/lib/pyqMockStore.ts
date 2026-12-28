@@ -1,11 +1,12 @@
-// pyqMockStore — PYQ mock-test wrapper around the shared sectionedTestStore (key prefix "pyq_mock")
+// pyqMockStore — PYQ mock-test wrapper around the shared sectionedTestStore
 import type { DailyChallengeDraft, DailyChallengeResult } from "../models/dailyChallenge";
 import { pyqPaperApiPath } from "@/constants/routes";
 import * as store from "./sectionedTestStore";
+import { SECTIONED_TEST_PREFIX } from "@/constants/sectionedTest";
 import { USER_CACHE } from "@/constants/userCache";
 import { forgetUserCache } from "./userDataCache";
 
-const PREFIX = "pyq_mock";
+const PREFIX = SECTIONED_TEST_PREFIX.pyqMock;
 
 export function saveResultLocally(
   uid: string,

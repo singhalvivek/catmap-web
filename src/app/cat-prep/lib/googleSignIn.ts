@@ -1,4 +1,4 @@
-// googleSignIn — Google sign-in (popup, redirect or Google Identity Services) and sign-out, reported to GA4 the same way from every button, and the one error message each button shows
+// googleSignIn — Google sign-in (popup, redirect or Google Identity Services) and sign-out (which clears this browser's saved tests), reported to GA4 the same way from every button, and the one error message each button shows
 import {
   GoogleAuthProvider,
   getAdditionalUserInfo,
@@ -13,6 +13,8 @@ import { FirebaseError } from "firebase/app";
 import { auth, googleProvider } from "@/lib/firebase";
 import { trackEvent } from "@/app/components/analytics";
 import { forgetPracticePull } from "./usePracticeProgressHydration";
+import { clearSavedTests } from "./sectionedTestStore";
+import { SIGNED_OUT_KEY } from "@/constants/userCache";
 import { InAppBrowserError, detectInAppBrowser, openInBrowserPrompt } from "./inAppBrowser";
 import {
   GIS_FAILURE,
@@ -207,8 +209,31 @@ export function signInErrorMessage(error: unknown): string | null {
   return SIGN_IN_FAILED_MESSAGE;
 }
 
+function setSignedOutMark(on: boolean): void {
+  try {
+    if (on) localStorage.setItem(SIGNED_OUT_KEY, "1");
+    else localStorage.removeItem(SIGNED_OUT_KEY);
+  } catch {
+    // storage unavailable: no other tab can have saved a test either
+  }
+}
+
+/**
+ * The sign-out is marked before Firebase signs out, so a tab that hears of it first still finds
+ * the mark and clears its saved tests (authSession); the mark is taken back if the sign-out
+ * fails, which then changes nothing. This browser's saved tests are cleared only once Firebase
+ * has signed out. An expired session leaves no mark and keeps an unfinished draft. The kept
+ * figures go in authSession, on the null this sign-out triggers.
+ */
 export async function signOutOfGoogle(): Promise<void> {
-  await signOut(auth);
+  setSignedOutMark(true);
+  try {
+    await signOut(auth);
+  } catch (error) {
+    setSignedOutMark(false);
+    throw error;
+  }
+  clearSavedTests();
   forgetPracticePull();
   trackEvent(ANALYTICS_EVENT.signedOut);
 }

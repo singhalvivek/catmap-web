@@ -1,13 +1,14 @@
-// dailyChallengeStore — Daily Challenge-specific wrapper around the shared sectionedTestStore (key prefix "dc")
+// dailyChallengeStore — Daily Challenge-specific wrapper around the shared sectionedTestStore
 import type { DailyChallengeDraft, DailyChallengeResult } from "../models/dailyChallenge";
 import { DAILY_CHALLENGE_RESULT_API_PATH } from "@/constants/routes";
 import * as store from "./sectionedTestStore";
+import { SECTIONED_TEST_PREFIX } from "@/constants/sectionedTest";
 import { USER_CACHE } from "@/constants/userCache";
 import { getTodayIST } from "@/lib/dateIST";
 import { forgetUserCache, readUserCache, writeUserCache } from "./userDataCache";
 import { isKeptStreak, streakAfterDone } from "./dailyDoseStreak";
 
-const PREFIX = "dc";
+const PREFIX = SECTIONED_TEST_PREFIX.dailyChallenge;
 
 export function saveResultLocally(uid: string, date: string, result: DailyChallengeResult): void {
   if (!store.saveResultLocally(PREFIX, uid, date, result)) return;

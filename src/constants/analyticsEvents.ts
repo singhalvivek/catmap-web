@@ -7,6 +7,10 @@ export const ANALYTICS_EVENT = {
   signinPromptShown: "signin_prompt_shown",
   signinPromptDismissed: "signin_prompt_dismissed",
   practiceAnswerChecked: "practice_answer_checked",
+  dailyChallengeLanded: "daily_challenge_landed",
+  dailyChallengeResumed: "daily_challenge_resumed",
+  pyqMockLanded: "pyq_mock_landed",
+  pyqMockResumed: "pyq_mock_resumed",
   clientError: "client_error",
 } as const;
 
