@@ -23,6 +23,8 @@ type RemoteAnswer = { uid: string; id: string; result: DailyChallengeResult | nu
 export function useStoredResult(store: ResultStore, id: string | null): StoredResult {
   const session = useAuthSession();
   const uid = session.user?.uid ?? null;
+  // Read once per account and test: a result this page itself saves (the test finishing here)
+  // is shown by the test view, not re-read from here.
   const local = useMemo(() => (uid && id ? store.readLocal(uid, id) : null), [store, uid, id]);
   const confirmedUid = session.confirmed ? session.firebaseUser?.uid ?? null : null;
   const [remote, setRemote] = useState<RemoteAnswer | null>(null);
@@ -30,9 +32,13 @@ export function useStoredResult(store: ResultStore, id: string | null): StoredRe
   useEffect(() => {
     if (!confirmedUid || !id || local) return;
     let cancelled = false;
-    store.fetch(confirmedUid, id).then((result) => {
-      if (!cancelled) setRemote({ uid: confirmedUid, id, result });
-    });
+    // A failed lookup settles as "no result", as getStoredResult has always treated it.
+    store
+      .fetch(confirmedUid, id)
+      .catch(() => null)
+      .then((result) => {
+        if (!cancelled) setRemote({ uid: confirmedUid, id, result });
+      });
     return () => {
       cancelled = true;
     };

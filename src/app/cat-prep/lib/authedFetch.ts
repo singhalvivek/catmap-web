@@ -12,6 +12,9 @@ export async function bearerHeader(user: User): Promise<{ Authorization: string 
 }
 
 export async function authedFetch(input: string, init: RequestInit = {}): Promise<Response> {
+  // Pages act on the remembered user before Firebase has answered (P013); a request made in
+  // that window waits for the answer rather than failing as signed out.
+  await auth.authStateReady();
   const user = auth.currentUser;
   if (!user) throw new SignInRequiredError("authedFetch needs a signed-in user");
   const headers = new Headers(init.headers);

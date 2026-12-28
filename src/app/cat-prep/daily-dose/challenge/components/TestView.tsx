@@ -24,6 +24,11 @@ type Props = {
   date: string;
   uid: string;
   initialState?: DailyChallengeDraft;
+  /**
+   * The page opens the test before Firebase has answered (P013), so the start is counted only
+   * once this is true: signed in for sure and no result from another device.
+   */
+  trackStart: boolean;
 };
 
 /* "answered" is not "correct" — nothing is graded until submit, so it takes the ink scale
@@ -36,7 +41,7 @@ const PALETTE_STYLES: Record<VisitStatus | "current", { bg: string; color: strin
   current:           { bg: "var(--ink)", color: "var(--paper)", border: "var(--ink)" },
 };
 
-export default function TestView({ test, date, uid, initialState }: Props) {
+export default function TestView({ test, date, uid, initialState, trackStart }: Props) {
   const [result, setResult] = useState<DailyChallengeResult | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
@@ -78,14 +83,17 @@ export default function TestView({ test, date, uid, initialState }: Props) {
   const totalQuestions = test.sections.reduce((sum, s) => sum + s.questions.length, 0);
 
   const startParams = useRef({ initialState, challenge_date: date, total_questions: totalQuestions });
+  const startTracked = useRef(false);
   useEffect(() => {
+    if (!trackStart || startTracked.current) return;
+    startTracked.current = true;
     if (!startParams.current.initialState) {
       trackEvent("daily_challenge_started", {
         challenge_date: startParams.current.challenge_date,
         total_questions: startParams.current.total_questions,
       });
     }
-  }, []);
+  }, [trackStart]);
 
   // Keep the current question button centred in the mobile palette bar
   useEffect(() => {

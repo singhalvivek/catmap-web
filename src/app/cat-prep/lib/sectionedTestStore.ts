@@ -4,6 +4,7 @@ import type {
   DailyChallengeResult,
   SerializedDailyChallengeResult,
 } from "../models/dailyChallenge";
+import { auth } from "@/lib/firebase";
 import { authedFetch } from "./authedFetch";
 
 // Keys are scoped by uid: localStorage is per-browser, not per-account, so an
@@ -38,6 +39,9 @@ export function saveResultLocally(
   id: string,
   result: DailyChallengeResult
 ): void {
+  // The test can open for the remembered user before Firebase answers (P013); a result is
+  // kept only under the account Firebase says submitted it.
+  if (auth.currentUser?.uid !== uid) return;
   try {
     localStorage.setItem(
       resultKey(keyPrefix, uid, id),

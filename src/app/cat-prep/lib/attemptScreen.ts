@@ -1,4 +1,4 @@
-// attemptScreen — which screen a timed test's page shows, from who is signed in and what is saved (P013)
+// attemptScreen — which screen a timed test's page shows, from who is signed in and what is saved, and what its landed event reports (P013)
 import type { AuthSession } from "./authSession";
 
 export type AttemptScreen = "loading" | "sign_in" | "no_test" | "result" | "resume" | "test";
@@ -26,4 +26,27 @@ export function attemptScreen({ status, hasTest, hasResult, hasDraft, choice }: 
   if (hasResult) return "result";
   if (hasDraft && choice === null) return "resume";
   return "test";
+}
+
+/** `auth_state` values of the landed events (daily_challenge_landed, pyq_mock_landed). */
+export const LANDED_AUTH_STATE = {
+  signedOut: "signed_out",
+  signedIn: "signed_in",
+  noChallengeToday: "no_challenge_today",
+} as const;
+
+type LandedState = {
+  auth_state: (typeof LANDED_AUTH_STATE)[keyof typeof LANDED_AUTH_STATE];
+  resuming_draft: boolean;
+};
+
+/**
+ * Built from the data, not the screen: the resume prompt can be answered before the server's
+ * answer settles the page, and a reader who had a draft still landed resuming it.
+ */
+export function landedState(screen: Exclude<AttemptScreen, "loading">, hasDraft: boolean): LandedState {
+  if (screen === "sign_in") return { auth_state: LANDED_AUTH_STATE.signedOut, resuming_draft: false };
+  if (screen === "no_test") return { auth_state: LANDED_AUTH_STATE.noChallengeToday, resuming_draft: false };
+  if (screen === "result") return { auth_state: LANDED_AUTH_STATE.signedIn, resuming_draft: false };
+  return { auth_state: LANDED_AUTH_STATE.signedIn, resuming_draft: hasDraft };
 }

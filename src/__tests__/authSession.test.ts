@@ -16,8 +16,22 @@ const h = vi.hoisted(() => {
       return store.size;
     },
   };
-  return { store, authListener: null as null | ((user: User | null) => void) };
+  return {
+    store,
+    authListener: null as null | ((user: User | null) => void),
+    subscribe: null as null | ((listener: () => void) => () => void),
+    serverSnapshot: null as null | (() => unknown),
+  };
 });
+
+// Captures what useAuthSession hands React, so the subscription and server snapshot can be checked.
+vi.mock("react", () => ({
+  useSyncExternalStore: (subscribe: (l: () => void) => () => void, get: () => unknown, server: () => unknown) => {
+    h.subscribe = subscribe;
+    h.serverSnapshot = server;
+    return get();
+  },
+}));
 
 vi.mock("firebase/auth", () => ({
   onAuthStateChanged: (_auth: unknown, cb: (user: User | null) => void) => {
@@ -28,6 +42,7 @@ vi.mock("firebase/auth", () => ({
 vi.mock("@/lib/firebase", () => ({ auth: {} }));
 
 import { SIGNED_IN_USER_KEY } from "../constants/userCache";
+import type { SessionUser } from "../app/cat-prep/lib/authSession";
 
 type SessionModule = typeof import("../app/cat-prep/lib/authSession");
 
@@ -36,8 +51,8 @@ async function loadSession(): Promise<SessionModule> {
   return import("../app/cat-prep/lib/authSession");
 }
 
-const asha = { uid: "u1", displayName: "Asha", email: "asha@example.com" };
-const firebaseUser = (u: typeof asha) => u as unknown as User;
+const asha: SessionUser = { uid: "u1", displayName: "Asha", email: "asha@example.com" };
+const firebaseUser = (u: SessionUser) => u as unknown as User;
 
 beforeEach(() => {
   h.store.clear();
@@ -92,7 +107,7 @@ describe("the session before and after Firebase answers", () => {
   it("replaces a remembered user with a different one from Firebase", async () => {
     h.store.set(SIGNED_IN_USER_KEY, JSON.stringify(asha));
     const { getAuthSession } = await loadSession();
-    const ravi = { uid: "u9", displayName: "Ravi", email: null as unknown as string };
+    const ravi: SessionUser = { uid: "u9", displayName: "Ravi", email: null };
     h.authListener?.(firebaseUser(ravi));
     expect(getAuthSession().user?.uid).toBe("u9");
     expect(JSON.parse(h.store.get(SIGNED_IN_USER_KEY) ?? "null").uid).toBe("u9");
@@ -104,6 +119,25 @@ describe("the session before and after Firebase answers", () => {
     h.authListener?.(null);
     expect(getAuthSession()).toEqual({ status: "signed_out", user: null, firebaseUser: null, confirmed: true });
     expect(h.store.has(SIGNED_IN_USER_KEY)).toBe(false);
+  });
+
+  it("tells subscribers when Firebase answers, until they unsubscribe", async () => {
+    const { useAuthSession } = await loadSession();
+    useAuthSession();
+    const listener = vi.fn();
+    const unsubscribe = h.subscribe?.(listener);
+    h.authListener?.(firebaseUser(asha));
+    expect(listener).toHaveBeenCalledTimes(1);
+    unsubscribe?.();
+    h.authListener?.(null);
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives React an unknown session for server rendering and hydration", async () => {
+    h.store.set(SIGNED_IN_USER_KEY, JSON.stringify(asha));
+    const { useAuthSession } = await loadSession();
+    expect(useAuthSession().user).toEqual(asha);
+    expect(h.serverSnapshot?.()).toEqual({ status: "unknown", user: null, firebaseUser: null, confirmed: false });
   });
 
   it("keeps one snapshot object between changes", async () => {

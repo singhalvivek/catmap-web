@@ -9,7 +9,7 @@ import {
   clearDailyChallengeDraft,
 } from "../../../lib/dailyChallengeStore";
 import { useStoredResult } from "../../../lib/useStoredResult";
-import { attemptScreen, type AttemptScreen, type DraftChoice } from "../../../lib/attemptScreen";
+import { attemptScreen, landedState, type DraftChoice } from "../../../lib/attemptScreen";
 import TestView from "./TestView";
 import NoChallengeTodayView from "./NoChallengeTodayView";
 import ResultView from "./ResultView";
@@ -24,14 +24,6 @@ type Props = {
   date: string;
 };
 
-const LANDED_STATE: Record<Exclude<AttemptScreen, "loading">, { auth_state: string; resuming_draft: boolean }> = {
-  sign_in: { auth_state: "signed_out", resuming_draft: false },
-  no_test: { auth_state: "no_challenge_today", resuming_draft: false },
-  result: { auth_state: "signed_in", resuming_draft: false },
-  resume: { auth_state: "signed_in", resuming_draft: true },
-  test: { auth_state: "signed_in", resuming_draft: false },
-};
-
 const LOADING = (
   <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--paper)" }}>
     <p className="ed-muted" style={{ fontSize: 15 }}>Loading…</p>
@@ -41,7 +33,9 @@ const LOADING = (
 export default function DailyChallengePageClient({ test, date }: Props) {
   const { session, result: priorResult, settled } = useStoredResult(dailyChallengeResults, date);
   const uid = session.user?.uid ?? null;
-  const [choice, setChoice] = useState<DraftChoice>(null);
+  // Tied to the account it was made for: if Firebase answers with someone else, they are asked.
+  const [picked, setPicked] = useState<{ uid: string; choice: DraftChoice } | null>(null);
+  const choice = picked !== null && picked.uid === uid ? picked.choice : null;
   const [authError, setAuthError] = useState<string | null>(null);
   const landedFired = useRef(false);
 
@@ -60,8 +54,8 @@ export default function DailyChallengePageClient({ test, date }: Props) {
   useEffect(() => {
     if (landedFired.current || !session.confirmed || !settled || screen === "loading") return;
     landedFired.current = true;
-    trackEvent("daily_challenge_landed", { challenge_date: date, ...LANDED_STATE[screen] });
-  }, [session.confirmed, settled, screen, date]);
+    trackEvent("daily_challenge_landed", { challenge_date: date, ...landedState(screen, draft !== null) });
+  }, [session.confirmed, settled, screen, date, draft]);
 
   const handleLogin = async () => {
     setAuthError(null);
@@ -77,19 +71,22 @@ export default function DailyChallengePageClient({ test, date }: Props) {
       challenge_date: date,
       questions_answered: draft ? Object.keys(draft.responses ?? {}).length : 0,
     });
-    setChoice("resume");
+    if (uid) setPicked({ uid, choice: "resume" });
   };
 
   const handleFreshStart = () => {
     if (!uid) return;
-    clearDailyChallengeDraft(uid, date);
-    setChoice("fresh");
+    // Deleted only for Firebase's own user. Before it has answered, the fresh test's autosave
+    // overwrites the draft a second later anyway, and a remembered user who turns out to be
+    // someone else keeps theirs.
+    if (session.firebaseUser?.uid === uid) clearDailyChallengeDraft(uid, date);
+    setPicked({ uid, choice: "fresh" });
   };
 
   // Only while hydrating: from the next render the remembered user (or nobody) is known.
   if (screen === "loading") return LOADING;
 
-  if (screen === "sign_in") {
+  if (screen === "sign_in" || !uid) {
     return (
       <SignInGate
         title="Sign in to take the challenge"
@@ -103,12 +100,9 @@ export default function DailyChallengePageClient({ test, date }: Props) {
     );
   }
 
-  if (screen === "no_test" || !test) {
+  if (!test) {
     return <NoChallengeTodayView date={date} />;
   }
-
-  // Unreachable (every later screen is signed in); it narrows uid for TypeScript.
-  if (!uid) return LOADING;
 
   if (screen === "result" && priorResult) {
     return (
@@ -147,6 +141,7 @@ export default function DailyChallengePageClient({ test, date }: Props) {
       date={date}
       uid={uid}
       initialState={choice === "resume" && draft ? draft : undefined}
+      trackStart={session.confirmed && settled}
     />
   );
 }

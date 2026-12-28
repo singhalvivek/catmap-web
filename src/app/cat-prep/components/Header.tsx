@@ -40,13 +40,14 @@ export default function Header() {
   }, []);
 
   // Signed out on a desktop: load Google Identity Services while the page is idle, so a
-  // click on any Sign in button can open its popup straight away.
+  // click on any Sign in button can open its popup straight away. Started as soon as nobody
+  // is remembered, since the button is enabled from then on.
   useEffect(() => {
-    if (!session.confirmed || user) return;
+    if (session.status !== "signed_out") return;
     // Safari has no requestIdleCallback.
     if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(preloadSignIn);
     else setTimeout(preloadSignIn, 1500);
-  }, [session.confirmed, user]);
+  }, [session.status]);
 
   useEffect(() => {
     if (!menuOpen) return;

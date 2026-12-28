@@ -7,11 +7,13 @@ import type { ResultStore } from "../app/cat-prep/lib/sectionedTestStore";
 const h = vi.hoisted(() => ({
   session: null as unknown as AuthSession,
   setRemote: vi.fn(),
+  remote: null as unknown,
 }));
 
 vi.mock("react", () => ({
   useMemo: (factory: () => unknown) => factory(),
-  useState: (initial: unknown) => [initial, h.setRemote],
+  // Returns the stored remote answer, so a test can render as React would after setRemote.
+  useState: () => [h.remote, h.setRemote],
   useEffect: (effect: () => void | (() => void)) => effect(),
 }));
 vi.mock("../app/cat-prep/lib/authSession", () => ({ useAuthSession: () => h.session }));
@@ -30,6 +32,14 @@ function storeWith(local: DailyChallengeResult | null) {
 
 beforeEach(() => {
   h.setRemote.mockReset();
+  h.remote = null;
+});
+
+const confirmed = (uid: string): AuthSession => ({
+  status: "signed_in",
+  user: { uid, displayName: null, email: null },
+  firebaseUser: { uid } as AuthSession["firebaseUser"],
+  confirmed: true,
 });
 
 describe("useStoredResult", () => {
@@ -74,8 +84,33 @@ describe("useStoredResult", () => {
     expect(h.setRemote).toHaveBeenCalledWith({ uid: "u1", id: "2026-12-28", result });
   });
 
+  it("shows the server's answer once it is in, and settles even when it is no result", () => {
+    h.session = confirmed("u1");
+    h.remote = { uid: "u1", id: "2026-12-28", result };
+    expect(useStoredResult(storeWith(null), "2026-12-28")).toMatchObject({ result, settled: true });
+    h.remote = { uid: "u1", id: "2026-12-28", result: null };
+    expect(useStoredResult(storeWith(null), "2026-12-28")).toMatchObject({ result: null, settled: true });
+  });
+
+  it("ignores an answer for another account or another test", () => {
+    h.session = confirmed("u2");
+    h.remote = { uid: "u1", id: "2026-12-28", result };
+    expect(useStoredResult(storeWith(null), "2026-12-28")).toMatchObject({ result: null, settled: false });
+    h.session = confirmed("u1");
+    h.remote = { uid: "u1", id: "2026-12-27", result };
+    expect(useStoredResult(storeWith(null), "2026-12-28")).toMatchObject({ result: null, settled: false });
+  });
+
+  it("settles as no result when the lookup fails", async () => {
+    h.session = confirmed("u1");
+    const store = { readLocal: () => null, fetch: async () => Promise.reject(new Error("offline")) };
+    useStoredResult(store, "2026-12-28");
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(h.setRemote).toHaveBeenCalledWith({ uid: "u1", id: "2026-12-28", result: null });
+  });
+
   it("waits for the test id before reading anything", () => {
-    h.session = { status: "signed_in", user: remembered, firebaseUser: null, confirmed: true };
+    h.session = confirmed("u1");
     const store = storeWith(result);
     expect(useStoredResult(store, null)).toMatchObject({ result: null, settled: false });
     expect(store.readLocal).not.toHaveBeenCalled();
