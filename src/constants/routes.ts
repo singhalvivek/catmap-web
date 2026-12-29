@@ -32,6 +32,9 @@ export const HOME_PATH = "/";
 
 /** The step-by-step preparation guide. */
 export const HOW_TO_PREPARE_PATH = "/cat-prep/how-to-prepare";
+/** SEO010 explainers: how CAT normalises scores across slots, and how its percentile is computed. */
+export const CAT_NORMALISATION_PATH = "/cat-prep/cat-normalisation";
+export const CAT_PERCENTILE_PATH = "/cat-prep/cat-percentile";
 
 export const PRIVACY_PATH = "/privacy";
 

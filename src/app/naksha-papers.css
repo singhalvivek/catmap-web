@@ -587,3 +587,73 @@
     justify-content: center;
   }
 }
+
+/* =========================================== */
+/* Past papers index: CAT format history (SEO010) */
+/* =========================================== */
+
+/* Reuses the topic index table for cells and the sticky first column; these rules let the
+   long text columns wrap, and keep the table wide enough that a phone scrolls it sideways. */
+.np-format-history__scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  margin: 8px 0 28px;
+}
+.np-format-history__table caption {
+  padding: 0 0 10px;
+  border-bottom: 2px solid var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-faint);
+  text-align: left;
+}
+.np-topic-index__table.np-format-history__table th,
+.np-topic-index__table.np-format-history__table td {
+  text-align: left;
+  vertical-align: top;
+  white-space: normal;
+}
+.np-topic-index__table.np-format-history__table td {
+  font-family: inherit;
+  font-size: 14px;
+}
+.np-topic-index__table.np-format-history__table tbody th[scope="row"] {
+  white-space: nowrap;
+}
+.np-topic-index__table.np-format-history__table td.np-format-history__num {
+  font-family: var(--nk-mono);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.np-format-history__aside {
+  display: block;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+.np-format-history__sections {
+  min-width: 11rem;
+}
+.np-format-history__notes {
+  min-width: 18rem;
+  max-width: 26rem;
+}
+.np-format-history__papers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.np-format-history__papers li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  white-space: nowrap;
+}
+.np-format-history__papers li + li {
+  margin-top: 4px;
+}
+.np-format-history__year {
+  font-family: var(--nk-mono);
+  font-size: 13px;
+  color: var(--ink-faint);
+}
