@@ -10,6 +10,7 @@ import { ENV } from "@/config/env";
 import { buildBreadcrumbSchema, buildLearningResourceSchema, buildQuizSchema, practiceCrumbs } from "@/lib/structuredData";
 import DilrPlayer from "./DilrPlayer";
 import PracticeHead from "@/app/cat-prep/practice/PracticeHead";
+import PracticeQuestionList, { setListItems } from "@/app/cat-prep/practice/PracticeQuestionList";
 import { DILR_NODE_ID } from "@/app/cat-prep/practice/sectionNodes";
 
 type Props = { params: Promise<{ chapter: string; setNumber: string }> };
@@ -108,6 +109,10 @@ export default async function DilrSetPage({ params }: Props) {
           storageKey={`dilr-${chapterSlug}-${num}`}
         />
       </div>
+      <PracticeQuestionList
+        heading={`All ${set.questions.length} questions on this set`}
+        items={setListItems(set.questions)}
+      />
     </div>
       <Footer />
     </>
