@@ -1,0 +1,11 @@
+[
+  { "q": "65a1f0c2e4b0a1b2c3d4e501", "paper": "cat-2019-slot-2-question-paper-solved", "n": 4, "section": "QA", "rules": ["16-successive-change"] },
+  { "q": "65a1f0c2e4b0a1b2c3d4e502", "paper": "cat-2024-slot-1-question-paper-solved", "n": 12, "section": "QA", "rules": ["16-successive-change", "16-change-of-base"] },
+  { "q": "65a1f0c2e4b0a1b2c3d4e503", "paper": "cat-2025-slot-2-question-paper-solved", "n": 7, "section": "QA", "rules": ["16-successive-change"] },
+  { "q": "65a1f0c2e4b0a1b2c3d4e504", "paper": "cat-2025-slot-1-question-paper-solved", "n": 19, "section": "QA", "rules": ["16-successive-change"] },
+  { "q": "65a1f0c2e4b0a1b2c3d4e505", "paper": "cat-2025-slot-1-question-paper-solved", "n": 3, "section": "QA", "rules": ["16-successive-change"] },
+  { "q": "65a1f0c2e4b0a1b2c3d4e506", "paper": "cat-2023-slot-3-question-paper-solved", "n": 15, "section": "QA", "rules": ["16-successive-change"] },
+  { "q": "65a1f0c2e4b0a1b2c3d4e507", "paper": "cat-2021-slot-2-question-paper-solved", "n": 9, "section": "QA", "rules": ["16-successive-change"] },
+  { "q": "65a1f0c2e4b0a1b2c3d4e508", "paper": "cat-2020-slot-3-question-paper-solved", "n": 21, "section": "QA", "rules": ["16-successive-change", "16-fraction-equivalents"] },
+  { "q": "65a1f0c2e4b0a1b2c3d4e509", "paper": "cat-2022-slot-1-question-paper-solved", "n": 2, "section": "QA", "rules": ["16-change-of-base"] }
+]

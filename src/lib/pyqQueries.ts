@@ -30,6 +30,7 @@ import type { AnalysisInput, AttemptAnalysis, MockTrendPoint } from "@/app/cat-p
 import { deriveAttemptAnalysis } from "./analysis";
 import { fetchQuestionStats } from "./questionStats";
 import { deliveryUrls } from "./imageCdn";
+import { ruleLinksForQuestion } from "@/app/cat-prep/lib/revision";
 
 const SECTION_ORDER: PyqSection[] = ["VARC", "DILR", "QA"];
 
@@ -107,7 +108,11 @@ function toPyqSolvedQuestion(
     correctOptionIndex: doc.correctOptionIndex ?? null,
     correctAnswer: doc.correctAnswer ?? null,
     explanation: doc.explanation
-      ? { ...doc.explanation, imageUrls: deliveryUrls(doc.explanation.imageUrls) }
+      ? {
+          ...doc.explanation,
+          imageUrls: deliveryUrls(doc.explanation.imageUrls),
+          concepts: ruleLinksForQuestion(doc._id.toString()),
+        }
       : { text: null, imageUrls: [] },
   };
 }
@@ -388,7 +393,12 @@ export async function fetchPyqMockReviewTest(paperSlug: string): Promise<DailyTe
         ? { text: comp.text ?? "", imageUrls: deliveryUrls(comp.imageUrls), imagePositions: comp.imagePositions }
         : null,
       explanation: doc.explanation
-        ? { text: doc.explanation.text, imageUrls: deliveryUrls(doc.explanation.imageUrls), imagePositions: doc.explanation.imagePositions }
+        ? {
+            text: doc.explanation.text,
+            imageUrls: deliveryUrls(doc.explanation.imageUrls),
+            imagePositions: doc.explanation.imagePositions,
+            concepts: ruleLinksForQuestion(doc._id.toString()),
+          }
         : null,
     });
   }

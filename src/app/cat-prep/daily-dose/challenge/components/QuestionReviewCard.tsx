@@ -6,6 +6,7 @@ import InlineImageText from "./InlineImageText";
 import MathText from "./MathText";
 import ReviewMCQOptions from "./ReviewMCQOptions";
 import ReviewTITAAnswer from "./ReviewTITAAnswer";
+import ConceptBehind from "../../../components/revision/ConceptBehind";
 import { formatDuration } from "@/lib/dateIST";
 
 type Props = {
@@ -124,6 +125,7 @@ export default function QuestionReviewCard({ question, response, questionNumber 
               </p>
             )}
           />
+          <ConceptBehind concepts={question.explanation.concepts} />
         </div>
       )}
     </div>

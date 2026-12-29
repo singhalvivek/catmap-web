@@ -1,0 +1,1484 @@
+[
+  {
+    "subtopicId": 23,
+    "summary": "Prime-factorise first: with N = pᵃ × qᵇ × …, every factor picks one power of each prime, so factor counts, sums and conditions all come from counting those choices.",
+    "formulas": [
+      "\\text{Number of factors: } N=p^a q^b r^c \\Rightarrow d(N)=(a+1)(b+1)(c+1)",
+      "\\text{Sum of factors: } \\sigma(N)=\\frac{p^{a+1}-1}{p-1}\\cdot\\frac{q^{b+1}-1}{q-1}\\cdots",
+      "\\text{Product of all factors: } N^{d(N)/2}"
+    ],
+    "rules": [
+      {
+        "id": "23-count-factors",
+        "title": "Number of factors",
+        "body": "To count the factors (divisors) of N, write N as a product of prime powers, N = pᵃ × qᵇ × rᶜ. A factor can take p to any power from 0 to a, which is a + 1 choices, and the same for each prime. Multiply the choices. The count, written d(N), includes 1 and N itself.",
+        "formula": "d(N)=(a+1)(b+1)(c+1)",
+        "example": "Factors of 540. Step 1: 540 = 2² × 3³ × 5. Step 2: choices are 3 for the 2 (2⁰, 2¹, 2²), 4 for the 3 and 2 for the 5. Step 3: d = 3 × 4 × 2 = 24.",
+        "trap": "Break composite bases first: 6¹⁰ = 2¹⁰ × 3¹⁰ has 11 × 11 = 121 factors, not 11. 'Factors other than 1 and N' means d(N) − 2."
+      },
+      {
+        "id": "23-factors-with-a-condition",
+        "title": "Factors with a condition",
+        "body": "Decide which powers each prime may take under the condition, then multiply the counts. Odd factors: the power of 2 must be 0. Even factors: the power of 2 is at least 1, or simply total minus odd. Factors divisible by k: they are k × m, where m is any factor of N ÷ k. Factors not divisible by a prime p: the power of p is 0.",
+        "example": "N = 360 = 2³ × 3² × 5 has 4 × 3 × 2 = 24 factors. Odd: 1 × 3 × 2 = 6. Even: 24 − 6 = 18. Divisible by 6: 360 ÷ 6 = 60 = 2² × 3 × 5 has 3 × 2 × 2 = 12 factors, so 12. Not divisible by 3: 4 × 1 × 2 = 8.",
+        "trap": "Factors of the form 3r + 1 (remainder 1 on division by 3): the power of 3 must be 0, primes leaving 1 on division by 3 (7, 13, …) may take any power, and primes leaving 2 (2, 5, 11, …) must have powers adding up to an even number, since 2 × 2 leaves 1."
+      },
+      {
+        "id": "23-perfect-square-factors",
+        "title": "Perfect-square factors",
+        "body": "A factor is a perfect square when every prime in it has an even power. For each prime with power a in N, count the even choices 0, 2, 4, … up to a, then multiply. For perfect-cube factors, count the multiples of 3 (0, 3, 6, …) instead.",
+        "example": "N = 2⁵ × 3⁴ × 7. Squares: powers of 2 from {0, 2, 4}, of 3 from {0, 2, 4}, of 7 only {0}, so 3 × 3 × 1 = 9. Cubes: 2 from {0, 3}, 3 from {0, 3}, 7 from {0}, so 2 × 2 × 1 = 4.",
+        "trap": "1 (all powers 0) is a perfect-square factor too; subtract it when the question says 'greater than 1'. Combine bases first: 10⁴ adds 2⁴ and 5⁴."
+      },
+      {
+        "id": "23-factor-forms-from-count",
+        "title": "Numbers with exactly k factors",
+        "body": "Run the count formula backwards: write k as a product of (power + 1) values to list the possible shapes of N, where p and q are different primes. Exactly 2 factors: p. Exactly 3: p². Exactly 4: p³ or p × q. Exactly 6: p⁵ or p² × q. N has an odd number of factors exactly when N is a perfect square.",
+        "example": "Numbers below 60 with exactly 6 factors. Shape p⁵: 32. Shape p² × q: with p² = 4, 12, 20, 28, 44, 52; with p² = 9, 18, 45; with p² = 25, 50. Total 1 + 5 + 2 + 1 = 9.",
+        "trap": "'Exactly two factors other than 1 and itself' means 4 factors in all, so count both shapes, p³ and p × q."
+      },
+      {
+        "id": "23-factor-pairs",
+        "title": "Factor pairs of N",
+        "body": "Each factor a of N pairs with b = N ÷ a. Ordered pairs (a, b) with a × b = N: d(N). Pairs with a ≤ b: d(N) ÷ 2, or (d(N) + 1) ÷ 2 when N is a perfect square, since (√N, √N) is counted once. When two products of whole numbers share a variable (ab = P and bc = Q), b must divide HCF(P, Q), so list those values of b first.",
+        "example": "N = 3⁸: d = 9 and N is a square, so pairs with a ≤ b = (9 + 1) ÷ 2 = 5: (1, 6561), (3, 2187), (9, 729), (27, 243), (81, 81). If ab = 60 and bc = 84, then b divides HCF(60, 84) = 12.",
+        "trap": "Read whether order matters: (2, 18) and (18, 2) are one pair when a ≤ b, but two ordered pairs."
+      },
+      {
+        "id": "23-divides-by-exponents",
+        "title": "Does A divide B?",
+        "body": "A divides B exactly when every prime's power in A is at most its power in B. To find the least n that makes A divide Bⁿ, write both in primes, compare prime by prime, and take the largest n any prime needs. If A has a prime that B lacks, no power of B works.",
+        "example": "Least n with 72 dividing 12ⁿ. 72 = 2³ × 3² and 12ⁿ = 2²ⁿ × 3ⁿ. The 2s need 2n ≥ 3, so n ≥ 2; the 3s need n ≥ 2. So n = 2. Check: 12² = 144 = 72 × 2."
+      },
+      {
+        "id": "23-difference-of-squares",
+        "title": "Difference of squares",
+        "body": "To solve n² − m² = K in positive integers, write (n − m)(n + m) = K. Go through the factor pairs (s, t) of K with s < t; both must have the same parity (both odd or both even). Then n = (s + t)/2 and m = (t − s)/2. Use it for any 'x² + K = y²' question.",
+        "example": "n² − m² = 48. Pairs (1, 48), (2, 24), (3, 16), (4, 12), (6, 8). Same parity: (2, 24), (4, 12), (6, 8). They give (n, m) = (13, 11), (8, 4), (7, 1). Three solutions.",
+        "trap": "If K leaves remainder 2 on division by 4 (6, 10, 50), there is no solution. For odd K every pair works; drop s = t, which gives m = 0."
+      },
+      {
+        "id": "23-smallest-with-k-factors",
+        "title": "Smallest number with k factors",
+        "body": "List every way to write k as a product of (power + 1) values. For each pattern, give the largest power to 2, the next to 3, then 5 and 7, and compute the number. Compare all candidates and take the smallest. For the first few numbers with k factors, list numbers of each pattern in increasing order.",
+        "example": "k = 12: patterns 12, 6 × 2, 4 × 3 and 3 × 2 × 2 give 2¹¹ = 2048, 2⁵ × 3 = 96, 2³ × 3² = 72 and 2² × 3 × 5 = 60. Smallest 60.",
+        "trap": "The pattern with the most primes is not always smallest. For k = 8: 2⁷ = 128, 2³ × 3 = 24, 2 × 3 × 5 = 30, so 24 wins."
+      },
+      {
+        "id": "23-sum-of-factors",
+        "title": "Sum of factors",
+        "body": "For N = pᵃ × qᵇ, the sum of all factors is (1 + p + … + pᵃ) × (1 + q + … + qᵇ), because expanding the brackets gives every factor exactly once. For the sum of odd factors, use only 1 from the bracket of 2; the sum of even factors is the total minus that.",
+        "formula": "\\sigma(p^a q^b)=(1+p+\\cdots+p^a)(1+q+\\cdots+q^b)",
+        "example": "N = 72 = 2³ × 3². Sum = (1 + 2 + 4 + 8)(1 + 3 + 9) = 15 × 13 = 195. Odd factors (1, 3, 9): 1 × 13 = 13. Even factors: 195 − 13 = 182."
+      },
+      {
+        "id": "23-product-of-factors",
+        "title": "Product of all factors",
+        "body": "Factors pair up as a and N ÷ a, and each pair multiplies to N. So the product of all d(N) factors of N is N^(d(N)/2). When N is a perfect square, √N pairs with itself and the formula still holds.",
+        "formula": "\\prod_{d\\mid N} d=N^{d(N)/2}",
+        "example": "N = 12 has 6 factors, so their product is 12³ = 1728. Check: 1 × 2 × 3 × 4 × 6 × 12 = 1728."
+      },
+      {
+        "id": "23-coprime-factor-pairs",
+        "title": "Splitting N into two coprime factors",
+        "body": "If a × b = N and a, b share no common factor other than 1 (coprime), each prime power of N must go wholly to a or wholly to b. With k distinct primes in N, that gives 2ᵏ ordered pairs, or 2ᵏ⁻¹ pairs when order does not matter.",
+        "example": "N = 360 = 2³ × 3² × 5 has k = 3 primes, so 2² = 4 unordered coprime pairs: (1, 360), (8, 45), (9, 40), (5, 72)."
+      }
+    ]
+  },
+  {
+    "subtopicId": 24,
+    "summary": "The unit digit of a power depends only on the base's last digit and the exponent's remainder on division by 4, taking the 4th term of the cycle when that remainder is 0.",
+    "formulas": [
+      "\\text{Cycles of 4: } 2\\to2,4,8,6;\\ \\ 3\\to3,9,7,1;\\ \\ 7\\to7,9,3,1;\\ \\ 8\\to8,4,2,6",
+      "\\text{Cycles of 2: } 4\\to4,6;\\ \\ 9\\to9,1;\\qquad \\text{fixed: } 0,1,5,6",
+      "\\text{Last two digits: } 76^n\\to76,\\ \\ 24^{\\text{odd}}\\to24,\\ \\ 24^{\\text{even}}\\to76"
+    ],
+    "rules": [
+      {
+        "id": "24-last-digit-only",
+        "title": "Only last digits matter",
+        "body": "The unit digit (last digit) of a sum, difference, product or power depends only on the unit digits of the numbers involved. Throw away everything except the last digits before you work.",
+        "example": "Unit digit of 347 × 1268 + 59. Step 1: 7 × 8 = 56, keep 6. Step 2: 6 + 9 = 15, keep 5. Answer 5."
+      },
+      {
+        "id": "24-cycle-of-four",
+        "title": "Cycles of 4",
+        "body": "Unit digits of the powers of 2, 3, 7 and 8 repeat in a cycle of 4. Divide the exponent by 4: remainder r means the rth term of the cycle, and remainder 0 means the 4th term. Only the last two digits of the exponent decide this remainder, since 100 is a multiple of 4.",
+        "example": "7⁸³: cycle 7, 9, 3, 1; 83 ÷ 4 leaves 3, so the 3rd term, 3. 8¹²⁴: the last two digits of 124 are 24, and 24 ÷ 4 leaves 0, so the 4th term of 8, 4, 2, 6, which is 6.",
+        "trap": "Remainder 0 means the last term, not the first: 3⁴⁰ ends in 1 and 2⁴⁰ ends in 6."
+      },
+      {
+        "id": "24-fixed-and-two-cycles",
+        "title": "Digits 0, 1, 5, 6 and 4, 9",
+        "body": "A base ending in 0, 1, 5 or 6 keeps that unit digit for every power. 4 and 9 have a cycle of 2: a base ending in 4 gives 4 for odd powers and 6 for even powers; a base ending in 9 gives 9 for odd powers and 1 for even powers.",
+        "example": "1234⁵⁷: ends in 4, odd power, so 4. 89¹⁰⁰: ends in 9, even power, so 1. 2025⁹⁹ ends in 5, and 76³³ ends in 6."
+      },
+      {
+        "id": "24-sums-of-powers",
+        "title": "Sums and differences",
+        "body": "For a sum or difference of powers, find each term's unit digit separately, then add or subtract and keep the last digit. For A − B with A larger, if A's unit digit is the smaller one, borrow: unit digit = 10 + (A's digit) − (B's digit).",
+        "example": "3²¹ + 7²²: 21 ÷ 4 leaves 1, so 3; 22 ÷ 4 leaves 2, so 9; 3 + 9 = 12, unit digit 2. 3⁵ − 2⁴: digits 3 and 6, so 10 + 3 − 6 = 7. Check: 243 − 16 = 227."
+      },
+      {
+        "id": "24-factorial-unit-digit",
+        "title": "Factorials end in 0",
+        "body": "n! (1 × 2 × … × n) ends in 0 for every n ≥ 5, because it contains both 2 and 5. So in a sum of factorials only 1! to 4! decide the unit digit. From 10! on, the last two digits are 00, so only 1! to 9! decide the last two digits.",
+        "example": "1! + 2! + … + 50!: unit digit from 1 + 2 + 6 + 24 = 33, so 3. Last two digits: 1! to 9! add to 409113, so 13."
+      },
+      {
+        "id": "24-power-tower",
+        "title": "Power towers",
+        "body": "In a tower such as a^(b^c), when a ends in 2, 3, 7 or 8, the unit digit needs only the remainder of b^c on division by 4 (remainder 0 means the 4th term of the cycle). Find it first: a base b leaving 1 on division by 4 always gives 1; a base leaving 3 gives 3 for odd c and 1 for even c; an even b gives 0 once b^c is a multiple of 4.",
+        "example": "Unit digit of 7^(3⁵). 3 leaves 3 on division by 4 and 5 is odd, so 3⁵ leaves 3. The 3rd term of 7, 9, 3, 1 is 3. Check: 3⁵ = 243 = 4 × 60 + 3.",
+        "trap": "a^(b^c) means a raised to the number b^c. It is not (a^b)^c, which equals a^(b × c)."
+      },
+      {
+        "id": "24-last-two-digits-ending-1",
+        "title": "Last two digits, base ending in 1",
+        "body": "For a base ending in 1, every power ends in 1, and its tens digit is the unit digit of (tens digit of the base × the exponent). For a base ending in 3, 7 or 9, first find a power that ends in 1, such as 3⁴ = 81, 7⁴ = 2401 or 9² = 81, and write the power through it.",
+        "example": "41²³: 4 × 23 = 92, tens digit 2, so 41²³ ends in 21. 3⁴⁵ = 3 × 81¹¹: 8 × 11 = 88, so 81¹¹ ends in 81; then 3 × 81 = 243, so 3⁴⁵ ends in 43."
+      },
+      {
+        "id": "24-last-two-digits-76-24",
+        "title": "Last two digits: 76 and 24",
+        "body": "A number ending in 76 keeps ending in 76 at every power. Since 2¹⁰ = 1024 ends in 24, and 24² = 576 ends in 76, the power 2¹⁰ᵏ ends in 24 when k is odd and in 76 when k is even. So for 2ⁿ, write n = 10k + r, find the last two digits of 2¹⁰ᵏ this way, then multiply by 2ʳ and keep the last two digits.",
+        "example": "2⁵³ = 2⁵⁰ × 2³. 2⁵⁰ = (2¹⁰)⁵, odd k, so it ends in 24. Then 24 × 8 = 192, so 2⁵³ ends in 92."
+      }
+    ]
+  },
+  {
+    "subtopicId": 25,
+    "summary": "The power of a prime p in n! is ⌊n/p⌋ + ⌊n/p²⌋ + …; trailing zeros count the pairs of 2 and 5, so they are set by the scarcer prime, which in n! is always 5.",
+    "formulas": [
+      "\\text{Legendre: } e_p(n!)=\\left\\lfloor \\frac{n}{p}\\right\\rfloor+\\left\\lfloor \\frac{n}{p^2}\\right\\rfloor+\\left\\lfloor \\frac{n}{p^3}\\right\\rfloor+\\cdots",
+      "\\text{Trailing zeros: } Z(N)=\\min(e_2,\\ e_5),\\quad Z(n!)=e_5(n!)"
+    ],
+    "rules": [
+      {
+        "id": "25-legendre-prime-power",
+        "title": "Highest power of a prime in n!",
+        "body": "To find the highest power of a prime p dividing n! (n factorial), divide n by p, p², p³, … and add the whole-number parts (⌊x⌋ means the whole-number part of x) until a quotient is 0. Shortcut: divide n by p, divide that quotient by p again, and so on, adding all the quotients.",
+        "formula": "e_p(n!)=\\sum_{k\\ge1}\\left\\lfloor \\frac{n}{p^k}\\right\\rfloor",
+        "example": "Power of 3 in 100!: 100 ÷ 3 → 33, 33 ÷ 3 → 11, 11 ÷ 3 → 3, 3 ÷ 3 → 1. Total 33 + 11 + 3 + 1 = 48.",
+        "trap": "This works only for a prime p. For a composite such as 6 or 12, factorise it and use the composite rule."
+      },
+      {
+        "id": "25-trailing-zeros-factorial",
+        "title": "Trailing zeros of n!",
+        "body": "Each trailing zero needs one 10 = 2 × 5. In n! the 2s always outnumber the 5s, so the number of trailing zeros of n! equals the power of 5 in n!: ⌊n/5⌋ + ⌊n/25⌋ + ⌊n/125⌋ + …",
+        "example": "Zeros at the end of 250!: 250 ÷ 5 → 50, 50 ÷ 5 → 10, 10 ÷ 5 → 2. Total 50 + 10 + 2 = 62.",
+        "trap": "n ÷ 5 alone undercounts: multiples of 25 give two 5s and multiples of 125 give three."
+      },
+      {
+        "id": "25-pair-twos-and-fives",
+        "title": "Pair 2s with 5s",
+        "body": "For any number, trailing zeros = the smaller of its power of 2 and its power of 5. For a product of given numbers, add the powers of 2 and of 5 across all the factors, then take the smaller total. Writing 2ᵃ × 5ᵇ as 10^min(a, b) × leftover also gives the digits: the leftover is the non-zero part.",
+        "formula": "2^a\\cdot 5^b=10^{\\min(a,b)}\\cdot(\\text{leftover})",
+        "example": "25 × 40 × 16 × 15: fives 2 + 1 + 0 + 1 = 4, twos 0 + 3 + 4 + 0 = 7, so 4 zeros (the product is 240000). And 2¹⁰ × 5¹³ = 10¹⁰ × 5³ = 125 followed by 10 zeros, digit sum 1 + 2 + 5 = 8."
+      },
+      {
+        "id": "25-composite-divisor",
+        "title": "Highest power of a composite in n!",
+        "body": "For the highest power of a composite k in n!, factorise k = pᵃ × qᵇ. For each prime, find its power in n! and divide by its power in k, keeping the whole part. The smallest of these results is the answer.",
+        "example": "Power of 12 = 2² × 3 in 30!. 2s: 15 + 7 + 3 + 1 = 26, and 26 ÷ 2 = 13. 3s: 10 + 3 + 1 = 14, and 14 ÷ 1 = 14. The smaller is 13.",
+        "trap": "The largest prime is not always the limit. For 48 = 2⁴ × 3 in 10!: 2s give 8 ÷ 4 = 2, 3s give 4, so the answer is 2."
+      },
+      {
+        "id": "25-zeros-come-in-fives",
+        "title": "Zero counts jump at multiples of 25",
+        "body": "n! has the same number of trailing zeros for the five values n = 5m to 5m + 4. So a given count belongs to exactly 5 values of n, or to none: counts are skipped where the total jumps by 2 or more, at multiples of 25. To find n with k zeros, start near n = 4k, compute, and adjust.",
+        "example": "24! has 4 zeros and 25! has 6, so no factorial ends in exactly 5 zeros. Exactly 12 zeros: 48! has 9 + 1 = 10, 50! has 10 + 2 = 12, 55! has 13. So n = 50 to 54."
+      },
+      {
+        "id": "25-factorial-divides-factorial",
+        "title": "a! divides b! when a ≤ b",
+        "body": "a! divides b! exactly when a ≤ b, because b! contains every factor of a!. So (n!)! divides N! exactly when n! ≤ N: find the largest n with n! ≤ N.",
+        "example": "Is 100! divisible by (5!)!? 5! = 120 > 100, so no. Largest n with (n!)! dividing 2000!: 6! = 720 ≤ 2000 but 7! = 5040 > 2000, so n = 6."
+      }
+    ]
+  },
+  {
+    "subtopicId": 26,
+    "summary": "Reduce the base to a small or negative remainder, find a power that leaves 1 or −1, and use the fact that the remainders of products and sums are the products and sums of the remainders.",
+    "formulas": [
+      "\\text{Products: } (a\\cdot b)\\bmod n=\\big[(a\\bmod n)(b\\bmod n)\\big]\\bmod n",
+      "\\text{Fermat: } a^{p-1}\\equiv 1 \\pmod p\\ \\ (p\\text{ prime},\\ p\\nmid a)",
+      "\\text{Euler: } a^{\\phi(n)}\\equiv 1 \\pmod n\\ \\ (\\text{HCF}(a,n)=1),\\quad \\phi(n)=n\\prod_{p\\mid n}\\left(1-\\tfrac1p\\right)",
+      "\\text{Wilson: } (p-1)!\\equiv -1 \\pmod p\\ \\ (p\\text{ prime})"
+    ],
+    "rules": [
+      {
+        "id": "26-product-of-remainders",
+        "title": "Remainders multiply and add",
+        "body": "Write 'a mod n' for the remainder when a is divided by n. The remainder of a sum or a product equals the sum or product of the separate remainders, reduced once more. So replace every big number by its remainder before you add or multiply.",
+        "example": "47 × 53 ÷ 6: 47 and 53 each leave 5. 5 × 5 = 25, and 25 ÷ 6 leaves 1. So the remainder is 1. Check: 47 × 53 = 2491 = 6 × 415 + 1.",
+        "trap": "It does not work for division: you cannot divide remainders. Always reduce at the end; 25 is not a valid remainder on division by 6."
+      },
+      {
+        "id": "26-reduce-the-base",
+        "title": "Reduce the base first",
+        "body": "Before raising a number to a power, replace it by its remainder. If the base is just below a multiple of the divisor, use a negative remainder: 29 leaves −1 on division by 30, and 47 leaves −2 on division by 49. Then (−1)ⁿ is 1 for even n and −1 for odd n.",
+        "example": "29¹⁵ ÷ 30: 29 leaves −1, so 29¹⁵ leaves (−1)¹⁵ = −1, that is 30 − 1 = 29. Also 2ᵏ ÷ 3 leaves (−1)ᵏ: 1 for even k, 2 for odd k.",
+        "trap": "A negative result is not the final answer: convert −r to (divisor − r)."
+      },
+      {
+        "id": "26-power-giving-one",
+        "title": "Find the power that gives 1 or −1",
+        "body": "Find the smallest power of the base that leaves 1 (or −1) on division by n, trying small powers in order. Write the exponent as a multiple of that power plus a leftover. The big part leaves 1 (or ±1), so only the leftover power matters.",
+        "example": "2⁵⁰ ÷ 7: 2³ = 8 leaves 1. 50 = 3 × 16 + 2, so 2⁵⁰ = (2³)¹⁶ × 2² leaves 1 × 4 = 4. And 3⁴¹ ÷ 10: 3² = 9 leaves −1, 41 = 2 × 20 + 1, so the remainder is (−1)²⁰ × 3 = 3.",
+        "trap": "With −1, track the sign: (−1)ᵏ is −1 for odd k, and then convert to divisor − 1."
+      },
+      {
+        "id": "26-thousand-and-one",
+        "title": "1001 = 7 × 11 × 13",
+        "body": "1001 = 7 × 11 × 13, so 10³ leaves −1 on division by 7, 11 and 13, and 10⁶ leaves 1. Use it for powers of 10. It also gives a divisibility test: split a number into 3-digit blocks from the right and alternately add and subtract them (units block +, next −, …). The result leaves the same remainder on division by 7, 11 and 13 as the number.",
+        "example": "10²⁰ ÷ 7: 10¹⁸ = (10⁶)³ leaves 1, and 10² = 100 leaves 2. Remainder 2. Test 123456 for 7: 456 − 123 = 333 = 7 × 47 + 4, so 123456 leaves 4 on division by 7.",
+        "trap": "Also 10⁶ − 1 = 999999 = 3³ × 7 × 11 × 13 × 37, so six repeated digits such as 111111 are divisible by 7, 11, 13 and 37."
+      },
+      {
+        "id": "26-fermat",
+        "title": "Fermat's little theorem",
+        "body": "If p is a prime that does not divide a, then aᵖ⁻¹ leaves remainder 1 on division by p. So you may replace the exponent by its remainder on division by p − 1.",
+        "formula": "a^{p-1}\\equiv 1 \\pmod p\\quad (p\\text{ prime},\\ p\\nmid a)",
+        "example": "3¹⁰⁰ ÷ 7: p − 1 = 6, so 3⁶ leaves 1. 100 = 6 × 16 + 4, so the remainder is that of 3⁴ = 81, and 81 − 77 = 4.",
+        "trap": "The true cycle can be shorter than p − 1 (2³ already leaves 1 on division by 7), but p − 1 always works. It fails if p divides a or p is not prime."
+      },
+      {
+        "id": "26-euler-totient",
+        "title": "Euler's theorem for a non-prime divisor",
+        "body": "Euler's totient φ(n) counts the numbers from 1 to n that share no factor other than 1 with n: φ(n) = n × (1 − 1/p) × (1 − 1/q) × … over the distinct primes p, q, … of n. If a and n share no factor, a^φ(n) leaves 1 on division by n, so reduce the exponent by multiples of φ(n).",
+        "example": "7²⁰² ÷ 15: φ(15) = 15 × 2/3 × 4/5 = 8, so 7⁸ leaves 1. 202 = 8 × 25 + 2, so the remainder is that of 7² = 49, and 49 − 45 = 4.",
+        "trap": "a and n must be coprime. For 6¹⁰⁰ ÷ 15, Euler does not apply; split 15 into 3 and 5 instead."
+      },
+      {
+        "id": "26-split-coprime-divisor",
+        "title": "Split a big divisor into coprime parts",
+        "body": "For a divisor such as 28, 63 or 100, find the remainder for coprime parts separately (28 = 4 × 7, 100 = 4 × 25). Then list the numbers below the divisor that fit the larger part's remainder, and pick the one that also fits the smaller part. This is the standard route to the last two digits (remainder on division by 100).",
+        "example": "3¹⁰ ÷ 28. Mod 4: 3 leaves −1, so 3¹⁰ leaves 1. Mod 7: 3⁶ leaves 1, so 3¹⁰ leaves 3⁴ = 81 → 4. Numbers below 28 leaving 4 on division by 7: 4, 11, 18, 25; only 25 leaves 1 on division by 4. Remainder 25."
+      },
+      {
+        "id": "26-wilson",
+        "title": "Wilson's theorem",
+        "body": "If p is prime, (p − 1)! leaves remainder p − 1 (that is, −1) on division by p. It follows that (p − 2)! leaves 1. Use it for remainders of factorials just below a prime.",
+        "example": "16! ÷ 17: 16! leaves −1, so the remainder is 16. 15! ÷ 17: 16! = 16 × 15!, and 16 leaves −1, so −(15!) leaves −1 and 15! leaves 1.",
+        "trap": "Only for a prime p. For a composite n above 4, (n − 1)! is divisible by n, so the remainder is 0."
+      },
+      {
+        "id": "26-polynomial-remainder",
+        "title": "Polynomial remainder theorem",
+        "body": "A polynomial f(x) divided by (x − a) leaves remainder f(a), so just put x = a. Divided by (ax − b), the remainder is f(b/a). If the remainder is 0, the divisor is a factor.",
+        "example": "x³ − 2x + 5 divided by (x − 2): f(2) = 8 − 4 + 5 = 9. Divided by (2x + 1): f(−1/2) = −1/8 + 1 + 5 = 47/8."
+      }
+    ]
+  },
+  {
+    "subtopicId": 27,
+    "summary": "Use the LCM when something must be a multiple of several numbers or events must coincide, and the HCF for the largest equal piece; a common remainder r means N = k × LCM + r.",
+    "formulas": [
+      "\\text{Two numbers: } \\text{HCF}(a,b)\\times\\text{LCM}(a,b)=a\\times b",
+      "\\text{Same remainder } r:\\ N=k\\cdot\\text{LCM}+r;\\quad \\text{same shortfall } d:\\ N=k\\cdot\\text{LCM}-d",
+      "\\text{Fractions (lowest terms): } \\text{HCF}=\\frac{\\text{HCF(numerators)}}{\\text{LCM(denominators)}},\\ \\ \\text{LCM}=\\frac{\\text{LCM(numerators)}}{\\text{HCF(denominators)}}"
+    ],
+    "rules": [
+      {
+        "id": "27-prime-powers-method",
+        "title": "HCF and LCM from primes",
+        "body": "HCF (highest common factor) is the largest number that divides all the given numbers. LCM (lowest common multiple) is the smallest number that all of them divide. From the prime factorisations: HCF takes the lowest power of each prime common to all; LCM takes the highest power of every prime that appears in any.",
+        "example": "72 = 2³ × 3² and 120 = 2³ × 3 × 5. HCF = 2³ × 3 = 24. LCM = 2³ × 3² × 5 = 360. Check: 24 × 360 = 8640 = 72 × 120."
+      },
+      {
+        "id": "27-hcf-times-lcm",
+        "title": "HCF × LCM for two numbers",
+        "body": "For exactly two numbers, HCF × LCM = the product of the numbers. Also both numbers are multiples of the HCF h: write them as h × m and h × n with m, n coprime; then LCM = h × m × n. This lists every possible pair.",
+        "example": "HCF 6, LCM 180: the numbers are 6m and 6n with m × n = 30 and m, n coprime: (1, 30), (2, 15), (3, 10), (5, 6). So four pairs: 6 and 180, 12 and 90, 18 and 60, 30 and 36.",
+        "trap": "The product rule fails for three or more numbers. The LCM must be a multiple of the HCF, or no pair exists."
+      },
+      {
+        "id": "27-lcm-multiple-conditions",
+        "title": "Several 'multiple of' conditions",
+        "body": "If a quantity must be a multiple of several numbers, it is a multiple of their LCM. Simplify each condition first by cancelling common factors: 5x a multiple of 7 means x is a multiple of 7 (5 and 7 share no factor), while 6x a multiple of 8 means 3x a multiple of 4, so x a multiple of 4.",
+        "example": "x is a multiple of 4 and 3x is a multiple of 9. The second means x is a multiple of 3. So x is a multiple of LCM(4, 3) = 12, and the least x is 12.",
+        "trap": "12x a multiple of 24 only needs x even (cancel the HCF 12), not x a multiple of 24."
+      },
+      {
+        "id": "27-lcm-of-cycles",
+        "title": "Events that repeat together",
+        "body": "If events repeat every a, b and c units (bells, traffic lights, runners finishing laps), they next happen together after LCM(a, b, c) units. In a period T they coincide ⌊T ÷ LCM⌋ more times, plus 1 if the start counts.",
+        "example": "Bells ring every 6, 8 and 12 minutes and ring together at 9:00. LCM = 24, so together again at 9:24, 9:48, … In the next 2 hours (120 minutes): 120 ÷ 24 = 5 more times, 6 counting 9:00."
+      },
+      {
+        "id": "27-hcf-equal-pieces",
+        "title": "Largest equal pieces use HCF",
+        "body": "To cut or pack several quantities into identical pieces of the largest possible size (so the number of pieces is least), the piece size is their HCF. The number of pieces is the sum of each quantity ÷ HCF. Likewise the largest square tile that exactly covers an l × b floor has side HCF(l, b).",
+        "example": "84, 126 and 210 litres into identical full cans, as few as possible: HCF = 42 litres, so 84/42 + 126/42 + 210/42 = 2 + 3 + 5 = 10 cans."
+      },
+      {
+        "id": "27-same-remainder",
+        "title": "Same remainder for every divisor",
+        "body": "If N leaves the same remainder r when divided by a, b and c, then N − r is a multiple of all three, so N = k × LCM(a, b, c) + r. Use the extra condition (another divisor or a range) to fix k.",
+        "formula": "N=k\\cdot\\text{LCM}(a,b,c)+r",
+        "example": "Smallest N above 100 leaving 2 when divided by 4, 6 and 9: LCM = 36, so N = 36k + 2 = 38, 74, 110, … Answer 110.",
+        "trap": "r must be less than every divisor. If N must also be divisible by m, test 36k + 2 for k = 1, 2, 3, … until m divides it."
+      },
+      {
+        "id": "27-constant-difference",
+        "title": "Remainders that fall short by the same amount",
+        "body": "If divisor − remainder is the same number d for every divisor (each remainder falls d short of its divisor), then N + d is a multiple of all the divisors, so N = k × LCM − d.",
+        "example": "N leaves 3, 4 and 5 when divided by 4, 5 and 6. Each is 1 short of its divisor, so N + 1 is a multiple of LCM 60. N = 60k − 1; smallest 59."
+      },
+      {
+        "id": "27-different-remainders",
+        "title": "Different remainders: list and match",
+        "body": "When the remainders follow no pattern, list the numbers that satisfy the condition with the larger divisor and stop at the first one that also satisfies the other. If that number is x and the divisors are a and b, every solution is x + k × LCM(a, b).",
+        "example": "N leaves 2 on division by 5 and 3 on division by 7. Numbers leaving 3 on division by 7: 3, 10, 17, … 17 leaves 2 on division by 5. So N = 35k + 17: 17, 52, 87, …"
+      },
+      {
+        "id": "27-hcf-of-differences",
+        "title": "Same remainder, unknown divisor",
+        "body": "The largest number that leaves the same remainder when it divides a, b and c is the HCF of their differences (b − a and c − b), because it divides each difference exactly.",
+        "example": "43, 91, 183: differences 48 and 92, HCF 4. Check: each number leaves 3 on division by 4.",
+        "trap": "If the remainders are given and differ (a leaves r₁, b leaves r₂), subtract them first: the divisor is HCF(a − r₁, b − r₂)."
+      },
+      {
+        "id": "27-hcf-of-expression-family",
+        "title": "HCF of an expression for all k",
+        "body": "For the largest number that divides f(k) for every allowed k, work out f(k) for the first three allowed values, take their HCF, then confirm by factorising f(k).",
+        "example": "n³ − n for n ≥ 2: values 6, 24, 60 have HCF 6. Confirm: n³ − n = (n − 1)n(n + 1), three consecutive integers, always contains a multiple of 2 and a multiple of 3.",
+        "trap": "One value only gives an upper bound; use at least two or three. Check where k starts (0 or 1)."
+      },
+      {
+        "id": "27-fractions",
+        "title": "HCF and LCM of fractions",
+        "body": "Write each fraction in lowest terms first. HCF of fractions = HCF of the numerators ÷ LCM of the denominators. LCM of fractions = LCM of the numerators ÷ HCF of the denominators.",
+        "example": "2/3 and 4/9: HCF = HCF(2, 4)/LCM(3, 9) = 2/9. LCM = LCM(2, 4)/HCF(3, 9) = 4/3. Check: 4/3 = 2 × 2/3 = 3 × 4/9.",
+        "trap": "Reduce first: 6/9 must become 2/3 before you apply the rule."
+      }
+    ]
+  },
+  {
+    "subtopicId": 73,
+    "summary": "Most questions here are digit or exponent equations: write digits as place values and bases as primes, then use 0 ≤ digit ≤ 9 (leading digit at least 1) to list every case.",
+    "formulas": [
+      "\\text{Place value: } \\overline{abc}=100a+10b+c",
+      "\\text{Reversal: } \\overline{ab}-\\overline{ba}=9(a-b),\\quad \\overline{abc}-\\overline{cba}=99(a-c)"
+    ],
+    "rules": [
+      {
+        "id": "73-digit-facts",
+        "title": "Single-digit facts",
+        "body": "Digits run from 0 to 9. Prime digits: 2, 3, 5, 7. Perfect-square digits: 0, 1, 4, 9 (drop 0 if digits must be non-zero). Perfect-cube digits: 0, 1, 8. 1 is neither prime nor composite, and 2 is the only even prime. Use these lists when a question restricts the digits.",
+        "example": "Smallest 3-digit number with distinct digits, none of them prime: allowed digits 0, 1, 4, 6, 8, 9. Leading digit 1 (0 is not allowed there), then 0, then 4, giving 104."
+      },
+      {
+        "id": "73-even-odd",
+        "title": "Even and odd rules",
+        "body": "Even ± even and odd ± odd are even; even ± odd is odd. A product is odd only when every factor is odd, and any power of an odd number is odd. Use parity (even or odd) to rule out cases fast. For example, x − y and x + y always have the same parity, since they differ by 2y.",
+        "example": "Can three odd numbers add to 50? Odd + odd + odd is odd, so no. And 3ⁿ + 5ⁿ is always even, since it is odd + odd."
+      },
+      {
+        "id": "73-prime-test",
+        "title": "Testing for a prime",
+        "body": "To check whether n is prime, divide only by the primes up to √n; if none divides, n is prime. Every prime above 3 has the form 6k ± 1, but not every such number is prime (25 = 6 × 4 + 1). For a prime p above 3, p² − 1 is divisible by 24. There are 25 primes below 100.",
+        "example": "Is 221 prime? √221 ≈ 14.9, so test 2, 3, 5, 7, 11, 13: 221 = 13 × 17, not prime. Is 211 prime? None of 2, 3, 5, 7, 11, 13 divides it, so yes."
+      },
+      {
+        "id": "73-digit-equations",
+        "title": "Digits as unknowns",
+        "body": "Name the digits (a, b, c, …), turn each condition into an equation, and write every digit in terms of one variable. Then apply 0 ≤ digit ≤ 9 to every digit, with the leading digit at least 1, to list all cases. For the largest number, push the leading digit as high as the bounds allow.",
+        "example": "3-digit abc with a + b = 9 and c = a + 5. Step 1: b = 9 − a, c = a + 5. Step 2: c ≤ 9 gives a ≤ 4, and a ≥ 1. Step 3: a = 1 to 4 gives 186, 277, 368, 459. Largest 459.",
+        "trap": "Check every digit's bound, not only the one you solved for. Subtracting two sum conditions cancels shared digits: (a + b + c) − (b + c + d) = a − d."
+      },
+      {
+        "id": "73-place-value-reversal",
+        "title": "Reversing digits",
+        "body": "A two-digit number ab means 10a + b. Reversing it changes it by a multiple of 9: ab − ba = 9(a − b). For three digits, abc − cba = 99(a − c); the middle digit cancels, so it is free (10 choices). Use this for 'increases by k when reversed'.",
+        "example": "Two-digit numbers that rise by 27 when reversed: 9(b − a) = 27, so b = a + 3 with a ≥ 1: 14, 25, 36, 47, 58, 69. Six numbers.",
+        "trap": "The reversed number must follow the rules too: if it must have three digits, its leading digit c cannot be 0."
+      },
+      {
+        "id": "73-nines-pattern",
+        "title": "Digits of 10ⁿ − k",
+        "body": "If k has d digits and n > d, then 10ⁿ − k is (n − d) nines followed by the d-digit number 10ᵈ − k, keeping any leading zeros. Adding 10ᵐ with m > n puts a 1 in front, with zeros in between. The digit sum is then easy to read off.",
+        "example": "10⁸ − 47: 8 − 2 = 6 nines, then 100 − 47 = 53, so 99999953. Digit sum 6 × 9 + 5 + 3 = 62.",
+        "trap": "Keep the leading zeros of 10ᵈ − k: 10⁶ − 995 = 999005, not 9995."
+      },
+      {
+        "id": "73-integers-from-inequalities",
+        "title": "Integers from inequalities",
+        "body": "Turn each inequality into a range for one variable, list the integers that fit, then test them in the remaining conditions. Multiply through by positive numbers only; multiplying by a negative number flips the sign.",
+        "example": "1/4 < 3/m < 1/2 with m a positive whole number. Multiply 1/4 < 3/m by 4m (positive): m < 12. Multiply 3/m < 1/2 by 2m: 6 < m. So m = 7, 8, 9, 10 or 11, five values.",
+        "trap": "Strict signs (<) exclude the end values; with ≤, check the ends separately."
+      },
+      {
+        "id": "73-perfect-power-hcf",
+        "title": "When is a product a perfect power?",
+        "body": "pᵃ × qᵇ, with p and q different primes, is a perfect nth power exactly when n divides every exponent. So the largest such n is HCF(a, b), and the possible n are the divisors of that HCF.",
+        "example": "mⁿ = 2¹² × 3¹⁸ with n > 1: n divides HCF(12, 18) = 6, so n = 2, 3 or 6. The largest, n = 6, gives m = 2² × 3³ = 108.",
+        "trap": "If the HCF is 1, the number is not a perfect power at all (only n = 1 works)."
+      },
+      {
+        "id": "73-exponent-one",
+        "title": "A power of 1 is always allowed",
+        "body": "Any natural number N equals N¹. When you split a product into aᵐ × bⁿ with free bases a, b > 1, an exponent can be as small as 1 (take the whole remaining part as the base) and as large as the full exponent of one prime (take that prime as the base).",
+        "example": "aᵐ × bⁿ = 2¹⁰ × 5⁴ with a, b > 1; make n − m as large as possible. Take b = 2, n = 10, and a = 5⁴ = 625, m = 1. So n − m = 9.",
+        "trap": "Both bases must be above 1, so you cannot take a = 1 to make m = 0. Here a must hold all the 5s, so a = 625 and m = 1 is the least."
+      }
+    ],
+    "seeAlso": [
+      "12-same-base",
+      "12-compare-powers",
+      "70-core-identities"
+    ]
+  },
+  {
+    "subtopicId": 74,
+    "summary": "If k divides a and b, it divides every xa + yb; test a composite divisor through its coprime parts, and count the multiples of k up to N as ⌊N/k⌋.",
+    "formulas": [
+      "\\text{Multiples of } k \\text{ in } 1..N:\\ \\left\\lfloor \\frac{N}{k}\\right\\rfloor",
+      "\\text{By } a \\text{ or } b:\\ \\left\\lfloor \\frac{N}{a}\\right\\rfloor+\\left\\lfloor \\frac{N}{b}\\right\\rfloor-\\left\\lfloor \\frac{N}{\\text{LCM}(a,b)}\\right\\rfloor",
+      "\\text{Always } (x\\mid y\\text{ means } x\\text{ divides } y)\\text{: } (a-b)\\mid a^n-b^n;\\ \\ (a+b)\\mid a^n-b^n\\ (n\\text{ even});\\ \\ (a+b)\\mid a^n+b^n\\ (n\\text{ odd})"
+    ],
+    "rules": [
+      {
+        "id": "74-standard-tests",
+        "title": "Standard divisibility tests",
+        "body": "2, 4, 8: test the number formed by the last 1, 2, 3 digits. 3, 9: test the digit sum; the remainder on division by 3 or 9 equals the digit sum's remainder. 5: ends in 0 or 5. 11: (sum of digits in odd places from the right) − (sum in even places) is a multiple of 11, including 0.",
+        "example": "918082: odd places 2 + 0 + 1 = 3, even places 8 + 8 + 9 = 25, difference 22, so it is divisible by 11. Its digit sum 28 leaves 1 on division by 9, so 918082 leaves 1 too."
+      },
+      {
+        "id": "74-coprime-split",
+        "title": "Split into coprime factors",
+        "body": "To test divisibility by a composite number, split it into factors that share no common factor (coprime) and test each: 12 = 3 × 4, 72 = 8 × 9, 88 = 8 × 11. The number is divisible by the composite only if it passes every part.",
+        "example": "7416: last three digits 416 = 8 × 52, so divisible by 8; digit sum 18, so divisible by 9. So 7416 is divisible by 72 (it is 72 × 103).",
+        "trap": "24 = 4 × 6 is not a valid split, since 4 and 6 share 2: a number like 12 passes both tests but is not divisible by 24. Use 3 × 8."
+      },
+      {
+        "id": "74-linear-combination",
+        "title": "Divides both, divides combinations",
+        "body": "If k divides a and b, it divides a + b, a − b and any xa + yb with whole numbers x and y. To find what k must divide, pick combinations that cancel one variable at a time.",
+        "example": "k divides 2m + 3n and m + n. Then k divides (2m + 3n) − 2(m + n) = n, and then (m + n) − n = m. So k divides both m and n."
+      },
+      {
+        "id": "74-integer-fraction",
+        "title": "When is a fraction an integer?",
+        "body": "Cancel common factors, then divide out so that only a constant is left over: (n + 7)/(n − 2) = 1 + 9/(n − 2). The denominator must divide that constant, so list its divisors (and the negative ones if allowed) and test each.",
+        "example": "(n + 7)/(n − 2) a positive integer with n positive: n − 2 must be a positive divisor of 9 (n = 1 gives −8), so n − 2 = 1, 3 or 9, and n = 3, 5 or 11. Largest 11.",
+        "trap": "Before cancelling a factor such as (n − 1), make sure it is not 0 for the values you keep, and check the sign of the original fraction."
+      },
+      {
+        "id": "74-count-multiples",
+        "title": "Counting multiples",
+        "body": "Numbers from 1 to N divisible by k: ⌊N/k⌋, the whole part of N ÷ k. Divisible by a or b: ⌊N/a⌋ + ⌊N/b⌋ − ⌊N/LCM(a, b)⌋. For three divisors a, b, c: add the three singles, subtract the three pairwise ⌊N/LCM⌋ terms, then add back ⌊N/LCM(a, b, c)⌋. Divisible by none: N minus that total.",
+        "example": "1 to 60, divisible by none of 2, 3, 5. Singles 30 + 20 + 12 = 62; pairs (6, 10, 15) give 10 + 6 + 4 = 20; triple (30) gives 2. At least one: 62 − 20 + 2 = 44. None: 60 − 44 = 16.",
+        "trap": "Use the LCM for overlaps, not the product: multiples of both 4 and 6 are multiples of 12. For a range a to b, count up to b minus up to a − 1."
+      },
+      {
+        "id": "74-consecutive-products",
+        "title": "Products of consecutive integers",
+        "body": "The product of k consecutive integers is divisible by k!. So n(n + 1) is even, n(n + 1)(n + 2) is divisible by 6, and four in a row by 24. For odd n, n² − 1 = (n − 1)(n + 1) is divisible by 8.",
+        "example": "n³ − n = (n − 1)n(n + 1) is always divisible by 6. 15² − 1 = 224 = 8 × 28. Similarly n⁵ − n is divisible by 30 for every whole number n."
+      },
+      {
+        "id": "74-power-difference",
+        "title": "Factors of aⁿ − bⁿ and aⁿ + bⁿ",
+        "body": "aⁿ − bⁿ is always divisible by a − b, and also by a + b when n is even. aⁿ + bⁿ is divisible by a + b when n is odd. Use it to spot factors of numbers like 7¹⁰⁰ − 1 or 2¹⁵ + 1 without computing them, and for remainders: aⁿ ÷ (a − 1) leaves 1.",
+        "example": "17²⁰ − 13²⁰ is divisible by 17 − 13 = 4 and, as 20 is even, by 17 + 13 = 30. 2¹⁵ + 1 = (2⁵)³ + 1 is divisible by 2 + 1 = 3 and by 2⁵ + 1 = 33. Check: 32769 = 33 × 993.",
+        "trap": "aⁿ + bⁿ with n even is usually not divisible by a + b: 2² + 1² = 5 is not a multiple of 3."
+      }
+    ],
+    "seeAlso": [
+      "26-thousand-and-one"
+    ]
+  },
+  {
+    "subtopicId": 75,
+    "summary": "In base b each place is a power of b and every digit is below b; when unsure, convert everything to base 10, work there, and convert back.",
+    "formulas": [
+      "\\text{Base } b \\text{ to base 10: } (d_k\\ldots d_1d_0)_b=d_k b^k+\\cdots+d_1 b+d_0",
+      "\\text{Largest } k\\text{-digit number in base } b:\\ b^k-1"
+    ],
+    "rules": [
+      {
+        "id": "75-to-decimal",
+        "title": "Base b to base 10",
+        "body": "(2143)₅ means '2143 written in base 5'. In base b the places, from the right, are worth b⁰ = 1, b¹, b², … Multiply each digit by its place value and add to get the base-10 value.",
+        "example": "(2143)₅ = 2 × 125 + 1 × 25 + 4 × 5 + 3 × 1 = 250 + 25 + 20 + 3 = 298."
+      },
+      {
+        "id": "75-from-decimal",
+        "title": "Base 10 to base b",
+        "body": "To write a base-10 number in base b, divide by b again and again, noting each remainder, until the quotient is 0. The remainders read from last to first are the digits.",
+        "example": "45 to base 3: 45 → 15 r 0, 15 → 5 r 0, 5 → 1 r 2, 1 → 0 r 1. Reading upwards: (1200)₃. Check: 27 + 2 × 9 = 45.",
+        "trap": "Reading the remainders from first to last gives the digits in reverse."
+      },
+      {
+        "id": "75-digit-below-base",
+        "title": "Every digit is below the base",
+        "body": "A number in base b uses only the digits 0 to b − 1, so the smallest possible base is the largest digit used + 1. In base b there are (b − 1) × bᵏ⁻¹ numbers with exactly k digits, and the largest of them is bᵏ − 1.",
+        "example": "365 written in base b needs b ≥ 7, because it uses the digit 6. In base 5 the 3-digit numbers run from (100)₅ = 25 to (444)₅ = 124, which is 4 × 25 = 100 numbers."
+      },
+      {
+        "id": "75-solve-for-base",
+        "title": "Finding an unknown base",
+        "body": "Write each number as a polynomial in b, solve the equation, and keep only a whole-number b that is larger than every digit used.",
+        "example": "25 + 13 = 42 in base b: (2b + 5) + (b + 3) = 4b + 2, so 3b + 8 = 4b + 2 and b = 6. Every digit is below 6, so b = 6 is valid.",
+        "trap": "Reject a root that is not a whole number or is not larger than every digit."
+      },
+      {
+        "id": "75-add-in-base",
+        "title": "Adding and multiplying in base b",
+        "body": "Add column by column as usual, but carry when a column reaches b, not 10: write (column sum − b) and carry 1. For multiplication, it is usually safest to convert both numbers to base 10, multiply, and convert back.",
+        "example": "(36)₇ + (45)₇: units 6 + 5 = 11 = 7 + 4, write 4, carry 1; next 3 + 4 + 1 = 8 = 7 + 1, write 1, carry 1. Answer (114)₇. Check: 27 + 33 = 60 = 49 + 7 + 4."
+      },
+      {
+        "id": "75-divisibility-in-base",
+        "title": "Divisibility in base b",
+        "body": "In base b, a number is divisible by b − 1 exactly when its digit sum is (like the 9-test in base 10), and by b + 1 when its alternating digit sum is (like the 11-test). It ends in k zeros in base b exactly when bᵏ divides it, so the trailing zeros of n! in base b equal the highest power of b in n!.",
+        "example": "(1322)₅ has digit sum 8, a multiple of 4, so it is divisible by 4: it is 125 + 75 + 10 + 2 = 212 = 4 × 53. 10! in base 6: 10! has 2⁸ and 3⁴, so 6⁴ is the highest power of 6, and it ends in 4 zeros."
+      },
+      {
+        "id": "75-binary-octal-hex",
+        "title": "Binary to octal or hex",
+        "body": "Since 8 = 2³ and 16 = 2⁴, group binary digits in threes from the right for base 8 (octal), and in fours for base 16 (hex). Each group becomes one digit. Reverse the steps to go back to binary.",
+        "example": "(101110)₂ → 101 | 110 → 5 | 6 → (56)₈. Check: 32 + 8 + 4 + 2 = 46 = 5 × 8 + 6. In fours: 10 | 1110 → 2 | 14 → (2E)₁₆, where E stands for 14."
+      },
+      {
+        "id": "75-weights-puzzle",
+        "title": "Weights puzzles use base 2 or base 3",
+        "body": "Every whole number is a unique sum of distinct powers of 2, so weights 1, 2, 4, …, 2ⁿ⁻¹ on one pan can weigh every load from 1 to 2ⁿ − 1. If weights may go on both pans, powers of 3 work: 1, 3, 9, …, 3ⁿ⁻¹ weigh every load from 1 to (3ⁿ − 1)/2.",
+        "example": "Up to 40 kg with both pans: 1, 3, 9 and 27 suffice, since (81 − 1)/2 = 40. For 14 kg: put 27 on one pan and 9 + 3 + 1 with the load, as 27 − 13 = 14. With one pan only, 1, 2, 4, 8, 16, 32 cover 1 to 63."
+      }
+    ]
+  },
+  {
+    "subtopicId": 76,
+    "summary": "A pure recurring decimal is its repeating block over as many 9s; a mixed one subtracts the non-repeating part and adds a 0 to the denominator for each non-repeating digit.",
+    "formulas": [
+      "\\text{Pure: } 0.\\overline{ab}=\\frac{ab}{99}\\quad (ab\\text{ read as a 2-digit number})",
+      "\\text{Mixed: } 0.a\\overline{bc}=\\frac{abc-a}{990}\\quad (abc\\text{ read as a 3-digit number})"
+    ],
+    "rules": [
+      {
+        "id": "76-pure-recurring",
+        "title": "Pure recurring decimal",
+        "body": "A pure recurring decimal repeats from the first digit after the point. Write the repeating block over as many 9s as it has digits, then simplify. A whole-number part is simply added on.",
+        "formula": "0.\\overline{ab}=\\frac{ab}{99}",
+        "example": "0.363636… = 36/99 = 4/11. 2.135135… = 2 + 135/999 = 2 + 5/37 = 79/37.",
+        "trap": "0.999… with 9 repeating is exactly 9/9 = 1, not slightly less than 1."
+      },
+      {
+        "id": "76-mixed-recurring",
+        "title": "Mixed recurring decimal",
+        "body": "When some digits after the point do not repeat: numerator = (all the digits up to the end of the first block) − (the non-repeating digits). Denominator = one 9 for each repeating digit, followed by one 0 for each non-repeating digit.",
+        "formula": "0.a\\overline{b}=\\frac{ab-a}{90}",
+        "example": "0.4555… = (45 − 4)/90 = 41/90. 0.2373737… = (237 − 2)/990 = 235/990 = 47/198."
+      },
+      {
+        "id": "76-terminating-test",
+        "title": "Terminating or recurring?",
+        "body": "A fraction in lowest terms gives a terminating decimal exactly when its denominator has no prime factor other than 2 and 5. If the denominator is 2ᵐ × 5ⁿ, the decimal has max(m, n) digits after the point. Any other prime in the denominator makes it recur.",
+        "example": "7/40: 40 = 2³ × 5, so it stops after 3 digits: 0.175. 7/30 recurs because of the 3.",
+        "trap": "Reduce the fraction first: 21/30 = 7/10 terminates even though 30 contains 3."
+      },
+      {
+        "id": "76-period-length",
+        "title": "Length of the repeating block",
+        "body": "For 1/p, with p a prime other than 2 and 5, the length of the repeating block is the smallest k for which 10ᵏ leaves 1 on division by p, that is, the fewest nines (99…9) that p divides. This length always divides p − 1.",
+        "example": "1/3: 9 = 3 × 3, so 1 digit. 1/11: 99 = 9 × 11, so 2 digits. 1/7 and 1/13: neither divides 9, 99, 999, 9999 or 99999, but 999999 = 7 × 142857 = 13 × 76923, so 6 digits."
+      },
+      {
+        "id": "76-sevenths",
+        "title": "Sevenths rotate",
+        "body": "1/7 = 0.142857 repeating, and 2/7 to 6/7 use the same six digits in the same cyclic order, starting at a different place. Pick the start from the size of the fraction: 3/7 ≈ 0.43, so start at 4.",
+        "example": "3/7 = 0.428571 repeating. 6/7 ≈ 0.86, so 6/7 = 0.857142 repeating."
+      },
+      {
+        "id": "76-nth-digit",
+        "title": "The nth decimal digit",
+        "body": "To find the nth digit after the point, remove any non-repeating digits first, then divide what is left of n by the block length. Remainder r picks the rth digit of the block; remainder 0 means the last digit of the block.",
+        "example": "50th digit of 1/7: block 142857 of length 6; 50 = 6 × 8 + 2, so the 2nd digit, 4. 30th digit: 30 = 6 × 5, remainder 0, so the last digit, 7."
+      }
+    ]
+  },
+  {
+    "subtopicId": 28,
+    "summary": "Name the unknown angles and chase them with a few sums: a straight line is 180°, round a point is 360°, a triangle is 180°, and equal sides face equal angles.",
+    "formulas": [
+      "\\text{Triangle: } A+B+C=180^\\circ,\\quad \\text{exterior angle}=\\text{sum of the two opposite interior angles}",
+      "\\text{Bisectors at B and C: } 90^\\circ+\\tfrac12 A\\ (\\text{internal}),\\ \\ 90^\\circ-\\tfrac12 A\\ (\\text{external})"
+    ],
+    "rules": [
+      {
+        "id": "28-angle-chasing",
+        "title": "Straight line and triangle sums",
+        "body": "Angles on a straight line add to 180°, angles round a point add to 360°, and the angles of a triangle add to 180°. Mark every angle you already know on the figure, give each unknown angle a letter, write these sums as equations and solve.",
+        "example": "A triangle has angles x, 2x and 3x. Then x + 2x + 3x = 180°, so 6x = 180° and x = 30°: the angles are 30°, 60° and 90°."
+      },
+      {
+        "id": "28-vertically-opposite",
+        "title": "Vertically opposite angles",
+        "body": "When two straight lines cross, the opposite (vertically opposite) angles are equal, and any two neighbouring angles add to 180°.",
+        "example": "One angle is 35°: its neighbours are 180° − 35° = 145°, so the four angles are 35°, 145°, 35°, 145°."
+      },
+      {
+        "id": "28-parallel-lines",
+        "title": "Parallel lines and a transversal",
+        "body": "When a line (a transversal) crosses two parallel lines: alternate angles (Z shape) are equal, corresponding angles (F shape) are equal, and co-interior angles (C shape, between the lines on one side) add to 180°. For a bend between two parallel lines, draw a third parallel through the bend: the bend angle equals the sum of the two outer angles.",
+        "example": "One co-interior angle is 72°, so the other is 180° − 72° = 108°. A bend makes 30° with the top line and 50° with the bottom line: the bend angle is 30° + 50° = 80°."
+      },
+      {
+        "id": "28-exterior-angle",
+        "title": "Exterior angle of a triangle",
+        "body": "An exterior angle of a triangle, made by extending one side, equals the sum of the two interior angles opposite to it. It saves a step in angle chasing.",
+        "example": "Interior angles 50° and 65°: the exterior angle at the third vertex is 50° + 65° = 115°. Check: the third angle is 65°, and 180° − 65° = 115°."
+      },
+      {
+        "id": "28-isosceles-angles",
+        "title": "Equal sides, equal angles",
+        "body": "In a triangle, equal sides face equal angles, and equal angles face equal sides. Mark the two base angles x and x; the angle between the equal sides is then 180° − 2x. Look for hidden isosceles triangles: two radii of a circle, or two equal segments from one point.",
+        "example": "AB = AC and ∠A = 40°: ∠B = ∠C = (180° − 40°) ÷ 2 = 70°.",
+        "trap": "The equal angles are the ones opposite the equal sides; the odd angle is the one between them."
+      },
+      {
+        "id": "28-quadrilateral-two-right-angles",
+        "title": "Two right angles in a quadrilateral",
+        "body": "The angles of a quadrilateral add to 360°. If two of them are right angles (the feet of two altitudes, or the two points where tangents touch a circle), the other two add to 180°.",
+        "example": "Altitudes AD and BE of triangle ABC meet at H, and ∠C = 70°. In quadrilateral CDHE the angles at D and E are 90°, so ∠DHE = 180° − 70° = 110°, and ∠AHB = 110° (vertically opposite)."
+      },
+      {
+        "id": "28-bisector-angle",
+        "title": "Angle between two bisectors",
+        "body": "In triangle ABC, the internal bisectors of ∠B and ∠C meet at the incentre I with ∠BIC = 90° + ∠A/2. The external bisectors of ∠B and ∠C meet at 90° − ∠A/2. The internal bisector of ∠B and the external bisector of ∠C meet at ∠A/2.",
+        "formula": "\\angle BIC=90^\\circ+\\tfrac{1}{2}\\angle A",
+        "example": "∠A = 60°: the internal bisectors of B and C meet at 90° + 30° = 120°, the external ones at 90° − 30° = 60°."
+      }
+    ]
+  },
+  {
+    "subtopicId": 29,
+    "summary": "Most triangle questions fall to similar triangles, area = ½ × base × height, or the inradius and centroid facts: draw the figure, mark the equal angles, then pick the ratio.",
+    "formulas": [
+      "\\text{Area } (s=\\text{half the perimeter})\\text{: } \\Delta=\\tfrac12 bh=\\tfrac12 ab\\sin C=\\sqrt{s(s-a)(s-b)(s-c)}",
+      "\\text{Inradius and circumradius: } r=\\frac{\\Delta}{s},\\qquad R=\\frac{abc}{4\\Delta}",
+      "\\text{Cosine and sine rules: } c^2=a^2+b^2-2ab\\cos C,\\qquad \\frac{a}{\\sin A}=\\frac{b}{\\sin B}=\\frac{c}{\\sin C}=2R",
+      "\\text{Median (Apollonius): } AB^2+AC^2=2(AD^2+BD^2),\\ D \\text{ the midpoint of } BC",
+      "\\text{Triplets: } (3,4,5),\\ (5,12,13),\\ (8,15,17),\\ (7,24,25),\\ (20,21,29),\\ (9,40,41)",
+      "\\text{Special right triangles: } 30^\\circ\\text{-}60^\\circ\\text{-}90^\\circ \\to 1:\\sqrt3:2,\\quad 45^\\circ\\text{-}45^\\circ\\text{-}90^\\circ \\to 1:1:\\sqrt2"
+    ],
+    "rules": [
+      {
+        "id": "29-triangle-inequality",
+        "title": "Triangle inequality and acute or obtuse",
+        "body": "Three lengths form a triangle only when the two shorter ones add up to more than the longest. So a third side x lies strictly between |a − b| and a + b. With c the longest side: c² < a² + b² means acute, c² = a² + b² right-angled, c² > a² + b² obtuse.",
+        "example": "Sides 5 and 9, third side x a whole number: 9 − 5 < x < 9 + 5, so x = 5 to 13, nine values. Is 6, 7, 10 acute? 10² = 100 > 36 + 49 = 85, so it is obtuse.",
+        "trap": "Equality, a + b = c, gives a flat line, not a triangle."
+      },
+      {
+        "id": "29-same-height-area-ratio",
+        "title": "Same height, areas go as bases",
+        "body": "Triangles with the same apex and bases on one line share the same height, so their areas are in the ratio of their bases. Likewise, triangles on the same base with apexes on a line parallel to that base have equal areas.",
+        "example": "D on BC with BD : DC = 3 : 1 and area ABC = 48: area ABD = 48 × 3/4 = 36 and area ADC = 48 × 1/4 = 12."
+      },
+      {
+        "id": "29-similar-triangles-ratio",
+        "title": "Similar triangles",
+        "body": "Two triangles with two equal angles are similar. All matching lengths (sides, heights, medians) are in one ratio k, and areas are in the ratio k². A line parallel to one side cuts off a triangle similar to the whole, so AD/DB = AE/EC.",
+        "example": "DE ∥ BC with AD : DB = 2 : 3. Step 1: AD : AB = 2 : 5. Step 2: DE = (2/5) × BC. Step 3: area ADE = (2/5)² = 4/25 of area ABC, so the trapezium DBCE is 21/25.",
+        "trap": "Match the sides opposite equal angles, not the sides in the order the letters are written."
+      },
+      {
+        "id": "29-shared-angle-similarity",
+        "title": "Shared angle plus one equal angle",
+        "body": "If two triangles share an angle and have one more equal angle, they are similar. Common case: D lies on AE and ∠ABD = ∠AEB. Triangles ABD and AEB share ∠A, so AB/AD = AE/AB, which gives AB² = AD × AE.",
+        "formula": "AB^2=AD\\cdot AE",
+        "example": "AB = 6 and AD = 3: AE = 6² ÷ 3 = 12, so DE = 12 − 3 = 9."
+      },
+      {
+        "id": "29-area-ratio-shared-angle",
+        "title": "Area ratio around a shared angle",
+        "body": "Area = ½ × a × b × sin C, where C is the angle between sides a and b. So two triangles that share an angle (or have equal angles) have areas in the ratio of the products of the two sides around that angle.",
+        "formula": "\\frac{[ADE]}{[ABC]}=\\frac{AD\\cdot AE}{AB\\cdot AC}",
+        "example": "D on AB with AD = (1/3) AB, and E on AC with AE = (3/4) AC: area ADE = 1/3 × 3/4 = 1/4 of area ABC."
+      },
+      {
+        "id": "29-angle-bisector-theorem",
+        "title": "Angle bisector theorem",
+        "body": "The bisector of ∠A meets BC at D with BD : DC = AB : AC. So, with a = BC, b = CA and c = AB, BD = ac/(b + c) and DC = ab/(b + c). The external bisector divides BC externally in the same ratio.",
+        "formula": "\\frac{BD}{DC}=\\frac{AB}{AC}",
+        "example": "AB = 6, AC = 9, BC = 10: BD : DC = 6 : 9 = 2 : 3, so BD = 10 × 2/5 = 4 and DC = 6.",
+        "trap": "The bisector halves BC only when AB = AC. The line that always halves BC is the median."
+      },
+      {
+        "id": "29-altitudes-inverse-sides",
+        "title": "Altitudes are inverse to sides",
+        "body": "For every side, area = ½ × side × the altitude to that side. So altitudes are inversely proportional to their sides: h_a : h_b = b : a, where h_a is the altitude to side a. Find the area once (Heron or a right-angle split), then each altitude = 2 × area ÷ side.",
+        "example": "Sides 13, 14, 15: s = 21, area = √(21 × 8 × 7 × 6) = 84. Altitudes: 168/13, 168/14 = 12 and 168/15 = 11.2."
+      },
+      {
+        "id": "29-cosine-rule",
+        "title": "Cosine rule",
+        "body": "In any triangle, c² = a² + b² − 2ab cos C, where C is the angle between sides a and b. Use it when you know two sides and the angle between them, or all three sides (to find an angle). Know cos 45° = 1/√2, cos 60° = 1/2, cos 90° = 0 and cos 120° = −1/2.",
+        "formula": "c^2=a^2+b^2-2ab\\cos C",
+        "example": "a = 5, b = 8, C = 60°: c² = 25 + 64 − 2 × 5 × 8 × 1/2 = 49, so c = 7.",
+        "trap": "For an obtuse angle the cosine is negative: with C = 120°, c² = a² + b² + ab."
+      },
+      {
+        "id": "29-sine-rule",
+        "title": "Sine rule",
+        "body": "a/sin A = b/sin B = c/sin C = 2R, where R is the circumradius. Use it to turn side ratios into sine ratios and back, for example a ratio of two altitudes or of sides opposite known angles.",
+        "formula": "\\frac{a}{\\sin A}=\\frac{b}{\\sin B}=2R",
+        "example": "A = 30° and a = 6: 2R = 6 ÷ 0.5 = 12, so R = 6. If also B = 45°, then b = 12 × sin 45° = 6√2."
+      },
+      {
+        "id": "29-inradius",
+        "title": "Inradius",
+        "body": "The inradius r (radius of the circle touching all three sides) = area ÷ s, where s is half the perimeter. For a right triangle with legs a, b and hypotenuse c, r = (a + b − c)/2. The tangent length from a vertex to the incircle is s minus the opposite side.",
+        "formula": "r=\\frac{\\Delta}{s},\\qquad r_{\\text{right}}=\\frac{a+b-c}{2}",
+        "example": "Legs 9 and 40: hypotenuse 41, so r = (9 + 40 − 41)/2 = 4. Check: area 180, s = 45, 180 ÷ 45 = 4."
+      },
+      {
+        "id": "29-circumradius",
+        "title": "Circumradius",
+        "body": "The circumradius R (radius of the circle through all three vertices) = abc ÷ (4 × area). In a right triangle the hypotenuse is a diameter, so R = hypotenuse ÷ 2 and the centre is its midpoint. In an equilateral triangle, R = side ÷ √3.",
+        "formula": "R=\\frac{abc}{4\\Delta}",
+        "example": "Sides 6, 8, 10 form a right triangle, so R = 10 ÷ 2 = 5. Check: 6 × 8 × 10 ÷ (4 × 24) = 480 ÷ 96 = 5."
+      },
+      {
+        "id": "29-centroid-medians",
+        "title": "Centroid and medians",
+        "body": "A median joins a vertex to the midpoint of the opposite side. The three medians meet at the centroid G, which divides each median 2 : 1 from the vertex, and they cut the triangle into 6 small triangles of equal area. For a median's length use AB² + AC² = 2(AD² + BD²), with D the midpoint of BC.",
+        "example": "Area 72: each of the six small triangles is 12, and the triangle formed by G and any one side has area 24. Sides AB = 7, AC = 9, BC = 8: 49 + 81 = 2(AD² + 16), so AD² = 49 and the median AD = 7."
+      },
+      {
+        "id": "29-equilateral-facts",
+        "title": "Equilateral triangle facts",
+        "body": "Equilateral triangle of side a: height √3a/2, area √3a²/4, circumradius a/√3 (2/3 of the height) and inradius a/(2√3) (1/3 of the height). From any point inside, the perpendiculars to the three sides add up to the height.",
+        "example": "a = 6: height 3√3, area 9√3, R = 2√3, r = √3. Perpendiculars from any point inside add to 3√3."
+      },
+      {
+        "id": "29-midpoint-triangle",
+        "title": "Midpoint triangle",
+        "body": "The segment joining the midpoints of two sides is parallel to the third side and half as long (midpoint theorem). Joining all three midpoints cuts the triangle into four congruent triangles, so the midpoint triangle has 1/4 of the area.",
+        "example": "Area ABC = 200: the midpoint triangle has area 50, and its own midpoint triangle 12.5."
+      },
+      {
+        "id": "29-right-triangle-altitude",
+        "title": "Altitude to the hypotenuse",
+        "body": "In a right triangle with legs a, b and hypotenuse c, the altitude h to the hypotenuse is ab ÷ c. It splits the hypotenuse into p (next to leg a) and q (next to leg b), with h² = p × q, a² = p × c and b² = q × c. For a fixed hypotenuse, h is at most c/2, reached when the legs are equal, because the right-angle vertex lies on the circle with diameter c.",
+        "formula": "h=\\frac{ab}{c},\\quad h^2=pq",
+        "example": "Legs 6 and 8, hypotenuse 10: h = 48 ÷ 10 = 4.8; pieces 36/10 = 3.6 and 64/10 = 6.4; check 3.6 × 6.4 = 23.04 = 4.8²."
+      },
+      {
+        "id": "29-perpendicular-medians",
+        "title": "Perpendicular medians",
+        "body": "If two medians of lengths m₁ and m₂ are perpendicular, the triangle's area is (2/3) × m₁ × m₂. Reason: the centroid takes 2/3 of each median, so the small right triangle at the centroid has area ½ × (2/3)m₁ × (2/3)m₂, and it is 1/3 of the whole triangle.",
+        "formula": "\\Delta=\\tfrac{2}{3}m_1m_2",
+        "example": "Perpendicular medians 8 and 15: area = (2/3) × 8 × 15 = 80."
+      }
+    ],
+    "seeAlso": [
+      "33-scaling"
+    ]
+  },
+  {
+    "subtopicId": 30,
+    "summary": "Drop the perpendicular from the centre to a chord, join the centres of touching circles, and use the right angles at a tangent and in a semicircle.",
+    "formulas": [
+      "\\text{Chord at distance } d \\text{ from the centre: } 2\\sqrt{r^2-d^2}",
+      "\\text{Sector and segment: } \\frac{\\theta}{360^\\circ}\\pi r^2,\\quad \\frac{\\theta}{360^\\circ}\\pi r^2-\\tfrac12 r^2\\sin\\theta",
+      "\\text{Chords } AB, CD \\text{ crossing at } E;\\ \\text{tangent } PT,\\ \\text{secant } PAB\\text{: } AE\\cdot EB=CE\\cdot ED,\\quad PT^2=PA\\cdot PB",
+      "\\text{Common tangents: } \\sqrt{d^2-(r_1-r_2)^2}\\ (\\text{direct}),\\quad \\sqrt{d^2-(r_1+r_2)^2}\\ (\\text{transverse})"
+    ],
+    "rules": [
+      {
+        "id": "30-perpendicular-bisects-chord",
+        "title": "Perpendicular from the centre",
+        "body": "The perpendicular from the centre to a chord bisects the chord. With r the radius and d the distance from the centre to the chord, r² = d² + (half chord)². Equal chords are equally far from the centre. Two parallel chords are d₁ + d₂ apart if the centre lies between them, and |d₁ − d₂| apart if not.",
+        "formula": "\\text{chord}=2\\sqrt{r^2-d^2}",
+        "example": "r = 13 and chord 24: half chord 12, so d = √(169 − 144) = 5."
+      },
+      {
+        "id": "30-tangent-radius",
+        "title": "Tangent meets radius at 90°",
+        "body": "A tangent is perpendicular to the radius at the point of contact. The two tangents from an outside point P are equal in length, and OP (O the centre) bisects the angle between them. So the tangent length = √(OP² − r²).",
+        "example": "A point 13 from the centre of a circle of radius 5: each tangent from it has length √(169 − 25) = 12."
+      },
+      {
+        "id": "30-angle-in-semicircle",
+        "title": "Angle in a semicircle",
+        "body": "An angle at the circle standing on a diameter is 90°. So a triangle with a diameter as one side and its third vertex on the circle is right-angled, and Pythagoras applies. Conversely, the hypotenuse of a right triangle is a diameter of its circumcircle.",
+        "example": "Diameter 13, and a chord of 5 from one end of it: the chord from the other end to the same point is √(169 − 25) = 12."
+      },
+      {
+        "id": "30-angles-same-segment",
+        "title": "Angles on the same arc",
+        "body": "Angles at the circle standing on the same arc, on the same side of the chord, are equal. The angle at the centre is twice the angle at the circle on the same arc. When chords cross, these equal angles give similar triangles.",
+        "example": "A chord makes 50° at a point on the major arc. So it makes 100° at the centre, 50° at every other point of the major arc, and 180° − 50° = 130° at points of the minor arc."
+      },
+      {
+        "id": "30-cyclic-quadrilateral",
+        "title": "Cyclic quadrilateral angles",
+        "body": "In a cyclic quadrilateral (all four vertices on one circle), opposite angles add to 180°, and an exterior angle equals the interior angle opposite to it. Conversely, if opposite angles add to 180°, the quadrilateral is cyclic.",
+        "example": "∠A = 75°, so ∠C = 180° − 75° = 105°, and the exterior angle at C is 180° − 105° = 75° = ∠A."
+      },
+      {
+        "id": "30-alternate-segment",
+        "title": "Tangent-chord angle",
+        "body": "The angle between a tangent and a chord through the point of contact equals the angle that the chord makes at any point of the circle in the opposite (alternate) segment. It is also half the angle the chord makes at the centre.",
+        "example": "The tangent at A makes 40° with chord AB. Then any point C on the far arc gives ∠ACB = 40°, and ∠AOB = 80°."
+      },
+      {
+        "id": "30-sector-and-segment",
+        "title": "Sector and segment",
+        "body": "A sector with angle θ (in degrees) at the centre has area (θ/360) × πr² and arc length (θ/360) × 2πr. A segment, the region between a chord and its arc, is the sector minus the triangle at the centre, and that triangle has area ½ r² sin θ.",
+        "formula": "\\text{segment}=\\frac{\\theta}{360^\\circ}\\pi r^2-\\tfrac12 r^2\\sin\\theta",
+        "example": "r = 6, θ = 60°: sector = (1/6) × 36π = 6π; triangle = ½ × 36 × √3/2 = 9√3; segment = 6π − 9√3.",
+        "trap": "For θ = 120° the triangle is ½ r² sin 120° = (√3/4)r². The major segment is the whole circle minus the minor one."
+      },
+      {
+        "id": "30-intersecting-chords",
+        "title": "Intersecting chords",
+        "body": "If chords AB and CD cross at E inside the circle, AE × EB = CE × ED. For two lines from an outside point P cutting the circle at A, B and C, D: PA × PB = PC × PD, and for a tangent PT, PT² = PA × PB. For a point E at distance x from the centre, every chord through E has pieces multiplying to r² − x².",
+        "formula": "AE\\cdot EB=CE\\cdot ED",
+        "example": "AE = 4, EB = 6, CE = 3: ED = 4 × 6 ÷ 3 = 8. A chord through a point 3 from the centre of a circle of radius 5: its two pieces multiply to (5 + 3)(5 − 3) = 16."
+      },
+      {
+        "id": "30-angle-between-tangents",
+        "title": "Angle between two tangents",
+        "body": "Tangents from P touch the circle (centre O, radius r) at Q and R. Then ∠QPR + ∠QOR = 180°, since OQPR has two right angles, and OP = r ÷ sin(½∠QPR). If a third tangent, touching the arc between Q and R that faces P, meets PQ at A and PR at B, then ∠AOB = ½∠QOR = 90° − ½∠QPR.",
+        "example": "∠QPR = 60° and r = 5: ∠QOR = 120°, OP = 5 ÷ sin 30° = 10, and for a third tangent AB, ∠AOB = 60°."
+      },
+      {
+        "id": "30-touching-circles",
+        "title": "Touching circles: join the centres",
+        "body": "When two circles touch, the line through their centres passes through the point of contact. The distance between the centres is r₁ + r₂ when they touch outside each other, and r₁ − r₂ when one is inside the other. Join all the centres and solve the triangle you get.",
+        "example": "Circles of radii 1, 2 and 3 touch each other externally. Step 1: join the centres; the sides are 1 + 2 = 3, 1 + 3 = 4 and 2 + 3 = 5. Step 2: 3² + 4² = 5², so the triangle of centres is right-angled, with area ½ × 3 × 4 = 6. And a circle of radius 2 touching a circle of radius 7 from inside has its centre 7 − 2 = 5 from the big centre."
+      },
+      {
+        "id": "30-concentric-circles",
+        "title": "Chord of the outer circle touching the inner",
+        "body": "For two circles with the same centre (concentric), a chord of the outer circle that touches the inner circle is bisected at the point of contact. So R² = r² + (half chord)², and the ring between the circles has area π(R² − r²) = π × (half chord)².",
+        "example": "R = 10, r = 6: half chord = √(100 − 36) = 8, so the chord is 16 and the ring has area 64π."
+      },
+      {
+        "id": "30-common-tangent-length",
+        "title": "Length of a common tangent",
+        "body": "For two circles with centres d apart: a direct common tangent (both circles on the same side of it) has length √(d² − (r₁ − r₂)²); a transverse one (crossing between the circles) has length √(d² − (r₁ + r₂)²) and exists only when d > r₁ + r₂. For circles touching outside each other, d = r₁ + r₂, so the direct tangent is 2√(r₁r₂).",
+        "formula": "L_{\\text{direct}}=\\sqrt{d^2-(r_1-r_2)^2}",
+        "example": "Radii 9 and 4, touching: direct tangent = 2√36 = 12. Check: d = 13, √(169 − 25) = 12."
+      },
+      {
+        "id": "30-chords-crossing-ratio",
+        "title": "Diagonals of a cyclic quadrilateral",
+        "body": "In a cyclic quadrilateral ABCD with diagonals meeting at E, triangles AEB and DEC are similar, and so are AED and BEC (angles on the same arc). Combining the two pairs gives AE : EC = (AB × AD) : (CB × CD).",
+        "formula": "\\frac{AE}{EC}=\\frac{AB\\cdot AD}{CB\\cdot CD}",
+        "example": "AB = 3, AD = 4, CB = 2, CD = 3: AE : EC = (3 × 4) : (2 × 3) = 12 : 6 = 2 : 1."
+      },
+      {
+        "id": "30-overlap-area",
+        "title": "Overlap of two circles",
+        "body": "The overlap (lens) of two circles is the sum of the two segments cut off by their common chord. For each circle, find the angle the chord makes at its own centre, then use segment = sector − triangle.",
+        "example": "Two circles of radius 3, each through the other's centre: the two centres and an end of the common chord form an equilateral triangle of side 3, so the chord makes 120° at each centre. Each segment = (1/3) × 9π − ½ × 9 × sin 120° = 3π − 9√3/4. Overlap = 6π − 9√3/2."
+      },
+      {
+        "id": "30-circles-on-a-line",
+        "title": "Three circles on one line",
+        "body": "Two circles of radii r₁ and r₂ touch each other and a straight line. A third circle that sits in the gap, touching both of them and the same line, has radius r₃ with 1/√r₃ = 1/√r₁ + 1/√r₂. It comes from the direct tangent length 2√(r₁r₂) applied to each pair of circles.",
+        "formula": "\\frac{1}{\\sqrt{r_3}}=\\frac{1}{\\sqrt{r_1}}+\\frac{1}{\\sqrt{r_2}}",
+        "example": "r₁ = 4 and r₂ = 9: 1/√r₃ = 1/2 + 1/3 = 5/6, so √r₃ = 6/5 and r₃ = 36/25. Check along the line: 2√(4r₃) + 2√(9r₃) = 4.8 + 7.2 = 12, which equals 2√(4 × 9)."
+      }
+    ]
+  },
+  {
+    "subtopicId": 31,
+    "summary": "Know each quadrilateral's diagonal facts (parallelogram diagonals bisect each other, rhombus diagonals meet at 90°) and the trapezium area ½(a + b)h; with an incircle, opposite sides have equal sums.",
+    "formulas": [
+      "\\text{Trapezium: } \\tfrac12(a+b)h",
+      "\\text{Rhombus: } \\tfrac12 d_1d_2,\\quad d_1^2+d_2^2=4s^2",
+      "\\text{Parallelogram: } \\text{base}\\times\\text{height}=ab\\sin\\theta",
+      "\\text{Circle touching all four sides: } AB+CD=AD+BC"
+    ],
+    "rules": [
+      {
+        "id": "31-square-rectangle",
+        "title": "Square and rectangle diagonals",
+        "body": "A rectangle with length l and breadth b has diagonal √(l² + b²); its two diagonals are equal and bisect each other. A square of side a has diagonal a√2, so its area a² = diagonal² ÷ 2.",
+        "example": "A square with diagonal 10 has area 100 ÷ 2 = 50 and side √50 = 5√2. A 5 × 12 rectangle has diagonal √(25 + 144) = 13."
+      },
+      {
+        "id": "31-parallelogram-area",
+        "title": "Parallelogram area",
+        "body": "Area = base × height = ab sin θ, for sides a, b with angle θ between them. A triangle on the same base and between the same parallels has half that area. The diagonals bisect each other and cut the parallelogram into 4 triangles of equal area.",
+        "example": "Base 8, height 5: area 40. Each diagonal makes two triangles of 20; both diagonals together make four of 10."
+      },
+      {
+        "id": "31-rhombus-diagonals",
+        "title": "Rhombus diagonals",
+        "body": "A rhombus has four equal sides s, and its diagonals d₁ and d₂ bisect each other at 90°. So (d₁/2)² + (d₂/2)² = s², that is d₁² + d₂² = 4s², and area = ½ d₁d₂. Then (d₁ ± d₂)² = 4s² ± 4 × area gives the sum or difference of the diagonals directly.",
+        "formula": "d_1^2+d_2^2=4s^2,\\quad A=\\tfrac12 d_1d_2",
+        "example": "Side 5, area 24: d₁d₂ = 48 and d₁² + d₂² = 100. (d₁ − d₂)² = 100 − 96 = 4, so the difference is 2; (d₁ + d₂)² = 196, so the sum is 14. The diagonals are 8 and 6."
+      },
+      {
+        "id": "31-trapezium-area",
+        "title": "Trapezium area",
+        "body": "A trapezium has one pair of parallel sides, a and b, a distance h apart. Area = ½ × (a + b) × h. The segment joining the midpoints of the two legs (the non-parallel sides) is parallel to a and b and equals (a + b)/2.",
+        "formula": "A=\\tfrac12(a+b)h",
+        "example": "Parallel sides 6 and 10, height 4: area ½ × 16 × 4 = 32, and the mid-segment is 8."
+      },
+      {
+        "id": "31-trapezium-diagonal-triangles",
+        "title": "Trapezium diagonals",
+        "body": "In a trapezium with parallel sides a (top) and b (bottom), the diagonals cut each other in the ratio a : b. The triangles on the two parallel sides have areas in the ratio a² : b², and the two side triangles are equal, each √(top area × bottom area).",
+        "example": "Parallel sides 2 and 3, top triangle 8: bottom triangle 8 × 9/4 = 18; each side triangle √(8 × 18) = 12; total 8 + 18 + 12 + 12 = 50."
+      },
+      {
+        "id": "31-trapezium-extended-legs",
+        "title": "Extend the legs of a trapezium",
+        "body": "Extend the legs of a trapezium until they meet. The small triangle on the shorter parallel side is similar to the large one on the longer side, in the ratio short : long. Use it for perimeters, heights and areas.",
+        "example": "Parallel sides 3 and 9, ratio 1 : 3. Each leg of the trapezium is 2/3 of the matching side of the large triangle. The small triangle has 1/9 of the large one's area, so the trapezium has 8/9."
+      },
+      {
+        "id": "31-tangential-quadrilateral",
+        "title": "Circle inside a quadrilateral",
+        "body": "If a circle touches all four sides of a quadrilateral, the sums of opposite sides are equal: AB + CD = AD + BC, because the two tangents from each vertex are equal. In a trapezium with an incircle, the height is the diameter, 2r.",
+        "example": "Right trapezium with parallel sides 3 and 6 and incircle radius 2: height 4 (the perpendicular leg). Slant leg = 3 + 6 − 4 = 5. Check: horizontal gap 3, and 3² + 4² = 5². Area = ½ × 9 × 4 = 18."
+      },
+      {
+        "id": "31-quadrilateral-side-inequality",
+        "title": "Side limits in a quadrilateral",
+        "body": "Each side of a quadrilateral must be shorter than the sum of the other three. For an unknown side d, use this both ways: d < sum of the three known sides, and the longest known side < d + the other two.",
+        "example": "Sides 2, 3, 7 and a whole number d: d < 2 + 3 + 7 = 12, and 7 < 2 + 3 + d gives d > 2. So d = 3 to 11, nine values."
+      },
+      {
+        "id": "31-midpoint-quadrilateral",
+        "title": "Midpoints of any quadrilateral",
+        "body": "Joining the midpoints of the sides of any quadrilateral, in order, gives a parallelogram with half the area of the quadrilateral. Its sides are parallel to the diagonals and half as long, so its perimeter equals the sum of the diagonals.",
+        "example": "A quadrilateral of area 60 with diagonals 10 and 14: the midpoint parallelogram has area 30 and perimeter 10 + 14 = 24. If the diagonals are perpendicular, it is a rectangle."
+      },
+      {
+        "id": "31-max-area-fixed-perimeter",
+        "title": "Largest area for a fixed perimeter",
+        "body": "Among rectangles with a fixed perimeter, the square has the largest area; for a fixed area, the square has the smallest perimeter. If one side is a wall and only three sides are fenced, the best rectangle has the side along the wall twice each of the other two.",
+        "example": "Perimeter 40: a 10 × 10 square gives 100, more than 12 × 8 = 96. With a wall and 40 m of fence: sides x, 40 − 2x, x; the area x(40 − 2x) is largest at x = 10, giving 10 × 20 = 200."
+      }
+    ]
+  },
+  {
+    "subtopicId": 32,
+    "summary": "Turn the picture into coordinates: midpoints for parallelograms, slopes and intercepts for lines, and the general equation for a circle's centre and radius; sketch the points before you calculate.",
+    "formulas": [
+      "\\text{Slope and distance: } m=\\frac{y_2-y_1}{x_2-x_1},\\qquad d=\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}",
+      "\\text{Section (ratio } m:n\\text{): } \\left(\\frac{mx_2+nx_1}{m+n},\\ \\frac{my_2+ny_1}{m+n}\\right)",
+      "\\text{Point to line: } \\frac{|ax_0+by_0+c|}{\\sqrt{a^2+b^2}}",
+      "\\text{Circle: } x^2+y^2+2gx+2fy+c=0 \\Rightarrow \\text{centre }(-g,-f),\\ r=\\sqrt{g^2+f^2-c}"
+    ],
+    "rules": [
+      {
+        "id": "32-distance-formula",
+        "title": "Distance formulas",
+        "body": "Distance between (x₁, y₁) and (x₂, y₂) = √((x₂ − x₁)² + (y₂ − y₁)²). Distance from (x₀, y₀) to the line ax + by + c = 0 is |ax₀ + by₀ + c| ÷ √(a² + b²). Between parallel lines ax + by + c₁ = 0 and ax + by + c₂ = 0 it is |c₁ − c₂| ÷ √(a² + b²).",
+        "example": "From (1, 2) to (4, 6): √(9 + 16) = 5. From the origin to 3x + 4y − 20 = 0: 20 ÷ 5 = 4. Between 3x + 4y = 20 and 3x + 4y = 5: 15 ÷ 5 = 3."
+      },
+      {
+        "id": "32-section-formula",
+        "title": "Section formula and centroid",
+        "body": "The point dividing AB internally in the ratio m : n is ((mx₂ + nx₁)/(m + n), (my₂ + ny₁)/(m + n)), where A = (x₁, y₁) and B = (x₂, y₂). The midpoint is the 1 : 1 case. The centroid of a triangle is the average of its three vertices.",
+        "example": "A(1, 2), B(7, 8) in ratio 1 : 2: x = (1 × 7 + 2 × 1)/3 = 3, y = (1 × 8 + 2 × 2)/3 = 4, so (3, 4). The centroid of (0, 0), (6, 0), (0, 9) is (2, 3)."
+      },
+      {
+        "id": "32-line-through-two-points",
+        "title": "Line through two points",
+        "body": "The slope is m = (y₂ − y₁)/(x₂ − x₁). The line through (x₁, y₁) with slope m is y − y₁ = m(x − x₁). Put y = 0 to find where it cuts the x-axis, and x = 0 for the y-axis.",
+        "example": "Through (1, 1) and (3, 5): m = 4/2 = 2, so y − 1 = 2(x − 1), that is y = 2x − 1. At y = 0, x = 1/2; at x = 0, y = −1."
+      },
+      {
+        "id": "32-parallel-perpendicular",
+        "title": "Parallel and perpendicular slopes",
+        "body": "Parallel lines have equal slopes. Two perpendicular lines (neither vertical) have slopes whose product is −1. For ax + by + c = 0 the slope is −a/b, so a parallel line is ax + by + k = 0 and a perpendicular one is bx − ay + k = 0.",
+        "example": "Perpendicular to 2x − y + 1 = 0 (slope 2) through (1, 3): the line is x + 2y + k = 0, and 1 + 6 + k = 0 gives k = −7, so x + 2y − 7 = 0."
+      },
+      {
+        "id": "32-intercept-form",
+        "title": "Intercepts and the axes triangle",
+        "body": "The line x/a + y/b = 1 cuts the axes at (a, 0) and (0, b); for px + qy = r the intercepts are r/p and r/q. The triangle it makes with the axes is right-angled at the origin, so its area is ½|ab| and its hypotenuse is a diameter of its circumcircle.",
+        "formula": "\\frac{x}{a}+\\frac{y}{b}=1",
+        "example": "4x + 3y = 24: intercepts 24/4 = 6 and 24/3 = 8, area ½ × 6 × 8 = 24, hypotenuse 10, circumradius 5."
+      },
+      {
+        "id": "32-area-from-coordinates",
+        "title": "Triangle area from coordinates",
+        "body": "The triangle with vertices (x₁, y₁), (x₂, y₂), (x₃, y₃) has area ½ |x₁(y₂ − y₃) + x₂(y₃ − y₁) + x₃(y₁ − y₂)|. Zero area means the three points are collinear. If one side lies on an axis, ½ × base × height is quicker.",
+        "example": "(0, 0), (4, 0), (1, 3): ½ |0 × (0 − 3) + 4 × (3 − 0) + 1 × (0 − 0)| = ½ × 12 = 6. Check: base 4 on the x-axis, height 3."
+      },
+      {
+        "id": "32-midpoint-parallelogram",
+        "title": "Parallelogram diagonals share a midpoint",
+        "body": "The diagonals of a parallelogram bisect each other. So in PQRS, with the vertices in order, P + R = Q + S coordinate by coordinate, and the fourth vertex is S = P + R − Q. The common midpoint lies on both diagonals, which helps when one diagonal lies on a given line.",
+        "example": "P(1, 2), Q(4, 3), R(6, 7): S = (1 + 6 − 4, 2 + 7 − 3) = (3, 6). Both diagonals have midpoint (3.5, 4.5).",
+        "trap": "Check which vertices are opposite. In PQRS, P is opposite R and Q is opposite S."
+      },
+      {
+        "id": "32-circle-general-form",
+        "title": "Centre and radius from the equation",
+        "body": "The circle with centre (h, k) and radius r is (x − h)² + (y − k)² = r². The expanded form x² + y² + 2gx + 2fy + c = 0 has centre (−g, −f) and radius √(g² + f² − c); or complete the squares in x and y. Any line through the centre cuts the circle, or a ring between two circles with that centre, into two equal halves.",
+        "formula": "(x-h)^2+(y-k)^2=r^2",
+        "example": "x² + y² − 6x + 8y = 0: g = −3 and f = 4, so the centre is (3, −4) and r = √(9 + 16 − 0) = 5. Completing the squares gives the same: (x − 3)² + (y + 4)² = 25.",
+        "trap": "Halve the x and y coefficients first: −6x means g = −3. Make the x² and y² coefficients 1 before reading g and f."
+      },
+      {
+        "id": "32-circle-through-three-points",
+        "title": "Circle through three points",
+        "body": "Put the three points into x² + y² + 2gx + 2fy + c = 0 and solve for g, f and c, or use R = abc ÷ (4 × area). If the triangle is right-angled, the hypotenuse is a diameter, which is much faster.",
+        "example": "(0, 0), (6, 0), (0, 8): the right angle is at the origin, so the hypotenuse 10 is a diameter, R = 5 and the centre is its midpoint (3, 4)."
+      },
+      {
+        "id": "32-locus-fixed-distance",
+        "title": "Locus at a fixed distance",
+        "body": "A point that stays a fixed distance k from a fixed point moves on a circle of radius k around it. For any locus, call the moving point (x, y), write the condition as an equation and simplify. Points from which the two tangents to a circle of radius r meet at angle θ lie at distance r ÷ sin(θ/2) from its centre.",
+        "example": "Points from which the tangents to x² + y² = 9 meet at 90° are 3 ÷ sin 45° = 3√2 from the origin, so the locus is x² + y² = 18."
+      }
+    ]
+  },
+  {
+    "subtopicId": 33,
+    "summary": "Find the hidden right triangle (face diagonal, slant height, half-diagonal), and remember that melting, recasting or pouring keeps the volume, not the surface area.",
+    "formulas": [
+      "\\text{Cuboid: } d=\\sqrt{a^2+b^2+c^2},\\ \\ \\text{TSA}=2(ab+bc+ca)",
+      "\\text{Cylinder: } V=\\pi r^2h,\\ \\ \\text{TSA}=2\\pi r(r+h)",
+      "\\text{Cone: } V=\\tfrac13\\pi r^2h,\\ \\ \\text{CSA}=\\pi r l,\\ \\ l=\\sqrt{r^2+h^2}",
+      "\\text{Sphere: } V=\\tfrac43\\pi r^3,\\ \\ S=4\\pi r^2",
+      "\\text{Frustum: } V=\\tfrac13\\pi h(R^2+Rr+r^2),\\ \\ \\text{CSA}=\\pi(R+r)l"
+    ],
+    "rules": [
+      {
+        "id": "33-cuboid-diagonals",
+        "title": "Cuboid face and space diagonals",
+        "body": "A cuboid with edges a, b, c has face diagonals √(a² + b²), √(b² + c²), √(c² + a²) and space diagonal √(a² + b² + c²). Adding the three squared face diagonals gives 2(a² + b² + c²); subtract one face to get the remaining edge squared. Also (a + b + c)² = (space diagonal)² + total surface area. A cube of side a has face diagonal a√2 and space diagonal a√3.",
+        "example": "Face diagonals squared 13, 25, 20: sum 58 = 2(a² + b² + c²), so a² + b² + c² = 29. Edges squared: 29 − 25 = 4, 29 − 20 = 9, 29 − 13 = 16. So the edges are 2, 3, 4 and the space diagonal is √29."
+      },
+      {
+        "id": "33-cylinder",
+        "title": "Cylinder",
+        "body": "A cylinder of radius r and height h has volume πr²h, curved surface 2πrh and total surface 2πr(r + h). A hollow pipe with outer radius R and inner radius r has volume πh(R² − r²).",
+        "formula": "V=\\pi r^2h,\\quad \\text{TSA}=2\\pi r(r+h)",
+        "example": "r = 7, h = 10: volume 49 × 10π = 490π, curved surface 140π, total surface 2π × 7 × 17 = 238π.",
+        "trap": "Total surface includes both circular ends; curved surface does not. An open-top tank has only one end."
+      },
+      {
+        "id": "33-cone",
+        "title": "Cone",
+        "body": "A cone of base radius r and height h has slant height l = √(r² + h²), curved surface πrl, total surface πr(r + l) and volume ⅓πr²h. A sector of radius l whose arc length is 2πr rolls up into this cone.",
+        "example": "r = 6, h = 8: l = 10, curved surface 60π, volume ⅓ × 36 × 8 × π = 96π. A semicircle of radius 10 rolls into a cone with 2πr = 10π, so r = 5."
+      },
+      {
+        "id": "33-sphere",
+        "title": "Sphere and hemisphere",
+        "body": "A sphere of radius r has volume (4/3)πr³ and surface 4πr². A hemisphere has volume (2/3)πr³, curved surface 2πr², and total surface 3πr² once the flat circle is added.",
+        "example": "r = 3: sphere volume 36π and surface 36π. A hemisphere of radius 3 has volume 18π and total surface 27π."
+      },
+      {
+        "id": "33-pyramid-height",
+        "title": "Height of a square pyramid",
+        "body": "For a square pyramid with base side a and height h, the slant height l of a face satisfies l² = h² + (a/2)², and a lateral edge e satisfies e² = h² + (a/√2)², since a/√2 is half the base diagonal. Volume = ⅓ × base area × h.",
+        "example": "Base 6, lateral edge 5: half-diagonal 3√2, so h² = 25 − 18 = 7 and h = √7. Volume = ⅓ × 36 × √7 = 12√7."
+      },
+      {
+        "id": "33-frustum",
+        "title": "Frustum of a cone",
+        "body": "Cutting a cone parallel to its base leaves a frustum with end radii R and r, height h and slant height l = √(h² + (R − r)²). Volume = ⅓πh(R² + Rr + r²) and curved surface = π(R + r)l. You can also find it as the big cone minus the small cone, using similar triangles.",
+        "example": "R = 6, r = 3, h = 4: l = √(16 + 9) = 5, curved surface π × 9 × 5 = 45π, volume ⅓π × 4 × (36 + 18 + 9) = 84π. Check: cones of height 8 and 4 give 96π − 12π = 84π."
+      },
+      {
+        "id": "33-melting-recasting",
+        "title": "Melting and recasting",
+        "body": "When a solid is melted and recast, or a liquid is poured from one container into another, the volume stays the same; the surface area usually changes. Number of new pieces = old volume ÷ volume of one new piece.",
+        "example": "A sphere of radius 6 recast into spheres of radius 2: (6/2)³ = 27 spheres. Their total surface is 27 × 16π = 432π, three times the original 144π."
+      },
+      {
+        "id": "33-water-level",
+        "title": "Rise in water level",
+        "body": "When a solid is fully dropped into a container of liquid, the level rises by (volume of the solid) ÷ (base area of the container), as long as nothing overflows. A floating object pushes up only its underwater volume.",
+        "example": "A sphere of radius 3 cm is dropped into a cylinder of radius 6 cm holding water. Rise = 36π ÷ (π × 36) = 1 cm."
+      },
+      {
+        "id": "33-inscribed-solids",
+        "title": "Solids inside solids",
+        "body": "The largest sphere in a cube of side a has radius a/2. A cube inside a sphere of radius r has space diagonal a√3 = 2r. The largest cylinder in a cube has radius a/2 and height a. A cone, a hemisphere and a cylinder with the same radius r and height r have volumes in the ratio 1 : 2 : 3.",
+        "example": "Cube of side 6: the inscribed sphere has radius 3 and volume 36π. A cube inside a sphere of radius 3√3 has a√3 = 6√3, so a = 6."
+      },
+      {
+        "id": "33-scaling",
+        "title": "Scaling lengths",
+        "body": "For any similar figures or solids, if every length is multiplied by k, every area (including surface area) is multiplied by k² and every volume by k³. It works backwards too: volumes in the ratio 8 : 27 mean lengths in the ratio 2 : 3.",
+        "example": "Doubling the radius of a sphere multiplies its surface by 4 and its volume by 8. Similar cones with volumes 64 and 125 have heights in the ratio 4 : 5 and curved surfaces in the ratio 16 : 25."
+      }
+    ]
+  },
+  {
+    "subtopicId": 34,
+    "summary": "Each interior angle of a regular n-gon is 180° − 360°/n, the exterior angles of any polygon add to 360°, and a regular polygon splits into identical triangles from its centre.",
+    "formulas": [
+      "\\text{Angles: } \\text{interior sum}=(n-2)\\cdot180^\\circ,\\quad \\text{each (regular)}=180^\\circ-\\frac{360^\\circ}{n}",
+      "\\text{Diagonals: } \\frac{n(n-3)}{2}",
+      "\\text{Regular hexagon: } \\frac{3\\sqrt3}{2}a^2,\\qquad \\text{regular octagon: } 2(1+\\sqrt2)a^2"
+    ],
+    "rules": [
+      {
+        "id": "34-interior-angle",
+        "title": "Interior and exterior angles",
+        "body": "The interior angles of an n-gon (a polygon with n sides) add to (n − 2) × 180°, and its exterior angles add to 360° for every n. In a regular n-gon, each exterior angle is 360°/n and each interior angle is 180° − 360°/n.",
+        "formula": "\\theta_n=\\frac{(n-2)\\cdot180^\\circ}{n}",
+        "example": "Regular 9-gon: exterior 360° ÷ 9 = 40°, interior 180° − 40° = 140°, and the interior sum is 7 × 180° = 1260° = 9 × 140°.",
+        "trap": "A regular polygon exists only if 360° ÷ exterior angle is a whole number of at least 3. An interior angle of 130° gives exterior 50°, and 360 ÷ 50 = 7.2, so no regular polygon has it."
+      },
+      {
+        "id": "34-diagonals-count",
+        "title": "Number of diagonals",
+        "body": "An n-gon has n(n − 3)/2 diagonals: each vertex joins n − 3 others by a diagonal (not itself or its two neighbours), and each diagonal is counted from both ends.",
+        "example": "A decagon has 10 × 7 ÷ 2 = 35 diagonals. A polygon with 20 diagonals: n(n − 3) = 40 gives n = 8."
+      },
+      {
+        "id": "34-angle-ratio-equations",
+        "title": "Equations in the number of sides",
+        "body": "When angles of regular polygons are linked by a ratio or an equation, write each in terms of n, preferably through the exterior angle 360°/n, and solve. n must be a whole number of at least 3, so the exterior angle must divide 360° exactly.",
+        "example": "Interior angle 5 times the exterior: 180° − e = 5e, so e = 30° and n = 360 ÷ 30 = 12."
+      },
+      {
+        "id": "34-centre-triangles",
+        "title": "Split from the centre",
+        "body": "Join the centre of a regular n-gon to its vertices to get n identical isosceles triangles, each with apex angle 360°/n. Area = n × ½ R² sin(360°/n), where R is the circumradius (centre to vertex).",
+        "example": "A regular 12-gon in a circle of radius r: 12 × ½ r² × sin 30° = 3r²."
+      },
+      {
+        "id": "34-regular-hexagon",
+        "title": "Regular hexagon",
+        "body": "A regular hexagon of side a is six equilateral triangles of side a, so its area is 6 × (√3/4)a² = (3√3/2)a². Its circumradius is a, the longest diagonal is 2a, and the shorter diagonal is √3a, which is also the distance between opposite sides.",
+        "formula": "A=\\frac{3\\sqrt3}{2}a^2",
+        "example": "Side 4: area (3√3/2) × 16 = 24√3, longest diagonal 8, shorter diagonal 4√3."
+      },
+      {
+        "id": "34-regular-octagon",
+        "title": "Regular octagon",
+        "body": "A regular octagon of side a has interior angle 135° and area 2(1 + √2)a². A diagonal that skips one vertex has length² = a²(2 + √2), from the cosine rule with 135°. Cutting equal isosceles right triangles off the corners of a square of side s leaves a regular octagon when s = a(1 + √2).",
+        "formula": "A=2(1+\\sqrt2)a^2",
+        "example": "Side 2: area 8(1 + √2). The skip-one diagonal squared = 4 + 4 − 2 × 4 × cos 135° = 8 + 4√2."
+      },
+      {
+        "id": "34-hexagon-from-triangle",
+        "title": "Hexagon cut from a triangle",
+        "body": "Cutting equal corners off an equilateral triangle to leave a regular hexagon trims each side into three equal parts. The triangle splits into 9 small equilateral triangles, of which the hexagon keeps 6, so the hexagon has 2/3 of the area.",
+        "example": "Triangle of area 27: each small triangle is 3, so the hexagon left after cutting the corners has area 6 × 3 = 18."
+      }
+    ]
+  },
+  {
+    "subtopicId": 36,
+    "summary": "Multiply for steps done one after another, add for separate cases, fill the most restricted place first, and count the complement whenever 'at least one' appears.",
+    "formulas": [
+      "\\text{Arrange and choose: } {}^nP_r=\\frac{n!}{(n-r)!},\\qquad {}^nC_r=\\frac{n!}{r!(n-r)!}",
+      "\\text{Repeats and circles: } \\frac{n!}{p!\\,q!},\\qquad (n-1)!",
+      "\\text{Identical items: } x_1+\\cdots+x_r=n,\\ x_i\\ge0:\\ \\binom{n+r-1}{r-1};\\ \\ x_i\\ge1:\\ \\binom{n-1}{r-1}"
+    ],
+    "rules": [
+      {
+        "id": "36-multiply-and-add",
+        "title": "Multiply AND, add OR",
+        "body": "C(n, r) is the number of ways to choose r of n items when order does not matter; P(n, r) counts ordered arrangements. Multiply the counts for steps that all happen (choose this AND then that). Add the counts for separate cases or routes (this OR that). Split a problem into cases that do not overlap, count each, then add.",
+        "example": "A to C via B with 3 roads then 2 roads, or by 4 direct roads: 3 × 2 + 4 = 10 routes. A meal of 1 of 3 starters and 1 of 4 mains: 3 × 4 = 12 choices."
+      },
+      {
+        "id": "36-digit-counting",
+        "title": "Counting numbers by digits",
+        "body": "Fill the most restricted place first: the leading digit cannot be 0, and the last digit decides even, odd or divisible by 5. Count each length of number separately and add. If 0 is allowed at the end, split into 'ends in 0' and 'does not end in 0'.",
+        "example": "3-digit numbers with distinct digits: 9 × 9 × 8 = 648. Even ones: ending in 0 gives 9 × 8 = 72; ending in 2, 4, 6 or 8 gives 4 × 8 × 8 = 256 (leading digit: not 0, not the last digit). Total 328.",
+        "trap": "'Up to 800' includes the 1- and 2-digit numbers and may include 800 itself; check the boundary."
+      },
+      {
+        "id": "36-complement",
+        "title": "Count the opposite",
+        "body": "For 'at least one', 'some digit repeated' or 'not all different', count everything and subtract the opposite case (none, or all different). In probability the same idea reads P(at least one) = 1 − P(none).",
+        "example": "4-digit numbers with at least one repeated digit: all 9000 minus the all-distinct 9 × 9 × 8 × 7 = 4536, giving 4464. At least one six in 3 dice rolls: 1 − (5/6)³ = 91/216."
+      },
+      {
+        "id": "36-repeated-items-arrangements",
+        "title": "Arrangements with repeats",
+        "body": "n items, with p alike of one kind and q alike of another (the rest all different), can be arranged in n! ÷ (p! × q!) ways. Dividing removes the swaps of identical items, which give the same arrangement.",
+        "formula": "\\frac{n!}{p!\\,q!}",
+        "example": "LEVEL has 5 letters with two Ls and two Es: 5! ÷ (2! × 2!) = 120 ÷ 4 = 30. The digits 1, 1, 2, 2, 2 make 5! ÷ (2! × 3!) = 10 numbers."
+      },
+      {
+        "id": "36-together-block",
+        "title": "Always together: glue them",
+        "body": "If certain items must stay together, glue them into one block. Arrange the block with the other items, then multiply by the number of arrangements inside the block. 'Never together' for two items = all arrangements minus 'together'.",
+        "example": "5 people in a row with A and B together: block AB + 3 others = 4 units, 4! = 24, times 2! inside = 48. A and B never together: 5! − 48 = 72."
+      },
+      {
+        "id": "36-gap-method",
+        "title": "No two together: use the gaps",
+        "body": "If no two of certain items may sit side by side, first arrange all the other items, then place the restricted items in the gaps between and around them. With m other items in a row there are m + 1 gaps; choose and order the gaps for distinct items.",
+        "example": "3 boys and 4 girls in a row, no two boys together: girls 4! = 24, giving 5 gaps; boys in 3 of them, P(5, 3) = 60. Total 24 × 60 = 1440.",
+        "trap": "For three or more items, 'no two together' is not 'all minus all-together'; the gap method is the reliable route."
+      },
+      {
+        "id": "36-circular-arrangements",
+        "title": "Round-table arrangements",
+        "body": "n distinct people around a round table can sit in (n − 1)! ways, since rotating everyone gives the same seating. If clockwise and anticlockwise count as the same (a necklace or garland), halve it: (n − 1)!/2.",
+        "example": "6 people around a table: 5! = 120. 6 different beads on a necklace: 120 ÷ 2 = 60. 6 people with two of them together: glue them, 4! × 2 = 48."
+      },
+      {
+        "id": "36-order-symmetry",
+        "title": "One before the other is half",
+        "body": "Among all arrangements in which two given items both appear, exactly half have the first before the second, by symmetry. For three given items in a fixed order, it is 1/3! = 1/6 of the arrangements.",
+        "example": "Arrangements of ABCDE with A before B: 120 ÷ 2 = 60. With A before B before C: 120 ÷ 6 = 20."
+      },
+      {
+        "id": "36-selection-up-to-k",
+        "title": "Choosing up to k",
+        "body": "'Up to k out of n' means choosing 0, 1, … or k items: C(n, 0) + C(n, 1) + … + C(n, k), where C(n, 0) = 1 is choosing none. 'At least one' of n items gives 2ⁿ − 1 choices.",
+        "example": "Up to 2 toppings from 5: 1 + 5 + 10 = 16 choices. At least one of 5 toppings: 2⁵ − 1 = 31.",
+        "trap": "Leave out C(n, 0) only if at least one must be chosen."
+      },
+      {
+        "id": "36-subsets",
+        "title": "Subsets with conditions",
+        "body": "A set of n items has 2ⁿ subsets, because each item is either in or out. Fix the items that must be in, drop the items that must be out, and for a 'not both' pair subtract the subsets that contain both.",
+        "example": "Subsets of {a, b, c, d, e} containing a, but not both d and e: the free items b, c, d, e give 2⁴ = 16; those with both d and e number 2² = 4. Answer 16 − 4 = 12.",
+        "trap": "If the group needs a minimum size, also remove the subsets that are too small."
+      },
+      {
+        "id": "36-points-lines-triangles",
+        "title": "Handshakes, lines and triangles",
+        "body": "Each pair gives one handshake, match or line: C(n, 2). Each triple of points not on one line gives a triangle: C(n, 3). If k of the n points are collinear, lines = C(n, 2) − C(k, 2) + 1 and triangles = C(n, 3) − C(k, 3).",
+        "example": "10 points with 4 on one line: lines = 45 − 6 + 1 = 40; triangles = 120 − 4 = 116. A party with 66 handshakes: C(n, 2) = 66 gives n = 12."
+      },
+      {
+        "id": "36-identical-distribution",
+        "title": "Identical items to people",
+        "body": "n identical items to r people: C(n + r − 1, r − 1) ways if anyone may get none, and C(n − 1, r − 1) if each gets at least one. For a minimum of m each, hand out m to everyone first. Different kinds of items are shared out separately and the counts multiplied.",
+        "formula": "\\binom{n+r-1}{r-1}",
+        "example": "10 identical sweets to 3 children, each at least 2: hand out 6, then share 4 freely: C(4 + 2, 2) = C(6, 2) = 15.",
+        "trap": "For 'even numbers only', give 2a, 2b, … and halve the total first. Distinct items are different: n distinct items to r people go in rⁿ ways."
+      },
+      {
+        "id": "36-lattice-paths",
+        "title": "Grid paths",
+        "body": "Paths that move one step right or one step up from (0, 0) to (m, n) number C(m + n, m): choose which m of the m + n steps go right. For a path through a fixed point, multiply the counts of the two legs; for paths avoiding a point, subtract those through it.",
+        "formula": "\\binom{m+n}{m}",
+        "example": "(0, 0) to (3, 2): C(5, 2) = 10. (0, 0) to (4, 4) through (2, 2): C(4, 2) × C(4, 2) = 36; avoiding (2, 2): C(8, 4) − 36 = 70 − 36 = 34."
+      },
+      {
+        "id": "36-at-least-once-each",
+        "title": "Each chosen symbol at least once",
+        "body": "For strings or numbers that must use certain symbols at least once, use inclusion-exclusion: all strings, minus those missing each required symbol, plus those missing two of them, and so on.",
+        "example": "3-digit strings from {1, 2, 3} using both 1 and 2: all 3³ = 27; missing 1: 2³ = 8; missing 2: 8; missing both: 1³ = 1. Answer 27 − 16 + 1 = 12."
+      },
+      {
+        "id": "36-derangements",
+        "title": "Nobody in the right place",
+        "body": "A derangement places n items in n labelled places with none in its own place. Counts: D₁ = 0, D₂ = 1, D₃ = 2, D₄ = 9, D₅ = 44, D₆ = 265. For 'exactly k in the right place', choose those k and derange the rest: C(n, k) × Dₙ₋ₖ.",
+        "formula": "D_n=n!\\left(1-\\frac1{1!}+\\frac1{2!}-\\cdots+\\frac{(-1)^n}{n!}\\right)",
+        "example": "5 letters in 5 addressed envelopes, exactly 2 in the right envelope: C(5, 2) × D₃ = 10 × 2 = 20. All five wrong: D₅ = 44."
+      },
+      {
+        "id": "36-sum-of-all-arrangements",
+        "title": "Sum of all numbers from given digits",
+        "body": "With n distinct non-zero digits, each used once in every number, every digit sits in every place (n − 1)! times. So the sum of all the numbers is (n − 1)! × (sum of the digits) × 111…1 (n ones).",
+        "formula": "(n-1)!\\times(\\text{digit sum})\\times\\underbrace{11\\ldots1}_{n}",
+        "example": "Digits 1, 2, 3: 2! × 6 × 111 = 1332. Check: 123 + 132 + 213 + 231 + 312 + 321 = 1332.",
+        "trap": "If 0 is one of the digits, subtract the arrangements that start with 0, which are really shorter numbers."
+      }
+    ]
+  },
+  {
+    "subtopicId": 37,
+    "summary": "Probability = favourable ÷ total for equally likely outcomes; for 'at least one' use 1 − P(none), multiply along a chain of independent steps, and add the separate ways.",
+    "formulas": [
+      "\\text{A or B: } P(A\\cup B)=P(A)+P(B)-P(A\\cap B)",
+      "\\text{Conditional: } P(A\\mid B)=\\frac{P(A\\cap B)}{P(B)}",
+      "\\text{At least one: } P=1-P(\\text{none})"
+    ],
+    "rules": [
+      {
+        "id": "37-favourable-over-total",
+        "title": "Favourable over total",
+        "body": "When all outcomes are equally likely, probability = favourable outcomes ÷ all outcomes. Count both the same way (both ordered or both unordered). A probability lies from 0 to 1, and P(not A) = 1 − P(A).",
+        "example": "Two dice, sum 7: favourable outcomes (1, 6), (2, 5), …, (6, 1) are 6 of the 36, so the probability is 6/36 = 1/6.",
+        "trap": "Outcomes must be equally likely: with two dice, 'sum 7' and 'sum 2' are not, so count ordered pairs, not sums."
+      },
+      {
+        "id": "37-independent-events",
+        "title": "Independent events multiply",
+        "body": "Events are independent when one does not change the chance of the other. Then P(A and B) = P(A) × P(B), so multiply along a chain of steps. When several separate ways lead to the same outcome, find each way's probability and add them.",
+        "example": "A hits a target with 0.6, B with 0.5. Exactly one hits: 0.6 × 0.5 + 0.4 × 0.5 = 0.3 + 0.2 = 0.5. At least one hits: 1 − 0.4 × 0.5 = 0.8."
+      },
+      {
+        "id": "37-addition-rule",
+        "title": "A or B",
+        "body": "P(A or B) = P(A) + P(B) − P(A and B); subtract the overlap so it is not counted twice. For mutually exclusive events, which cannot happen together, simply add.",
+        "example": "A card that is a king or a heart: 4/52 + 13/52 − 1/52 (the king of hearts) = 16/52 = 4/13."
+      },
+      {
+        "id": "37-without-replacement",
+        "title": "Draws without replacement",
+        "body": "When items are drawn without being put back, use combinations (favourable choices ÷ all choices), or multiply fractions whose tops and bottoms shrink after each draw. Both give the same answer.",
+        "example": "2 balls from 5 red and 3 blue. Both red: C(5, 2)/C(8, 2) = 10/28 = 5/14, the same as 5/8 × 4/7. One of each colour: 5 × 3/28 = 15/28."
+      },
+      {
+        "id": "37-dice-sums",
+        "title": "Two-dice sums",
+        "body": "Two dice give 36 equally likely ordered outcomes. A sum s can be made in s − 1 ways for s from 2 to 7, and in 13 − s ways for s from 7 to 12, so 7 is the most likely sum.",
+        "example": "Sum 9: 13 − 9 = 4 ways, (3, 6), (4, 5), (5, 4), (6, 3), so 4/36 = 1/9. Sum at most 4: 1 + 2 + 3 = 6 ways, so 1/6."
+      },
+      {
+        "id": "37-odds",
+        "title": "Odds in favour and against",
+        "body": "Odds in favour of an event of a : b mean a favourable outcomes for every b unfavourable ones, so P = a/(a + b). Odds against of a : b mean P = b/(a + b).",
+        "example": "Odds in favour 3 : 5 give P = 3/8. Odds against 7 : 2 give P = 2/9."
+      },
+      {
+        "id": "37-conditional",
+        "title": "Conditional probability",
+        "body": "P(A given B) = P(A and B) ÷ P(B): the chance of A once you know that B happened. Keep only the outcomes where B is true, then count A among them.",
+        "example": "Two children, at least one is a boy. The equally likely cases are BB, BG, GB, and only BB has two boys, so P(both boys) = 1/3.",
+        "trap": "'At least one is a boy' (1/3) differs from 'the elder is a boy' (1/2). Read exactly what is known."
+      },
+      {
+        "id": "37-bayes-tree",
+        "title": "Which source? Use a tree",
+        "body": "When an outcome can come from several sources, draw a tree. Each branch has probability P(source) × P(outcome given that source). Given that the outcome happened, P(a particular source) = its branch ÷ the sum of all branches that give the outcome.",
+        "example": "Bag A, chosen with chance 1/2, has 3 red of 5 balls; bag B has 1 red of 5. A red ball is drawn. Branches: 1/2 × 3/5 = 3/10 and 1/2 × 1/5 = 1/10. P(it came from A) = (3/10) ÷ (4/10) = 3/4."
+      },
+      {
+        "id": "37-take-turns",
+        "title": "Taking turns until someone wins",
+        "body": "A and B take turns, A first; A wins on any one of A's turns with probability p, and B on any one of B's turns with probability q. Then A wins the game with probability p ÷ (1 − (1 − p)(1 − q)). Reason: a full round with no winner just restarts the game, so the chances form a geometric series.",
+        "example": "A and B toss a coin in turns and the first head wins, A starting: p = q = 1/2, so P(A wins) = (1/2) ÷ (1 − 1/4) = 2/3, and B wins with 1/3."
+      },
+      {
+        "id": "37-expected-value",
+        "title": "Expected value",
+        "body": "The expected value (long-run average) of a random quantity is the sum of (each value × its probability). It need not be a value that can actually occur. A game is fair when the entry fee equals the expected winnings.",
+        "example": "One fair die: (1 + 2 + … + 6) ÷ 6 = 3.5. A game pays Rs 10 for a six and nothing otherwise: expected win = 10 × 1/6 ≈ Rs 1.67, so paying Rs 2 to play loses money on average."
+      }
+    ],
+    "seeAlso": [
+      "36-complement"
+    ]
+  },
+  {
+    "subtopicId": 72,
+    "summary": "Work with totals (sum = mean × count), sort before finding a median, and remember that adding a constant shifts the mean but not the spread, while multiplying scales both.",
+    "formulas": [
+      "\\text{Mean and variance: } \\bar x=\\frac{\\sum x_i}{n},\\qquad \\sigma^2=\\frac{\\sum x_i^2}{n}-\\bar x^2",
+      "\\text{Assumed mean: } \\bar x=A+\\frac{\\sum (x_i-A)}{n}"
+    ],
+    "rules": [
+      {
+        "id": "72-median",
+        "title": "Median",
+        "body": "Sort the data first. For an odd count n the median is the middle, (n + 1)/2th, value; for an even count it is the average of the two middle values. With a frequency table, add running (cumulative) totals until you pass the middle position. Changing the extreme values moves the mean but not the median.",
+        "example": "7, 3, 9, 1, 4, 8 sorted: 1, 3, 4, 7, 8, 9, so the median is (4 + 7) ÷ 2 = 5.5. Table: value 1 four times, 2 five times, 3 six times (15 values): running totals 4, 9, 15, so the 8th value, the median, is 2."
+      },
+      {
+        "id": "72-mode-range",
+        "title": "Mode and range",
+        "body": "The mode is the most frequent value, and there can be more than one. The range is the largest value minus the smallest. Both are easiest to read from sorted data.",
+        "example": "2, 5, 5, 7, 9: mode 5 and range 9 − 2 = 7."
+      },
+      {
+        "id": "72-unknown-value-cases",
+        "title": "An unknown value in the data",
+        "body": "When one value x is unknown, its place in the sorted list decides the median (and possibly the mode). Split into cases, x below, between or above the middle values, find the mean and median in each case, and keep the cases that satisfy the condition.",
+        "example": "Data 3, 5, 8, 10, x with mean = median. If x ≤ 5: median 5, (26 + x)/5 = 5 gives x = −1. If 5 ≤ x ≤ 8: median x, (26 + x)/5 = x gives x = 6.5. If x ≥ 8: median 8, (26 + x)/5 = 8 gives x = 14. So x = −1, 6.5 or 14.",
+        "trap": "Check each answer lies in its own case range; a value outside the range must be thrown out."
+      },
+      {
+        "id": "72-mean-by-symmetry",
+        "title": "Mean by symmetry",
+        "body": "The mean of a sum is the sum of the means. So for all the numbers made by arranging given digits, find the mean digit in each place (by symmetry it is the same in every unrestricted place) and multiply by the place values: mean number = mean digit × 11…1.",
+        "example": "All distinct arrangements of 2, 2, 5 (225, 252, 522): mean digit in each place = (2 + 2 + 5)/3 = 3, so the mean number = 3 × 111 = 333. Check: (225 + 252 + 522) ÷ 3 = 999 ÷ 3 = 333.",
+        "trap": "If a place is restricted (no leading 0, or the last digit must be even), its mean digit differs; work that place out separately."
+      },
+      {
+        "id": "72-shift-and-scale",
+        "title": "Shifting and scaling data",
+        "body": "Adding k to every value adds k to the mean, median and mode but leaves the range and standard deviation (SD) unchanged. Multiplying every value by k multiplies the mean, median and mode by k, and the range and SD by |k|.",
+        "example": "Mean 20 and SD 4. Each value is multiplied by 3 and then increased by 5: the mean becomes 3 × 20 + 5 = 65 and the SD 3 × 4 = 12."
+      },
+      {
+        "id": "72-standard-deviation",
+        "title": "Standard deviation",
+        "body": "Variance = mean of the squares − square of the mean, and the standard deviation (SD) is its square root. SD measures spread: it is 0 only when all values are equal. Adding a value equal to the mean lowers the SD (unless it is already 0); adding a value far from the mean raises it.",
+        "formula": "\\sigma=\\sqrt{\\frac{\\sum x_i^2}{n}-\\bar x^2}",
+        "example": "2, 4, 6: mean 4, mean of squares (4 + 16 + 36)/3 = 56/3, variance 56/3 − 16 = 8/3, SD = √(8/3) ≈ 1.63."
+      }
+    ],
+    "seeAlso": [
+      "52-use-totals",
+      "52-weighted-average",
+      "45-max-min-extremes",
+      "35-ap-average",
+      "52-deviation"
+    ]
+  },
+  {
+    "subtopicId": 51,
+    "summary": "Give every region of the diagram a variable, then use the exactly-one, exactly-two and exactly-three equations; for a maximum or minimum, keep every region a whole number ≥ 0.",
+    "formulas": [
+      "\\text{Two sets: } n(A\\cup B)=n(A)+n(B)-n(A\\cap B)",
+      "\\text{Three sets: } n(A\\cup B\\cup C)=\\textstyle\\sum n(A)-\\sum n(A\\cap B)+n(A\\cap B\\cap C)",
+      "\\text{Exactly-}k\\ (\\text{I, II, III = in exactly 1, 2, 3 sets})\\text{: } \\text{I}+\\text{II}+\\text{III}=n(\\cup),\\quad \\text{I}+2\\,\\text{II}+3\\,\\text{III}=\\textstyle\\sum n(A),\\quad \\text{II}+3\\,\\text{III}=\\textstyle\\sum n(A\\cap B)"
+    ],
+    "rules": [
+      {
+        "id": "51-three-set-formula",
+        "title": "Two-set and three-set union",
+        "body": "n(A) is the number in set A, n(A∩B) the number in both A and B, and n(A∪B) the number in at least one. Two sets: n(A∪B) = n(A) + n(B) − n(A∩B). Three sets: union = sum of the three sets − sum of the three pairwise overlaps + the triple overlap. Those in none = total − union.",
+        "example": "Sets 40, 30, 20, pairwise overlaps 10, 8, 6, all three 3: union = 90 − 24 + 3 = 69. In a group of 80, 80 − 69 = 11 are in none."
+      },
+      {
+        "id": "51-region-variables",
+        "title": "A variable for every region",
+        "body": "Draw the diagram and put one variable in each region: 3 regions for two sets and 7 for three sets, plus one for 'none'. Fill from the innermost region (all three) outward, write every given total as an equation, and use whole-number, non-negative regions to bound the answer. 'At least one' is the union; 'exactly one' is the sum of the only-regions.",
+        "example": "Of 45 people, 30 drink tea, 25 drink coffee and everyone drinks at least one. Both = 30 + 25 − 45 = 10, so tea only = 30 − 10 = 20 and coffee only = 25 − 10 = 15.",
+        "trap": "'Drinks tea and coffee' includes those who also drink a third drink, unless the question says 'only tea and coffee'."
+      },
+      {
+        "id": "51-at-least-and-only",
+        "title": "'Only' and 'at least' wording",
+        "body": "'Only A' = n(A) − n(A∩B) − n(A∩C) + n(A∩B∩C). 'Exactly two' = sum of the pairwise overlaps − 3 × the triple overlap. 'At least two' = exactly two + exactly three; if everyone is in at least two sets, every only-region is 0.",
+        "example": "A = 50, A∩B = 12, A∩C = 9, all three 4: only A = 50 − 12 − 9 + 4 = 33. If the pairwise overlaps add to 30 and the triple is 4, exactly two = 30 − 12 = 18."
+      },
+      {
+        "id": "51-exactly-k-equations",
+        "title": "Exactly one, two, three",
+        "body": "Let I, II and III be the numbers in exactly one, exactly two and exactly three sets. Then I + II + III = the union. I + 2 × II + 3 × III = the sum of the three set sizes, since each person is counted once per set. II + 3 × III = the sum of the three pairwise overlaps.",
+        "example": "Union 50, set sizes add to 80, pairwise overlaps add to 35. Second minus first: II + 2 × III = 30. With II + 3 × III = 35: III = 5, II = 20, I = 25.",
+        "trap": "A pairwise overlap such as n(A∩B) includes the people in all three sets."
+      },
+      {
+        "id": "51-two-set-bounds",
+        "title": "Overlap limits",
+        "body": "In a group of N, the overlap of two sets is at most the smaller set and at least n(A) + n(B) − N (or 0 if that is negative). For three sets, at least n(A) + n(B) + n(C) − 2N people are in all three.",
+        "example": "100 people, 70 like tea and 60 coffee: between 70 + 60 − 100 = 30 and 60 like both. If 80 also like juice, at least 70 + 60 + 80 − 200 = 10 like all three."
+      },
+      {
+        "id": "51-max-min-all-three",
+        "title": "Max and min of the triple overlap",
+        "body": "To find the range of the triple overlap, write the exactly-k equations (with 'none' as a variable if some may be in no set), express every count in terms of III, and read its range from 'every count ≥ 0'. Then check that a real split of the regions exists at each end.",
+        "example": "100 people, all in at least one of sets of 60, 70, 80. I + II + III = 100 and I + 2II + 3III = 210 give II + 2III = 110, so II = 110 − 2III and I = III − 10. I ≥ 0 gives III ≥ 10, II ≥ 0 gives III ≤ 55. So III runs from 10 to 55.",
+        "trap": "The triple overlap can never exceed the smallest set or the smallest pairwise overlap."
+      },
+      {
+        "id": "51-two-way-table",
+        "title": "Two yes/no attributes: use a 2 × 2 table",
+        "body": "When each person has two yes/no attributes (boy or girl, passed or failed), a 2 × 2 table with row and column totals is clearer than circles. Fill the known cells; every row and column must add up to its total, which gives the missing cells.",
+        "example": "60 students, 25 of them girls; 40 passed, 18 of them girls. Girls failed = 25 − 18 = 7. Boys = 35, boys passed = 40 − 18 = 22, boys failed = 35 − 22 = 13."
+      }
+    ],
+    "seeAlso": [
+      "74-count-multiples"
+    ]
+  }
+]

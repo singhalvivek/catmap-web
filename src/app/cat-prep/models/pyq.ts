@@ -1,4 +1,5 @@
 // pyq — domain types for scraped CAT previous-year-question papers (cracku_pyq_* collections)
+import type { RuleLink } from "./revision";
 
 export type PyqSection = "VARC" | "DILR" | "QA";
 export type PyqQuestionType = "mcq" | "tita";
@@ -48,6 +49,8 @@ export type PyqExplanation = {
   text: string | null;
   imageUrls: string[];
   imagePositions?: number[];
+  /** The revision-note rules the question leans on ("Concept behind"); absent when it has no explanation, empty when it has no link. */
+  concepts?: RuleLink[];
 };
 
 // A question with its answer key attached. Only ever built for the paper reader —

@@ -14,10 +14,14 @@ export const ANALYTICS_EVENT = {
   dailyChallengeResumed: "daily_challenge_resumed",
   pyqMockLanded: "pyq_mock_landed",
   pyqMockResumed: "pyq_mock_resumed",
+  revisionNotesPrinted: "revision_notes_printed",
   clientError: "client_error",
 } as const;
 
 export const SIGN_IN_METHOD = { google: "google" } as const;
+
+// How revision_notes_printed was reached: the "Print notes" button, or the browser's own print (Ctrl+P, the menu).
+export const PRINT_METHOD = { button: "button", browser: "browser" } as const;
 
 // How a sign-in reached Google, reported as `flow`: Firebase's popup, a full-page redirect
 // (phones), Google Identity Services (desktop, works past ad blockers), or not at all

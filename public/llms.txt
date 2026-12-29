@@ -7,7 +7,7 @@ StudyNaksha organizes publicly available free lessons against the CAT syllabus a
 ## Core Routes
 
 - [Home](https://studynaksha.com): Overview of the three-section syllabus roadmap (QA, DILR, VARC), past papers, and FAQs.
-- [Syllabus & Video Lessons](https://studynaksha.com/cat-prep): Ordered syllabus tree covering 61 subtopics and 329 free video and article links across QA, DILR, and VARC.
+- [Syllabus & Video Lessons](https://studynaksha.com/cat-prep): Ordered syllabus tree covering 61 subtopics and 320 free video and article links across QA, DILR, and VARC, with printable revision notes for every subtopic built from CAT 2019 to 2025 questions.
 - [Past Exam Papers (PYQs)](https://studynaksha.com/cat-prep/pyq): 39 official CAT papers from 1990 to 2025 (1992-1995 and 2009-2016 not included; all three slots included for recent years) with answer keys, worked solutions, and a timed mock mode.
 - [Practice Questions](https://studynaksha.com/cat-prep/practice): 870 chapter-by-chapter practice questions across 28 chapters with worked explanations and local browser progress tracking.
 - [PYQs by Topic](https://studynaksha.com/cat-prep/practice/pyq-by-topic): Topic-grouped past CAT questions for targeted practice.

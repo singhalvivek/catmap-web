@@ -56,14 +56,6 @@
     "order_index": 3
   },
   {
-    "id": 7,
-    "parent_id": 10,
-    "title": "Linear Equation Notes",
-    "type": "ARTICLE",
-    "link": "https://edurev.in/t/73830/CAT-Linear-Equations-Important-Concepts-and-Notes-PDF",
-    "order_index": 1
-  },
-  {
     "id": 8,
     "parent_id": 10,
     "title": "Linear Equation Basics to advance",
@@ -78,14 +70,6 @@
     "type": "VIDEO",
     "link": "https://youtube.com/playlist?list=PL5FO_h9pPSgbh-hHULh6xdn7rnxBWseWE&si=KWcAtfyRXgR6bV43",
     "order_index": 3
-  },
-  {
-    "id": 10,
-    "parent_id": 11,
-    "title": "Quadratic Equation Notes",
-    "type": "ARTICLE",
-    "link": "https://edurev.in/t/73618/CAT-Quadratic-Equations-Basic-Concepts-and-Notes-PDF",
-    "order_index": 1
   },
   {
     "id": 11,
@@ -176,28 +160,12 @@
     "order_index": 1
   },
   {
-    "id": 22,
-    "parent_id": 14,
-    "title": "Inequalities Notes",
-    "type": "ARTICLE",
-    "link": "https://edurev.in/t/73563/Inequalities-Examples--with-Solutions---Miscellane",
-    "order_index": 2
-  },
-  {
     "id": 24,
     "parent_id": 14,
     "title": "Inequalities Playlist",
     "type": "VIDEO",
     "link": "https://youtube.com/playlist?list=PLh-uxFrOdsq8Y0LNgUaFC3OrUePk9a1Si&si=5j2yE73SDeWcpIPm",
     "order_index": 4
-  },
-  {
-    "id": 25,
-    "parent_id": 15,
-    "title": "Funtions Overview",
-    "type": "ARTICLE",
-    "link": "https://edurev.in/t/308893/Overview-Functions",
-    "order_index": 1
   },
   {
     "id": 26,
@@ -254,14 +222,6 @@
     "type": "ARTICLE",
     "link": "https://www.learntheta.com/cat-quant-percentages",
     "order_index": 2
-  },
-  {
-    "id": 33,
-    "parent_id": 17,
-    "title": "Ratio-Proportion and Variations",
-    "type": "ARTICLE",
-    "link": "https://cetking.com/wp-content/uploads/2020/04/Ratios-handbook-PDF-Ck-Quant-for-CAT-CET-other-exams.pdf",
-    "order_index": 1
   },
   {
     "id": 34,
@@ -392,28 +352,12 @@
     "order_index": 1
   },
   {
-    "id": 50,
-    "parent_id": 27,
-    "title": "HCF and LCM",
-    "type": "ARTICLE",
-    "link": "https://edurev.in/t/453160/Important-Formulas-HCF-LCM",
-    "order_index": 1
-  },
-  {
     "id": 51,
     "parent_id": 27,
     "title": "HCC and LCM",
     "type": "VIDEO",
     "link": "https://youtu.be/iuuBv7F33Zg?si=EHdWdhkBu2rbu8ey",
     "order_index": 2
-  },
-  {
-    "id": 52,
-    "parent_id": 28,
-    "title": "Lines and angles basics",
-    "type": "ARTICLE",
-    "link": "https://edurev.in/t/73547/CAT-Angles--Lines-Basic-Concepts-and-Notes-PDF",
-    "order_index": 1
   },
   {
     "id": 53,
@@ -536,14 +480,6 @@
     "order_index": 1
   },
   {
-    "id": 69,
-    "parent_id": 42,
-    "title": "Distribution Playlist",
-    "type": "VIDEO",
-    "link": "https://youtube.com/playlist?list=PLbsrEiZd87jzEOhDAMvLNYWc2PnGgDKNV&si=_4fzXlE627B-q_e_",
-    "order_index": 2
-  },
-  {
     "id": 70,
     "parent_id": 43,
     "title": "Games and Tournaments",
@@ -646,14 +582,6 @@
     "type": "VIDEO",
     "link": "https://youtube.com/playlist?list=PLAzOuYf0ldeQh6hEhYUfnU7tS4m65bcu2&si=jldhpj1oJCmrf4Ir",
     "order_index": 1
-  },
-  {
-    "id": 83,
-    "parent_id": 55,
-    "title": "RC",
-    "type": "VIDEO",
-    "link": "https://youtube.com/playlist?list=PLj8E34obZYU0fcfUjtbIsNnD8RKY17Z-r&si=y-cY-Rryn3NKKQEm",
-    "order_index": 2
   },
   {
     "id": 84,
