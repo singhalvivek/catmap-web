@@ -35,6 +35,7 @@ See [README.md](./README.md) for the workflow and [instructions.md](./instructio
 | SEO007 | ✅ | [SEO007-indexnow.md](./SEO007-indexnow.md) | IndexNow key file in `public/` (its only copy) and `npm run indexnow <url> [--dry-run]`, which posts every sitemap URL after checking the live key file. Run once after each production deploy |
 | SEO008 | ✅ | [SEO008-pyq-topic-index.md](./SEO008-pyq-topic-index.md) | `/cat-prep/practice/pyq-by-topic` server-renders a topic × year question-count table when no set is picked, so crawlers see topic-level PYQ coverage; shared helpers in `pyqTopicQuery.ts` |
 | SEO009 | ✅ | [SEO009-weightage-guide.md](./SEO009-weightage-guide.md) | CAT syllabus and topic-wise weightage guide built from the PYQ counts; after SEO008. The score-vs-percentile guide is deferred (no sourced data) |
+| SEO010 | 🔄 | [SEO010-papers-explainers.md](./SEO010-papers-explainers.md) | Paper pages found and quoted: h1 and description fixes, a "why no 2009–2016 papers" section with a format timeline on /cat-prep/pyq, and CAT normalisation and percentile explainers from the IIMs' CAT 2026 notes; indexing requested in Search Console |
 
 ---
 

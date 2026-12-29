@@ -857,3 +857,11 @@
   max-width: 760px;
   border-top: 1px solid var(--rule);
 }
+
+/* SEO010 explainers: a formula set on its own line, and prose that follows a list. */
+.nk-guide__figure--block {
+  margin: 24px 0;
+}
+.nk-guide__after {
+  margin-top: 24px;
+}

@@ -28,7 +28,7 @@ function paperCopy(paper: PyqSolvedPaper) {
     // "<year> <slot> question paper with solutions" is the phrase people actually search,
     // and it already matches the URL slug; the old title said "CAT" twice and never used it.
     title: `${name} Question Paper with Solutions`,
-    description: `All ${questionCount} questions from the ${name} CAT paper with answer keys and detailed explanations. Solve VARC, DILR and Quant online free, or attempt it as a timed mock.`,
+    description: `All ${questionCount} questions from the ${name} paper with answer keys and detailed explanations. Solve VARC, DILR and Quant online free, or attempt it as a timed mock.`,
     // Only the sections this paper has questions in: a paper missing one must not claim it.
     teaches: SECTION_TIPS.filter((tip) =>
       paper.sections.some((s) => s.name === tip.section && s.questions.length > 0)
@@ -86,7 +86,8 @@ export default async function PyqPaperPage({ params }: Props) {
             </li>
             <li aria-current="page">{label}</li>
           </ol>
-          <h1 className="display nk-head__title">{label}</h1>
+          {/* The heading carries the searched phrase too, like the title; the crumb keeps the short label. */}
+          <h1 className="display nk-head__title">{title}</h1>
           <p className="nk-head__meta">
             {totalQuestions} questions, each with its answer and a worked explanation. Answer as
             you go; nothing here needs an account.

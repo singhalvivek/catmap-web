@@ -14,6 +14,7 @@ import type { Faq as FaqType } from "../models/faq";
 import { fetchPyqPapersIndex } from "@/lib/pyqQueries";
 import { ProgressProvider } from "../lib/ProgressContext";
 import RoadmapContent from "../components/RoadmapContent";
+import PyqFormatHistory from "../components/PyqFormatHistory";
 
 export const metadata: Metadata = {
   title: "CAT Previous Year Question Papers (PYQ) 1990–2025",
@@ -36,6 +37,7 @@ export default async function PyqIndexPage() {
         allFaqs={faqs as FaqType[]}
         initialMode="pyq"
         initialPapers={papers}
+        beforeFooter={<PyqFormatHistory />}
       />
     </ProgressProvider>
   );
