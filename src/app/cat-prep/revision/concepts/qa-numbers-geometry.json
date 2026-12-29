@@ -1,0 +1,980 @@
+[
+  {
+    "q": "6a36e9df6438f9428d025d58",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 49,
+    "section": "QA",
+    "rules": [
+      "23-count-factors",
+      "73-digit-facts"
+    ]
+  },
+  {
+    "q": "6a36ea116438f9428d025da8",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 52,
+    "section": "QA",
+    "rules": [
+      "25-pair-twos-and-fives",
+      "12-same-base"
+    ]
+  },
+  {
+    "q": "6a36ea126438f9428d025db0",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 60,
+    "section": "QA",
+    "rules": [
+      "23-factors-with-a-condition",
+      "26-reduce-the-base",
+      "23-count-factors"
+    ]
+  },
+  {
+    "q": "6a36ea3a6438f9428d025df5",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 52,
+    "section": "QA",
+    "rules": [
+      "73-digit-equations"
+    ]
+  },
+  {
+    "q": "6a36ea3a6438f9428d025dfa",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 57,
+    "section": "QA",
+    "rules": [
+      "73-nines-pattern"
+    ]
+  },
+  {
+    "q": "6a36ea3a6438f9428d025e01",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 64,
+    "section": "QA",
+    "rules": [
+      "12-same-base"
+    ]
+  },
+  {
+    "q": "6a36ecae6438f9428d025e43",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 53,
+    "section": "QA",
+    "rules": [
+      "12-same-base"
+    ]
+  },
+  {
+    "q": "6a36ecaf6438f9428d025e46",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 56,
+    "section": "QA",
+    "rules": [
+      "36-sum-of-all-arrangements"
+    ]
+  },
+  {
+    "q": "6a36ecd86438f9428d025e98",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 61,
+    "section": "QA",
+    "rules": [
+      "73-perfect-power-hcf",
+      "12-same-base"
+    ]
+  },
+  {
+    "q": "6a36ed056438f9428d025eeb",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 67,
+    "section": "QA",
+    "rules": [
+      "36-digit-counting"
+    ]
+  },
+  {
+    "q": "6a36ed216438f9428d025f21",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 45,
+    "section": "QA",
+    "rules": [
+      "23-divides-by-exponents"
+    ]
+  },
+  {
+    "q": "6a36ed256438f9428d025f35",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 65,
+    "section": "QA",
+    "rules": [
+      "36-digit-counting"
+    ]
+  },
+  {
+    "q": "6a36ed4e6438f9428d025f6b",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 45,
+    "section": "QA",
+    "rules": [
+      "73-exponent-one",
+      "12-same-base"
+    ]
+  },
+  {
+    "q": "6a36ed4f6438f9428d025f6d",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 47,
+    "section": "QA",
+    "rules": [
+      "74-linear-combination"
+    ]
+  },
+  {
+    "q": "6a36ed4f6438f9428d025f6f",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 49,
+    "section": "QA",
+    "rules": [
+      "23-factor-forms-from-count"
+    ]
+  },
+  {
+    "q": "6a36ed726438f9428d025fba",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 50,
+    "section": "QA",
+    "rules": [
+      "23-smallest-with-k-factors",
+      "23-count-factors"
+    ]
+  },
+  {
+    "q": "6a36ed746438f9428d025fc2",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 58,
+    "section": "QA",
+    "rules": [
+      "27-lcm-multiple-conditions"
+    ]
+  },
+  {
+    "q": "6a36ed976438f9428d026006",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 52,
+    "section": "QA",
+    "rules": [
+      "27-hcf-of-expression-family"
+    ]
+  },
+  {
+    "q": "6a36edc26438f9428d026057",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 59,
+    "section": "QA",
+    "rules": [
+      "25-factorial-divides-factorial"
+    ]
+  },
+  {
+    "q": "6a36ede46438f9428d026096",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 48,
+    "section": "QA",
+    "rules": [
+      "45-max-min-extremes",
+      "52-use-totals"
+    ]
+  },
+  {
+    "q": "6a36ede66438f9428d0260a3",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 61,
+    "section": "QA",
+    "rules": [
+      "27-same-remainder"
+    ]
+  },
+  {
+    "q": "6a36ee166438f9428d026127",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 45,
+    "section": "QA",
+    "rules": [
+      "12-compare-powers",
+      "73-integers-from-inequalities"
+    ]
+  },
+  {
+    "q": "6a36ee166438f9428d026129",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 47,
+    "section": "QA",
+    "rules": [
+      "73-digit-equations"
+    ]
+  },
+  {
+    "q": "6a36ee5b6438f9428d0261c4",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 53,
+    "section": "QA",
+    "rules": [
+      "36-repeated-items-arrangements",
+      "36-multiply-and-add"
+    ]
+  },
+  {
+    "q": "6a36ee5e6438f9428d0261d5",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 70,
+    "section": "QA",
+    "rules": [
+      "72-mean-by-symmetry"
+    ]
+  },
+  {
+    "q": "6a36ee5e6438f9428d0261d7",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 72,
+    "section": "QA",
+    "rules": [
+      "23-factor-pairs"
+    ]
+  },
+  {
+    "q": "6a36ee8b6438f9428d02621d",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 57,
+    "section": "QA",
+    "rules": [
+      "36-order-symmetry",
+      "36-digit-counting"
+    ]
+  },
+  {
+    "q": "6a36eeae6438f9428d026274",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 59,
+    "section": "QA",
+    "rules": [
+      "73-integers-from-inequalities"
+    ]
+  },
+  {
+    "q": "6a36eeae6438f9428d026275",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 60,
+    "section": "QA",
+    "rules": [
+      "36-complement",
+      "36-digit-counting"
+    ]
+  },
+  {
+    "q": "6a36eeaf6438f9428d02627c",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 67,
+    "section": "QA",
+    "rules": [
+      "73-integers-from-inequalities"
+    ]
+  },
+  {
+    "q": "6a36eeb06438f9428d02627f",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 70,
+    "section": "QA",
+    "rules": [
+      "23-factor-pairs",
+      "23-count-factors"
+    ]
+  },
+  {
+    "q": "6a36eeea6438f9428d0262e1",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 79,
+    "section": "QA",
+    "rules": [
+      "70-core-identities"
+    ]
+  },
+  {
+    "q": "6a36ef256438f9428d02634a",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 69,
+    "section": "QA",
+    "rules": [
+      "74-integer-fraction"
+    ]
+  },
+  {
+    "q": "6a36ef256438f9428d02634b",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 70,
+    "section": "QA",
+    "rules": [
+      "23-difference-of-squares"
+    ]
+  },
+  {
+    "q": "6a36ef286438f9428d026359",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 84,
+    "section": "QA",
+    "rules": [
+      "23-perfect-square-factors"
+    ]
+  },
+  {
+    "q": "6a36ef286438f9428d02635a",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 85,
+    "section": "QA",
+    "rules": [
+      "73-digit-equations"
+    ]
+  },
+  {
+    "q": "6a36ecae6438f9428d025e42",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 52,
+    "section": "QA",
+    "rules": [
+      "26-power-giving-one",
+      "26-reduce-the-base",
+      "26-thousand-and-one"
+    ]
+  },
+  {
+    "q": "6a36ecd86438f9428d025e99",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 62,
+    "section": "QA",
+    "rules": [
+      "26-power-giving-one",
+      "26-fermat"
+    ]
+  },
+  {
+    "q": "6a36ed026438f9428d025eda",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 50,
+    "section": "QA",
+    "rules": [
+      "26-thousand-and-one",
+      "26-power-giving-one"
+    ]
+  },
+  {
+    "q": "6a36eeb06438f9428d02627e",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 69,
+    "section": "QA",
+    "rules": [
+      "74-count-multiples"
+    ]
+  },
+  {
+    "q": "6a36e9e06438f9428d025d67",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 64,
+    "section": "QA",
+    "rules": [
+      "30-perpendicular-bisects-chord",
+      "31-trapezium-area"
+    ]
+  },
+  {
+    "q": "6a36e9e06438f9428d025d69",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 66,
+    "section": "QA",
+    "rules": [
+      "31-rhombus-diagonals"
+    ]
+  },
+  {
+    "q": "6a36ea126438f9428d025daf",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 59,
+    "section": "QA",
+    "rules": [
+      "30-angle-between-tangents",
+      "30-tangent-radius"
+    ]
+  },
+  {
+    "q": "6a36ea126438f9428d025db1",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 61,
+    "section": "QA",
+    "rules": [
+      "34-regular-hexagon",
+      "31-trapezium-area"
+    ]
+  },
+  {
+    "q": "6a36ea126438f9428d025db6",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 66,
+    "section": "QA",
+    "rules": [
+      "29-similar-triangles-ratio"
+    ]
+  },
+  {
+    "q": "6a36ea3a6438f9428d025dfb",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 58,
+    "section": "QA",
+    "rules": [
+      "29-altitudes-inverse-sides"
+    ]
+  },
+  {
+    "q": "6a36ea3a6438f9428d025e00",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 63,
+    "section": "QA",
+    "rules": [
+      "31-tangential-quadrilateral",
+      "31-trapezium-area"
+    ]
+  },
+  {
+    "q": "6a36ea3b6438f9428d025e02",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 65,
+    "section": "QA",
+    "rules": [
+      "29-shared-angle-similarity"
+    ]
+  },
+  {
+    "q": "6a36ecaf6438f9428d025e47",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 57,
+    "section": "QA",
+    "rules": [
+      "29-inradius"
+    ]
+  },
+  {
+    "q": "6a36ecd76438f9428d025e91",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 54,
+    "section": "QA",
+    "rules": [
+      "30-touching-circles",
+      "29-equilateral-facts"
+    ]
+  },
+  {
+    "q": "6a36ecd76438f9428d025e92",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 55,
+    "section": "QA",
+    "rules": [
+      "31-trapezium-extended-legs",
+      "29-similar-triangles-ratio"
+    ]
+  },
+  {
+    "q": "6a36ed036438f9428d025edc",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 52,
+    "section": "QA",
+    "rules": [
+      "30-sector-and-segment",
+      "29-cosine-rule"
+    ]
+  },
+  {
+    "q": "6a36ed046438f9428d025ee5",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 61,
+    "section": "QA",
+    "rules": [
+      "34-regular-octagon",
+      "29-cosine-rule",
+      "34-interior-angle"
+    ]
+  },
+  {
+    "q": "6a36ed056438f9428d025eea",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 66,
+    "section": "QA",
+    "rules": [
+      "29-midpoint-triangle"
+    ]
+  },
+  {
+    "q": "6a36ed246438f9428d025f32",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 62,
+    "section": "QA",
+    "rules": [
+      "30-chords-crossing-ratio",
+      "30-angles-same-segment"
+    ]
+  },
+  {
+    "q": "6a36ed246438f9428d025f33",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 63,
+    "section": "QA",
+    "rules": [
+      "29-same-height-area-ratio"
+    ]
+  },
+  {
+    "q": "6a36ed756438f9428d025fc5",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 61,
+    "section": "QA",
+    "rules": [
+      "29-altitudes-inverse-sides",
+      "29-sine-rule",
+      "28-quadrilateral-two-right-angles"
+    ]
+  },
+  {
+    "q": "6a36edc06438f9428d02604d",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 49,
+    "section": "QA",
+    "rules": [
+      "29-altitudes-inverse-sides",
+      "29-sine-rule"
+    ]
+  },
+  {
+    "q": "6a36edc16438f9428d026053",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 55,
+    "section": "QA",
+    "rules": [
+      "34-angle-ratio-equations",
+      "34-interior-angle"
+    ]
+  },
+  {
+    "q": "6a36edc36438f9428d02605e",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 66,
+    "section": "QA",
+    "rules": [
+      "29-same-height-area-ratio",
+      "29-cosine-rule"
+    ]
+  },
+  {
+    "q": "6a36ede46438f9428d026097",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 49,
+    "section": "QA",
+    "rules": [
+      "29-centroid-medians"
+    ]
+  },
+  {
+    "q": "6a36ede66438f9428d02609e",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 56,
+    "section": "QA",
+    "rules": [
+      "31-quadrilateral-side-inequality"
+    ]
+  },
+  {
+    "q": "6a36ede66438f9428d0260a2",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 60,
+    "section": "QA",
+    "rules": [
+      "30-overlap-area",
+      "30-angle-in-semicircle",
+      "30-sector-and-segment"
+    ]
+  },
+  {
+    "q": "6a36edfd6438f9428d0260df",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 47,
+    "section": "QA",
+    "rules": [
+      "34-regular-hexagon",
+      "29-cosine-rule"
+    ]
+  },
+  {
+    "q": "6a36edff6438f9428d0260ea",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 58,
+    "section": "QA",
+    "rules": [
+      "29-inradius"
+    ]
+  },
+  {
+    "q": "6a36ee186438f9428d026131",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 55,
+    "section": "QA",
+    "rules": [
+      "31-parallelogram-area",
+      "31-trapezium-area"
+    ]
+  },
+  {
+    "q": "6a36ee196438f9428d02613a",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 64,
+    "section": "QA",
+    "rules": [
+      "29-area-ratio-shared-angle"
+    ]
+  },
+  {
+    "q": "6a36ee346438f9428d02617f",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 59,
+    "section": "QA",
+    "rules": [
+      "28-isosceles-angles",
+      "28-angle-chasing"
+    ]
+  },
+  {
+    "q": "6a36ee8b6438f9428d02621b",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 55,
+    "section": "QA",
+    "rules": [
+      "30-perpendicular-bisects-chord",
+      "32-distance-formula"
+    ]
+  },
+  {
+    "q": "6a36ee8d6438f9428d026225",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 65,
+    "section": "QA",
+    "rules": [
+      "30-concentric-circles",
+      "30-perpendicular-bisects-chord"
+    ]
+  },
+  {
+    "q": "6a36ee8d6438f9428d026229",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 69,
+    "section": "QA",
+    "rules": [
+      "29-equilateral-facts"
+    ]
+  },
+  {
+    "q": "6a36eee86438f9428d0262d7",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 69,
+    "section": "QA",
+    "rules": [
+      "30-angle-in-semicircle"
+    ]
+  },
+  {
+    "q": "6a36eeec6438f9428d0262ea",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 88,
+    "section": "QA",
+    "rules": [
+      "30-intersecting-chords"
+    ]
+  },
+  {
+    "q": "6a36eeed6438f9428d0262f0",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 94,
+    "section": "QA",
+    "rules": [
+      "34-hexagon-from-triangle",
+      "29-similar-triangles-ratio"
+    ]
+  },
+  {
+    "q": "6a36eeed6438f9428d0262f4",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 98,
+    "section": "QA",
+    "rules": [
+      "33-cuboid-diagonals"
+    ]
+  },
+  {
+    "q": "6a36ef266438f9428d02634e",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 73,
+    "section": "QA",
+    "rules": [
+      "30-circles-on-a-line",
+      "30-touching-circles",
+      "30-common-tangent-length"
+    ]
+  },
+  {
+    "q": "6a36ef266438f9428d026351",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 76,
+    "section": "QA",
+    "rules": [
+      "33-pyramid-height",
+      "29-equilateral-facts"
+    ]
+  },
+  {
+    "q": "6a36ef276438f9428d026352",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 77,
+    "section": "QA",
+    "rules": [
+      "29-right-triangle-altitude"
+    ]
+  },
+  {
+    "q": "6a36ef286438f9428d026357",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 82,
+    "section": "QA",
+    "rules": [
+      "27-hcf-equal-pieces",
+      "33-cylinder"
+    ]
+  },
+  {
+    "q": "6a36ef296438f9428d026360",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 91,
+    "section": "QA",
+    "rules": [
+      "29-perpendicular-medians",
+      "29-centroid-medians"
+    ]
+  },
+  {
+    "q": "6a36ef2a6438f9428d026366",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 97,
+    "section": "QA",
+    "rules": [
+      "34-angle-ratio-equations",
+      "34-interior-angle"
+    ]
+  },
+  {
+    "q": "6a36e9e06438f9428d025d66",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 63,
+    "section": "QA",
+    "rules": [
+      "32-midpoint-parallelogram",
+      "32-line-through-two-points"
+    ]
+  },
+  {
+    "q": "6a36ecd66438f9428d025e8b",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 48,
+    "section": "QA",
+    "rules": [
+      "29-inradius",
+      "32-distance-formula"
+    ]
+  },
+  {
+    "q": "6a36ed246438f9428d025f31",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 61,
+    "section": "QA",
+    "rules": [
+      "32-circle-general-form",
+      "30-angle-between-tangents",
+      "32-locus-fixed-distance"
+    ]
+  },
+  {
+    "q": "6a36ed996438f9428d026010",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 62,
+    "section": "QA",
+    "rules": [
+      "32-midpoint-parallelogram"
+    ]
+  },
+  {
+    "q": "6a36eeaf6438f9428d02627a",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 65,
+    "section": "QA",
+    "rules": [
+      "32-midpoint-parallelogram"
+    ]
+  },
+  {
+    "q": "6a36eeb16438f9428d026285",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 76,
+    "section": "QA",
+    "rules": [
+      "32-circle-through-three-points",
+      "29-circumradius"
+    ]
+  },
+  {
+    "q": "6a36eeee6438f9428d0262f6",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 100,
+    "section": "QA",
+    "rules": [
+      "32-intercept-form",
+      "29-circumradius"
+    ]
+  },
+  {
+    "q": "6a36e9e06438f9428d025d61",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 58,
+    "section": "QA",
+    "rules": [
+      "36-multiply-and-add",
+      "36-selection-up-to-k"
+    ]
+  },
+  {
+    "q": "6a36ecd96438f9428d025e9c",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 65,
+    "section": "QA",
+    "rules": [
+      "36-multiply-and-add"
+    ]
+  },
+  {
+    "q": "6a36ed976438f9428d026008",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 54,
+    "section": "QA",
+    "rules": [
+      "36-identical-distribution"
+    ]
+  },
+  {
+    "q": "6a36edc26438f9428d026056",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 58,
+    "section": "QA",
+    "rules": [
+      "36-digit-counting"
+    ]
+  },
+  {
+    "q": "6a36ede56438f9428d02609d",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 55,
+    "section": "QA",
+    "rules": [
+      "72-mean-by-symmetry",
+      "36-repeated-items-arrangements"
+    ]
+  },
+  {
+    "q": "6a36edfe6438f9428d0260e3",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 51,
+    "section": "QA",
+    "rules": [
+      "36-subsets"
+    ]
+  },
+  {
+    "q": "6a36edff6438f9428d0260e7",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 55,
+    "section": "QA",
+    "rules": [
+      "73-place-value-reversal"
+    ]
+  },
+  {
+    "q": "6a36ee176438f9428d02612b",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 49,
+    "section": "QA",
+    "rules": [
+      "36-identical-distribution",
+      "36-multiply-and-add"
+    ]
+  },
+  {
+    "q": "6a36ee356438f9428d026184",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 64,
+    "section": "QA",
+    "rules": [
+      "36-at-least-once-each",
+      "36-complement"
+    ]
+  },
+  {
+    "q": "6a36eeed6438f9428d0262f3",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 97,
+    "section": "QA",
+    "rules": [
+      "36-lattice-paths"
+    ]
+  },
+  {
+    "q": "6a36ea3a6438f9428d025dfd",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 60,
+    "section": "QA",
+    "rules": [
+      "51-region-variables",
+      "51-three-set-formula"
+    ]
+  },
+  {
+    "q": "6a36ed986438f9428d02600f",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 61,
+    "section": "QA",
+    "rules": [
+      "51-exactly-k-equations",
+      "51-max-min-all-three"
+    ]
+  },
+  {
+    "q": "6a36ee8c6438f9428d026221",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 61,
+    "section": "QA",
+    "rules": [
+      "51-at-least-and-only",
+      "51-region-variables"
+    ]
+  },
+  {
+    "q": "6a36eeeb6438f9428d0262e5",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 83,
+    "section": "QA",
+    "rules": [
+      "51-exactly-k-equations",
+      "51-at-least-and-only"
+    ]
+  }
+]

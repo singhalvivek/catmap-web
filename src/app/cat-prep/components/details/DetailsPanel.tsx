@@ -6,6 +6,7 @@ import { useDialog } from "../../lib/useDialog";
 import { Node } from "../../models/node";
 import { Description } from "../../models/description";
 import { Resource } from "../../models/resource";
+import type { SubtopicRevisionView } from "../../models/revision";
 import { ProgressStatus } from "../../models/progress";
 import { useProgressContext } from "../../lib/ProgressContext";
 import { calculateNodeProgress } from "../../lib/progressCalculator";
@@ -18,19 +19,26 @@ import NodeDescription from "./NodeDescription";
 import ResourceList from "./ResourceList";
 import FeedbackForm from "./FeedbackForm";
 import ResourceViewer from "./ResourceViewer";
+import ReaderRevisionNotes from "../revision/ReaderRevisionNotes";
 import SignInDialog from "../signin/SignInDialog";
 import { SIGN_IN_PROMPT } from "../signin/signInScreen";
 import { trackEvent } from "@/app/components/analytics";
+import { REVISION_NOTES_ANCHOR } from "@/constants/revision";
+import { useRevisionNotes } from "../../lib/useRevisionNotes";
+import { notesPreviewStats } from "../../lib/revisionPresentation";
 
 export default function DetailsPanel({
   selected,
   descriptions,
   resources,
+  initialNotes = null,
   onClose,
 }: {
   selected: Node;
   descriptions: Description[];
   resources: Resource[];
+  /** The notes of the subtopic the page was opened on; any other subtopic's are fetched. */
+  initialNotes?: SubtopicRevisionView | null;
   onClose: () => void;
 }) {
   const originalDesc = useMemo(
@@ -58,6 +66,18 @@ export default function DetailsPanel({
     setShowSignInModal(false);
   }
 
+  // The notes also feed the "short notes" lesson's preview; the fetch is shared with the notes section.
+  const isSubtopic = selected.type === "SUBTOPIC";
+  const pageNotes = initialNotes?.subtopicId === selected.id ? initialNotes : undefined;
+  const notesState = useRevisionNotes(isSubtopic ? selected.id : null, pageNotes);
+  const shortNotes =
+    !isSubtopic || notesState.status === "none"
+      ? null
+      : {
+          title: selected.title,
+          stats: notesState.status === "ready" ? notesPreviewStats(notesState.notes) : null,
+        };
+
   const { progress, updateProgress, isLoggedIn } = useProgressContext();
   const status = progress[selected.id] ?? ProgressStatus.NOT_STARTED;
 
@@ -80,6 +100,21 @@ export default function DetailsPanel({
       ? findNodeById(selected.parent_id) ?? null
       : null;
   const sectionId = (topic ?? selected).parent_id;
+
+  // The "short notes" lesson is the notes section further down the reader: scroll to it.
+  function openShortNotes() {
+    const section = document.getElementById(REVISION_NOTES_ANCHOR);
+    if (!section) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    section.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    section.focus({ preventScroll: true });
+    trackEvent("resource_clicked", {
+      resource_type: "SHORT_NOTES",
+      resource_title: `${selected.title}: short notes`,
+      subtopic_id: String(selected.id),
+      subtopic_name: selected.title,
+    });
+  }
 
   async function handleStatusChange(newStatus: ProgressStatus) {
     setProgressError(null);
@@ -193,8 +228,13 @@ export default function DetailsPanel({
                   <NodeDescription originalDesc={originalDesc} />
                   <ResourceList
                     originalResources={originalResources}
+                    shortNotes={shortNotes}
+                    onOpenShortNotes={openShortNotes}
                     onOpen={(resource) => {
-                      setViewingResource(resource);
+                      // An article whose site refuses framing opened in a new tab; only record it.
+                      if (resource.type !== "ARTICLE" || resource.embeddable !== false) {
+                        setViewingResource(resource);
+                      }
                       trackEvent("resource_clicked", {
                         resource_type: resource.type,
                         resource_title: resource.title,
@@ -203,6 +243,15 @@ export default function DetailsPanel({
                       });
                     }}
                   />
+                  {isSubtopic && (
+                    <ReaderRevisionNotes
+                      key={selected.id}
+                      subtopicId={selected.id}
+                      subtopicTitle={selected.title}
+                      topicTitle={topic?.title ?? ""}
+                      initial={pageNotes}
+                    />
+                  )}
                 </>
               )}
             </div>

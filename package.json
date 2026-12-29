@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check:content": "node scripts/check-content-links.mjs",
+    "check:resources": "node scripts/check-resource-links.mjs",
     "shot": "node scripts/screenshot.mjs",
     "contrast": "node scripts/contrast.mjs",
     "email:inactive": "node scripts/email-inactive-segment.mjs",

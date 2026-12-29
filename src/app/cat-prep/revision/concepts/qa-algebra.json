@@ -1,0 +1,1700 @@
+[
+  {
+    "q": "6a36e9df6438f9428d025d56",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 47,
+    "section": "QA",
+    "rules": [
+      "11-vertex",
+      "14-quadratic-inequality"
+    ]
+  },
+  {
+    "q": "6a36e9df6438f9428d025d59",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 50,
+    "section": "QA",
+    "rules": [
+      "15-greatest-integer"
+    ]
+  },
+  {
+    "q": "6a36e9df6438f9428d025d5a",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 51,
+    "section": "QA",
+    "rules": [
+      "10-frame-one-variable"
+    ]
+  },
+  {
+    "q": "6a36e9df6438f9428d025d5b",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 52,
+    "section": "QA",
+    "rules": [
+      "12-same-base",
+      "35-standard-sums"
+    ]
+  },
+  {
+    "q": "6a36e9df6438f9428d025d5c",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 53,
+    "section": "QA",
+    "rules": [
+      "13-inequality-base",
+      "13-domain-check"
+    ]
+  },
+  {
+    "q": "6a36e9df6438f9428d025d5d",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 54,
+    "section": "QA",
+    "rules": [
+      "14-count-integer-points"
+    ]
+  },
+  {
+    "q": "6a36e9e06438f9428d025d62",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 59,
+    "section": "QA",
+    "rules": [
+      "35-standard-sums",
+      "35-ap-term-sum"
+    ]
+  },
+  {
+    "q": "6a36e9e06438f9428d025d65",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 62,
+    "section": "QA",
+    "rules": [
+      "10-combine-equations"
+    ]
+  },
+  {
+    "q": "6a36e9e06438f9428d025d6a",
+    "paper": "cat-2025-slot-1-question-paper-solved",
+    "n": 67,
+    "section": "QA",
+    "rules": [
+      "11-integer-roots",
+      "11-discriminant"
+    ]
+  },
+  {
+    "q": "6a36ea106438f9428d025da3",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 47,
+    "section": "QA",
+    "rules": [
+      "12-substitute-power",
+      "11-sum-product",
+      "11-discriminant"
+    ]
+  },
+  {
+    "q": "6a36ea116438f9428d025da5",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 49,
+    "section": "QA",
+    "rules": [
+      "14-modulus-cases",
+      "14-quadratic-inequality"
+    ]
+  },
+  {
+    "q": "6a36ea116438f9428d025da7",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 51,
+    "section": "QA",
+    "rules": [
+      "10-factor-pairs"
+    ]
+  },
+  {
+    "q": "6a36ea116438f9428d025da9",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 53,
+    "section": "QA",
+    "rules": [
+      "11-common-root",
+      "11-sum-product"
+    ]
+  },
+  {
+    "q": "6a36ea116438f9428d025daa",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 54,
+    "section": "QA",
+    "rules": [
+      "13-power-base-rule",
+      "14-am-gm"
+    ]
+  },
+  {
+    "q": "6a36ea116438f9428d025dac",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 56,
+    "section": "QA",
+    "rules": [
+      "10-integer-solutions"
+    ]
+  },
+  {
+    "q": "6a36ea116438f9428d025dad",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 57,
+    "section": "QA",
+    "rules": [
+      "15-domain",
+      "15-composition"
+    ]
+  },
+  {
+    "q": "6a36ea126438f9428d025db2",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 62,
+    "section": "QA",
+    "rules": [
+      "14-spread-evenly"
+    ]
+  },
+  {
+    "q": "6a36ea126438f9428d025db4",
+    "paper": "cat-2025-slot-2-question-paper-solved",
+    "n": 64,
+    "section": "QA",
+    "rules": [
+      "35-gp-sum"
+    ]
+  },
+  {
+    "q": "6a36ea396438f9428d025df2",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 49,
+    "section": "QA",
+    "rules": [
+      "10-frame-one-variable",
+      "10-extremes-from-inequality"
+    ]
+  },
+  {
+    "q": "6a36ea396438f9428d025df3",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 50,
+    "section": "QA",
+    "rules": [
+      "35-ap-term-sum"
+    ]
+  },
+  {
+    "q": "6a36ea3a6438f9428d025df8",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 55,
+    "section": "QA",
+    "rules": [
+      "11-substitution",
+      "11-sum-product"
+    ]
+  },
+  {
+    "q": "6a36ea3a6438f9428d025df9",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 56,
+    "section": "QA",
+    "rules": [
+      "15-range-discriminant"
+    ]
+  },
+  {
+    "q": "6a36ea3a6438f9428d025dfc",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 59,
+    "section": "QA",
+    "rules": [
+      "70-x-plus-reciprocal"
+    ]
+  },
+  {
+    "q": "6a36ea3a6438f9428d025dfe",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 61,
+    "section": "QA",
+    "rules": [
+      "13-product-sum-laws",
+      "13-domain-check"
+    ]
+  },
+  {
+    "q": "6a36ea3b6438f9428d025e05",
+    "paper": "cat-2025-slot-3-question-paper-solved",
+    "n": 68,
+    "section": "QA",
+    "rules": [
+      "10-extremes-from-inequality"
+    ]
+  },
+  {
+    "q": "6a36ecad6438f9428d025e3d",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 47,
+    "section": "QA",
+    "rules": [
+      "15-counting-functions"
+    ]
+  },
+  {
+    "q": "6a36ecad6438f9428d025e3e",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 48,
+    "section": "QA",
+    "rules": [
+      "70-sum-of-squares-zero"
+    ]
+  },
+  {
+    "q": "6a36ecad6438f9428d025e3f",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 49,
+    "section": "QA",
+    "rules": [
+      "11-common-root"
+    ]
+  },
+  {
+    "q": "6a36ecae6438f9428d025e40",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 50,
+    "section": "QA",
+    "rules": [
+      "35-ap-term-sum"
+    ]
+  },
+  {
+    "q": "6a36ecae6438f9428d025e44",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 54,
+    "section": "QA",
+    "rules": [
+      "15-greatest-integer",
+      "35-standard-sums"
+    ]
+  },
+  {
+    "q": "6a36ecaf6438f9428d025e48",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 58,
+    "section": "QA",
+    "rules": [
+      "32-circle-general-form",
+      "71-region-area"
+    ]
+  },
+  {
+    "q": "6a36ecaf6438f9428d025e49",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 59,
+    "section": "QA",
+    "rules": [
+      "13-power-base-rule",
+      "13-bound-the-value"
+    ]
+  },
+  {
+    "q": "6a36ecb16438f9428d025e51",
+    "paper": "cat-2024-slot-1-question-paper-solved",
+    "n": 67,
+    "section": "QA",
+    "rules": [
+      "12-surd-square-root",
+      "12-compare-rational-irrational"
+    ]
+  },
+  {
+    "q": "6a36ecd66438f9428d025e8d",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 50,
+    "section": "QA",
+    "rules": [
+      "13-change-of-base",
+      "13-product-sum-laws"
+    ]
+  },
+  {
+    "q": "6a36ecd66438f9428d025e8e",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 51,
+    "section": "QA",
+    "rules": [
+      "15-multiplicative-primes"
+    ]
+  },
+  {
+    "q": "6a36ecd66438f9428d025e8f",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 52,
+    "section": "QA",
+    "rules": [
+      "11-symmetric-expressions",
+      "11-sum-product"
+    ]
+  },
+  {
+    "q": "6a36ecd86438f9428d025e95",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 58,
+    "section": "QA",
+    "rules": [
+      "14-wavy-curve"
+    ]
+  },
+  {
+    "q": "6a36ecd96438f9428d025e9a",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 63,
+    "section": "QA",
+    "rules": [
+      "70-sum-of-squares-zero"
+    ]
+  },
+  {
+    "q": "6a36ecd96438f9428d025e9b",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 64,
+    "section": "QA",
+    "rules": [
+      "12-radical-equations"
+    ]
+  },
+  {
+    "q": "6a36ecd96438f9428d025e9d",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 66,
+    "section": "QA",
+    "rules": [
+      "14-modulus-cases"
+    ]
+  },
+  {
+    "q": "6a36ecd96438f9428d025e9f",
+    "paper": "cat-2024-slot-2-question-paper-solved",
+    "n": 68,
+    "section": "QA",
+    "rules": [
+      "35-split-series",
+      "35-gp-sum"
+    ]
+  },
+  {
+    "q": "6a36ed026438f9428d025ed8",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 48,
+    "section": "QA",
+    "rules": [
+      "12-compare-rational-irrational",
+      "12-surd-square-root"
+    ]
+  },
+  {
+    "q": "6a36ed036438f9428d025edd",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 53,
+    "section": "QA",
+    "rules": [
+      "35-find-the-cycle",
+      "35-ap-term-sum"
+    ]
+  },
+  {
+    "q": "6a36ed036438f9428d025ede",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 54,
+    "section": "QA",
+    "rules": [
+      "15-max-min-functions",
+      "14-modulus-cases"
+    ]
+  },
+  {
+    "q": "6a36ed036438f9428d025ee0",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 56,
+    "section": "QA",
+    "rules": [
+      "13-sum-of-logs-of-roots",
+      "12-substitute-power",
+      "11-sum-product"
+    ]
+  },
+  {
+    "q": "6a36ed046438f9428d025ee2",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 58,
+    "section": "QA",
+    "rules": [
+      "13-change-of-base"
+    ]
+  },
+  {
+    "q": "6a36ed046438f9428d025ee6",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 62,
+    "section": "QA",
+    "rules": [
+      "71-max-abs-square",
+      "14-count-integer-points"
+    ]
+  },
+  {
+    "q": "6a36ed056438f9428d025ee7",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 63,
+    "section": "QA",
+    "rules": [
+      "15-reciprocal-substitution",
+      "11-sum-product"
+    ]
+  },
+  {
+    "q": "6a36ed056438f9428d025ee8",
+    "paper": "cat-2024-slot-3-question-paper-solved",
+    "n": 64,
+    "section": "QA",
+    "rules": [
+      "10-consistency"
+    ]
+  },
+  {
+    "q": "6a36ed216438f9428d025f22",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 46,
+    "section": "QA",
+    "rules": [
+      "13-definition",
+      "13-domain-check"
+    ]
+  },
+  {
+    "q": "6a36ed216438f9428d025f23",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 47,
+    "section": "QA",
+    "rules": [
+      "12-radical-equations",
+      "12-compare-rational-irrational"
+    ]
+  },
+  {
+    "q": "6a36ed216438f9428d025f24",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 48,
+    "section": "QA",
+    "rules": [
+      "70-sum-of-squares-zero"
+    ]
+  },
+  {
+    "q": "6a36ed226438f9428d025f25",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 49,
+    "section": "QA",
+    "rules": [
+      "11-modulus-quadratic"
+    ]
+  },
+  {
+    "q": "6a36ed226438f9428d025f26",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 50,
+    "section": "QA",
+    "rules": [
+      "70-factor-theorem",
+      "11-discriminant"
+    ]
+  },
+  {
+    "q": "6a36ed226438f9428d025f27",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 51,
+    "section": "QA",
+    "rules": [
+      "11-sum-product"
+    ]
+  },
+  {
+    "q": "6a36ed236438f9428d025f2c",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 56,
+    "section": "QA",
+    "rules": [
+      "10-extremes-from-inequality",
+      "10-frame-one-variable"
+    ]
+  },
+  {
+    "q": "6a36ed246438f9428d025f34",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 64,
+    "section": "QA",
+    "rules": [
+      "35-ap-condition"
+    ]
+  },
+  {
+    "q": "6a36ed256438f9428d025f36",
+    "paper": "cat-2023-slot-1-question-paper-solved",
+    "n": 66,
+    "section": "QA",
+    "rules": [
+      "35-recurrence",
+      "12-compare-powers"
+    ]
+  },
+  {
+    "q": "6a36ed4e6438f9428d025f6c",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 46,
+    "section": "QA",
+    "rules": [
+      "14-wavy-curve",
+      "14-test-values"
+    ]
+  },
+  {
+    "q": "6a36ed4f6438f9428d025f6e",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 48,
+    "section": "QA",
+    "rules": [
+      "70-sum-of-squares-zero",
+      "12-same-base"
+    ]
+  },
+  {
+    "q": "6a36ed4f6438f9428d025f70",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 50,
+    "section": "QA",
+    "rules": [
+      "13-power-base-rule",
+      "13-change-of-base"
+    ]
+  },
+  {
+    "q": "6a36ed4f6438f9428d025f71",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 51,
+    "section": "QA",
+    "rules": [
+      "11-discriminant",
+      "14-am-gm"
+    ]
+  },
+  {
+    "q": "6a36ed516438f9428d025f78",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 58,
+    "section": "QA",
+    "rules": [
+      "10-extremes-from-inequality"
+    ]
+  },
+  {
+    "q": "6a36ed526438f9428d025f7d",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 63,
+    "section": "QA",
+    "rules": [
+      "71-region-area",
+      "71-shift-graphs"
+    ]
+  },
+  {
+    "q": "6a36ed526438f9428d025f7e",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 64,
+    "section": "QA",
+    "rules": [
+      "35-ap-term-sum",
+      "10-integer-solutions"
+    ]
+  },
+  {
+    "q": "6a36ed526438f9428d025f7f",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 65,
+    "section": "QA",
+    "rules": [
+      "70-core-identities"
+    ]
+  },
+  {
+    "q": "6a36ed526438f9428d025f80",
+    "paper": "cat-2023-slot-2-question-paper-solved",
+    "n": 66,
+    "section": "QA",
+    "rules": [
+      "35-common-terms"
+    ]
+  },
+  {
+    "q": "6a36ed716438f9428d025fb5",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 45,
+    "section": "QA",
+    "rules": [
+      "70-x-plus-reciprocal"
+    ]
+  },
+  {
+    "q": "6a36ed726438f9428d025fb6",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 46,
+    "section": "QA",
+    "rules": [
+      "12-same-base"
+    ]
+  },
+  {
+    "q": "6a36ed726438f9428d025fb7",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 47,
+    "section": "QA",
+    "rules": [
+      "10-consistency"
+    ]
+  },
+  {
+    "q": "6a36ed726438f9428d025fb8",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 48,
+    "section": "QA",
+    "rules": [
+      "35-ap-condition",
+      "13-change-of-base",
+      "12-substitute-power"
+    ]
+  },
+  {
+    "q": "6a36ed726438f9428d025fb9",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 49,
+    "section": "QA",
+    "rules": [
+      "12-compare-powers"
+    ]
+  },
+  {
+    "q": "6a36ed736438f9428d025fbb",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 51,
+    "section": "QA",
+    "rules": [
+      "11-symmetric-expressions",
+      "11-sum-product"
+    ]
+  },
+  {
+    "q": "6a36ed736438f9428d025fbe",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 54,
+    "section": "QA",
+    "rules": [
+      "14-quadratic-inequality",
+      "10-extremes-from-inequality"
+    ]
+  },
+  {
+    "q": "6a36ed746438f9428d025fc3",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 59,
+    "section": "QA",
+    "rules": [
+      "10-integrality-check",
+      "10-frame-one-variable"
+    ]
+  },
+  {
+    "q": "6a36ed756438f9428d025fc8",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 64,
+    "section": "QA",
+    "rules": [
+      "35-split-series",
+      "35-gp-sum"
+    ]
+  },
+  {
+    "q": "6a36ed756438f9428d025fc9",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 65,
+    "section": "QA",
+    "rules": [
+      "35-common-terms",
+      "35-ap-term-sum"
+    ]
+  },
+  {
+    "q": "6a36ed756438f9428d025fca",
+    "paper": "cat-2023-slot-3-question-paper-solved",
+    "n": 66,
+    "section": "QA",
+    "rules": [
+      "15-linear-form-guess"
+    ]
+  },
+  {
+    "q": "6a36ed966438f9428d026001",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 47,
+    "section": "QA",
+    "rules": [
+      "35-tn-from-sn"
+    ]
+  },
+  {
+    "q": "6a36ed966438f9428d026002",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 48,
+    "section": "QA",
+    "rules": [
+      "14-modulus-distance",
+      "71-shift-graphs"
+    ]
+  },
+  {
+    "q": "6a36ed976438f9428d026007",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 53,
+    "section": "QA",
+    "rules": [
+      "11-sign-of-quadratic"
+    ]
+  },
+  {
+    "q": "6a36ed976438f9428d026009",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 55,
+    "section": "QA",
+    "rules": [
+      "70-divide-equations"
+    ]
+  },
+  {
+    "q": "6a36ed986438f9428d02600e",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 60,
+    "section": "QA",
+    "rules": [
+      "14-modulus-distance"
+    ]
+  },
+  {
+    "q": "6a36ed996438f9428d026011",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 63,
+    "section": "QA",
+    "rules": [
+      "10-factor-pairs"
+    ]
+  },
+  {
+    "q": "6a36ed996438f9428d026014",
+    "paper": "cat-2022-slot-1-question-paper-solved",
+    "n": 66,
+    "section": "QA",
+    "rules": [
+      "15-greatest-integer"
+    ]
+  },
+  {
+    "q": "6a36edbf6438f9428d02604a",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 46,
+    "section": "QA",
+    "rules": [
+      "14-average-bounds",
+      "10-extremes-from-inequality"
+    ]
+  },
+  {
+    "q": "6a36edc06438f9428d02604b",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 47,
+    "section": "QA",
+    "rules": [
+      "12-power-equals-one"
+    ]
+  },
+  {
+    "q": "6a36edc06438f9428d02604e",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 50,
+    "section": "QA",
+    "rules": [
+      "11-sign-of-quadratic"
+    ]
+  },
+  {
+    "q": "6a36edc06438f9428d02604f",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 51,
+    "section": "QA",
+    "rules": [
+      "70-cubic-vieta"
+    ]
+  },
+  {
+    "q": "6a36edc16438f9428d026051",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 53,
+    "section": "QA",
+    "rules": [
+      "15-recursive-pattern",
+      "15-composition"
+    ]
+  },
+  {
+    "q": "6a36edc16438f9428d026052",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 54,
+    "section": "QA",
+    "rules": [
+      "10-combine-equations",
+      "10-extremes-from-inequality"
+    ]
+  },
+  {
+    "q": "6a36edc16438f9428d026055",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 57,
+    "section": "QA",
+    "rules": [
+      "35-find-the-cycle",
+      "35-ap-term-sum"
+    ]
+  },
+  {
+    "q": "6a36edc26438f9428d02605a",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 62,
+    "section": "QA",
+    "rules": [
+      "35-standard-sums",
+      "35-ap-term-sum"
+    ]
+  },
+  {
+    "q": "6a36edc36438f9428d02605b",
+    "paper": "cat-2022-slot-2-question-paper-solved",
+    "n": 63,
+    "section": "QA",
+    "rules": [
+      "14-wavy-curve",
+      "13-power-base-rule"
+    ]
+  },
+  {
+    "q": "6a36ede36438f9428d026093",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 45,
+    "section": "QA",
+    "rules": [
+      "14-am-gm"
+    ]
+  },
+  {
+    "q": "6a36ede46438f9428d026094",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 46,
+    "section": "QA",
+    "rules": [
+      "11-discriminant"
+    ]
+  },
+  {
+    "q": "6a36ede46438f9428d026095",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 47,
+    "section": "QA",
+    "rules": [
+      "12-same-base",
+      "12-different-bases-zero-power"
+    ]
+  },
+  {
+    "q": "6a36ede46438f9428d026098",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 50,
+    "section": "QA",
+    "rules": [
+      "11-conjugate-roots",
+      "11-sum-product"
+    ]
+  },
+  {
+    "q": "6a36ede66438f9428d02609f",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 57,
+    "section": "QA",
+    "rules": [
+      "35-ap-average",
+      "35-ap-term-sum"
+    ]
+  },
+  {
+    "q": "6a36ede66438f9428d0260a1",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 59,
+    "section": "QA",
+    "rules": [
+      "15-piecewise"
+    ]
+  },
+  {
+    "q": "6a36ede76438f9428d0260a4",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 62,
+    "section": "QA",
+    "rules": [
+      "14-am-gm",
+      "15-range-discriminant"
+    ]
+  },
+  {
+    "q": "6a36ede76438f9428d0260a5",
+    "paper": "cat-2022-slot-3-question-paper-solved",
+    "n": 63,
+    "section": "QA",
+    "rules": [
+      "10-integer-solutions"
+    ]
+  },
+  {
+    "q": "6a36edfe6438f9428d0260e5",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 53,
+    "section": "QA",
+    "rules": [
+      "10-combine-equations"
+    ]
+  },
+  {
+    "q": "6a36edff6438f9428d0260e6",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 54,
+    "section": "QA",
+    "rules": [
+      "14-modulus-distance"
+    ]
+  },
+  {
+    "q": "6a36edff6438f9428d0260e9",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 57,
+    "section": "QA",
+    "rules": [
+      "11-word-to-quadratic"
+    ]
+  },
+  {
+    "q": "6a36edff6438f9428d0260eb",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 59,
+    "section": "QA",
+    "rules": [
+      "14-wavy-curve"
+    ]
+  },
+  {
+    "q": "6a36ee006438f9428d0260ec",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 60,
+    "section": "QA",
+    "rules": [
+      "13-product-sum-laws"
+    ]
+  },
+  {
+    "q": "6a36ee006438f9428d0260ee",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 62,
+    "section": "QA",
+    "rules": [
+      "35-find-the-cycle"
+    ]
+  },
+  {
+    "q": "6a36ee016438f9428d0260f1",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 65,
+    "section": "QA",
+    "rules": [
+      "35-differences-in-ap",
+      "35-ap-term-sum"
+    ]
+  },
+  {
+    "q": "6a36ee016438f9428d0260f2",
+    "paper": "cat-2021-slot-1-question-paper-solved",
+    "n": 66,
+    "section": "QA",
+    "rules": [
+      "71-reflect-modulus",
+      "11-vertex"
+    ]
+  },
+  {
+    "q": "6a36ee166438f9428d026128",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 46,
+    "section": "QA",
+    "rules": [
+      "35-symmetric-terms",
+      "10-factor-pairs"
+    ]
+  },
+  {
+    "q": "6a36ee176438f9428d02612d",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 51,
+    "section": "QA",
+    "rules": [
+      "11-conjugate-roots"
+    ]
+  },
+  {
+    "q": "6a36ee186438f9428d026130",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 54,
+    "section": "QA",
+    "rules": [
+      "13-definition"
+    ]
+  },
+  {
+    "q": "6a36ee186438f9428d026132",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 56,
+    "section": "QA",
+    "rules": [
+      "15-range-by-split"
+    ]
+  },
+  {
+    "q": "6a36ee186438f9428d026133",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 57,
+    "section": "QA",
+    "rules": [
+      "35-tn-from-sn"
+    ]
+  },
+  {
+    "q": "6a36ee186438f9428d026134",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 58,
+    "section": "QA",
+    "rules": [
+      "14-modulus-distance",
+      "14-modulus-cases",
+      "14-test-values"
+    ]
+  },
+  {
+    "q": "6a36ee196438f9428d026139",
+    "paper": "cat-2021-slot-2-question-paper-solved",
+    "n": 63,
+    "section": "QA",
+    "rules": [
+      "70-divide-equations",
+      "11-substitution"
+    ]
+  },
+  {
+    "q": "6a36ee316438f9428d026171",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 45,
+    "section": "QA",
+    "rules": [
+      "11-word-to-quadratic"
+    ]
+  },
+  {
+    "q": "6a36ee326438f9428d026174",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 48,
+    "section": "QA",
+    "rules": [
+      "71-sign-regions",
+      "14-count-integer-points"
+    ]
+  },
+  {
+    "q": "6a36ee326438f9428d026175",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 49,
+    "section": "QA",
+    "rules": [
+      "13-change-of-base",
+      "13-bound-the-value"
+    ]
+  },
+  {
+    "q": "6a36ee336438f9428d026177",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 51,
+    "section": "QA",
+    "rules": [
+      "35-differences-in-ap"
+    ]
+  },
+  {
+    "q": "6a36ee346438f9428d026181",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 61,
+    "section": "QA",
+    "rules": [
+      "15-composition",
+      "11-vertex"
+    ]
+  },
+  {
+    "q": "6a36ee356438f9428d026183",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 63,
+    "section": "QA",
+    "rules": [
+      "12-exponent-laws",
+      "35-standard-sums"
+    ]
+  },
+  {
+    "q": "6a36ee356438f9428d026186",
+    "paper": "cat-2021-slot-3-question-paper-solved",
+    "n": 66,
+    "section": "QA",
+    "rules": [
+      "14-modulus-cases"
+    ]
+  },
+  {
+    "q": "6a36ee5a6438f9428d0261c2",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 51,
+    "section": "QA",
+    "rules": [
+      "13-swap-rule"
+    ]
+  },
+  {
+    "q": "6a36ee5a6438f9428d0261c3",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 52,
+    "section": "QA",
+    "rules": [
+      "10-work-backwards"
+    ]
+  },
+  {
+    "q": "6a36ee5b6438f9428d0261c5",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 54,
+    "section": "QA",
+    "rules": [
+      "14-bound-both-sides",
+      "71-count-by-intersections"
+    ]
+  },
+  {
+    "q": "6a36ee5b6438f9428d0261c6",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 55,
+    "section": "QA",
+    "rules": [
+      "12-power-equals-one"
+    ]
+  },
+  {
+    "q": "6a36ee5b6438f9428d0261c8",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 57,
+    "section": "QA",
+    "rules": [
+      "71-region-area"
+    ]
+  },
+  {
+    "q": "6a36ee5c6438f9428d0261cb",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 60,
+    "section": "QA",
+    "rules": [
+      "14-spread-evenly"
+    ]
+  },
+  {
+    "q": "6a36ee5d6438f9428d0261cf",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 64,
+    "section": "QA",
+    "rules": [
+      "12-exponent-laws"
+    ]
+  },
+  {
+    "q": "6a36ee5d6438f9428d0261d1",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 66,
+    "section": "QA",
+    "rules": [
+      "11-substitution",
+      "70-x-plus-reciprocal"
+    ]
+  },
+  {
+    "q": "6a36ee5d6438f9428d0261d2",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 67,
+    "section": "QA",
+    "rules": [
+      "13-change-of-base"
+    ]
+  },
+  {
+    "q": "6a36ee5f6438f9428d0261da",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 75,
+    "section": "QA",
+    "rules": [
+      "15-symmetry"
+    ]
+  },
+  {
+    "q": "6a36ee5f6438f9428d0261db",
+    "paper": "cat-2020-slot-1-question-paper-solved",
+    "n": 76,
+    "section": "QA",
+    "rules": [
+      "10-combine-equations",
+      "10-integer-solutions"
+    ]
+  },
+  {
+    "q": "6a36ee8a6438f9428d026219",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 53,
+    "section": "QA",
+    "rules": [
+      "11-sign-of-quadratic"
+    ]
+  },
+  {
+    "q": "6a36ee8c6438f9428d026220",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 60,
+    "section": "QA",
+    "rules": [
+      "13-reciprocal-pair",
+      "14-am-gm"
+    ]
+  },
+  {
+    "q": "6a36ee8c6438f9428d026222",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 62,
+    "section": "QA",
+    "rules": [
+      "14-average-bounds",
+      "10-extremes-from-inequality"
+    ]
+  },
+  {
+    "q": "6a36ee8d6438f9428d026227",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 67,
+    "section": "QA",
+    "rules": [
+      "12-power-equals-one"
+    ]
+  },
+  {
+    "q": "6a36ee8d6438f9428d026228",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 68,
+    "section": "QA",
+    "rules": [
+      "10-integer-solutions",
+      "14-count-integer-points"
+    ]
+  },
+  {
+    "q": "6a36ee8e6438f9428d02622a",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 70,
+    "section": "QA",
+    "rules": [
+      "35-gp-sum"
+    ]
+  },
+  {
+    "q": "6a36ee8e6438f9428d02622b",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 71,
+    "section": "QA",
+    "rules": [
+      "10-frame-one-variable"
+    ]
+  },
+  {
+    "q": "6a36ee8e6438f9428d02622c",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 72,
+    "section": "QA",
+    "rules": [
+      "10-extremes-from-inequality"
+    ]
+  },
+  {
+    "q": "6a36ee8e6438f9428d02622d",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 73,
+    "section": "QA",
+    "rules": [
+      "10-integrality-check"
+    ]
+  },
+  {
+    "q": "6a36ee8e6438f9428d02622e",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 74,
+    "section": "QA",
+    "rules": [
+      "14-am-gm"
+    ]
+  },
+  {
+    "q": "6a36ee8f6438f9428d02622f",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 75,
+    "section": "QA",
+    "rules": [
+      "11-modulus-quadratic"
+    ]
+  },
+  {
+    "q": "6a36ee8f6438f9428d026230",
+    "paper": "cat-2020-slot-2-question-paper-solved",
+    "n": 76,
+    "section": "QA",
+    "rules": [
+      "14-am-gm"
+    ]
+  },
+  {
+    "q": "6a36eead6438f9428d02626e",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 53,
+    "section": "QA",
+    "rules": [
+      "11-discriminant"
+    ]
+  },
+  {
+    "q": "6a36eead6438f9428d026270",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 55,
+    "section": "QA",
+    "rules": [
+      "35-differences-in-ap",
+      "35-standard-sums"
+    ]
+  },
+  {
+    "q": "6a36eead6438f9428d026271",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 56,
+    "section": "QA",
+    "rules": [
+      "13-product-sum-laws",
+      "13-change-of-base"
+    ]
+  },
+  {
+    "q": "6a36eead6438f9428d026272",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 57,
+    "section": "QA",
+    "rules": [
+      "10-frame-one-variable"
+    ]
+  },
+  {
+    "q": "6a36eeae6438f9428d026277",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 62,
+    "section": "QA",
+    "rules": [
+      "13-equal-powers-k"
+    ]
+  },
+  {
+    "q": "6a36eeaf6438f9428d02627d",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 68,
+    "section": "QA",
+    "rules": [
+      "10-consistency"
+    ]
+  },
+  {
+    "q": "6a36eeb06438f9428d026282",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 73,
+    "section": "QA",
+    "rules": [
+      "71-region-area",
+      "71-shift-graphs"
+    ]
+  },
+  {
+    "q": "6a36eeb16438f9428d026283",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 74,
+    "section": "QA",
+    "rules": [
+      "15-standard-forms"
+    ]
+  },
+  {
+    "q": "6a36eeb16438f9428d026284",
+    "paper": "cat-2020-slot-3-question-paper-solved",
+    "n": 75,
+    "section": "QA",
+    "rules": [
+      "13-power-base-rule"
+    ]
+  },
+  {
+    "q": "6a36eee86438f9428d0262d6",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 68,
+    "section": "QA",
+    "rules": [
+      "35-telescoping"
+    ]
+  },
+  {
+    "q": "6a36eee86438f9428d0262d8",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 70,
+    "section": "QA",
+    "rules": [
+      "13-equal-powers-k"
+    ]
+  },
+  {
+    "q": "6a36eee96438f9428d0262db",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 73,
+    "section": "QA",
+    "rules": [
+      "14-modulus-cases"
+    ]
+  },
+  {
+    "q": "6a36eee96438f9428d0262dd",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 75,
+    "section": "QA",
+    "rules": [
+      "35-recurrence"
+    ]
+  },
+  {
+    "q": "6a36eee96438f9428d0262de",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 76,
+    "section": "QA",
+    "rules": [
+      "15-standard-forms",
+      "35-gp-sum"
+    ]
+  },
+  {
+    "q": "6a36eeea6438f9428d0262e0",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 78,
+    "section": "QA",
+    "rules": [
+      "15-piecewise"
+    ]
+  },
+  {
+    "q": "6a36eeeb6438f9428d0262e6",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 84,
+    "section": "QA",
+    "rules": [
+      "35-tn-from-sn"
+    ]
+  },
+  {
+    "q": "6a36eeeb6438f9428d0262e7",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 85,
+    "section": "QA",
+    "rules": [
+      "14-bound-both-sides",
+      "14-am-gm",
+      "71-count-by-intersections"
+    ]
+  },
+  {
+    "q": "6a36eeec6438f9428d0262ee",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 92,
+    "section": "QA",
+    "rules": [
+      "12-same-base"
+    ]
+  },
+  {
+    "q": "6a36eeed6438f9428d0262f1",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 95,
+    "section": "QA",
+    "rules": [
+      "13-product-sum-laws",
+      "70-core-identities"
+    ]
+  },
+  {
+    "q": "6a36eeed6438f9428d0262f2",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 96,
+    "section": "QA",
+    "rules": [
+      "71-modulus-diamond",
+      "71-region-area"
+    ]
+  },
+  {
+    "q": "6a36eeee6438f9428d0262f5",
+    "paper": "cat-2019-slot-1-question-paper-solved",
+    "n": 99,
+    "section": "QA",
+    "rules": [
+      "11-modulus-quadratic"
+    ]
+  },
+  {
+    "q": "6a36ef266438f9428d02634d",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 72,
+    "section": "QA",
+    "rules": [
+      "35-tn-from-sn",
+      "35-find-the-cycle"
+    ]
+  },
+  {
+    "q": "6a36ef266438f9428d02634f",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 74,
+    "section": "QA",
+    "rules": [
+      "11-discriminant",
+      "13-definition"
+    ]
+  },
+  {
+    "q": "6a36ef266438f9428d026350",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 75,
+    "section": "QA",
+    "rules": [
+      "11-sum-product",
+      "11-integer-roots"
+    ]
+  },
+  {
+    "q": "6a36ef276438f9428d026353",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 78,
+    "section": "QA",
+    "rules": [
+      "13-domain-check",
+      "14-quadratic-inequality"
+    ]
+  },
+  {
+    "q": "6a36ef276438f9428d026354",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 79,
+    "section": "QA",
+    "rules": [
+      "12-substitute-power",
+      "10-combine-equations"
+    ]
+  },
+  {
+    "q": "6a36ef286438f9428d026358",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 83,
+    "section": "QA",
+    "rules": [
+      "12-substitute-power"
+    ]
+  },
+  {
+    "q": "6a36ef296438f9428d02635c",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 87,
+    "section": "QA",
+    "rules": [
+      "10-frame-one-variable"
+    ]
+  },
+  {
+    "q": "6a36ef296438f9428d02635e",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 89,
+    "section": "QA",
+    "rules": [
+      "35-ap-term-sum",
+      "35-standard-sums"
+    ]
+  },
+  {
+    "q": "6a36ef296438f9428d026361",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 92,
+    "section": "QA",
+    "rules": [
+      "35-common-terms"
+    ]
+  },
+  {
+    "q": "6a36ef2a6438f9428d026362",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 93,
+    "section": "QA",
+    "rules": [
+      "70-lagrange-identity"
+    ]
+  },
+  {
+    "q": "6a36ef2b6438f9428d026367",
+    "paper": "cat-2019-slot-2-question-paper-solved",
+    "n": 98,
+    "section": "QA",
+    "rules": [
+      "15-multiplicative-primes"
+    ]
+  }
+]

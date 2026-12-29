@@ -3,7 +3,14 @@ import Link from "next/link";
 import { JsonLd } from "@/app/components/JsonLd";
 import type { CitationAnchorContent } from "@/lib/citationAnchor";
 
-export default function CitationAnchor({ content }: { content: CitationAnchorContent }) {
+/** `structuredData` false leaves out the FAQPage JSON-LD: the map rebuilds this block in the browser for a topic it shows under another page's URL. */
+export default function CitationAnchor({
+  content,
+  structuredData = true,
+}: {
+  content: CitationAnchorContent;
+  structuredData?: boolean;
+}) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -16,7 +23,7 @@ export default function CitationAnchor({ content }: { content: CitationAnchorCon
 
   return (
     <section className="nk-anchor" aria-labelledby="nk-anchor-title">
-      <JsonLd data={jsonLd} />
+      {structuredData && <JsonLd data={jsonLd} />}
       <div className="nk-anchor__inner">
         <h2 id="nk-anchor-title" className="nk-anchor__title">
           {content.heading}

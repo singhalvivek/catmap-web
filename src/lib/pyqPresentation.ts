@@ -1,5 +1,6 @@
 // pyqPresentation — pure display helpers shared by the PYQ browse player and the server-rendered paper
-import type { PyqComprehension } from "@/app/cat-prep/models/pyq";
+import type { PyqComprehension, PyqSection } from "@/app/cat-prep/models/pyq";
+import { PYQ_QUESTION_ANCHOR_PREFIX } from "@/constants/routes";
 
 type Groupable = { questionNumber: number; comprehension: PyqComprehension | null };
 
@@ -48,4 +49,13 @@ export function indexGroupsByQuestionNumber<Q extends Groupable>(
 
 export function letterFromIndex(index: number): string {
   return String.fromCharCode(65 + index);
+}
+
+/** A question's anchor id, `q-qa-12`: the paper page renders it and revision chips link to it. */
+export function pyqQuestionAnchorId(
+  section: PyqSection,
+  questionNumber: number,
+  prefix: string = PYQ_QUESTION_ANCHOR_PREFIX
+): string {
+  return `${prefix}-${section.toLowerCase()}-${questionNumber}`;
 }

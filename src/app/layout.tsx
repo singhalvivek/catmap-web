@@ -17,6 +17,7 @@ import "./naksha-papers.css";
 import "./naksha-daily.css";
 import "./naksha-signin.css";
 import "./naksha-slides.css";
+import "./naksha-revision.css";
 
 // U006 transit faces, site-wide since U006-D: `.nk` sits on <body>, so every route reads them.
 // Archivo is the signage grotesk for all text and is on the critical path of every page, so it

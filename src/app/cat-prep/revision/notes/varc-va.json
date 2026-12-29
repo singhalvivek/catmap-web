@@ -1,0 +1,314 @@
+[
+  {
+    "subtopicId": 56,
+    "summary": "Find what the author wants you to accept (the conclusion) and the reasons offered for it (the premises); what the argument needs but never says is the assumption. Recent CAT papers test this inside RC questions, not as separate questions.",
+    "rules": [
+      {
+        "id": "56-find-the-conclusion",
+        "title": "Find the conclusion first",
+        "body": "In an argument, the conclusion is the claim the author wants you to accept, and the premises are the reasons offered for it. Find the conclusion first. Therefore, so, hence and thus usually come before a conclusion; because, since, as and given that usually come before a premise. The conclusion can sit anywhere: first, middle or last.",
+        "example": "'Taxi demand at the airport will fall, since the metro now reaches it and its fare is a third of a taxi's.' 'Since' marks the reasons: the metro reaches the airport, and its fare is lower. The claim they support, placed first here, is the conclusion: taxi demand will fall.",
+        "trap": "Assuming the last sentence is the conclusion; check which claim the others support."
+      },
+      {
+        "id": "56-because-test",
+        "title": "Use the because test",
+        "body": "When you cannot tell which of two claims is the conclusion, join them with 'because' both ways. The order that makes sense has the conclusion before 'because' and the premise after it.",
+        "example": "Claims: 'the price was cut' and 'sales will rise'. 'Sales will rise because the price was cut' makes sense. 'The price was cut because sales will rise' does not. So 'sales will rise' is the conclusion, and the price cut is the premise."
+      },
+      {
+        "id": "56-premise-vs-assumption",
+        "title": "Premise is stated, assumption is not",
+        "body": "A premise is written in the argument. An assumption is not written, but the conclusion needs it to follow from the premises. So an option that only repeats a premise is never the assumption, however central it sounds.",
+        "example": "'Ria scored 99 percentile, so she will get an IIM call.' Premise (stated): she scored 99 percentile. Assumption (unstated): a 99 percentile score, with her other criteria, is enough for a call. The option 'Ria scored 99 percentile' repeats the premise, so it is not the assumption."
+      },
+      {
+        "id": "56-spot-the-concession",
+        "title": "Set aside the concession and the opposing view",
+        "body": "Arguments often mention a point against themselves before answering it. Words like although, admittedly, granted, while, some argue and critics claim introduce such a concession or opposing view. It is neither a premise nor the conclusion; the author's own claim usually follows the 'but' or 'yet' that answers it.",
+        "example": "'Admittedly, electric buses cost more to buy. But their low running costs repay the gap within six years, so the city should switch.' Concession: they cost more to buy. Premise: running costs repay the gap. Conclusion: the city should switch.",
+        "trap": "Taking the concession as the author's conclusion because it comes first."
+      }
+    ],
+    "seeAlso": [
+      "66-inference"
+    ]
+  },
+  {
+    "subtopicId": 57,
+    "summary": "An assumption is the unstated link the argument needs: find the new idea in the conclusion, bridge it, and confirm with the negation test. Recent CAT papers test this inside RC questions, not as separate questions.",
+    "rules": [
+      {
+        "id": "57-bridge-the-gap",
+        "title": "Bridge the gap",
+        "body": "A necessary assumption is an unstated idea the argument needs. To find it, compare the conclusion with the premises and spot the new idea in the conclusion that no premise mentions. The assumption is the link that connects the premise to that new idea.",
+        "example": "'The café added free Wi-Fi, so it will get more customers.' Premise: Wi-Fi was added. Conclusion: more customers. The new idea is customers, so the gap is Wi-Fi to customers. Assumption: some people choose a café for its Wi-Fi."
+      },
+      {
+        "id": "57-negation-test",
+        "title": "Negate to confirm",
+        "body": "A necessary assumption is an unstated idea the argument needs, so without it the argument fails. To test an option, turn it into its opposite. If the argument then falls apart, the option is a necessary assumption; if the argument still stands, it is not. Negate exactly: 'some do' becomes 'none do'; 'all do' becomes 'not all do'. The same test works for assumption questions in RC.",
+        "example": "Café argument. Option A: 'Some people choose a café for its Wi-Fi.' Negated: 'No one chooses a café for its Wi-Fi.' The argument collapses, so A is the assumption. Option B: 'Wi-Fi is cheap to install.' Negated: 'Wi-Fi is costly to install.' The café can still gain customers, so B is not needed.",
+        "trap": "Negating too strongly: the opposite of 'all buyers care' is 'not all buyers care', not 'no buyer cares'."
+      },
+      {
+        "id": "57-minimal-not-extreme",
+        "title": "Least the argument needs",
+        "body": "A necessary assumption is the minimum the argument requires. Options with all, only, always or 'the main reason' usually demand more than the argument needs. Such an option may be enough to make the argument work (sufficient), but the argument can stand without it, so it is not necessary.",
+        "example": "The café argument needs 'some people value Wi-Fi', not 'Wi-Fi is the main reason people pick a café'. Negate the strong option: 'Wi-Fi is not the main reason.' The café can still gain some customers, so the strong option is not necessary.",
+        "trap": "Picking the strongest-sounding option; a stronger claim is sufficient, not necessary."
+      },
+      {
+        "id": "57-no-other-cause",
+        "title": "Causal claims assume no other cause",
+        "body": "When an argument concludes that X caused Y because Y followed X or went with X, it assumes two things: nothing else caused Y, and Y did not cause X. An option that rules out another cause, or rules out the reverse direction, is often the assumption.",
+        "example": "'Scores improved after the new coaching began, so the coaching worked.' It assumes the test did not get easier, nothing else changed at the same time, and students did not join because their scores were already rising."
+      }
+    ]
+  },
+  {
+    "subtopicId": 58,
+    "summary": "Take the premises as true and work on the link between premise and conclusion: support it to strengthen, break it to weaken. Recent CAT papers test this inside RC questions, not as separate questions.",
+    "rules": [
+      {
+        "id": "58-hit-the-link",
+        "title": "Work on the link, not the facts",
+        "body": "In strengthen and weaken questions, take the premises as true and treat each option as true too. Strengthen by supporting the link from premise to conclusion; weaken by attacking that link, not by denying a stated fact. The right option may bring in new information.",
+        "example": "'Ads ran in May and sales rose, so the ads worked.' Weaken: a festival sale also ran in May (another reason for the rise). Strengthen: sales rose only in the cities where the ads ran. 'Sales did not really rise' denies a premise, so it is never the answer.",
+        "trap": "Choosing an option that disputes a stated fact; the premises are given as true."
+      },
+      {
+        "id": "58-alternative-cause",
+        "title": "Another cause weakens",
+        "body": "For a causal claim, an option that offers another cause of the effect weakens it. Ruling out other causes, or showing no effect when the cause is absent, strengthens it. The other cause must be able to produce the same effect at the same time.",
+        "example": "'Students who sleep more score higher, so sleep raises scores.' Weaken: students with lighter coursework both sleep more and score higher (a third factor). Strengthen: when the same students slept more, their scores rose (same people, only sleep changed)."
+      },
+      {
+        "id": "58-reverse-the-cause",
+        "title": "Check the reverse direction",
+        "body": "When two things go together, ask whether the effect could be the cause. Evidence that the order runs the other way weakens the argument; evidence that the claimed cause came first strengthens it.",
+        "example": "'Happy employees produce more, so happiness boosts output.' Weaken: employees become happier after they see their output rise. Strengthen: staff who were happiest at the start of the year went on to produce more later."
+      },
+      {
+        "id": "58-scope-check",
+        "title": "Out-of-scope options do nothing",
+        "body": "An option about a different group, place or time than the argument is usually neutral, even if it sounds related. New information is allowed in these questions, but it must touch the same subject as the argument's link.",
+        "example": "An argument about Delhi commuters switching to the metro is not weakened by a fact about Mumbai's buses, unless the argument itself relies on Mumbai. A fact about Delhi commuters' travel costs could weaken or strengthen it.",
+        "trap": "Picking a relevant-sounding fact that never touches the argument's link."
+      }
+    ],
+    "seeAlso": [
+      "66-strengthen-weaken"
+    ]
+  },
+  {
+    "subtopicId": 59,
+    "summary": "Strip the content, keep the logical shape, and match the option with the same shape, the same strength words, the same type of conclusion and the same flaw. Recent CAT papers test this inside RC questions, not as separate questions.",
+    "rules": [
+      {
+        "id": "59-reduce-to-a-pattern",
+        "title": "Reduce it to letters",
+        "body": "For 'which argument is most similar in structure', replace the content with letters and keep only the logical shape. Then find the option with the same shape, whatever its subject. The right option usually has a different subject from the original.",
+        "example": "'All mangoes in this box are ripe; this mango is from the box, so it is ripe' becomes: all A are B; x is A; so x is B. 'All interns here passed the test; Ravi is an intern here, so he passed' has the same shape with a different subject."
+      },
+      {
+        "id": "59-know-the-valid-forms",
+        "title": "Know the two valid if-then forms",
+        "body": "For 'if P then Q', two forms are valid. P is true, so Q is true. Q is false, so P is false (the contrapositive). Use them to tell a sound parallel argument from a flawed one.",
+        "example": "'If the shop is open, its lights are on. The lights are off, so the shop is closed.' P = the shop is open; Q = its lights are on. Not Q, so not P: the valid second form. 'If it is a fish, it can swim; it cannot swim, so it is not a fish' has the same form, so it is parallel."
+      },
+      {
+        "id": "59-copy-the-flaw",
+        "title": "Match the flaw",
+        "body": "If the original argument is flawed, the answer must have the same flaw. The two common if-then flaws: affirming the result, also called affirming the consequent (if P then Q; Q is true; so P is true), and denying the cause, also called denying the antecedent (if P then Q; P is false; so Q is false). Name the original's flaw first, then find it in the options.",
+        "example": "'If it rains, the match is cancelled. The match was cancelled, so it rained.' This affirms the result: the match could be cancelled for another reason. Parallel: 'If a phone is dropped, its screen cracks. This screen is cracked, so the phone was dropped.'"
+      },
+      {
+        "id": "59-match-strength-words",
+        "title": "Match the strength words",
+        "body": "Quantifiers (all, most, some) and certainty words (must, will, probably, may) must match too. The same shape with 'most' changed to 'all', or 'probably' changed to 'certainly', is not parallel.",
+        "example": "Original: 'Most interns get offers; Ravi is an intern, so he will probably get one.' Parallel: 'Most monsoon days are humid; today is a monsoon day, so it will probably be humid.' Not parallel: 'All monsoon days are humid; today is one, so it will certainly be humid.'"
+      },
+      {
+        "id": "59-match-the-conclusion-type",
+        "title": "Match the type of conclusion",
+        "body": "A quick filter: the type of conclusion must match. If the original ends with a recommendation (should), a prediction (will), a cause (because of) or a definite fact, the parallel option ends the same way. Strike options whose conclusion is a different type, then compare shapes among the rest.",
+        "example": "Original: 'Our rivals cut prices and gained buyers, so we should cut prices too.' Conclusion: a recommendation. An option ending 'so the bakery will gain buyers' is a prediction: strike it. 'Her friend cycled and got fitter, so she should cycle too' ends with 'should': keep it and check its shape.",
+        "trap": "Stopping at the filter; an option with the right type of conclusion can still have a different shape."
+      }
+    ]
+  },
+  {
+    "subtopicId": 60,
+    "summary": "Say the paragraph's point in one line first, then pick the option that keeps every key part, the contrast and the author's stance, and adds nothing new.",
+    "rules": [
+      {
+        "id": "60-state-the-core-point",
+        "title": "State the point first",
+        "body": "Before reading the options, say the paragraph's main point in one line in your own words. The point often sits in the last sentence or right after a turn word (but, however, yet); the opening may only set the scene. Then choose the option closest to your line in meaning, and test the rest for scope, new ideas, strength words and distortion.",
+        "example": "Paragraph: phone bans were tried in 200 schools. Test scores rose, but mostly for weaker students. Your line: bans raise scores, most of all for weaker students. 'Phone bans raise scores, especially for weaker students' matches. 'Schools tried phone bans' is only the set-up.",
+        "trap": "Choosing the option that copies the most phrases from the passage."
+      },
+      {
+        "id": "60-cover-every-key-point",
+        "title": "Cover every key point",
+        "body": "A good summary keeps every essential part: the claim and its limit, the problem and its cause, or both views. An option that is true but drops one key part is too narrow. List the key parts of your one-line point and tick each one off in the option.",
+        "example": "Paragraph: solar power is now cheap, but storage is still costly, so solar cannot yet meet night-time demand. Key parts: cheap; storage costly. 'Solar power is cheap' is true but drops the limit. 'Solar is cheap, yet costly storage still holds it back' covers both.",
+        "trap": "Picking an option because every word in it is true; true but incomplete is still wrong."
+      },
+      {
+        "id": "60-keep-the-contrast",
+        "title": "Keep the contrast or change",
+        "body": "If the paragraph turns on a contrast or a change (old view against new evidence, then against now, despite X still Y), the summary must keep both sides and the direction of the change.",
+        "example": "Paragraph: people believed forests recover quickly after fires; new data shows some take a century. Right: 'Contrary to belief, some forests need about a century to recover.' Wrong: 'Forests recover after fires' (one side only). Wrong: 'Forests once took a century but now recover fast' (direction reversed).",
+        "trap": "Picking an option that states only one side, or reverses the direction of the change."
+      },
+      {
+        "id": "60-point-not-example",
+        "title": "The point, not the example",
+        "body": "Examples, names, dates, numbers and anecdotes support the point; they are not the point. An option built around the example or a side reference is too specific, even if it is accurate. Drop the example and ask what it was meant to show.",
+        "example": "A paragraph uses one painting that cracked within twenty years to show that artworks decay faster than people assume. 'This painting cracked within twenty years' is the example. The summary: 'Artworks decay faster than people assume.'"
+      }
+    ],
+    "seeAlso": [
+      "65-partial-scope",
+      "65-out-of-scope",
+      "65-extreme-words",
+      "65-distortion",
+      "68-passage-type"
+    ]
+  },
+  {
+    "subtopicId": 61,
+    "summary": "Find the opener, lock the pairs that pronouns and connectors force, then order the blocks and read the sequence through before you type it.",
+    "rules": [
+      {
+        "id": "61-find-the-opener",
+        "title": "Find the opener",
+        "body": "The opening sentence stands on its own: it names the topic, defines a term, makes a broad claim, or gives a background line or analogy that the rest builds on. A sentence starting with this, these, it, he, such, however, also or thus points back and usually cannot open. The same test tells you whether a sentence can fill the first blank in para completion.",
+        "example": "A. Its roots trap silt. B. The mangrove is a tree that grows in salt water. C. This makes it a natural sea wall. A ('Its') and C ('This') point back, so B opens. 'Its roots' needs the mangrove; 'This' needs the silt-trapping. Order: BAC. Likewise, 'Think of the brain as a city built with no planner' has no backward hook, so it can open.",
+        "trap": "A sentence that sounds broad may be the conclusion; check that it needs nothing before it."
+      },
+      {
+        "id": "61-follow-the-references",
+        "title": "Follow the pointers",
+        "body": "Every pointer (it, they, she, this tendency, these compounds, such a step) needs its source just before it. Join each pointer to the sentence that names what it points to. In para completion, mark the given sentence's backward hooks first; the line just before the right blank must supply what they point to.",
+        "example": "1. These fines are rarely collected. 2. The city fines drivers who park on footpaths. 'These fines' needs the fines named in 2, so 2 comes right before 1. In para completion, 'Yet he turned the award down' needs a man and an award just before it, such as 'The jury chose Ravi for the prize.'"
+      },
+      {
+        "id": "61-lock-mandatory-pairs",
+        "title": "Lock the pairs first",
+        "body": "Before ordering all the sentences, lock pairs that must sit together: a term and its explanation, a question and its answer, a claim and its example, a view and its counter-view, 'one reason' and 'another'. Then order the blocks, not single sentences. In para completion, strike first any blank that sits inside a locked pair.",
+        "example": "A. Why do our cities build upward? B. One reason is the high price of land. C. Another is the wish to live near work. A-B is a question and its answer; B-C is 'one reason' then 'another'. Order: ABC. In 'Why did sales fall? (2) Mainly because prices rose.', blank (2) splits a question from its answer, so strike it."
+      },
+      {
+        "id": "61-read-the-connectors",
+        "title": "Read the connectors",
+        "body": "However, but, yet and nonetheless mark a contrast with the sentence before; also, moreover and further add to it; so, thus and hence draw a result. Put a contrast sentence right after the claim it pushes against, and an 'also' sentence after the point it adds to.",
+        "example": "A. Many people think goldfish forget everything within seconds. B. However, goldfish can remember things for months. C. They can also learn to respond to a sound. B contrasts with A, so A-B. 'Also' in C adds a second ability to the memory in B, so B-C. Order: ABC."
+      },
+      {
+        "id": "61-full-name-first",
+        "title": "Full name before short form",
+        "body": "A person, scheme or term appears in full before it is shortened or replaced by a pronoun. 'Chemist Meera Rao' comes before 'Rao' or 'she'; 'the Right to Information Act' before 'the Act'; a full term before its abbreviation.",
+        "example": "A. Rao later turned the idea into a start-up. B. In 2015, chemist Meera Rao found a way to turn waste glass into tiles. A uses only the surname, so B must come before it. Order: BA."
+      },
+      {
+        "id": "61-idea-then-detail",
+        "title": "Idea, then detail",
+        "body": "Most paragraphs move from a general idea to its explanation, then to an example or evidence, and end on an implication. A sentence that explains, illustrates, quotes or defines goes right after the statement it supports, not before it and not far away. If two sentences compete for a slot, the more general one usually comes first.",
+        "example": "A. For example, a one-cent coin can cost more than a cent to make. B. Small coins can cost more to mint than they are worth. C. So some countries have stopped minting them. B is the general claim, A illustrates it, C draws the result. Order: BAC."
+      },
+      {
+        "id": "61-follow-time-or-steps",
+        "title": "Follow time or steps",
+        "body": "If the sentences describe events, stages or a process, keep time order: earlier before later, cause before effect, problem before solution. Dates and words like first, later, by then, within ten years and today are anchors.",
+        "example": "A. Within ten years, every district had a branch. B. The bank opened its first branch in 1950. C. Today most of its customers bank on their phones. B (1950) starts; 'within ten years' in A counts from B; 'today' in C is latest. Order: BAC."
+      },
+      {
+        "id": "61-spot-the-closer",
+        "title": "Spot the closer",
+        "body": "The last sentence wraps up: a conclusion, an implication, a look ahead or a broad judgement, often with so, thus, hence or in short. A sentence that raises a point still to be explained cannot be last. In para completion, a summing-up or result sentence often takes the last blank, after all the points it draws on.",
+        "example": "A. Hence the shop now opens at 7 a.m. B. Most of the corner shop's customers are office-goers. C. They buy breakfast on the way to work. B names the customers, C adds their habit, and A draws the result with 'hence'. Order: BCA, with A closing."
+      },
+      {
+        "id": "61-read-the-order-through",
+        "title": "Read the order through",
+        "body": "Read your final sequence once from start to end before typing it. Each sentence should follow from the one before. If two orders seem possible, prefer the one whose opener needs no context and whose closer finishes the thought.",
+        "example": "You get 3142. Read 3, 1, 4, 2 in order. If the 'this' in 4 points to nothing in 1, the order is wrong: find the sentence that names what 'this' means, place 4 right after it, and read the whole order again.",
+        "trap": "In CAT, para jumbles are TITA (typed answers) with no negative marking, so never leave one blank; type your best checked order."
+      }
+    ]
+  },
+  {
+    "subtopicId": 62,
+    "summary": "Read the given sentence for its hooks, then test each blank against the sentences on both sides; the right blank links both ways and splits no locked pair.",
+    "rules": [
+      {
+        "id": "62-fit-both-neighbours",
+        "title": "Fit both neighbours",
+        "body": "In para completion you place a given sentence in one of the marked blanks, usually four. For each blank, read the sentence before and the sentence after with the given sentence in place. The right blank links on both sides: the sentence follows from the line before and leads into the line after. Strike a blank as soon as one side breaks.",
+        "example": "'Rains failed in June. (1) As a result, pulses were scarce by autumn. (2) Their prices doubled.' Sentence: 'Farmers held back sowing.' At (1): rains failed, so farmers held back, so pulses were scarce; both sides link. At (2) it would cut 'Their prices' off from the pulses. Answer: (1)."
+      },
+      {
+        "id": "62-find-the-jump",
+        "title": "Find the jump",
+        "body": "Read the paragraph without the given sentence and find where it jumps: a new subject with no bridge, a pointer with nothing to point to, or a result with no cause. The missing sentence usually fills that gap. Where two sentences already flow, no sentence is missing.",
+        "example": "'Meena wanted to study abroad. (1) So she took a night job at a call centre. (2) Within two years she had saved enough to go.' Sentence: 'Her family could not pay the fees.' Without it, 'So' at (1) has no real cause: wanting to study abroad does not explain a night job. The sentence supplies that cause, so it goes at (1). At (2) the flow is already smooth: the job leads to the savings. Answer: (1)."
+      },
+      {
+        "id": "62-new-point-at-the-boundary",
+        "title": "A new sub-point goes where the paragraph turns",
+        "body": "Split the paragraph into its parts, such as background, then the problem, then a response. A sentence that introduces a new aspect, group or stage goes at the boundary where that part begins, just before the sentences that develop it. It cannot sit in the middle of a part that is still on the earlier aspect.",
+        "example": "'Coffee prices rose this year. (1) Drought cut the Brazil crop. (2) Cafés have raised their prices. (3) Some now serve smaller cups.' Parts: the rise and its cause (first two lines), then the effect on cafés. Sentence: 'The rise has now reached cafés and their customers.' It announces the effect part, so it goes at (2), just before the café lines. At (1) it splits the rise from its cause; at (3) it announces cafés after they are already discussed.",
+        "trap": "Placing a sentence that opens a new part inside the earlier part only because it repeats a word from there."
+      },
+      {
+        "id": "62-complete-in-the-same-direction",
+        "title": "End in the same direction",
+        "body": "When asked for the sentence that best completes a paragraph, pick the one that carries the last idea forward in the same direction and tone. Reject options that start a new topic, merely repeat the opening, or reverse the argument.",
+        "example": "A paragraph argues that street trees cut summer heat and cost little to plant. 'So planting trees is a cheap way to cool streets' carries it forward. 'Trees also shelter birds' starts a new topic. 'Yet trees do little to cool a city' reverses the argument."
+      }
+    ],
+    "seeAlso": [
+      "61-find-the-opener",
+      "61-follow-the-references",
+      "61-lock-mandatory-pairs",
+      "61-idea-then-detail",
+      "61-spot-the-closer"
+    ]
+  },
+  {
+    "subtopicId": 63,
+    "summary": "Build the four-sentence paragraph first; the odd one usually shares the topic but shifts focus, scope or stance, so nothing in the chain picks it up.",
+    "rules": [
+      {
+        "id": "63-build-the-four-first",
+        "title": "Build the four first",
+        "body": "In odd one out, five sentences are given and four form a paragraph. Treat it as a jumble: use the opener, pointers (this, such, they), contrast words and paired forms (not only... but also; one reason... another) to build a four-sentence chain. The sentence that will not join is the answer. A sentence that no other sentence points to, and that points to none, is the prime suspect.",
+        "example": "1. The tea company began in a small hill town. 2. Its first garden was planted in 1890. 3. Coffee is also grown in the hills. 4. Exports to Europe soon followed. 5. Today it ships to forty countries. 1 opens; 'Its' in 2 needs 1; 4 follows the first garden; 5 is today. 3 is about coffee, not the company, and nothing points to it. Odd: 3.",
+        "trap": "Odd one out is also TITA (a typed answer) with no negative marking, so never leave it blank."
+      },
+      {
+        "id": "63-same-topic-different-focus",
+        "title": "Same topic, different focus",
+        "body": "The odd sentence usually shares the topic and keywords but shifts focus: how a study was done instead of what it found, a past step instead of the present, what people think instead of the author's argument, or the name of an idea instead of the idea itself. Ask what each sentence is about, not just which words it uses.",
+        "example": "1. The new vaccine trains cells to spot a protein on the virus. 2. That protein rarely mutates. 3. So the vaccine should work against new strains. 4. The trial enrolled 3,000 volunteers in four cities. 5. This makes yearly boosters less likely. 1, 2, 3, 5 explain why it works; 4 moves from the result to the method. Odd: 4.",
+        "trap": "Marking the sentence with unfamiliar words as odd; the real odd one often looks the most on-topic."
+      },
+      {
+        "id": "63-check-the-scope",
+        "title": "Check the scope",
+        "body": "Check that each sentence stays at the paragraph's scope. A sentence about a wider issue, a different group or a different place than the other four is the likely odd one.",
+        "example": "1. Literacy in the hill state rose fast after 1950. 2. Village libraries spread across the state. 3. Mission schools had laid early foundations there. 4. World literacy has risen steadily since 1950. 5. Together these made reading a habit in the state. 1, 2, 3, 5 are about one state; 4 is about the world. Odd: 4."
+      },
+      {
+        "id": "63-check-the-stance",
+        "title": "Check the stance",
+        "body": "If four sentences argue one way, a sentence that is neutral, hedged or opposite in stance, and that no other sentence answers, is likely odd.",
+        "example": "1. Junk food is linked to obesity in children. 2. It also harms their teeth. 3. Ads aimed at children make the problem worse. 4. Long-term studies on junk food are still missing. 5. So schools should ban junk-food ads. 1, 2, 3, 5 build a case against junk food; 4 hedges, and nothing answers it. Odd: 4.",
+        "trap": "A 'however' sentence is not odd if another sentence answers it; it is odd only when nothing picks it up."
+      }
+    ]
+  }
+]

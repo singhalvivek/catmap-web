@@ -88,7 +88,7 @@ export default async function TopicPage({ params }: Props) {
           allResources={ALL_RESOURCES}
           allFaqs={faqs as FaqType[]}
           initialExpandedTopicId={node.id}
-          aboveSurface={<CitationAnchor content={buildTopicAnchor(node)} />}
+          overview={<CitationAnchor content={buildTopicAnchor(node)} />}
           beforeFooter={
             <NodeContent
               node={node}

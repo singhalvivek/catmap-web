@@ -1,4 +1,4 @@
-// page — /cat-prep/[topic]/[subtopic]: one subtopic and its resources
+// page — /cat-prep/[topic]/[subtopic]: one subtopic, its resources and its revision notes
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import data from "../../data.json";
@@ -13,6 +13,7 @@ import type { Faq as FaqType } from "../../models/faq";
 import { ProgressProvider } from "../../lib/ProgressContext";
 import RoadmapContent from "../../components/RoadmapContent";
 import NodeContent from "../../components/NodeContent";
+import { revisionNotesView } from "../../lib/revision";
 import { JsonLd } from "@/app/components/JsonLd";
 import CitationAnchor from "@/app/components/CitationAnchor";
 import { buildSubtopicAnchor } from "@/lib/citationAnchor";
@@ -103,7 +104,8 @@ export default async function SubtopicPage({ params }: Props) {
           allFaqs={faqs as FaqType[]}
           initialNode={subtopicNode}
           initialExpandedTopicId={topicNode.id}
-          aboveSurface={<CitationAnchor content={buildSubtopicAnchor(subtopicNode, topicNode)} />}
+          overview={<CitationAnchor content={buildSubtopicAnchor(subtopicNode, topicNode)} />}
+          initialNotes={revisionNotesView(subtopicNode.id) ?? null}
           beforeFooter={
             <NodeContent
               node={subtopicNode}

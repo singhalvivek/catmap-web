@@ -86,6 +86,7 @@ const PUBLIC_ROUTES: Record<string, string> = {
   "practice/rcs/[rcNumber]": "practice content",
   "practice/rcs/[rcNumber]/solution/[qNum]": "practice solutions are public by design",
   "pyq/papers": "paper catalogue",
+  "revision/[subtopicId]": "revision notes, prerendered static content",
   "pyq/[paperSlug]": "paper content",
   "pyq/[paperSlug]/mock": "paper content for the mock test",
 };

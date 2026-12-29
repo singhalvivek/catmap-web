@@ -16,6 +16,9 @@ export const DAILY_CHALLENGE_PATH = "/cat-prep/daily-dose/challenge";
 /** The past-papers index; one paper lives at `${PYQ_INDEX}/<paperSlug>`. */
 export const PYQ_INDEX = "/cat-prep/pyq";
 
+/** A paper page's question anchors start with this (`q-qa-12`); a page holding several papers passes its own. */
+export const PYQ_QUESTION_ANCHOR_PREFIX = "q";
+
 /** Past-paper questions on one topic, across the years you pick. */
 export const PYQ_TOPIC_PRACTICE = "/cat-prep/practice/pyq-by-topic";
 
@@ -38,6 +41,10 @@ export const PROFILE_PATH = "/cat-prep/profile";
 
 /** The signed-in user's profile details and consents (GET, PUT). */
 export const ME_PROFILE_API_PATH = "/api/me/profile";
+
+/** One subtopic's revision notes as JSON, prerendered for the lesson reader to fetch. */
+export const REVISION_API_BASE = "/api/revision";
+export const revisionNotesApiPath = (subtopicId: number) => `${REVISION_API_BASE}/${subtopicId}`;
 
 /** The signed-in user's own data. Each is called with their ID token, and none takes a uid. */
 const PYQ_API_BASE = "/api/pyq";

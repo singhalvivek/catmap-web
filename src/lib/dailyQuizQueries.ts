@@ -3,6 +3,7 @@ import { ObjectId, type Db } from "mongodb";
 import { unstable_cache } from "next/cache";
 import { getDb } from "./mongodb";
 import { deliveryUrls } from "./imageCdn";
+import { ruleLinksForQuestion } from "@/app/cat-prep/lib/revision";
 import { dayNumber, orderForDay, subjectForDay } from "./dailyPool";
 import { DAILY_CHALLENGE_SECONDS, DAILY_MARKS, DAILY_POOL_COLLECTION, DAILY_QUIZZES_COLLECTION } from "@/constants/dailyChallenge";
 import { PYQ_PAPERS } from "@/constants/pyqPapers";
@@ -159,6 +160,7 @@ async function buildDailyTest(
             text: q.explanation.text,
             imageUrls: deliveryUrls(q.explanation.imageUrls),
             imagePositions: q.explanation.imagePositions,
+            concepts: ruleLinksForQuestion(q._id.toString()),
           }
         : undefined,
   }));
