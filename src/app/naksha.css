@@ -661,6 +661,18 @@
   line-height: 1.6;
   color: var(--ink-soft);
 }
+/* The "Updated <date>" line under a page's title (ContentUpdated). */
+.nk-updated {
+  margin: 16px 0 0;
+  font-family: var(--nk-mono);
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+/* PracticeHead: the section bullet sits beside the h1, outside it, so the heading text is the title alone. */
+.nk-head__title h1 {
+  margin: 0;
+  font: inherit;
+}
 .nk-head__actions {
   display: flex;
   flex-wrap: wrap;

@@ -4,7 +4,7 @@
 import Link from "next/link";
 import Wordmark from "@/app/components/Wordmark";
 import { GITHUB_URL } from "@/constants/contact";
-import { PRIVACY_PATH, TERMS_PATH } from "@/constants/routes";
+import { ABOUT_PATH, PRIVACY_PATH, TERMS_PATH } from "@/constants/routes";
 import { SOCIAL_PROFILES } from "@/constants/social";
 
 const SURFACE_LINKS = [
@@ -16,6 +16,7 @@ const SURFACE_LINKS = [
 ];
 
 const PROJECT_LINKS = [
+  { label: "About", href: ABOUT_PATH },
   { label: "All pages", href: "/sitemap-page" },
   { label: "Privacy policy", href: PRIVACY_PATH },
   { label: "Terms of service", href: TERMS_PATH },

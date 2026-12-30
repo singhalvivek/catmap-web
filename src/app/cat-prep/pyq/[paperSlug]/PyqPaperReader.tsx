@@ -1,4 +1,4 @@
-// PyqPaperReader — the whole paper on one page, a section switcher above it, every question answerable
+// PyqPaperReader — a paper (or one of its sections) on one page, a section switcher above it, every question answerable
 "use client";
 
 import { useRef } from "react";
@@ -10,13 +10,23 @@ import PyqQuestionList from "@/app/cat-prep/components/PyqQuestionList";
 import { PRACTICE_FEATURE } from "@/constants/analyticsEvents";
 import LineBullet from "@/app/components/LineBullet";
 import Scroller from "@/app/components/Scroller";
+import { PYQ_INDEX } from "@/constants/routes";
 import { PYQ_SECTION_SUBJECT_ID } from "../pyqSections";
 
 function sectionAnchor(name: string): string {
   return `section-${name.toLowerCase()}`;
 }
 
-export default function PyqPaperReader({ paper }: { paper: PyqSolvedPaper }) {
+const ALL_PAPERS = { href: PYQ_INDEX, label: "All papers" };
+
+/** A section page passes the paper with that one section, and `back` to the full paper. */
+export default function PyqPaperReader({
+  paper,
+  back = ALL_PAPERS,
+}: {
+  paper: PyqSolvedPaper;
+  back?: { href: string; label: string };
+}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const progress = usePracticeProgress(paper.paperSlug, PRACTICE_FEATURE.pyqPaper);
   useMathJax(containerRef, progress.answers);
@@ -27,8 +37,8 @@ export default function PyqPaperReader({ paper }: { paper: PyqSolvedPaper }) {
     <div ref={containerRef}>
       <nav className="sticky-under-header nk-pp-switch" aria-label="Paper sections">
         <Scroller className="nk-pp-switch__inner">
-          <Link href="/cat-prep/pyq" className="nk-pp-switch__back">
-            ← All papers
+          <Link href={back.href} className="nk-pp-switch__back">
+            ← {back.label}
           </Link>
           {sections.map((section) => (
             <a key={section.name} href={`#${sectionAnchor(section.name)}`} className="nk-pp-switch__link">

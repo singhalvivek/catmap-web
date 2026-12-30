@@ -1,18 +1,24 @@
-// page — one PYQ paper, server-rendered with every question and solution
+// page — one PYQ paper, server-rendered with its facts, source, every question and solution, and links to its sections and print view
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { fetchPyqPaperSolutions } from "@/lib/pyqQueries";
-import { PYQ_PAPERS, pyqPaperLabel, pyqPaperSearchName } from "@/constants/pyqPapers";
+import { PYQ_PAPERS, pyqPaperLabel, pyqPaperSearchName, pyqPaperTitle } from "@/constants/pyqPapers";
+import { pyqOfficialFaq } from "@/constants/pyqSource";
+import { LEARN_INDEX, PYQ_INDEX, pyqPaperMockPath, pyqPaperPath, pyqPaperPrintPath } from "@/constants/routes";
 import { SECTION_TIPS } from "@/constants/catPrepGuide";
 import { ENV } from "@/config/env";
+import { CONTENT_DATES } from "@/constants/contentDates";
 import type { PyqSolvedPaper } from "@/app/cat-prep/models/pyq";
 import Header from "@/app/cat-prep/components/Header";
 import CitationAnchor from "@/app/components/CitationAnchor";
+import ContentUpdated from "@/app/components/ContentUpdated";
 import { JsonLd } from "@/app/components/JsonLd";
 import { buildPyqAnchor } from "@/lib/citationAnchor";
 import { buildBreadcrumbSchema, buildQuizSchema, pyqCrumbs } from "@/lib/structuredData";
 import PyqPaperReader from "./PyqPaperReader";
+import PyqPaperFacts from "./PyqPaperFacts";
+import PyqSectionLinks from "./PyqSectionLinks";
 
 type Props = { params: Promise<{ paperSlug: string }> };
 
@@ -25,10 +31,8 @@ function paperCopy(paper: PyqSolvedPaper) {
   const name = pyqPaperSearchName(paper);
   const questionCount = paper.sections.reduce((sum, s) => sum + s.questions.length, 0);
   return {
-    // "<year> <slot> question paper with solutions" is the phrase people actually search,
-    // and it already matches the URL slug; the old title said "CAT" twice and never used it.
-    title: `${name} Question Paper with Solutions`,
-    description: `All ${questionCount} questions from the ${name} paper with answer keys and detailed explanations. Solve VARC, DILR and Quant online free, or attempt it as a timed mock.`,
+    title: pyqPaperTitle(paper),
+    description: `All ${questionCount} questions from the ${name} paper with the answer key and a worked explanation for each. Solve them online free, take the paper as a timed mock, or save it as a PDF.`,
     // Only the sections this paper has questions in: a paper missing one must not claim it.
     teaches: SECTION_TIPS.filter((tip) =>
       paper.sections.some((s) => s.name === tip.section && s.questions.length > 0)
@@ -42,12 +46,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const paper = await fetchPyqPaperSolutions(paperSlug);
   if (!paper) return { title: "PYQ Paper" };
   const { title, description } = paperCopy(paper);
+  // Absolute: with the " | StudyNaksha" suffix the title runs past what a results page shows.
   return {
-    title,
+    title: { absolute: title },
     description,
-    alternates: { canonical: `${ENV.SITE_URL}/cat-prep/pyq/${paperSlug}` },
-    openGraph: { title, description },
-    twitter: { title, description },
+    alternates: { canonical: `${ENV.SITE_URL}${pyqPaperPath(paperSlug)}` },
+    openGraph: { title: { absolute: title }, description },
+    twitter: { title: { absolute: title }, description },
   };
 }
 
@@ -58,7 +63,11 @@ export default async function PyqPaperPage({ params }: Props) {
 
   const label = pyqPaperLabel(paper);
   const { title, description, teaches, questionCount: totalQuestions } = paperCopy(paper);
-  const pageUrl = `${ENV.SITE_URL}/cat-prep/pyq/${paperSlug}`;
+  const pageUrl = `${ENV.SITE_URL}${pyqPaperPath(paperSlug)}`;
+  const anchor = buildPyqAnchor({
+    searchName: pyqPaperSearchName(paper),
+    sections: paper.sections.map((s) => ({ name: s.name, questionCount: s.questions.length })),
+  });
   const jsonLd = [
     buildBreadcrumbSchema(ENV.SITE_URL, [...pyqCrumbs(ENV.SITE_URL), { name: label, url: pageUrl }]),
     buildQuizSchema({
@@ -67,6 +76,7 @@ export default async function PyqPaperPage({ params }: Props) {
       description,
       url: pageUrl,
       teaches,
+      dates: CONTENT_DATES.papers,
     }),
   ];
 
@@ -79,10 +89,10 @@ export default async function PyqPaperPage({ params }: Props) {
         <div className="nk-head__inner">
           <ol className="nk-crumbs">
             <li>
-              <Link href="/cat-prep">Syllabus</Link>
+              <Link href={LEARN_INDEX}>Syllabus</Link>
             </li>
             <li>
-              <Link href="/cat-prep/pyq">Past papers</Link>
+              <Link href={PYQ_INDEX}>Past papers</Link>
             </li>
             <li aria-current="page">{label}</li>
           </ol>
@@ -92,20 +102,22 @@ export default async function PyqPaperPage({ params }: Props) {
             {totalQuestions} questions, each with its answer and a worked explanation. Answer as
             you go; nothing here needs an account.
           </p>
+          <ContentUpdated dates={CONTENT_DATES.papers} />
           <div className="nk-head__actions">
-            <Link href={`/cat-prep/pyq/${paperSlug}/mock`} className="ed-btn" data-weight="primary">
+            <Link href={pyqPaperMockPath(paperSlug)} className="ed-btn" data-weight="primary">
               Take it as a timed mock
             </Link>
+            <Link href={pyqPaperPrintPath(paperSlug)} className="ed-btn" data-weight="secondary" prefetch={false}>
+              Download as PDF
+            </Link>
           </div>
+          <PyqSectionLinks paper={paper} />
         </div>
       </header>
 
-      <CitationAnchor
-        content={buildPyqAnchor({
-          searchName: pyqPaperSearchName(paper),
-          sections: paper.sections.map((s) => ({ name: s.name, questionCount: s.questions.length })),
-        })}
-      />
+      <PyqPaperFacts paper={paper} />
+
+      <CitationAnchor content={{ ...anchor, faqs: [...anchor.faqs, pyqOfficialFaq(paper)] }} />
 
       <div className="nk-pp-reader">
         <PyqPaperReader paper={paper} />

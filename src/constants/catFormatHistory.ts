@@ -1,6 +1,9 @@
-// catFormatHistory — how the CAT format changed from 2008 on, and why 2009–2016 have no papers; copy for PyqFormatHistory
+// catFormatHistory — how the CAT format changed from 2008 on, why 2009–2016 have no papers, and today's marking; copy for PyqFormatHistory and the paper facts
 
 import { PYQ_LATEST_YEAR } from "@/constants/pyqPapers";
+
+/** The current CAT's marking: +3 right, −1 wrong MCQ, nothing off for a wrong TITA. The PYQ mock grades with it too. */
+export const CAT_MARKS = { correct: 3, wrongMcq: -1, wrongTita: 0 } as const;
 
 export type CatFormatEra = {
   from: number;
@@ -123,12 +126,21 @@ export const CAT_FORMAT_ERAS: CatFormatEra[] = [
   },
 ];
 
+/** The era a year's paper belongs to, or undefined for the years before 2008 that the table does not cover. */
+export function catFormatEraFor(year: number): CatFormatEra | undefined {
+  return CAT_FORMAT_ERAS.find((era) => year >= era.from && year <= era.to);
+}
+
 export function catFormatYearsLabel(era: { from: number; to: number }): string {
   return era.from === era.to ? String(era.from) : `${era.from}–${era.to}`;
 }
 
 const FIRST_ERA = CAT_FORMAT_ERAS[0];
 const LAST_ERA = CAT_FORMAT_ERAS[CAT_FORMAT_ERAS.length - 1];
+
+/** The first year of the current three sections: the year after the last era with a different split. */
+const LAST_OTHER_SPLIT = CAT_FORMAT_ERAS.findLast((era) => era.sectionCount !== LAST_ERA.sectionCount);
+export const CURRENT_SECTIONS_SINCE = LAST_OTHER_SPLIT ? LAST_OTHER_SPLIT.to + 1 : FIRST_ERA.from;
 
 const PATTERN_SUMMARY = CAT_FORMAT_ERAS.map(
   (era) => `${catFormatYearsLabel(era)}: ${era.questions} questions, ${era.minutes} minutes, ${era.sectionCount} sections`

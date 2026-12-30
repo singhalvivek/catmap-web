@@ -4,8 +4,10 @@ import Link from "next/link";
 import Header from "@/app/cat-prep/components/Header";
 import Footer from "@/app/cat-prep/components/Footer";
 import CitationAnchor from "@/app/components/CitationAnchor";
+import ContentUpdated from "@/app/components/ContentUpdated";
 import { JsonLd } from "@/app/components/JsonLd";
 import { ENV } from "@/config/env";
+import { CONTENT_DATES } from "@/constants/contentDates";
 import {
   NORMALISATION_ANCHOR,
   NORMALISATION_CRUMB,
@@ -86,6 +88,7 @@ export default function CatNormalisationPage() {
       name: title,
       description,
       url: pageUrl,
+      dates: CONTENT_DATES.catNormalisation,
       teaches: NORMALISATION_TEACHES,
     }),
   ];
@@ -107,6 +110,7 @@ export default function CatNormalisationPage() {
           </nav>
           <h1 className="display nk-head__title">{NORMALISATION_HEADLINE}</h1>
           <p className="nk-head__meta">{NORMALISATION_META}</p>
+          <ContentUpdated dates={CONTENT_DATES.catNormalisation} />
         </div>
       </header>
 

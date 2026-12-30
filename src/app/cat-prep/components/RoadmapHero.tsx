@@ -1,5 +1,7 @@
 // RoadmapHero — the banner above every roadmap surface: title, nav, and the mode's progress
 import RoadmapNav from "./RoadmapNav";
+import ContentUpdated from "@/app/components/ContentUpdated";
+import type { ContentDates } from "@/constants/contentDates";
 import ModeProgressBar from "./ModeProgressBar";
 import DailyDoseStreakBanner from "./DailyDoseStreakBanner";
 import type { Mode } from "../models/mode";
@@ -40,9 +42,13 @@ export type RoadmapHeroProps = {
   learn: { done: number; total: number };
   practice: { done: number; total: number };
   pyq: { solved: number; target: number };
+  /** Replaces the mode's title: a topic or subtopic page is headed by its own name, not the syllabus's. */
+  heading?: string | null;
+  /** Shown as the "Updated" line when the page passes its content dates. */
+  updated?: ContentDates | null;
 };
 
-export default function RoadmapHero({ mode, showNav, learn, practice, pyq }: RoadmapHeroProps) {
+export default function RoadmapHero({ mode, showNav, learn, practice, pyq, heading, updated }: RoadmapHeroProps) {
   const copy = MODE_COPY[mode];
 
   return (
@@ -52,8 +58,9 @@ export default function RoadmapHero({ mode, showNav, learn, practice, pyq }: Roa
           <p className="ed-kicker" style={{ margin: "0 0 12px" }}>
             CAT preparation
           </p>
-          <h1 className="display roadmap-hero__title">{copy.title}</h1>
+          <h1 className="display roadmap-hero__title">{heading ?? copy.title}</h1>
           <p className="roadmap-hero__subtitle">{copy.subtitle}</p>
+          {updated && <ContentUpdated dates={updated} />}
 
           {/* Overall progress — contextual to the active mode. */}
           <div className="roadmap-hero__progress">

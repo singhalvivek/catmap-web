@@ -6,11 +6,14 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import RoadmapNav from "../components/RoadmapNav";
 import { SUBJECT_META } from "../lib/subjectMeta";
+import ContentUpdated from "@/app/components/ContentUpdated";
 import { JsonLd } from "@/app/components/JsonLd";
 import LineBullet from "@/app/components/LineBullet";
 import { ENV } from "@/config/env";
 import { PYQ_PAPERS, PYQ_EARLIEST_YEAR, PYQ_LATEST_YEAR } from "@/constants/pyqPapers";
-import { SYLLABUS_WEIGHTAGE_PATH } from "@/constants/routes";
+import { CONTENT_DATES } from "@/constants/contentDates";
+import { HOW_TO_PREPARE_PATH, SYLLABUS_WEIGHTAGE_PATH } from "@/constants/routes";
+import { buildBreadcrumbSchema, buildLearningResourceSchema, catPrepCrumbs } from "@/lib/structuredData";
 import {
   COACHING_HONEST,
   GUIDE_FAQS,
@@ -22,12 +25,28 @@ import {
   SECTION_TIPS,
 } from "@/constants/catPrepGuide";
 
+const title = "How to Prepare for CAT";
+const description =
+  "An honest, no-fluff guide to CAT preparation — when to start, whether you need coaching, what score to target, and how to use PYQ practice to build real exam readiness.";
+const pageUrl = `${ENV.SITE_URL}${HOW_TO_PREPARE_PATH}`;
+
 export const metadata: Metadata = {
-  title: "How to Prepare for CAT",
-  description:
-    "An honest, no-fluff guide to CAT preparation — when to start, whether you need coaching, what score to target, and how to use PYQ practice to build real exam readiness.",
-  alternates: { canonical: `${ENV.SITE_URL}/cat-prep/how-to-prepare` },
+  title,
+  description,
+  alternates: { canonical: pageUrl },
 };
+
+const GUIDE_SCHEMA = [
+  buildBreadcrumbSchema(ENV.SITE_URL, [...catPrepCrumbs(ENV.SITE_URL), { name: title, url: pageUrl }]),
+  buildLearningResourceSchema({
+    siteUrl: ENV.SITE_URL,
+    name: title,
+    description,
+    url: pageUrl,
+    teaches: SECTION_TIPS.map((tip) => tip.full),
+    dates: CONTENT_DATES.howToPrepare,
+  }),
+];
 
 /** Section headings all render from one array, so they cannot drift from the contents. */
 function section(id: string) {
@@ -64,6 +83,7 @@ export default function HowToPreparePage() {
     <div className="min-h-screen flex flex-col" style={{ background: "var(--paper)" }}>
       <Header />
       <JsonLd data={GUIDE_FAQ_SCHEMA} />
+      <JsonLd data={GUIDE_SCHEMA} />
 
       <div className="roadmap-hero">
         <div className="roadmap-hero__inner">
@@ -72,6 +92,7 @@ export default function HowToPreparePage() {
             A straight guide with no coaching ads: what score to aim for, whether you need
             coaching, how to plan your months, and what actually moves the score.
           </p>
+          <ContentUpdated dates={CONTENT_DATES.howToPrepare} />
         </div>
       </div>
 

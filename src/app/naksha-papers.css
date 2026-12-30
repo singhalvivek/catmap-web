@@ -304,6 +304,17 @@
   font-weight: 500;
   color: var(--ink-faint);
 }
+/* On a page that mixes papers the number names its paper and links to it there. */
+.nk-pq__num a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--rule-hard);
+  text-underline-offset: 3px;
+}
+.nk-pq__num a:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
 .nk-pq__text {
   max-width: 66ch;
   margin: 0 0 12px;
@@ -656,4 +667,255 @@
   font-family: var(--nk-mono);
   font-size: 13px;
   color: var(--ink-faint);
+}
+
+/* =========================================== */
+/* SEO012: source lines, section links, facts  */
+/* =========================================== */
+
+.nk-pp__source,
+.nk-pp-facts__source {
+  max-width: 66ch;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.nk-pp__source {
+  margin: -16px 0 32px;
+}
+.nk-pp__source strong,
+.nk-pp-facts__source strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* On the timetable a slot paper's section counts are links, above the row's overlay link. */
+.nk-pp-row__section-link {
+  position: relative;
+  z-index: 1;
+  padding: 2px 6px;
+  margin: -2px -6px;
+  border-radius: 6px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.nk-pp-row__section-link:hover {
+  background: var(--paper-sunk);
+}
+
+.nk-pp-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin-top: 20px;
+}
+.nk-pp-sections__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.nk-pp-sections__label {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+.nk-pp-sections__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nk-pp-facts {
+  border-bottom: 1px solid var(--rule);
+}
+.nk-pp-facts__inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+@media (max-width: 699px) {
+  .nk-pp-facts__inner {
+    padding: 24px 16px;
+  }
+}
+.nk-pp-facts__title {
+  margin: 0 0 12px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.nk-pp-facts__scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.np-topic-index__table.nk-pp-facts__table {
+  width: auto;
+  min-width: min(100%, 420px);
+}
+.nk-pp-facts__table th a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.nk-pp-facts__total th,
+.nk-pp-facts__total td {
+  font-weight: 600;
+  border-bottom: 0;
+}
+.nk-pp-facts__list {
+  display: grid;
+  gap: 8px;
+  margin: 20px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.nk-pp-facts__list div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 12px;
+}
+.nk-pp-facts__list dt {
+  color: var(--ink-faint);
+}
+.nk-pp-facts__list dd {
+  margin: 0;
+  color: var(--ink);
+}
+.nk-pp-facts__source {
+  margin: 20px 0 0;
+}
+
+/* =========================================== */
+/* Print view: /cat-prep/pyq/<paper>/print     */
+/* =========================================== */
+
+.nk-print {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 24px 16px 96px;
+}
+.nk-print__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 32px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--rule);
+}
+.nk-print__back {
+  font-size: 14px;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+.nk-print__back:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.nk-print__action {
+  max-width: 32ch;
+}
+.nk-print__hint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.nk-print__title {
+  margin: 0;
+  font-size: clamp(26px, 4vw, 36px);
+  line-height: 1.15;
+}
+.nk-print .nk-pp-facts {
+  border-bottom: 0;
+}
+.nk-print .nk-pp-facts__inner {
+  padding: 16px 0 0;
+}
+.nk-print__section {
+  margin-top: 48px;
+}
+.nk-print__section-title {
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--ink);
+  font-size: 18px;
+  font-weight: 600;
+}
+.nk-print__q {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.nk-print__options {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.nk-print__options li {
+  display: flex;
+  gap: 8px;
+}
+.nk-print__letter {
+  font-family: var(--nk-mono);
+  font-weight: 500;
+}
+.nk-print__opt {
+  margin: 0;
+  white-space: pre-line;
+}
+.nk-print__tita {
+  margin: 8px 0 12px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+@media print {
+  /* Paper is white whatever the screen theme was. */
+  html:has(.nk-print),
+  body:has(.nk-print) {
+    background: #fff !important;
+    color-scheme: light;
+  }
+  .nk-print,
+  .nk-print * {
+    color: #000 !important;
+    background: transparent !important;
+    border-color: #999 !important;
+    box-shadow: none !important;
+  }
+  .nk-print {
+    max-width: none;
+    padding: 0;
+  }
+  .nk-print__bar {
+    display: none !important;
+  }
+  .nk-print__section {
+    margin-top: 0;
+    break-before: page;
+  }
+  .nk-print__section-title,
+  .nk-pq-passage__title,
+  .nk-print .nk-pq__num {
+    break-after: avoid;
+  }
+  .nk-print__q,
+  .nk-print .nk-pq__img {
+    break-inside: avoid;
+  }
+  .nk-print .nk-pq-passage {
+    padding: 12px 0;
+    border-radius: 0;
+  }
+  .nk-print .nk-pq__text,
+  .nk-print .nk-pq-passage__text {
+    font-size: 12pt;
+  }
 }

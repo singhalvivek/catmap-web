@@ -1,7 +1,8 @@
-// PyqPaperRow — one past paper on the timetable: its sections, size, progress, read it or take it as a timed mock
+// PyqPaperRow — one past paper on the timetable: its sections (each a link to its own page on a slot paper), size, progress, read it or take it as a timed mock
 import Link from "next/link";
 import type { PyqPaperSummary } from "@/app/cat-prep/models/pyq";
-import { pyqPaperLabel } from "@/constants/pyqPapers";
+import { PYQ_SECTION_PAGES, hasSectionPages, pyqPaperLabel, pyqSectionSearchName } from "@/constants/pyqPapers";
+import { pyqPaperMockPath, pyqPaperPath, pyqSectionPath } from "@/constants/routes";
 import LineBullet from "@/app/components/LineBullet";
 import { PYQ_SECTION_ORDER, PYQ_SECTION_SUBJECT_ID } from "../pyq/pyqSections";
 
@@ -13,9 +14,10 @@ export default function PyqPaperRow({
   /** Questions already answered in this paper, from either mode. */
   solved?: number;
 }) {
-  const browseHref = `/cat-prep/pyq/${paper.paperSlug}`;
-  const mockHref = `/cat-prep/pyq/${paper.paperSlug}/mock`;
+  const browseHref = pyqPaperPath(paper.paperSlug);
+  const mockHref = pyqPaperMockPath(paper.paperSlug);
   const label = pyqPaperLabel(paper);
+  const sectionLinks = hasSectionPages(paper);
 
   const sections = PYQ_SECTION_ORDER.map((name) => ({
     name,
@@ -40,12 +42,30 @@ export default function PyqPaperRow({
       </h3>
 
       <p className="nk-pp-row__sections">
-        {sections.map((s) => (
-          <span key={s.name} className="nk-pp-row__section">
-            <LineBullet subjectId={PYQ_SECTION_SUBJECT_ID[s.name]} size="sm" />
-            <span className="nk-board__num">{s.count}</span>
-          </span>
-        ))}
+        {sections.map((s) => {
+          const content = (
+            <>
+              <LineBullet subjectId={PYQ_SECTION_SUBJECT_ID[s.name]} size="sm" />
+              <span className="nk-board__num">{s.count}</span>
+            </>
+          );
+          // Above the row's overlay link, like the mock button, so each reaches its own page.
+          return sectionLinks ? (
+            <Link
+              key={s.name}
+              href={pyqSectionPath(paper.paperSlug, PYQ_SECTION_PAGES[s.name].slug)}
+              className="nk-pp-row__section nk-pp-row__section-link"
+              aria-label={`${pyqSectionSearchName(paper, s.name)}: ${s.count} questions`}
+              prefetch={false}
+            >
+              {content}
+            </Link>
+          ) : (
+            <span key={s.name} className="nk-pp-row__section">
+              {content}
+            </span>
+          );
+        })}
       </p>
 
       <p className="nk-pp-row__size">

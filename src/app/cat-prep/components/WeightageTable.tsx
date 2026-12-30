@@ -1,7 +1,8 @@
 // WeightageTable — one CAT section's topics ranked by recent question count, with share of the section and the count in each year
 import Link from "next/link";
 import type { PyqTopicWeight } from "@/lib/pyqTopicQuery";
-import { formatShare, pyqTopicHref } from "@/lib/pyqTopicQuery";
+import { formatShare } from "@/lib/pyqTopicQuery";
+import { pyqTopicPagePath } from "@/constants/routes";
 import { PYQ_TOPIC_NODE } from "@/constants/topicWeightage";
 import { syllabusNodeHref } from "@/app/cat-prep/lib/nodeMetadata";
 import LineBullet from "@/app/components/LineBullet";
@@ -43,7 +44,7 @@ export default function WeightageTable({ headingId, label, subjectId, sectionQue
           </thead>
           <tbody>
             {rows.map(({ topic, recent, share, byYear }) => {
-              const practiceHref = pyqTopicHref(topic.slug, years);
+              const practiceHref = pyqTopicPagePath(topic.slug);
               const nodeId = PYQ_TOPIC_NODE[topic.slug];
               const nodeHref = nodeId === undefined ? undefined : syllabusNodeHref(nodeId);
               return (

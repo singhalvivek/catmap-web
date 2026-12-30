@@ -7,7 +7,10 @@ export type PracticeChapter = {
 };
 
 export type PracticeTopic = {
+  /** The MongoDB `topic` value the questions are stored under, so it cannot be corrected here. */
   name: string;
+  /** What pages show when `name` reads wrongly; see practiceTopicLabel. */
+  label?: string;
   slug: string;
   chapters: PracticeChapter[];
 };
@@ -41,6 +44,7 @@ export const PRACTICE_SUBJECTS: PracticeSubject[] = [
     topics: [
       {
         name: "Arithmetics",
+        label: "Arithmetic",
         slug: "arithmetics",
         chapters: [
           { name: "Averages", slug: "averages", questionCount: 20 },
@@ -124,6 +128,11 @@ export const PRACTICE_SUBJECTS: PracticeSubject[] = [
     ],
   },
 ];
+
+/** The topic's name as pages show it: "Arithmetic", where the stored value is "Arithmetics". */
+export function practiceTopicLabel(topic: PracticeTopic): string {
+  return topic.label ?? topic.name;
+}
 
 /** Look up a PracticeSubject by its subject node id */
 export function getPracticeSubject(nodeId: number): PracticeSubject | undefined {

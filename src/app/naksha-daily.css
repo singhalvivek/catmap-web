@@ -659,12 +659,6 @@
 /* Privacy and terms                            */
 /* =========================================== */
 
-.legal-updated {
-  margin: 16px 0 0;
-  font-family: var(--nk-mono);
-  font-size: 13px;
-  color: var(--ink-faint);
-}
 .legal {
   width: 100%;
   max-width: 1040px;
@@ -743,6 +737,14 @@
 .smap-list a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+/* A slot paper's section pages ride after it, quieter, wrapping under it in a narrow column. */
+.smap-list li:has(.smap-sub) {
+  flex-wrap: wrap;
+}
+.smap-list a.smap-sub {
+  font-size: 13px;
+  color: var(--ink-soft);
 }
 .smap-list--hubs {
   display: grid;

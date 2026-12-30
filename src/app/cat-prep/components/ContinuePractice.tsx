@@ -3,7 +3,7 @@
 
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
-import { PRACTICE_SUBJECTS, RC_CHAPTER_SLUG } from "@/constants/practiceChapters";
+import { PRACTICE_SUBJECTS, RC_CHAPTER_SLUG, practiceTopicLabel } from "@/constants/practiceChapters";
 import {
   loadLocalProgress,
   practiceProgressVersion,
@@ -33,7 +33,7 @@ function buildQuantEntries(): EntryConfig[] {
     topic.chapters.map((chapter) => ({
       key: `quant-${topic.slug}-${chapter.slug}`,
       title: chapter.name,
-      subtitle: `${topic.name} · QA`,
+      subtitle: `${practiceTopicLabel(topic)} · QA`,
       href: `/cat-prep/practice/quant/${topic.slug}/${chapter.slug}`,
       total: chapter.questionCount,
     }))

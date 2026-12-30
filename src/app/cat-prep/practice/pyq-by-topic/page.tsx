@@ -4,6 +4,7 @@ import Header from "@/app/cat-prep/components/Header";
 import Footer from "@/app/cat-prep/components/Footer";
 import { ENV } from "@/config/env";
 import { PYQ_TOPIC_PRACTICE } from "@/constants/routes";
+import { PYQ_TOPIC_CRUMB_NAME } from "@/constants/structuredData";
 import PracticeHead from "../PracticeHead";
 import { PYQ_TOPIC_EARLIEST_YEAR, PYQ_TOPIC_LATEST_YEAR } from "@/constants/pyqTopics";
 import { fetchPyqTopicPaperCounts, fetchPyqTopicPapers } from "@/lib/pyqQueries";
@@ -12,6 +13,8 @@ import {
   paginatePyqTopicPapers,
   parsePageIndex,
   parsePyqTopicSelection,
+  pyqTopicHref,
+  sumPaperSizes,
   topicPaperSizes,
 } from "@/lib/pyqTopicQuery";
 import PyqTopicIndex from "@/app/cat-prep/components/PyqTopicIndex";
@@ -38,10 +41,6 @@ export const metadata: Metadata = {
   twitter: { title, description },
 };
 
-function sumSizes(papers: { size: number }[]): number {
-  return papers.reduce((sum, p) => sum + p.size, 0);
-}
-
 export default async function PyqByTopicPage({ searchParams }: Props) {
   const params = await searchParams;
   const { topic, years } = parsePyqTopicSelection(params);
@@ -55,7 +54,7 @@ export default async function PyqByTopicPage({ searchParams }: Props) {
   const papers = topic
     ? await fetchPyqTopicPapers(topic, years, pageSizes.map((p) => p.paperSlug))
     : [];
-  const firstQuestion = sumSizes(pages.slice(0, pageIndex).flat()) + 1;
+  const firstQuestion = sumPaperSizes(pages.slice(0, pageIndex).flat()) + 1;
 
   // Remounts the picker on every new selection, and the set on every page too, so
   // neither carries state (an open picker, a stale MathJax pass) over from before.
@@ -67,7 +66,7 @@ export default async function PyqByTopicPage({ searchParams }: Props) {
       <Header />
 
       <PracticeHead
-        crumbs={[{ label: "Past-paper questions by topic" }]}
+        crumbs={[{ label: PYQ_TOPIC_CRUMB_NAME }]}
         title="Past-paper questions by topic"
         meta="Pick a topic and the years. You get every CAT question on it from those papers, with the answer and explanation after each one. Answers you give here also show up in the full paper."
       />
@@ -88,10 +87,10 @@ export default async function PyqByTopicPage({ searchParams }: Props) {
             papers={papers}
             page={{
               index: pageIndex,
-              count: pages.length,
+              hrefs: pages.map((_, i) => pyqTopicHref(topic.slug, years, i)),
               firstQuestion,
-              lastQuestion: firstQuestion + sumSizes(pageSizes) - 1,
-              totalQuestions: sumSizes(sizes),
+              lastQuestion: firstQuestion + sumPaperSizes(pageSizes) - 1,
+              totalQuestions: sumPaperSizes(sizes),
             }}
           />
         ) : (
@@ -104,7 +103,7 @@ export default async function PyqByTopicPage({ searchParams }: Props) {
             <p className="np-topic-index__intro">
               How many questions each topic had in the CAT {PYQ_TOPIC_EARLIEST_YEAR}–{PYQ_TOPIC_LATEST_YEAR}{" "}
               papers, all slots together. An &ldquo;All&rdquo; row covers every question under that heading, so it is not the sum of the rows below it.
-              Open a topic to practise every one of its questions.
+              Open a topic for its own page: every one of its questions, newest paper first, with answers and explanations.
             </p>
             <PyqTopicIndex counts={counts} />
           </section>
