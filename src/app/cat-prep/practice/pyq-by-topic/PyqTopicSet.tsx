@@ -6,7 +6,7 @@ import Link from "next/link";
 import type { PyqTopicPaper } from "@/app/cat-prep/models/pyq";
 import type { PyqTopic } from "@/constants/pyqTopics";
 import { pyqPaperLabel, pyqPaperSearchName } from "@/constants/pyqPapers";
-import { PYQ_INDEX } from "@/constants/routes";
+import { pyqPaperPath } from "@/constants/routes";
 import { listYears, pyqTopicYearAnchor, questionCountLabel } from "@/lib/pyqTopicQuery";
 import { usePracticeProgress } from "@/app/cat-prep/lib/usePracticeProgress";
 import { useMathJax } from "@/app/cat-prep/lib/useMathJax";
@@ -31,7 +31,7 @@ function PaperBlock({ paper }: { paper: PyqTopicPaper }) {
   const progress = usePracticeProgress(paper.paperSlug, PRACTICE_FEATURE.pyqTopic);
   useMathJax(ref, progress.answers);
   const checked = paper.questions.filter((q) => progress.correctAnswers[q.questionNumber]).length;
-  const paperHref = `${PYQ_INDEX}/${paper.paperSlug}`;
+  const paperHref = pyqPaperPath(paper.paperSlug);
 
   return (
     <section ref={ref} className="np-paper">

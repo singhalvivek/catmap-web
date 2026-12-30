@@ -92,7 +92,7 @@ export const PYQ_TOPICS: PyqTopic[] = [
 
 /**
  * The exam years on offer, newest first: the last ten, where a paper exists. There is no
- * 2016 paper, so today that is nine years.
+ * 2016 paper, so today (2017–2026) that is ten years.
  */
 export const PYQ_TOPIC_YEARS: number[] = PYQ_YEARS_COVERED.filter(
   (y) => y > PYQ_LATEST_YEAR - 10

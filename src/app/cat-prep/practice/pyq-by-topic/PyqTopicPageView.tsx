@@ -85,6 +85,7 @@ export default async function PyqTopicPageView({
           ...(isFirstPage ? [] : [{ label: pageName }]),
         ]}
         title={title}
+        dates={CONTENT_DATES.papers}
         subjectId={subjectIdForSection(topic.section) ?? undefined}
         meta={
           isFirstPage ? (
@@ -145,9 +146,13 @@ export default async function PyqTopicPageView({
                   {children.map((child) => (
                     <tr key={child.topic.slug}>
                       <th scope="row">
-                        <Link href={pyqTopicPagePath(child.topic.slug)} prefetch={false}>
-                          {child.name}
-                        </Link>
+                        {child.total > 0 ? (
+                          <Link href={pyqTopicPagePath(child.topic.slug)} prefetch={false}>
+                            {child.name}
+                          </Link>
+                        ) : (
+                          child.name
+                        )}
                       </th>
                       <td className="np-topic-index__total" data-state={child.total === 0 ? "inert" : undefined}>
                         {child.total}

@@ -43,10 +43,15 @@ export default function PyqTopicIndex({ counts }: { counts: PyqTopicCounts }) {
                     {rows.map(({ topic, byYear, total }) => (
                       <tr key={topic.slug}>
                         <th scope="row">
-                          {/* Every topic is on one page, so prefetching them would be a request per topic. */}
-                          <Link href={pyqTopicPagePath(topic.slug)} prefetch={false}>
-                            {topic.name}
-                          </Link>
+                          {/* Prefetching every topic page would be a request per topic. A topic with no
+                              question has no page, so it stays plain text. */}
+                          {total > 0 ? (
+                            <Link href={pyqTopicPagePath(topic.slug)} prefetch={false}>
+                              {topic.name}
+                            </Link>
+                          ) : (
+                            topic.name
+                          )}
                         </th>
                         <td className="np-topic-index__total">{total}</td>
                         {byYear.map(({ year, count }) => (

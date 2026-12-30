@@ -116,7 +116,7 @@ export const CAT_FORMAT_ERAS: CatFormatEra[] = [
   },
   {
     from: 2024,
-    to: 2025,
+    to: 2026,
     questions: 68,
     minutes: 120,
     sectionCount: 3,

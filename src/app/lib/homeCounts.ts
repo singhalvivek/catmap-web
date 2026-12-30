@@ -59,7 +59,7 @@ export const HOME_COUNTS: HomeCounts = {
 };
 
 // The span, not the coverage: 1992–1995 and 2009–2016 are absent, so copy may say
-// "39 papers, 1990 to 2025" but never "every CAT paper since 1990".
+// "42 papers, 1990 to 2026" but never "every CAT paper since 1990".
 export const PYQ_YEAR_RANGE = `${HOME_COUNTS.pyqEarliestYear} to ${HOME_COUNTS.pyqLatestYear}`;
 
 // Most recent paper, by year then slot. Derived rather than written down so it cannot go

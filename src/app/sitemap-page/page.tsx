@@ -12,7 +12,8 @@ import {
 import { PYQ_SECTION_ORDER } from "@/app/cat-prep/pyq/pyqSections";
 import { PRACTICE_SUBJECTS, practiceTopicLabel } from "@/constants/practiceChapters";
 import { PYQ_TOPIC_SECTIONS, pyqTopicPageName } from "@/constants/pyqTopics";
-import { pyqTopicGroups } from "@/lib/pyqTopicQuery";
+import { pyqTopicGroups, pyqTopicHasQuestions } from "@/lib/pyqTopicQuery";
+import { fetchPyqTopicPaperCounts } from "@/lib/pyqQueries";
 import { practiceChapterHref } from "@/app/cat-prep/components/practice/practiceHref";
 import {
   ABOUT_PATH,
@@ -68,7 +69,8 @@ const SECTION_LABELS: Record<string, string> = {
   VARC: "Verbal Ability & Reading Comprehension",
 };
 
-export default function SitemapPage() {
+export default async function SitemapPage() {
+  const pyqTopicCounts = await fetchPyqTopicPaperCounts();
   return (
     <div className="min-h-screen flex flex-col" style={{ background: "var(--paper)" }}>
       <Header />
@@ -142,7 +144,12 @@ export default function SitemapPage() {
                       <ul className="smap-list">
                         {topics.map((topic) => (
                           <li key={topic.slug}>
-                            <Link href={pyqTopicPagePath(topic.slug)}>{pyqTopicPageName(topic)}</Link>
+                            {/* A topic with no question in the years on offer has no page. */}
+                            {pyqTopicHasQuestions(pyqTopicCounts, topic.slug) ? (
+                              <Link href={pyqTopicPagePath(topic.slug)}>{pyqTopicPageName(topic)}</Link>
+                            ) : (
+                              pyqTopicPageName(topic)
+                            )}
                           </li>
                         ))}
                       </ul>

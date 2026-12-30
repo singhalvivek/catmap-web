@@ -65,6 +65,11 @@ export function parsePyqTopicSelection(params: {
 }
 
 /** Per-paper counts summed into per-year counts, the shape the picker shows. */
+/** Whether a topic has any question in the years on offer; a topic with none has no page (it 404s). */
+export function pyqTopicHasQuestions(paperCounts: PyqTopicPaperCounts, topicSlug: string): boolean {
+  return Object.values(paperCounts[topicSlug] ?? {}).some((n) => n > 0);
+}
+
 export function countsByYear(paperCounts: PyqTopicPaperCounts): PyqTopicCounts {
   const yearOf = new Map(PYQ_PAPERS.map((p) => [p.slug, p.examYear]));
   return Object.fromEntries(

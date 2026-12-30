@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import ContentUpdated from "@/app/components/ContentUpdated";
 import LineBullet from "@/app/components/LineBullet";
-import { CONTENT_DATES } from "@/constants/contentDates";
+import { CONTENT_DATES, type ContentDates } from "@/constants/contentDates";
 import { LEARN_INDEX, PRACTICE_INDEX } from "@/constants/routes";
 
 type Crumb = { label: string; href?: string };
@@ -13,6 +13,7 @@ export default function PracticeHead({
   title,
   meta,
   subjectId,
+  dates = CONTENT_DATES.practice,
 }: {
   /** Crumbs after "CAT Prep / Practice", which every practice page starts with. */
   crumbs: Crumb[];
@@ -20,6 +21,8 @@ export default function PracticeHead({
   meta: ReactNode;
   /** The section's data.json node id, for its line bullet; omitted on cross-section pages. */
   subjectId?: number;
+  /** The content group whose dates the updated line shows; the page's JSON-LD should use the same. */
+  dates?: ContentDates;
 }) {
   const trail: Crumb[] = [
     { label: "CAT Prep", href: LEARN_INDEX },
@@ -50,7 +53,7 @@ export default function PracticeHead({
           <h1>{title}</h1>
         </div>
         <p className="nk-head__meta">{meta}</p>
-        <ContentUpdated dates={CONTENT_DATES.practice} />
+        <ContentUpdated dates={dates} />
       </div>
     </header>
   );

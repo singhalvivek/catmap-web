@@ -23,6 +23,7 @@ import {
 } from "@/constants/routes";
 import { fetchDilrSetNumbersByChapter } from "@/lib/practiceQueries";
 import { fetchPyqTopicPaperCounts } from "@/lib/pyqQueries";
+import { pyqTopicHasQuestions } from "@/lib/pyqTopicQuery";
 
 const allNodes = data as Node[];
 
@@ -143,7 +144,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // First pages only: the numbered pages are linked from them. A topic with no question
   // has no page (it 404s), so it is left out.
   const pyqTopicEntries: MetadataRoute.Sitemap = PYQ_TOPICS.filter((t) =>
-    Object.values(pyqTopicCounts[t.slug] ?? {}).some((n) => n > 0)
+    pyqTopicHasQuestions(pyqTopicCounts, t.slug)
   ).map((t) => ({
     url: `${ENV.SITE_URL}${pyqTopicPagePath(t.slug)}`,
     lastModified: PAPERS_UPDATED,

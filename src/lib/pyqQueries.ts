@@ -275,7 +275,8 @@ export const fetchPyqTopicPaperCounts = unstable_cache(
       ])
     );
   },
-  ["pyq-topic-paper-counts"],
+  // v2: CAT 2026 joined the topic years; a carried-over cache would lack it.
+  ["pyq-topic-paper-counts-v2"],
   { revalidate: PYQ_TOPIC_COUNTS_REVALIDATE_SECONDS }
 );
 
