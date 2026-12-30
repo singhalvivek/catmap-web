@@ -868,3 +868,96 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* SEO011: every question of a practice set, server-rendered below the player and folded. */
+.np-qlist {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 16px 64px;
+}
+@media (min-width: 768px) {
+  .np-qlist {
+    padding: 0 32px 64px;
+  }
+}
+.np-qlist__title {
+  margin: 0 0 12px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.np-qlist__items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+.np-qlist__item {
+  border-bottom: 1px solid var(--rule);
+}
+.np-qlist__summary {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding: 12px 4px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.np-qlist__summary::-webkit-details-marker {
+  display: none;
+}
+.np-qlist__summary:hover {
+  color: var(--ink);
+}
+.np-qlist__num {
+  flex: none;
+  min-width: 32px;
+  font-family: var(--nk-mono);
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+.np-qlist__preview {
+  min-width: 0;
+}
+.np-qlist details[open] .np-qlist__preview {
+  display: none;
+}
+.np-qlist__body {
+  padding: 0 4px 16px 48px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+.np-qlist__text {
+  white-space: pre-line;
+}
+.np-qlist__options {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.np-qlist__options li {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+  color: var(--ink-soft);
+}
+.np-qlist__letter {
+  flex: none;
+  min-width: 16px;
+  font-family: var(--nk-mono);
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+.np-qlist__practise {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -5,6 +5,7 @@ import Footer from "@/app/cat-prep/components/Footer";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import PracticeHead from "@/app/cat-prep/practice/PracticeHead";
+import PracticeQuestionList, { practiceListItems } from "@/app/cat-prep/practice/PracticeQuestionList";
 import { VARC_NODE_ID } from "@/app/cat-prep/practice/sectionNodes";
 import { fetchPracticeQuestions } from "@/lib/practiceQueries";
 import { PRACTICE_SUBJECTS, RC_CHAPTER_SLUG } from "@/constants/practiceChapters";
@@ -95,6 +96,10 @@ export default async function VarcChapterPage({ params }: Props) {
             feature={PRACTICE_FEATURE.varc}
           />
         </Suspense>
+        <PracticeQuestionList
+          heading={`All ${questions.length} ${chapter.name} questions in this set`}
+          items={practiceListItems(questions)}
+        />
       </div>
       <Footer />
     </>
