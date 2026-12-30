@@ -129,7 +129,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${ENV.SITE_URL}${PYQ_TOPIC_PRACTICE}`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${ENV.SITE_URL}/cat-prep/pyq`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${ENV.SITE_URL}/cat-prep/daily-dose`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
-    { url: `${ENV.SITE_URL}/cat-prep/daily-dose/challenge`, lastModified: now, changeFrequency: "daily", priority: 0.7 },
+    // The daily challenge is left out: it renders in the browser, so a crawler gets only "Loading…"
+    // (SEO011). Daily Dose above links to it.
     { url: `${ENV.SITE_URL}/sitemap-page`, lastModified: now, changeFrequency: "monthly", priority: 0.3 },
     { url: `${ENV.SITE_URL}${PRIVACY_PATH}`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
     { url: `${ENV.SITE_URL}${TERMS_PATH}`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },

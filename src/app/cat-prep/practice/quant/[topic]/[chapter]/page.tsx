@@ -12,6 +12,7 @@ import { ENV } from "@/config/env";
 import { buildBreadcrumbSchema, buildLearningResourceSchema, buildQuizSchema, practiceCrumbs } from "@/lib/structuredData";
 import QuestionPlayer from "./QuestionPlayer";
 import PracticeHead from "@/app/cat-prep/practice/PracticeHead";
+import PracticeQuestionList, { practiceListItems } from "@/app/cat-prep/practice/PracticeQuestionList";
 import { PRACTICE_FEATURE } from "@/constants/analyticsEvents";
 
 type Props = { params: Promise<{ topic: string; chapter: string }> };
@@ -93,6 +94,10 @@ export default async function QuantChapterPage({ params }: Props) {
           feature={PRACTICE_FEATURE.quant}
         />
       </Suspense>
+      <PracticeQuestionList
+        heading={`All ${questions.length} ${chapter.name} questions in this set`}
+        items={practiceListItems(questions)}
+      />
     </div>
       <Footer />
     </>

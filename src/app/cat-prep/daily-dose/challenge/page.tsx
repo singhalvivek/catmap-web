@@ -10,15 +10,15 @@ import DailyChallengePageClient from "./components/DailyChallengePageClient";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Daily Challenge | StudyNaksha",
+  title: "Daily Challenge",
   description: "A free 15-minute CAT question set every day from past papers: an RC passage, a DILR set or quant questions, in rotation. Track your score and build exam stamina.",
   alternates: { canonical: `${ENV.SITE_URL}/cat-prep/daily-dose/challenge` },
   openGraph: {
-    title: "Daily Challenge | StudyNaksha",
+    title: "Daily Challenge",
     description: "A free 15-minute CAT question set every day from past papers: VARC, DILR and Quant in rotation.",
   },
   twitter: {
-    title: "Daily Challenge | StudyNaksha",
+    title: "Daily Challenge",
     description: "A free 15-minute CAT question set every day from past papers: VARC, DILR and Quant in rotation.",
   },
 };

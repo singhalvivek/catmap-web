@@ -10,6 +10,7 @@ import { ENV } from "@/config/env";
 import { buildBreadcrumbSchema, buildLearningResourceSchema, buildQuizSchema, practiceCrumbs } from "@/lib/structuredData";
 import RcPlayer from "./RcPlayer";
 import PracticeHead from "@/app/cat-prep/practice/PracticeHead";
+import PracticeQuestionList, { setListItems } from "@/app/cat-prep/practice/PracticeQuestionList";
 import { VARC_NODE_ID } from "@/app/cat-prep/practice/sectionNodes";
 
 type Props = { params: Promise<{ rcNumber: string }> };
@@ -73,6 +74,10 @@ export default async function RcPage({ params }: Props) {
       <div className="np-shell">
         <RcPlayer passage={passage} totalPassages={total} storageKey={`varc-rc-${num}`} />
       </div>
+      <PracticeQuestionList
+        heading={`All ${passage.questions.length} questions on this passage`}
+        items={setListItems(passage.questions)}
+      />
     </div>
       <Footer />
     </>
