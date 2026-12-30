@@ -3,6 +3,7 @@
 import type { PyqSolvedQuestion } from "@/app/cat-prep/models/pyq";
 import type { PyqComprehensionGroup } from "@/lib/pyqPresentation";
 import { interleaveImages } from "@/lib/interleaveImages";
+import { inlineLoneMath } from "@/lib/mathDelimiters";
 
 // Falls back to text-then-appended-images when a block has no positions (see interleaveImages).
 // Text is a plain node: MathJax reads it from the DOM. With `showImages` false the text still
@@ -29,7 +30,7 @@ export default function PyqInlineContent({
       {items.map((item) =>
         item.kind === "text" ? (
           <p key={item.key} className={textClass}>
-            {item.value}
+            {inlineLoneMath(item.value)}
           </p>
         ) : showImages ? (
           // image origin is scraper-supplied and unknown at build time — next/image

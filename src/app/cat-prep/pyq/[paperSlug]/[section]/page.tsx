@@ -17,6 +17,7 @@ import {
 import { LEARN_INDEX, PYQ_INDEX, pyqPaperPath, pyqSectionPath } from "@/constants/routes";
 import { SECTION_TIPS } from "@/constants/catPrepGuide";
 import { ENV } from "@/config/env";
+import { PRACTICE_FEATURE } from "@/constants/analyticsEvents";
 import { CONTENT_DATES } from "@/constants/contentDates";
 import type { PyqSection, PyqSolvedPaper } from "@/app/cat-prep/models/pyq";
 import Header from "@/app/cat-prep/components/Header";
@@ -138,7 +139,11 @@ export default async function PyqSectionPage({ params }: Props) {
       </header>
 
       <div className="nk-pp-reader">
-        <PyqPaperReader paper={paper} back={{ href: pyqPaperPath(paperSlug), label: "Full paper" }} />
+        <PyqPaperReader
+          paper={paper}
+          back={{ href: pyqPaperPath(paperSlug), label: "Full paper" }}
+          feature={PRACTICE_FEATURE.pyqSection}
+        />
       </div>
     </div>
   );

@@ -7,7 +7,7 @@ import type { PyqSolvedPaper } from "@/app/cat-prep/models/pyq";
 import { usePracticeProgress } from "@/app/cat-prep/lib/usePracticeProgress";
 import { useMathJax } from "@/app/cat-prep/lib/useMathJax";
 import PyqQuestionList from "@/app/cat-prep/components/PyqQuestionList";
-import { PRACTICE_FEATURE } from "@/constants/analyticsEvents";
+import { PRACTICE_FEATURE, type PracticeFeature } from "@/constants/analyticsEvents";
 import LineBullet from "@/app/components/LineBullet";
 import Scroller from "@/app/components/Scroller";
 import { PYQ_INDEX } from "@/constants/routes";
@@ -19,16 +19,18 @@ function sectionAnchor(name: string): string {
 
 const ALL_PAPERS = { href: PYQ_INDEX, label: "All papers" };
 
-/** A section page passes the paper with that one section, and `back` to the full paper. */
+/** A section page passes the paper with that one section, `back` to the full paper, and its own `feature` for analytics. */
 export default function PyqPaperReader({
   paper,
   back = ALL_PAPERS,
+  feature = PRACTICE_FEATURE.pyqPaper,
 }: {
   paper: PyqSolvedPaper;
   back?: { href: string; label: string };
+  feature?: PracticeFeature;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const progress = usePracticeProgress(paper.paperSlug, PRACTICE_FEATURE.pyqPaper);
+  const progress = usePracticeProgress(paper.paperSlug, feature);
   useMathJax(containerRef, progress.answers);
 
   const sections = paper.sections.filter((s) => s.questions.length > 0);

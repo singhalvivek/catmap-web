@@ -85,7 +85,7 @@ export default async function PyqPaperPrintPage({ params }: Props) {
         <Link href={pyqPaperPath(paperSlug)} className="nk-print__back">
           ← Back to the paper
         </Link>
-        <PyqPrintButton />
+        <PyqPrintButton paperSlug={paperSlug} />
       </div>
 
       <h1 className="display nk-print__title">{pyqPaperTitle(paper)}</h1>

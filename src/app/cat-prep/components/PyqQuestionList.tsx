@@ -14,6 +14,7 @@ import KeepAnswersStrip from "@/app/cat-prep/components/practice/KeepAnswersStri
 import { markChecked, useLastCheckedAnchor } from "@/app/cat-prep/lib/keepAnswersPrompt";
 import ConceptBehind from "@/app/cat-prep/components/revision/ConceptBehind";
 import { NO_ANSWER_SENTINEL, answersMatch } from "../lib/practiceProgressStore";
+import { inlineLoneMath } from "@/lib/mathDelimiters";
 
 export type PyqProgress = ReturnType<typeof usePracticeProgress>;
 
@@ -94,7 +95,7 @@ function QuestionBlock({
                 onClick={() => !isChecked && onAnswer(key)}
               >
                 <div>
-                  {opt.text}
+                  {opt.text && inlineLoneMath(opt.text)}
                   {opt.imageUrls.map((url) => (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img key={url} src={url} alt="" loading="lazy" className="nk-pq__opt-img" />

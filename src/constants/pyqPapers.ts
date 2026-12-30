@@ -2,23 +2,19 @@
 import type { PyqSection } from "@/app/cat-prep/models/pyq";
 import { PYQ_INDEX, pyqPaperPath } from "./routes";
 
-export const PYQ_COLLECTORS = { cracku: "Cracku", apti4all: "Apti4All" } as const;
-export type PyqCollector = keyof typeof PYQ_COLLECTORS;
-
 export type PyqPaperMeta = {
   slug: string;
   examYear: number;
   examSlot: number | null;
   /** CAT 2003's paper leaked and the test was held again; this is the leaked one, not the re-test's. */
   leaked?: true;
-  /** Whose solved copy the questions, keys and explanations were collected from; Cracku unless set. */
-  collectedFrom?: PyqCollector;
 };
 
 export const PYQ_PAPERS: PyqPaperMeta[] = [
-  { slug: "cat-2026-slot-1-question-paper-solved", examYear: 2026, examSlot: 1, collectedFrom: "apti4all" },
-  { slug: "cat-2026-slot-2-question-paper-solved", examYear: 2026, examSlot: 2, collectedFrom: "apti4all" },
-  { slug: "cat-2026-slot-3-question-paper-solved", examYear: 2026, examSlot: 3, collectedFrom: "apti4all" },
+  // CAT 2026 was collected from Apti4All (PYQ-scraper/scrape_apti4all.py), the rest from Cracku.
+  { slug: "cat-2026-slot-1-question-paper-solved", examYear: 2026, examSlot: 1 },
+  { slug: "cat-2026-slot-2-question-paper-solved", examYear: 2026, examSlot: 2 },
+  { slug: "cat-2026-slot-3-question-paper-solved", examYear: 2026, examSlot: 3 },
   { slug: "cat-2025-slot-1-question-paper-solved", examYear: 2025, examSlot: 1 },
   { slug: "cat-2025-slot-2-question-paper-solved", examYear: 2025, examSlot: 2 },
   { slug: "cat-2025-slot-3-question-paper-solved", examYear: 2025, examSlot: 3 },
