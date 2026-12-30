@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { unstable_cache } from "next/cache";
 import { getDb } from "./mongodb";
 import { PYQ_PAPERS, getPyqPaper } from "@/constants/pyqPapers";
+import { CAT_MARKS } from "@/constants/catFormatHistory";
 import { PYQ_TOPICS, PYQ_TOPIC_YEARS, type PyqTopic } from "@/constants/pyqTopics";
 import { buildPyqTopicFilter } from "./pyqTopicQuery";
 import type {
@@ -274,7 +275,8 @@ export const fetchPyqTopicPaperCounts = unstable_cache(
       ])
     );
   },
-  ["pyq-topic-paper-counts"],
+  // v2: CAT 2026 joined the topic years; a carried-over cache would lack it.
+  ["pyq-topic-paper-counts-v2"],
   { revalidate: PYQ_TOPIC_COUNTS_REVALIDATE_SECONDS }
 );
 
@@ -488,7 +490,7 @@ export async function gradeAndSavePyqMockAttempt(params: {
   const sections: SectionResult[] = SECTION_ORDER.map((name) => {
     const sectionQuestions = questionDocs.filter((q) => q.section === name);
     let sectionScore = 0;
-    const sectionMarks = sectionQuestions.length * 3;
+    const sectionMarks = sectionQuestions.length * CAT_MARKS.correct;
     const sectionResponses: Record<string, QuestionResponse> = {};
 
     for (const q of sectionQuestions) {
@@ -502,7 +504,7 @@ export async function gradeAndSavePyqMockAttempt(params: {
         correctAnswer = q.correctOptionIndex ?? null;
         if (given !== null && correctAnswer !== null) {
           correct = given === correctAnswer;
-          marks = correct ? 3 : -1;
+          marks = correct ? CAT_MARKS.correct : CAT_MARKS.wrongMcq;
         }
       } else {
         const expectedNum = q.correctAnswer != null ? parseFloat(q.correctAnswer) : null;
@@ -511,7 +513,7 @@ export async function gradeAndSavePyqMockAttempt(params: {
           const g = Math.round(given * 100) / 100;
           const e = Math.round(expectedNum * 100) / 100;
           correct = g === e;
-          marks = correct ? 3 : 0;
+          marks = correct ? CAT_MARKS.correct : CAT_MARKS.wrongTita;
         }
       }
 

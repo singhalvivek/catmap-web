@@ -1,4 +1,4 @@
-// citationAnchor — answer-first overview and FAQ copy for topic, subtopic, past-paper and weightage pages, built only from repo data
+// citationAnchor — answer-first overview and FAQ copy for topic, subtopic, past-paper, past-paper-topic and weightage pages, built only from repo data
 import data from "@/app/cat-prep/data.json";
 import descriptions from "@/app/cat-prep/description.json";
 import type { Node } from "@/app/cat-prep/models/node";
@@ -9,6 +9,7 @@ import { HOME_COUNTS, PYQ_YEAR_RANGE } from "@/app/lib/homeCounts";
 import { PYQ_YEARS_COVERED } from "@/constants/pyqPapers";
 import { NODE_WEIGHTAGE, SECTION_QUESTIONS, WEIGHTAGE_PAPERS, WEIGHTAGE_YEARS } from "@/constants/topicWeightage";
 import { LEARN_INDEX, PRACTICE_INDEX, PYQ_INDEX, PYQ_TOPIC_PRACTICE } from "@/constants/routes";
+import { pyqTopicSpan } from "./pyqTopicQuery";
 
 export const OVERVIEW_MIN_WORDS = 40;
 export const OVERVIEW_MAX_WORDS = 60;
@@ -26,6 +27,18 @@ export type CitationAnchorContent = {
 export type PyqAnchorInput = {
   searchName: string;
   sections: { name: string; questionCount: number }[];
+};
+
+export type PyqTopicAnchorInput = {
+  /** The topic as its page names it. */
+  name: string;
+  /** Every offered exam year, newest first, zero years included. */
+  years: { year: number; total: number; papers: { examSlot: number | null; count: number }[] }[];
+  /** The umbrella this topic sits under, with its questions over the same years. */
+  parent?: { name: string; total: number };
+  /** An umbrella's topics, with their questions over the same years. */
+  children?: { name: string; total: number }[];
+  links: AnchorLink[];
 };
 
 export type WeightageAnchorInput = {
@@ -82,6 +95,11 @@ function lessonLinkCount(nodeIds: number[]): number {
   );
 }
 
+function perPaperRate(questions: number, papers: number): string {
+  const perPaper = papers > 0 ? questions / papers : 0;
+  return perPaper < 0.5 ? "fewer than one a paper" : `about ${Math.round(perPaper)} a paper`;
+}
+
 // How many of the last three exam years' questions carried this node's topic tags, or null
 // where no tag lines up with the node.
 function weightageFaq(node: Node): AnchorFaq | null {
@@ -90,9 +108,8 @@ function weightageFaq(node: Node): AnchorFaq | null {
   const name = w.label ?? node.title;
   const total = SECTION_QUESTIONS[w.section];
   const section = SECTION_LABEL[w.section];
-  const perPaper = w.questions / WEIGHTAGE_PAPERS;
   const range = `${WEIGHTAGE_YEARS[0]} to ${WEIGHTAGE_YEARS[WEIGHTAGE_YEARS.length - 1]}`;
-  const rate = perPaper < 0.5 ? "fewer than one a paper" : `about ${Math.round(perPaper)} a paper`;
+  const rate = perPaperRate(w.questions, WEIGHTAGE_PAPERS);
   const result =
     w.questions === 0
       ? `none of the ${total} ${section} questions were tagged ${name}`
@@ -310,5 +327,80 @@ export function buildWeightageAnchor({ years, papers, sections }: WeightageAncho
         answer: `No. These counts only record what past papers contained: questions tagged by topic in ${span}, with each slot counted. They show where practice time has gone, not what the next paper will ask.`,
       },
     ],
+  };
+}
+
+const TOPIC_CHILDREN_LISTED = 3;
+
+// "6 (Slot 1: 2, Slot 2: 3, Slot 3: 1)", or the bare count for a year with one paper.
+function yearBreakdown(papers: PyqTopicAnchorInput["years"][number]["papers"], total: number): string {
+  if (papers.length <= 1 || papers.some((p) => p.examSlot === null)) return `${total}`;
+  return `${total} (${papers.map((p) => `Slot ${p.examSlot}: ${p.count}`).join(", ")})`;
+}
+
+// "2023 had the most: 9 questions across its 3 papers", or "2019 and 2022 had the most, 4 each".
+function yearsWith(rows: PyqTopicAnchorInput["years"], total: number, superlative: string): string {
+  const matching = rows.filter((r) => r.total === total).sort((a, b) => a.year - b.year);
+  if (matching.length === 1) {
+    const [only] = matching;
+    return `${only.year} had the ${superlative}: ${plural(total, "question")} across its ${plural(only.papers.length, "paper")}.`;
+  }
+  return `${joinTitles(matching.map((r) => String(r.year)))} had the ${superlative}, ${total} each.`;
+}
+
+export function buildPyqTopicAnchor({ name, years, parent, children = [], links }: PyqTopicAnchorInput): CitationAnchorContent {
+  const { first, last, total, papers } = pyqTopicSpan(years);
+  const span = years.filter((y) => y.year >= first && y.year <= last);
+  const range = first === last ? `${first}` : `${first} to ${last}`;
+  const latest = years[0];
+  const latestCount = latest.total === 0 ? "none" : yearBreakdown(latest.papers, latest.total);
+  const rate = perPaperRate(total, papers);
+
+  const overview =
+    `CAT asked ${plural(total, "question")} on ${name} in its ${plural(papers, "paper")} from ${range}, ${rate}. ` +
+    `The ${latest.year} papers had ${latestCount}. ` +
+    "Every one is here, newest paper first, with its answer and explanation folded under it, free to read without an account.";
+
+  const most = Math.max(...span.map((y) => y.total));
+  const fewest = Math.min(...span.map((y) => y.total));
+  const slotsVary = new Set(span.map((y) => y.papers.length)).size > 1;
+
+  const howMany: AnchorFaq = {
+    question: `How many ${name} questions come in CAT?`,
+    answer: `${plural(total, "question")} across the ${plural(papers, "CAT paper")} from ${range}, ${rate}. The ${latest.year} papers had ${latestCount}. Each paper is a different question set, so the number moves from year to year.`,
+  };
+  const whichYear: AnchorFaq = {
+    question: `Which CAT year had the most ${name} questions?`,
+    answer: [
+      yearsWith(span, most, "most"),
+      most === fewest ? "" : yearsWith(span, fewest, "fewest"),
+      slotsVary ? "Some years had two slots and others three, so a year's total is not a per-paper count." : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
+  };
+  const solutions: AnchorFaq = {
+    question: `Are the answers and solutions to these ${name} questions included?`,
+    answer: `Yes. Every question shows its options, and its answer key and, where one exists, a worked explanation sit folded under it. Answer first, then open it to check. Reading and answering need no account.`,
+  };
+
+  const ranked = [...children].sort((a, b) => b.total - a.total).slice(0, TOPIC_CHILDREN_LISTED);
+  const relation: AnchorFaq | null = ranked.length
+    ? {
+        question: `Which ${name} topics come up most in CAT?`,
+        answer: `From ${range}: ${joinTitles(ranked.map((c) => `${c.name} (${c.total})`))}. A question can carry more than one topic tag, so these counts can overlap.`,
+      }
+    : parent && parent.total > 0
+      ? {
+          question: `How much of CAT ${parent.name} is ${name}?`,
+          answer: `${total} of the ${parent.total} ${parent.name} questions in the papers from ${years[years.length - 1].year} to ${years[0].year}, about ${Math.round((total / parent.total) * 100)}%. A question can carry more than one topic tag.`,
+        }
+      : null;
+
+  return {
+    heading: `${name} in CAT at a glance`,
+    overview,
+    links,
+    faqs: [howMany, whichYear, ...(relation ? [relation] : []), solutions],
   };
 }

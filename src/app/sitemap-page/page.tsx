@@ -1,10 +1,30 @@
-// page — /sitemap-page: every public page as a station index, under the site masthead
+// page — /sitemap-page: every public page (each past paper and its section pages too) as a station index, under the site masthead
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PYQ_PAPERS } from "@/constants/pyqPapers";
-import { PRACTICE_SUBJECTS } from "@/constants/practiceChapters";
+import {
+  PYQ_EARLIEST_YEAR,
+  PYQ_LATEST_YEAR,
+  PYQ_PAPERS,
+  PYQ_SECTION_PAGES,
+  hasSectionPages,
+  pyqSectionSearchName,
+} from "@/constants/pyqPapers";
+import { PYQ_SECTION_ORDER } from "@/app/cat-prep/pyq/pyqSections";
+import { PRACTICE_SUBJECTS, practiceTopicLabel } from "@/constants/practiceChapters";
+import { PYQ_TOPIC_SECTIONS, pyqTopicPageName } from "@/constants/pyqTopics";
+import { pyqTopicGroups, pyqTopicHasQuestions } from "@/lib/pyqTopicQuery";
+import { fetchPyqTopicPaperCounts } from "@/lib/pyqQueries";
 import { practiceChapterHref } from "@/app/cat-prep/components/practice/practiceHref";
-import { CAT_NORMALISATION_PATH, CAT_PERCENTILE_PATH, PYQ_TOPIC_PRACTICE, SYLLABUS_WEIGHTAGE_PATH } from "@/constants/routes";
+import {
+  ABOUT_PATH,
+  CAT_NORMALISATION_PATH,
+  CAT_PERCENTILE_PATH,
+  PYQ_TOPIC_PRACTICE,
+  SYLLABUS_WEIGHTAGE_PATH,
+  pyqPaperPath,
+  pyqSectionPath,
+  pyqTopicPagePath,
+} from "@/constants/routes";
 import { ENV } from "@/config/env";
 import Header from "@/app/cat-prep/components/Header";
 import Footer from "@/app/cat-prep/components/Footer";
@@ -14,7 +34,7 @@ import { subjectIdForSection } from "@/app/cat-prep/lib/sectionSubject";
 export const metadata: Metadata = {
   title: "All Pages",
   description:
-    "Complete index of all pages on StudyNaksha — CAT prep resources, PYQ papers from 1990 to 2025, and chapter-level practice.",
+    `Complete index of all pages on StudyNaksha — CAT prep resources, PYQ papers from ${PYQ_EARLIEST_YEAR} to ${PYQ_LATEST_YEAR}, and chapter-level practice.`,
   alternates: { canonical: `${ENV.SITE_URL}/sitemap-page` },
 };
 
@@ -40,6 +60,7 @@ const HUB_PAGES = [
   { href: "/cat-prep/practice", label: "Practice" },
   { href: PYQ_TOPIC_PRACTICE, label: "Past-paper questions by topic" },
   { href: "/cat-prep/daily-dose/challenge", label: "Daily Challenge" },
+  { href: ABOUT_PATH, label: "About StudyNaksha" },
 ];
 
 const SECTION_LABELS: Record<string, string> = {
@@ -48,7 +69,8 @@ const SECTION_LABELS: Record<string, string> = {
   VARC: "Verbal Ability & Reading Comprehension",
 };
 
-export default function SitemapPage() {
+export default async function SitemapPage() {
+  const pyqTopicCounts = await fetchPyqTopicPaperCounts();
   return (
     <div className="min-h-screen flex flex-col" style={{ background: "var(--paper)" }}>
       <Header />
@@ -58,7 +80,7 @@ export default function SitemapPage() {
           <h1 className="display nk-head__title">All pages</h1>
           <p className="nk-head__meta">
             Every page on StudyNaksha: the study surfaces, every practice chapter on each line,
-            and all {PYQ_PAPERS.length} past papers.
+            and all {PYQ_PAPERS.length} past papers with their section pages.
           </p>
         </div>
       </header>
@@ -86,7 +108,7 @@ export default function SitemapPage() {
                   </h3>
                   {subject.topics.map((topic) => (
                     <div key={topic.slug} className="smap-topic">
-                      {subject.topics.length > 1 && <p className="smap-topic__name">{topic.name}</p>}
+                      {subject.topics.length > 1 && <p className="smap-topic__name">{practiceTopicLabel(topic)}</p>}
                       <ul className="smap-list">
                         {topic.chapters.map((chapter) => {
                           const href = practiceChapterHref(subject.section, topic.slug, chapter.slug);
@@ -106,6 +128,39 @@ export default function SitemapPage() {
           </div>
         </Section>
 
+        <Section title="Past-paper questions, by topic">
+          <div className="smap-lines">
+            {PYQ_TOPIC_SECTIONS.map(({ section, label }) => {
+              const subjectId = subjectIdForSection(section);
+              return (
+                <div key={section}>
+                  <h3 className="smap-line__head">
+                    {subjectId && <LineBullet subjectId={subjectId} labelled={false} />}
+                    <span>{label}</span>
+                  </h3>
+                  {pyqTopicGroups(section).map(({ group, topics }) => (
+                    <div key={group} className="smap-topic">
+                      <p className="smap-topic__name">{group}</p>
+                      <ul className="smap-list">
+                        {topics.map((topic) => (
+                          <li key={topic.slug}>
+                            {/* A topic with no question in the years on offer has no page. */}
+                            {pyqTopicHasQuestions(pyqTopicCounts, topic.slug) ? (
+                              <Link href={pyqTopicPagePath(topic.slug)}>{pyqTopicPageName(topic)}</Link>
+                            ) : (
+                              pyqTopicPageName(topic)
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        </Section>
+
         <Section title={`Past papers, ${PYQ_PAPERS.length} in all`}>
           <div className="smap-years">
             {years.map((year) => (
@@ -114,9 +169,20 @@ export default function SitemapPage() {
                 <ul className="smap-list">
                   {pyqByYear[year].map((p) => (
                     <li key={p.slug}>
-                      <Link href={`/cat-prep/pyq/${p.slug}`}>
+                      <Link href={pyqPaperPath(p.slug)}>
                         {p.examSlot ? `Slot ${p.examSlot}` : `${p.examYear} paper`}
                       </Link>
+                      {hasSectionPages(p) &&
+                        PYQ_SECTION_ORDER.map((s) => (
+                          <Link
+                            key={s}
+                            href={pyqSectionPath(p.slug, PYQ_SECTION_PAGES[s].slug)}
+                            className="smap-sub"
+                            aria-label={pyqSectionSearchName(p, s)}
+                          >
+                            {PYQ_SECTION_PAGES[s].short}
+                          </Link>
+                        ))}
                     </li>
                   ))}
                 </ul>

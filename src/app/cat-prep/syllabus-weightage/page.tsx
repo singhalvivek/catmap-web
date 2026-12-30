@@ -6,18 +6,25 @@ import Footer from "@/app/cat-prep/components/Footer";
 import WeightageTable from "@/app/cat-prep/components/WeightageTable";
 import { subjectIdForSection } from "@/app/cat-prep/lib/sectionSubject";
 import CitationAnchor from "@/app/components/CitationAnchor";
+import ContentUpdated from "@/app/components/ContentUpdated";
 import { JsonLd } from "@/app/components/JsonLd";
 import { ENV } from "@/config/env";
+import { CURRENT_SECTIONS_SINCE } from "@/constants/catFormatHistory";
+import { CONTENT_DATES } from "@/constants/contentDates";
 import { PYQ_TOPIC_EARLIEST_YEAR, PYQ_TOPIC_LATEST_YEAR, PYQ_TOPIC_YEARS } from "@/constants/pyqTopics";
 import { LEARN_INDEX, SYLLABUS_WEIGHTAGE_PATH } from "@/constants/routes";
 import { SECTION_TIPS } from "@/constants/catPrepGuide";
 import { WEIGHTAGE_PAPERS, WEIGHTAGE_YEARS } from "@/constants/topicWeightage";
+import { upcomingCatYear } from "@/constants/userProfile";
 import { buildWeightageAnchor } from "@/lib/citationAnchor";
 import { fetchPyqTopicPaperCounts } from "@/lib/pyqQueries";
 import { countsByYear, pyqWeightageSections } from "@/lib/pyqTopicQuery";
 import { buildBreadcrumbSchema, buildLearningResourceSchema, catPrepCrumbs } from "@/lib/structuredData";
 
-const title = "CAT Syllabus and Topic-wise Weightage";
+// The year is the coming sitting's, so the title moves on by itself once an exam has passed. The
+// counts still apply to it: the sections have not changed since CURRENT_SECTIONS_SINCE.
+const examYear = upcomingCatYear();
+const title = `CAT Syllabus ${examYear} & Topic-wise Weightage`;
 const recentRange = `${WEIGHTAGE_YEARS[0]} to ${WEIGHTAGE_YEARS[WEIGHTAGE_YEARS.length - 1]}`;
 const description = `How many questions each CAT topic had in Quant, DILR and VARC, counted from the ${WEIGHTAGE_PAPERS} past papers of ${recentRange} and year by year, with every topic linked to its lessons and practice questions.`;
 const pageUrl = `${ENV.SITE_URL}${SYLLABUS_WEIGHTAGE_PATH}`;
@@ -51,6 +58,7 @@ export default async function SyllabusWeightagePage() {
       name: title,
       description,
       url: pageUrl,
+      dates: CONTENT_DATES.syllabusWeightage,
       teaches: SECTION_TIPS.map((tip) => tip.full),
     }),
   ];
@@ -70,11 +78,14 @@ export default async function SyllabusWeightagePage() {
               <li aria-current="page">Syllabus and weightage</li>
             </ol>
           </nav>
-          <h1 className="display nk-head__title">CAT syllabus and topic-wise weightage</h1>
+          <h1 className="display nk-head__title">CAT syllabus {examYear} and topic-wise weightage</h1>
           <p className="nk-head__meta">
-            What the three sections ask, counted from the past papers. Each topic links to its
-            lessons and to its questions.
+            What the three sections ask, counted from the past papers. Every CAT since{" "}
+            {CURRENT_SECTIONS_SINCE} has had the same three sections, VARC, DILR and QA, so these are the
+            topics to prepare for CAT {examYear}. The counts describe past papers; they are not a forecast.
+            Each topic links to its lessons and to its questions.
           </p>
+          <ContentUpdated dates={CONTENT_DATES.syllabusWeightage} />
         </div>
       </header>
 

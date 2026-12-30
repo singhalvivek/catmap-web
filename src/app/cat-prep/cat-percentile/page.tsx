@@ -4,8 +4,10 @@ import Link from "next/link";
 import Header from "@/app/cat-prep/components/Header";
 import Footer from "@/app/cat-prep/components/Footer";
 import CitationAnchor from "@/app/components/CitationAnchor";
+import ContentUpdated from "@/app/components/ContentUpdated";
 import { JsonLd } from "@/app/components/JsonLd";
 import { ENV } from "@/config/env";
+import { CONTENT_DATES } from "@/constants/contentDates";
 import {
   NORMALISATION_NOTE,
   PERCENTILE_ANCHOR_HEADING,
@@ -100,6 +102,7 @@ export default function CatPercentilePage() {
       name: title,
       description,
       url: pageUrl,
+      dates: CONTENT_DATES.catPercentile,
       teaches: PERCENTILE_TEACHES,
     }),
   ];
@@ -121,6 +124,7 @@ export default function CatPercentilePage() {
           </nav>
           <h1 className="display nk-head__title">{PERCENTILE_GUIDE_HEADING}</h1>
           <p className="nk-head__meta">{PERCENTILE_GUIDE_INTRO}</p>
+          <ContentUpdated dates={CONTENT_DATES.catPercentile} />
         </div>
       </header>
 

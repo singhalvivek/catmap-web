@@ -1,5 +1,5 @@
 // pyqPresentation — pure display helpers shared by the PYQ browse player and the server-rendered paper
-import type { PyqComprehension, PyqSection } from "@/app/cat-prep/models/pyq";
+import type { PyqComprehension, PyqQuestionType, PyqSection, PyqSolvedQuestion } from "@/app/cat-prep/models/pyq";
 import { PYQ_QUESTION_ANCHOR_PREFIX } from "@/constants/routes";
 
 type Groupable = { questionNumber: number; comprehension: PyqComprehension | null };
@@ -49,6 +49,23 @@ export function indexGroupsByQuestionNumber<Q extends Groupable>(
 
 export function letterFromIndex(index: number): string {
   return String.fromCharCode(65 + index);
+}
+
+/** The key as the reader shows it: an option letter, or the TITA answer. Null when the source has none. */
+export function pyqAnswerKey(
+  question: Pick<PyqSolvedQuestion, "type" | "correctOptionIndex" | "correctAnswer">
+): string | null {
+  if (question.type === "mcq") {
+    return question.correctOptionIndex != null ? letterFromIndex(question.correctOptionIndex) : null;
+  }
+  return question.correctAnswer;
+}
+
+/** How many of the questions are multiple choice and how many type-in-the-answer. */
+export function countQuestionTypes(questions: { type: PyqQuestionType }[]): Record<PyqQuestionType, number> {
+  const counts: Record<PyqQuestionType, number> = { mcq: 0, tita: 0 };
+  for (const q of questions) counts[q.type]++;
+  return counts;
 }
 
 /** A question's anchor id, `q-qa-12`: the paper page renders it and revision chips link to it. */

@@ -1,7 +1,9 @@
-// PracticeHead — the header band every practice page shares: crumbs, the section's line bullet, title, one meta line
+// PracticeHead — the header band every practice page shares: crumbs, the section's line bullet, title, updated line, one meta line
 import Link from "next/link";
 import type { ReactNode } from "react";
+import ContentUpdated from "@/app/components/ContentUpdated";
 import LineBullet from "@/app/components/LineBullet";
+import { CONTENT_DATES, type ContentDates } from "@/constants/contentDates";
 import { LEARN_INDEX, PRACTICE_INDEX } from "@/constants/routes";
 
 type Crumb = { label: string; href?: string };
@@ -11,6 +13,7 @@ export default function PracticeHead({
   title,
   meta,
   subjectId,
+  dates = CONTENT_DATES.practice,
 }: {
   /** Crumbs after "CAT Prep / Practice", which every practice page starts with. */
   crumbs: Crumb[];
@@ -18,6 +21,8 @@ export default function PracticeHead({
   meta: ReactNode;
   /** The section's data.json node id, for its line bullet; omitted on cross-section pages. */
   subjectId?: number;
+  /** The content group whose dates the updated line shows; the page's JSON-LD should use the same. */
+  dates?: ContentDates;
 }) {
   const trail: Crumb[] = [
     { label: "CAT Prep", href: LEARN_INDEX },
@@ -41,11 +46,14 @@ export default function PracticeHead({
             ))}
           </ol>
         </nav>
-        <h1 className="display nk-head__title">
-          {subjectId != null && <LineBullet subjectId={subjectId} size="lg" />}
-          <span>{title}</span>
-        </h1>
+        {/* The bullet sits beside the h1, not in it: inside, its "QA" ran into the heading's text
+            ("QATime, Speed & Distance"). The crumbs already name the section. */}
+        <div className="display nk-head__title">
+          {subjectId != null && <LineBullet subjectId={subjectId} size="lg" labelled={false} />}
+          <h1>{title}</h1>
+        </div>
         <p className="nk-head__meta">{meta}</p>
+        <ContentUpdated dates={dates} />
       </div>
     </header>
   );

@@ -24,6 +24,12 @@ type SearchParamValue = string | string[] | undefined;
  */
 export const PYQ_TOPIC_PAGE_SIZE = 80;
 
+/*
+ * A topic's own page is read top to bottom and indexed one page at a time, so it holds
+ * fewer: forty keeps a Reading Comprehension page, passages and all, to a few hundred KB.
+ */
+export const PYQ_TOPIC_PAGE_QUESTIONS = 40;
+
 export type PyqTopicSelection = {
   topic: PyqTopic | null;
   /** Newest first, each one on offer, none repeated. */
@@ -59,6 +65,11 @@ export function parsePyqTopicSelection(params: {
 }
 
 /** Per-paper counts summed into per-year counts, the shape the picker shows. */
+/** Whether a topic has any question in the years on offer; a topic with none has no page (it 404s). */
+export function pyqTopicHasQuestions(paperCounts: PyqTopicPaperCounts, topicSlug: string): boolean {
+  return Object.values(paperCounts[topicSlug] ?? {}).some((n) => n > 0);
+}
+
 export function countsByYear(paperCounts: PyqTopicPaperCounts): PyqTopicCounts {
   const yearOf = new Map(PYQ_PAPERS.map((p) => [p.slug, p.examYear]));
   return Object.fromEntries(
@@ -224,11 +235,86 @@ export function paginatePyqTopicPapers(
   return pages;
 }
 
+/** A topic page's papers: every offered year, newest first, in pages of whole papers. */
+export function pyqTopicPagePapers(byPaper: Record<string, number>): PyqTopicPaperSize[][] {
+  return paginatePyqTopicPapers(topicPaperSizes(byPaper, PYQ_TOPIC_YEARS), PYQ_TOPIC_PAGE_QUESTIONS);
+}
+
+export function sumPaperSizes(papers: PyqTopicPaperSize[]): number {
+  return papers.reduce((sum, p) => sum + p.size, 0);
+}
+
+export type PyqTopicYearPapers = {
+  year: number;
+  total: number;
+  /** Every paper of the year in slot order, a paper with none of the topic's questions included. */
+  papers: { paperSlug: string; examSlot: number | null; count: number }[];
+};
+
+/** A topic's questions in each offered year, newest first, and on each of that year's papers. */
+export function pyqTopicYearPapers(byPaper: Record<string, number>): PyqTopicYearPapers[] {
+  return PYQ_TOPIC_YEARS.map((year) => {
+    const papers = PYQ_PAPERS.filter((p) => p.examYear === year).map((p) => ({
+      paperSlug: p.slug,
+      examSlot: p.examSlot,
+      count: byPaper[p.slug] ?? 0,
+    }));
+    return { year, total: papers.reduce((sum, p) => sum + p.count, 0), papers };
+  });
+}
+
+export type PyqTopicSpan = {
+  /** The first and latest years with a question on the topic. */
+  first: number;
+  last: number;
+  total: number;
+  /** Papers in those years, the ones a per-paper rate divides by. */
+  papers: number;
+};
+
+/**
+ * From a topic's first question to its latest, so a topic first asked in 2019 is not
+ * averaged over the 2017 papers. Takes years newest first; a topic with no question spans
+ * only the newest year.
+ */
+export function pyqTopicSpan(years: { year: number; total: number; papers: unknown[] }[]): PyqTopicSpan {
+  const asked = years.filter((y) => y.total > 0);
+  const first = asked[asked.length - 1]?.year ?? years[0].year;
+  const last = asked[0]?.year ?? years[0].year;
+  const inSpan = years.filter((y) => y.year >= first && y.year <= last);
+  return {
+    first,
+    last,
+    total: inSpan.reduce((sum, y) => sum + y.total, 0),
+    papers: inSpan.reduce((sum, y) => sum + y.papers.length, 0),
+  };
+}
+
+/** "2017–2025", or one year alone. */
+export function formatYearSpan({ first, last }: PyqTopicSpan): string {
+  return first === last ? `${first}` : `${first}–${last}`;
+}
+
+/** The id a set of papers gives each year's block, so a link can land on that year. */
+export function pyqTopicYearAnchor(year: number): string {
+  return `year-${year}`;
+}
+
 /** The 0-based page a `?page=` value asks for, held inside the pages that exist. */
 export function parsePageIndex(value: SearchParamValue, pageCount: number): number {
   const n = Number.parseInt(asArray(value)[0] ?? "", 10);
   if (!Number.isFinite(n) || pageCount === 0) return 0;
   return Math.min(Math.max(n, 1), pageCount) - 1;
+}
+
+/**
+ * The 0-based page a topic page's `/page/<n>` segment names, or null unless it is written
+ * exactly as a page after the first that exists: page 1 has no number of its own.
+ */
+export function parseTopicPageNumber(value: string, pageCount: number): number | null {
+  if (!/^[1-9]\d*$/.test(value)) return null;
+  const n = Number(value);
+  return n >= 2 && n <= pageCount ? n - 1 : null;
 }
 
 export function pyqTopicHref(topicSlug: string, years: number[], pageIndex = 0): string {

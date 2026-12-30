@@ -1,5 +1,5 @@
 // PracticeTopicRow — one practice topic as a station on the section's line, its chapters as stops
-import type { PracticeSubject, PracticeTopic } from "@/constants/practiceChapters";
+import { practiceTopicLabel, type PracticeSubject, type PracticeTopic } from "@/constants/practiceChapters";
 import PracticeChapterRow from "./PracticeChapterRow";
 import { practiceChapterHref } from "./practice/practiceHref";
 import { chapterKey, type PracticeSummary } from "../lib/practiceProgressSummary";
@@ -13,6 +13,7 @@ export default function PracticeTopicRow({
   section: PracticeSubject["section"];
   summary: PracticeSummary;
 }) {
+  const label = practiceTopicLabel(topic);
   const totalQuestions = topic.chapters.reduce((s, c) => s + c.questionCount, 0);
   const chapters = topic.chapters.map((chapter) => ({
     chapter,
@@ -27,10 +28,10 @@ export default function PracticeTopicRow({
   // Open, not an accordion: a catalogue is scanned, and the old collapsed rows hid every
   // chapter of DILR and VARC behind a single row that repeated the tab's own name.
   return (
-    <section className="np-topic" aria-label={topic.name}>
+    <section className="np-topic" aria-label={label}>
       <h3 className="np-topic__head">
         <span className="nk-roundel" data-state={state} aria-hidden="true" />
-        <span className="np-topic__name">{topic.name}</span>
+        <span className="np-topic__name">{label}</span>
         <span className="np-topic__meta">
           {topic.chapters.length} {topic.chapters.length === 1 ? "chapter" : "chapters"},{" "}
           {totalQuestions} questions

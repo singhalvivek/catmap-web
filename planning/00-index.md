@@ -36,7 +36,9 @@ See [README.md](./README.md) for the workflow and [instructions.md](./instructio
 | SEO008 | ✅ | [SEO008-pyq-topic-index.md](./SEO008-pyq-topic-index.md) | `/cat-prep/practice/pyq-by-topic` server-renders a topic × year question-count table when no set is picked, so crawlers see topic-level PYQ coverage; shared helpers in `pyqTopicQuery.ts` |
 | SEO009 | ✅ | [SEO009-weightage-guide.md](./SEO009-weightage-guide.md) | CAT syllabus and topic-wise weightage guide built from the PYQ counts; after SEO008. The score-vs-percentile guide is deferred (no sourced data) |
 | SEO010 | ✅ | [SEO010-papers-explainers.md](./SEO010-papers-explainers.md) | Paper pages found and quoted: h1 and description fixes, a "why no 2009–2016 papers" section with a format timeline on /cat-prep/pyq, and CAT normalisation and percentile explainers from the IIMs' CAT 2026 notes; indexing requested in Search Console |
-| SEO011 | 🔄 | [SEO011-crawlable-practice.md](./SEO011-crawlable-practice.md) | Practice pages send every question of the set as server HTML (folded below the player), not just question 1; the client-only daily challenge leaves the sitemap |
+| SEO011 | ✅ | [SEO011-crawlable-practice.md](./SEO011-crawlable-practice.md) | Practice pages send every question of the set as server HTML (folded below the player), not just question 1; the client-only daily challenge leaves the sitemap |
+| SEO012 | 🔄 | audit kept outside the repo | Search growth build: CAT 2026 papers, a page per past-paper topic, section-by-slot paper pages, a print-to-PDF view, short-slug redirects, unique headings and descriptions, real content dates, an about page with author markup |
+| SEO013 | 📝 | [SEO013-topic-pyq-pages.md](./SEO013-topic-pyq-pages.md) | One static page per past-paper topic at `/cat-prep/practice/pyq-by-topic/{slug}` (later pages `/page/{n}`, 40 questions each): answer-first counts, year × slot table, FAQ, every question labelled with its paper and solutions folded; hub, sitemaps and llms.txt link them |
 
 ---
 

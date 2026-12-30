@@ -2,9 +2,10 @@
 "use client";
 
 import { Fragment, useState } from "react";
+import Link from "next/link";
 import type { PyqSolvedQuestion } from "@/app/cat-prep/models/pyq";
-import { interleaveImages } from "@/lib/interleaveImages";
-import { buildComprehensionGroups, letterFromIndex, pyqQuestionAnchorId } from "@/lib/pyqPresentation";
+import { buildComprehensionGroups, letterFromIndex, pyqAnswerKey, pyqQuestionAnchorId } from "@/lib/pyqPresentation";
+import PyqInlineContent, { PyqPassage } from "./PyqInlineContent";
 import { PYQ_QUESTION_ANCHOR_PREFIX } from "@/constants/routes";
 import type { usePracticeProgress } from "@/app/cat-prep/lib/usePracticeProgress";
 import { PracticeOptionButton, type OptionState } from "@/app/cat-prep/components/practice/PracticeOptionButton";
@@ -13,57 +14,21 @@ import KeepAnswersStrip from "@/app/cat-prep/components/practice/KeepAnswersStri
 import { markChecked, useLastCheckedAnchor } from "@/app/cat-prep/lib/keepAnswersPrompt";
 import ConceptBehind from "@/app/cat-prep/components/revision/ConceptBehind";
 import { NO_ANSWER_SENTINEL, answersMatch } from "../lib/practiceProgressStore";
+import { inlineLoneMath } from "@/lib/mathDelimiters";
 
 export type PyqProgress = ReturnType<typeof usePracticeProgress>;
 
-// Renders scraped text with its images interleaved at their original positions
-// (see interleaveImages); falls back to text-then-appended-images when a block has
-// no positions. Text is a plain node — MathJax reads it from the DOM. With `showImages`
-// false the text still renders (crawlers read it) but no image is requested.
-function InlineContent({
-  text,
-  imageUrls,
-  imagePositions,
-  textClass,
-  showImages = true,
-}: {
-  text: string | null;
-  imageUrls: string[];
-  imagePositions?: number[];
-  textClass: string;
-  showImages?: boolean;
-}) {
-  const items = interleaveImages(text ?? "", imageUrls ?? [], imagePositions);
-  return (
-    <>
-      {items.map((item) =>
-        item.kind === "text" ? (
-          <p key={item.key} className={textClass}>
-            {item.value}
-          </p>
-        ) : showImages ? (
-          // image origin is scraper-supplied and unknown at build time — next/image
-          // needs pre-configured remotePatterns, so a plain img is used here
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={item.key} src={item.url} alt="" loading="lazy" className="nk-pq__img" />
-        ) : null
-      )}
-    </>
-  );
-}
+/** The paper a list's questions come from, for a page that mixes papers: its name and its page. */
+export type PyqQuestionSource = { name: string; href: string };
 
 function resolveCorrectKey(question: PyqSolvedQuestion): string {
-  if (question.type === "mcq") {
-    return question.correctOptionIndex != null
-      ? letterFromIndex(question.correctOptionIndex)
-      : NO_ANSWER_SENTINEL;
-  }
-  return question.correctAnswer ?? NO_ANSWER_SENTINEL;
+  return pyqAnswerKey(question) ?? NO_ANSWER_SENTINEL;
 }
 
 function QuestionBlock({
   question,
   anchorId,
+  source,
   given,
   correctKey,
   onAnswer,
@@ -71,6 +36,7 @@ function QuestionBlock({
 }: {
   question: PyqSolvedQuestion;
   anchorId: string;
+  source?: PyqQuestionSource;
   given: string | undefined;
   correctKey: string | undefined;
   onAnswer: (value: string) => void;
@@ -98,9 +64,18 @@ function QuestionBlock({
 
   return (
     <article id={anchorId} className="nk-pq">
-      <h4 className="nk-pq__num">Question {question.questionNumber}</h4>
+      <h4 className="nk-pq__num">
+        {source ? (
+          // The question's own anchor on its paper's page, which always uses the default prefix.
+          <Link href={`${source.href}#${pyqQuestionAnchorId(question.section, question.questionNumber)}`} prefetch={false}>
+            {source.name} · Q{question.questionNumber}
+          </Link>
+        ) : (
+          <>Question {question.questionNumber}</>
+        )}
+      </h4>
 
-      <InlineContent
+      <PyqInlineContent
         text={question.text}
         imageUrls={question.imageUrls}
         imagePositions={question.imagePositions}
@@ -120,7 +95,7 @@ function QuestionBlock({
                 onClick={() => !isChecked && onAnswer(key)}
               >
                 <div>
-                  {opt.text}
+                  {opt.text && inlineLoneMath(opt.text)}
                   {opt.imageUrls.map((url) => (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img key={url} src={url} alt="" loading="lazy" className="nk-pq__opt-img" />
@@ -168,7 +143,7 @@ function QuestionBlock({
             Answer: <span className="nk-pq__key">{resolveCorrectKey(question)}</span>
           </p>
           {question.explanation.text || question.explanation.imageUrls.length > 0 ? (
-            <InlineContent
+            <PyqInlineContent
               text={question.explanation.text}
               imageUrls={question.explanation.imageUrls}
               imagePositions={question.explanation.imagePositions}
@@ -188,16 +163,18 @@ function QuestionBlock({
 /**
  * All of `questions` must come from one paper: progress is keyed by question number, and
  * the caller's `progress` is that paper's. `anchorPrefix` keeps question ids unique when
- * several papers share a page.
+ * several papers share a page, and `source` then labels each question with its paper.
  */
 export default function PyqQuestionList({
   questions,
   progress,
   anchorPrefix = PYQ_QUESTION_ANCHOR_PREFIX,
+  source,
 }: {
   questions: PyqSolvedQuestion[];
   progress: PyqProgress;
   anchorPrefix?: string;
+  source?: PyqQuestionSource;
 }) {
   const { answers, correctAnswers, setAnswer, setCorrectAnswer } = progress;
   // The sign-in strip goes under the question just checked, where the reader is looking;
@@ -208,20 +185,7 @@ export default function PyqQuestionList({
     <div className="nk-pq-list">
       {buildComprehensionGroups(questions).map((group) => (
         <div key={group.questions[0].id} className="nk-pq-group">
-          {group.comprehensionText && (
-            <div className="nk-pq-passage">
-              <h3 className="nk-pq-passage__title">
-                Passage for questions {group.questions[0].questionNumber}–
-                {group.questions[group.questions.length - 1].questionNumber}
-              </h3>
-              <InlineContent
-                text={group.comprehensionText}
-                imageUrls={group.comprehensionImages}
-                imagePositions={group.comprehensionImagePositions}
-                textClass="nk-pq-passage__text"
-              />
-            </div>
-          )}
+          <PyqPassage group={group} />
 
           {group.questions.map((question) => {
             const anchorId = pyqQuestionAnchorId(question.section, question.questionNumber, anchorPrefix);
@@ -230,6 +194,7 @@ export default function PyqQuestionList({
                 <QuestionBlock
                   question={question}
                   anchorId={anchorId}
+                  source={source}
                   given={answers[question.questionNumber]}
                   correctKey={correctAnswers[question.questionNumber]}
                   onAnswer={(value) => setAnswer(question.questionNumber, value)}

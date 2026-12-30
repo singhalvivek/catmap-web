@@ -1,7 +1,8 @@
-// PyqTopicIndex — every past-paper topic as a table of its question count per exam year, each topic linking to its questions
+// PyqTopicIndex — every past-paper topic as a table of its question count per exam year, each topic linking to its own page
 import Link from "next/link";
 import type { PyqTopicCounts } from "@/app/cat-prep/models/pyq";
-import { pyqTopicHref, pyqTopicYearTable } from "@/lib/pyqTopicQuery";
+import { pyqTopicYearTable } from "@/lib/pyqTopicQuery";
+import { pyqTopicPagePath } from "@/constants/routes";
 import { subjectIdForSection } from "@/app/cat-prep/lib/sectionSubject";
 import LineBullet from "@/app/components/LineBullet";
 
@@ -42,10 +43,15 @@ export default function PyqTopicIndex({ counts }: { counts: PyqTopicCounts }) {
                     {rows.map(({ topic, byYear, total }) => (
                       <tr key={topic.slug}>
                         <th scope="row">
-                          {/* Every topic is on one page, so prefetching them would be a request per topic. */}
-                          <Link href={pyqTopicHref(topic.slug, years)} prefetch={false}>
-                            {topic.name}
-                          </Link>
+                          {/* Prefetching every topic page would be a request per topic. A topic with no
+                              question has no page, so it stays plain text. */}
+                          {total > 0 ? (
+                            <Link href={pyqTopicPagePath(topic.slug)} prefetch={false}>
+                              {topic.name}
+                            </Link>
+                          ) : (
+                            topic.name
+                          )}
                         </th>
                         <td className="np-topic-index__total">{total}</td>
                         {byYear.map(({ year, count }) => (

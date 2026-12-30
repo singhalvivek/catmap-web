@@ -1,6 +1,7 @@
-// PyqSurface — the Past papers tab's body on /cat-prep/pyq: how to use a paper, the timetable, why sit them
+// PyqSurface — the Past papers tab's body on /cat-prep/pyq: how to use a paper, where the papers come from, the timetable, why sit them
 import PyqPapersList from "./PyqPapersList";
 import type { PyqPaperSummary } from "../models/pyq";
+import { PYQ_HUB_SOURCE_LINE } from "@/constants/pyqSource";
 
 export default function PyqSurface({
   papers,
@@ -15,6 +16,9 @@ export default function PyqSurface({
       <p className="nk-pp__intro">
         Read a paper at your own pace, with the answer and a worked explanation under every
         question, or take it as a timed mock, section by section, the way the exam runs.
+      </p>
+      <p className="nk-pp__source">
+        <strong>Source.</strong> {PYQ_HUB_SOURCE_LINE}
       </p>
 
       <PyqPapersList papers={papers} solvedByPaper={solvedByPaper} />

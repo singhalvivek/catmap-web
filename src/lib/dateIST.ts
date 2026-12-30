@@ -1,4 +1,4 @@
-// dateIST — IST (UTC+5:30) date helpers shared by every Daily Dose surface
+// dateIST — IST (UTC+5:30) date helpers shared by every Daily Dose surface and the pages' "Updated" line
 const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 
 /** Today's date as `YYYY-MM-DD` in IST, so the day turns over when Indian users expect it to. */
@@ -28,6 +28,16 @@ export function formatISTDateLong(date: string): string {
     weekday: "long",
     day: "numeric",
     month: "short",
+    timeZone: "Asia/Kolkata",
+  });
+}
+
+/** A `YYYY-MM-DD` date as "30 December 2026", pinned to IST like formatISTDateLong. */
+export function formatISTDateFull(date: string): string {
+  return new Date(`${date}T00:00:00+05:30`).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
     timeZone: "Asia/Kolkata",
   });
 }

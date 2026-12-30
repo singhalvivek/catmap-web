@@ -1,4 +1,4 @@
-// sitemap — Next.js sitemap.xml route; lists all public pages with change frequency
+// sitemap — Next.js sitemap.xml route; lists all public pages with change frequency and the hand-kept date their content last changed
 import type { MetadataRoute } from "next";
 import { ENV } from "@/config/env";
 import { getDb } from "@/lib/mongodb";
@@ -6,16 +6,24 @@ import data from "@/app/cat-prep/data.json";
 import type { Node } from "@/app/cat-prep/models/node";
 import { toSlug } from "@/app/cat-prep/lib/nodeMetadata";
 import { PRACTICE_SUBJECTS, RC_CHAPTER_SLUG } from "@/constants/practiceChapters";
-import { PYQ_PAPERS } from "@/constants/pyqPapers";
+import { PYQ_PAPERS, PYQ_SECTION_PAGES, hasSectionPages } from "@/constants/pyqPapers";
+import { CONTENT_DATES } from "@/constants/contentDates";
+import { PYQ_TOPICS } from "@/constants/pyqTopics";
 import {
+  ABOUT_PATH,
   CAT_NORMALISATION_PATH,
   CAT_PERCENTILE_PATH,
   PRIVACY_PATH,
   PYQ_TOPIC_PRACTICE,
   SYLLABUS_WEIGHTAGE_PATH,
   TERMS_PATH,
+  pyqPaperPath,
+  pyqSectionPath,
+  pyqTopicPagePath,
 } from "@/constants/routes";
 import { fetchDilrSetNumbersByChapter } from "@/lib/practiceQueries";
+import { fetchPyqTopicPaperCounts } from "@/lib/pyqQueries";
+import { pyqTopicHasQuestions } from "@/lib/pyqTopicQuery";
 
 const allNodes = data as Node[];
 
@@ -29,20 +37,25 @@ function dilrSetNumbersFor(setsByChapter: Map<string, number[]>, chapterName: st
   return setsByChapter.get(chapterName) ?? [];
 }
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
+// lastModified comes from CONTENT_DATES, per page group. It used to be the build time on every
+// URL, which changes on each deploy whatever the page says, so search engines learn to ignore it.
+const ROADMAP_UPDATED = CONTENT_DATES.roadmap.modified;
+const PRACTICE_UPDATED = CONTENT_DATES.practice.modified;
+const PAPERS_UPDATED = CONTENT_DATES.papers.modified;
 
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const db = await getDb();
-  const [rcCount, dilrSetsByChapter] = await Promise.all([
+  const [rcCount, dilrSetsByChapter, pyqTopicCounts] = await Promise.all([
     db.collection("percentyl_rcs").countDocuments(),
     fetchDilrSetNumbersByChapter(),
+    fetchPyqTopicPaperCounts(),
   ]);
 
   const topicEntries: MetadataRoute.Sitemap = allNodes
     .filter((n) => n.type === "TOPIC")
     .map((n) => ({
       url: `${ENV.SITE_URL}/cat-prep/${toSlug(n.title)}`,
-      lastModified: now,
+      lastModified: ROADMAP_UPDATED,
       changeFrequency: "monthly" as const,
       priority: 0.7,
     }));
@@ -55,7 +68,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       return [
         {
           url: `${ENV.SITE_URL}/cat-prep/${toSlug(parent.title)}/${toSlug(n.title)}`,
-          lastModified: now,
+          lastModified: ROADMAP_UPDATED,
           changeFrequency: "monthly" as const,
           priority: 0.6,
         },
@@ -67,7 +80,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ? quantSubject.topics.flatMap((topic) =>
         topic.chapters.map((chapter) => ({
           url: `${ENV.SITE_URL}/cat-prep/practice/quant/${topic.slug}/${chapter.slug}`,
-          lastModified: now,
+          lastModified: PRACTICE_UPDATED,
           changeFrequency: "monthly" as const,
           priority: 0.6,
         }))
@@ -85,7 +98,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           const setNumbers = dilrSetNumbersFor(dilrSetsByChapter, chapter.name);
           return setNumbers.map((setNumber) => ({
             url: `${ENV.SITE_URL}/cat-prep/practice/dilr/${chapter.slug}/${setNumber}`,
-            lastModified: now,
+            lastModified: PRACTICE_UPDATED,
             changeFrequency: "monthly" as const,
             priority: 0.5,
           }));
@@ -99,42 +112,66 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter((chapter) => chapter.slug !== RC_CHAPTER_SLUG)
     .map((chapter) => ({
       url: `${ENV.SITE_URL}/cat-prep/practice/varc/${chapter.slug}`,
-      lastModified: now,
+      lastModified: PRACTICE_UPDATED,
       changeFrequency: "monthly" as const,
       priority: 0.6,
     }));
 
   const rcEntries: MetadataRoute.Sitemap = Array.from({ length: rcCount }, (_, i) => ({
     url: `${ENV.SITE_URL}/cat-prep/practice/varc/reading-comprehensions/${i + 1}`,
-    lastModified: now,
+    lastModified: PRACTICE_UPDATED,
     changeFrequency: "monthly" as const,
     priority: 0.6,
   }));
 
   const pyqEntries: MetadataRoute.Sitemap = PYQ_PAPERS.map((p) => ({
-    url: `${ENV.SITE_URL}/cat-prep/pyq/${p.slug}`,
-    lastModified: now,
+    url: `${ENV.SITE_URL}${pyqPaperPath(p.slug)}`,
+    lastModified: PAPERS_UPDATED,
     changeFrequency: "yearly" as const,
     priority: 0.8,
   }));
 
+  // The print view is left out: it is noindex, a copy of the paper page laid out for paper.
+  const pyqSectionEntries: MetadataRoute.Sitemap = PYQ_PAPERS.filter(hasSectionPages).flatMap((p) =>
+    Object.values(PYQ_SECTION_PAGES).map(({ slug }) => ({
+      url: `${ENV.SITE_URL}${pyqSectionPath(p.slug, slug)}`,
+      lastModified: PAPERS_UPDATED,
+      changeFrequency: "yearly" as const,
+      priority: 0.7,
+    }))
+  );
+
+  // First pages only: the numbered pages are linked from them. A topic with no question
+  // has no page (it 404s), so it is left out.
+  const pyqTopicEntries: MetadataRoute.Sitemap = PYQ_TOPICS.filter((t) =>
+    pyqTopicHasQuestions(pyqTopicCounts, t.slug)
+  ).map((t) => ({
+    url: `${ENV.SITE_URL}${pyqTopicPagePath(t.slug)}`,
+    lastModified: PAPERS_UPDATED,
+    changeFrequency: "yearly" as const,
+    priority: 0.7,
+  }));
+
   return [
-    { url: ENV.SITE_URL, lastModified: now, changeFrequency: "weekly", priority: 1 },
-    { url: `${ENV.SITE_URL}/cat-prep`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${ENV.SITE_URL}/cat-prep/how-to-prepare`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${ENV.SITE_URL}${SYLLABUS_WEIGHTAGE_PATH}`, lastModified: now, changeFrequency: "yearly", priority: 0.8 },
-    { url: `${ENV.SITE_URL}${CAT_NORMALISATION_PATH}`, lastModified: now, changeFrequency: "yearly", priority: 0.7 },
-    { url: `${ENV.SITE_URL}${CAT_PERCENTILE_PATH}`, lastModified: now, changeFrequency: "yearly", priority: 0.7 },
-    { url: `${ENV.SITE_URL}/cat-prep/practice`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${ENV.SITE_URL}${PYQ_TOPIC_PRACTICE}`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${ENV.SITE_URL}/cat-prep/pyq`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${ENV.SITE_URL}/cat-prep/daily-dose`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
+    { url: ENV.SITE_URL, lastModified: CONTENT_DATES.home.modified, changeFrequency: "weekly", priority: 1 },
+    { url: `${ENV.SITE_URL}/cat-prep`, lastModified: ROADMAP_UPDATED, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${ENV.SITE_URL}/cat-prep/how-to-prepare`, lastModified: CONTENT_DATES.howToPrepare.modified, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${ENV.SITE_URL}${SYLLABUS_WEIGHTAGE_PATH}`, lastModified: CONTENT_DATES.syllabusWeightage.modified, changeFrequency: "yearly", priority: 0.8 },
+    { url: `${ENV.SITE_URL}${CAT_NORMALISATION_PATH}`, lastModified: CONTENT_DATES.catNormalisation.modified, changeFrequency: "yearly", priority: 0.7 },
+    { url: `${ENV.SITE_URL}${CAT_PERCENTILE_PATH}`, lastModified: CONTENT_DATES.catPercentile.modified, changeFrequency: "yearly", priority: 0.7 },
+    { url: `${ENV.SITE_URL}/cat-prep/practice`, lastModified: PRACTICE_UPDATED, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${ENV.SITE_URL}${PYQ_TOPIC_PRACTICE}`, lastModified: PAPERS_UPDATED, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${ENV.SITE_URL}/cat-prep/pyq`, lastModified: PAPERS_UPDATED, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${ENV.SITE_URL}/cat-prep/daily-dose`, lastModified: CONTENT_DATES.dailyDose.modified, changeFrequency: "daily", priority: 0.8 },
     // The daily challenge is left out: it renders in the browser, so a crawler gets only "Loading…"
     // (SEO011). Daily Dose above links to it.
-    { url: `${ENV.SITE_URL}/sitemap-page`, lastModified: now, changeFrequency: "monthly", priority: 0.3 },
-    { url: `${ENV.SITE_URL}${PRIVACY_PATH}`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
-    { url: `${ENV.SITE_URL}${TERMS_PATH}`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${ENV.SITE_URL}/sitemap-page`, lastModified: CONTENT_DATES.sitemapPage.modified, changeFrequency: "monthly", priority: 0.3 },
+    { url: `${ENV.SITE_URL}${ABOUT_PATH}`, lastModified: CONTENT_DATES.about.modified, changeFrequency: "yearly", priority: 0.4 },
+    { url: `${ENV.SITE_URL}${PRIVACY_PATH}`, lastModified: CONTENT_DATES.legal.modified, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${ENV.SITE_URL}${TERMS_PATH}`, lastModified: CONTENT_DATES.legal.modified, changeFrequency: "yearly", priority: 0.2 },
     ...pyqEntries,
+    ...pyqSectionEntries,
+    ...pyqTopicEntries,
     ...topicEntries,
     ...subtopicEntries,
     ...quantEntries,

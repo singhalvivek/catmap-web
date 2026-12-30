@@ -8,12 +8,14 @@ import PracticeHead from "@/app/cat-prep/practice/PracticeHead";
 import PracticeQuestionList, { practiceListItems } from "@/app/cat-prep/practice/PracticeQuestionList";
 import { VARC_NODE_ID } from "@/app/cat-prep/practice/sectionNodes";
 import { fetchPracticeQuestions } from "@/lib/practiceQueries";
-import { PRACTICE_SUBJECTS, RC_CHAPTER_SLUG } from "@/constants/practiceChapters";
+import { PRACTICE_SUBJECTS, RC_CHAPTER_SLUG, type PracticeChapter } from "@/constants/practiceChapters";
+import { CONTENT_DATES } from "@/constants/contentDates";
 import { JsonLd } from "@/app/components/JsonLd";
 import { ENV } from "@/config/env";
 import { buildBreadcrumbSchema, buildLearningResourceSchema, buildQuizSchema, practiceCrumbs } from "@/lib/structuredData";
 import QuestionPlayer from "@/app/cat-prep/practice/quant/[topic]/[chapter]/QuestionPlayer";
 import { PRACTICE_FEATURE } from "@/constants/analyticsEvents";
+import { practiceChapterHeading, practiceChapterTitle } from "@/app/cat-prep/practice/practiceCopy";
 
 type Props = { params: Promise<{ chapter: string }> };
 
@@ -32,12 +34,19 @@ function resolveChapter(slug: string) {
   return varcChapters().find((c) => c.slug === slug);
 }
 
+// Shared by the metadata and the JSON-LD, so the two cannot describe the chapter differently.
+function chapterCopy(chapter: PracticeChapter) {
+  return {
+    title: practiceChapterTitle(chapter.name),
+    description: `Practise ${chapter.questionCount} CAT-level ${chapter.name.toLowerCase()} questions for VARC, each with a detailed explanation. Free, no sign-up needed.`,
+  };
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { chapter: slug } = await params;
   const chapter = resolveChapter(slug);
   if (!chapter) return { title: "VARC Practice" };
-  const title = `CAT ${chapter.name} Practice with Solutions`;
-  const description = `Practise ${chapter.questionCount} CAT-level ${chapter.name.toLowerCase()} questions for VARC, each with a detailed explanation. Free, no sign-up needed.`;
+  const { title, description } = chapterCopy(chapter);
   return {
     title,
     description,
@@ -61,12 +70,14 @@ export default async function VarcChapterPage({ params }: Props) {
   if (!questions.length) notFound();
 
   const pageUrl = `${ENV.SITE_URL}/cat-prep/practice/varc/${slug}`;
+  const { title, description } = chapterCopy(chapter);
   const schemaPage = {
     siteUrl: ENV.SITE_URL,
-    name: `CAT ${chapter.name} Practice`,
-    description: `Practise ${chapter.questionCount} CAT-level ${chapter.name.toLowerCase()} questions for VARC, each with a detailed explanation.`,
+    name: title,
+    description,
     url: pageUrl,
     teaches: chapter.name,
+    dates: CONTENT_DATES.practice,
   };
   const jsonLd = [
     buildBreadcrumbSchema(ENV.SITE_URL, [
@@ -84,7 +95,7 @@ export default async function VarcChapterPage({ params }: Props) {
       <Header />
         <PracticeHead
           crumbs={[{ label: "VARC" }, { label: chapter.name }]}
-          title={chapter.name}
+          title={practiceChapterHeading(chapter.name)}
           meta={`${questions.length} questions, each with an explanation`}
           subjectId={VARC_NODE_ID}
         />

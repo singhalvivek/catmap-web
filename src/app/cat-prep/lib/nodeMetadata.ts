@@ -3,6 +3,7 @@ import data from "../data.json";
 import descriptions from "../description.json";
 import type { Node } from "../models/node";
 import type { Description } from "../models/description";
+import { SUBJECT_META } from "./subjectMeta";
 import { LEARN_INDEX } from "@/constants/routes";
 
 const allNodes = data as Node[];
@@ -38,9 +39,45 @@ export function findSubtopicBySlug(topicId: number, slug: string): Node | undefi
 
 export type NodePageMeta = { title: string; description: string };
 
+/** A topic or subtopic page's h1, and the start of its title: "Distance, Time and Speed for CAT". */
+export function nodeHeading(node: Node): string {
+  return `${node.title} for CAT`;
+}
+
 // Google renders roughly 60 characters of a title, and the layout template appends
 // " | StudyNaksha" (14) to whatever is returned here.
 const TITLE_BUDGET = 60 - " | StudyNaksha".length;
+
+// Google shows about 155 to 160 characters of a description. The old builder cut the text at 130
+// and added "...", which ended most descriptions mid-word ("the distance cov...").
+const DESCRIPTION_BUDGET = 160;
+const DESCRIPTION_TAIL = "Free CAT prep resources on StudyNaksha.";
+const ELLIPSIS = "…";
+
+/**
+ * Adds each sentence after the first only if it still fits, so the description ends on a whole
+ * sentence. A first sentence longer than the budget is cut at the last word that fits.
+ */
+function fitSentences([first, ...rest]: string[]): string {
+  if (first.length > DESCRIPTION_BUDGET) {
+    const cut = first.slice(0, DESCRIPTION_BUDGET - ELLIPSIS.length);
+    return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:]$/, "")}${ELLIPSIS}`;
+  }
+  return rest.reduce((text, next) => {
+    const joined = `${text} ${next}`;
+    return joined.length <= DESCRIPTION_BUDGET ? joined : text;
+  }, first);
+}
+
+/** Where the node sits, as one short sentence: the subtopic's topic and section, or the topic's size. */
+function contextSentence(node: Node, parent: Node | undefined): string | null {
+  if (node.type === "TOPIC") {
+    const count = allNodes.filter((n) => n.type === "SUBTOPIC" && n.parent_id === node.id).length;
+    return `${count} ${count === 1 ? "subtopic" : "subtopics"}, in the order to study them.`;
+  }
+  const section = parent?.parent_id != null ? SUBJECT_META[parent.parent_id]?.abbr : undefined;
+  return parent && section ? `Part of ${parent.title} in CAT ${section}.` : null;
+}
 
 export function buildNodePageMeta(nodeId: number): NodePageMeta | null {
   const node = findNodeById(nodeId);
@@ -53,17 +90,16 @@ export function buildNodePageMeta(nodeId: number): NodePageMeta | null {
   // Comprehension) for CAT | StudyNaksha" — of which a searcher saw the first 60.
   // The node's own name is the part that distinguishes the page, so it leads, and the
   // parent is added only when it still fits.
-  const base = `${node.title} for CAT`;
+  const base = nodeHeading(node);
   const withParent = parent ? `${node.title} — ${parent.title} for CAT` : base;
   const title =
     node.type === "SUBTOPIC" && withParent.length <= TITLE_BUDGET ? withParent : base;
 
-  const rawDesc = allDescs.find((d) => d.parent_id === nodeId)?.text;
-  const description = rawDesc
-    ? rawDesc.length > 130
-      ? `${rawDesc.slice(0, 130)}... Free CAT prep resources on StudyNaksha.`
-      : `${rawDesc} Free CAT prep resources on StudyNaksha.`
-    : `Study ${node.title} for CAT on StudyNaksha. Curated resources and structured learning path — free.`;
+  const lead =
+    allDescs.find((d) => d.parent_id === nodeId)?.text ??
+    `Study ${node.title} for CAT, with revision notes and the related topics.`;
+  const context = contextSentence(node, parent);
+  const description = fitSentences(context ? [lead, context, DESCRIPTION_TAIL] : [lead, DESCRIPTION_TAIL]);
 
   return { title, description };
 }

@@ -2,10 +2,9 @@
 import type { ReactNode } from "react";
 import Header from "@/app/cat-prep/components/Header";
 import Footer from "@/app/cat-prep/components/Footer";
+import ContentUpdated from "@/app/components/ContentUpdated";
 import { CONTACT_EMAIL, GITHUB_ISSUES_URL, WHATSAPP_URL } from "@/constants/contact";
-
-/** Both documents carry the same date; bump it whenever either one changes. */
-export const LEGAL_LAST_UPDATED = "12 December 2026";
+import { CONTENT_DATES } from "@/constants/contentDates";
 
 export function LegalPage({
   title,
@@ -24,7 +23,7 @@ export function LegalPage({
         <div className="nk-head__inner">
           <h1 className="display nk-head__title">{title}</h1>
           <p className="nk-head__meta">{summary}</p>
-          <p className="legal-updated">Last updated {LEGAL_LAST_UPDATED}</p>
+          <ContentUpdated dates={CONTENT_DATES.legal} />
         </div>
       </header>
 

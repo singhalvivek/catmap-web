@@ -15,12 +15,13 @@ export const ANALYTICS_EVENT = {
   pyqMockLanded: "pyq_mock_landed",
   pyqMockResumed: "pyq_mock_resumed",
   revisionNotesPrinted: "revision_notes_printed",
+  pyqPaperPrinted: "pyq_paper_printed",
   clientError: "client_error",
 } as const;
 
 export const SIGN_IN_METHOD = { google: "google" } as const;
 
-// How revision_notes_printed was reached: the "Print notes" button, or the browser's own print (Ctrl+P, the menu).
+// How revision_notes_printed and pyq_paper_printed were reached: the "Print notes" button, or the browser's own print (Ctrl+P, the menu).
 export const PRINT_METHOD = { button: "button", browser: "browser" } as const;
 
 // How a sign-in reached Google, reported as `flow`: Firebase's popup, a full-page redirect
@@ -62,6 +63,7 @@ export const PRACTICE_FEATURE = {
   dilr: "dilr",
   pyqTopic: "pyq_topic",
   pyqPaper: "pyq_paper",
+  pyqSection: "pyq_section",
 } as const;
 export type PracticeFeature = (typeof PRACTICE_FEATURE)[keyof typeof PRACTICE_FEATURE];
 

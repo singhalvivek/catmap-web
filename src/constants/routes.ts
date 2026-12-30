@@ -15,12 +15,27 @@ export const DAILY_CHALLENGE_PATH = "/cat-prep/daily-dose/challenge";
 
 /** The past-papers index; one paper lives at `${PYQ_INDEX}/<paperSlug>`. */
 export const PYQ_INDEX = "/cat-prep/pyq";
+export const pyqPaperPath = (paperSlug: string) => `${PYQ_INDEX}/${paperSlug}`;
+/** One section of a slot paper; `sectionSlug` is from PYQ_SECTION_PAGES. */
+export const pyqSectionPath = (paperSlug: string, sectionSlug: string) => `${pyqPaperPath(paperSlug)}/${sectionSlug}`;
+/** The paper laid out for printing or saving as a PDF. Not indexed. */
+export const pyqPaperPrintPath = (paperSlug: string) => `${pyqPaperPath(paperSlug)}/print`;
+export const pyqPaperMockPath = (paperSlug: string) => `${pyqPaperPath(paperSlug)}/mock`;
 
 /** A paper page's question anchors start with this (`q-qa-12`); a page holding several papers passes its own. */
 export const PYQ_QUESTION_ANCHOR_PREFIX = "q";
 
 /** Past-paper questions on one topic, across the years you pick. */
 export const PYQ_TOPIC_PRACTICE = "/cat-prep/practice/pyq-by-topic";
+
+/** The segment before a topic page's number: `${PYQ_TOPIC_PRACTICE}/<topicSlug>/page/2`. */
+export const PYQ_TOPIC_PAGE_SEGMENT = "page";
+
+/** One topic's own page of every past-paper question on it; the first page has no number. */
+export const pyqTopicPagePath = (topicSlug: string, pageIndex = 0) =>
+  pageIndex > 0
+    ? `${PYQ_TOPIC_PRACTICE}/${topicSlug}/${PYQ_TOPIC_PAGE_SEGMENT}/${pageIndex + 1}`
+    : `${PYQ_TOPIC_PRACTICE}/${topicSlug}`;
 
 /** The guide to how often each CAT topic comes up, counted from the past papers. */
 export const SYLLABUS_WEIGHTAGE_PATH = "/cat-prep/syllabus-weightage";
@@ -35,6 +50,9 @@ export const HOW_TO_PREPARE_PATH = "/cat-prep/how-to-prepare";
 /** SEO010 explainers: how CAT normalises scores across slots, and how its percentile is computed. */
 export const CAT_NORMALISATION_PATH = "/cat-prep/cat-normalisation";
 export const CAT_PERCENTILE_PATH = "/cat-prep/cat-percentile";
+
+/** Who builds and checks StudyNaksha; the author URL in every page's JSON-LD. */
+export const ABOUT_PATH = "/about";
 
 export const PRIVACY_PATH = "/privacy";
 

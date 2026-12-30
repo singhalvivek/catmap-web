@@ -1,17 +1,39 @@
 # StudyNaksha
 
-> Free, self-paced CAT exam preparation with an ordered syllabus tree, 39 official past papers (1990 to 2025) with worked solutions, and 870 practice questions across 28 chapters. No sign-up required to read, browse, or practice.
+> Free, self-paced CAT exam preparation with an ordered syllabus tree, 42 official past papers (1990 to 2026) with worked solutions, and 870 practice questions across 28 chapters. No sign-up required to read, browse, or practice.
 
-StudyNaksha organizes publicly available free lessons against the CAT syllabus and pairs them with solved past papers and chapter-wise practice sets. There are no paid tiers or advertisements. Google sign-in is only required for saving syllabus completion status, recording timed mock scores, and submitting Daily Dose answers.
+StudyNaksha organizes publicly available free lessons against the CAT syllabus and pairs them with solved past papers and chapter-wise practice sets. There are no paid tiers or advertisements. Google sign-in is only required for saving syllabus completion status, recording timed mock scores, and submitting Daily Dose answers. Built and checked by Vivek Agarwal ([About](https://studynaksha.com/about)).
+
+Updated: 2026-12-30
+
+## Key Facts
+
+- Past papers: 42 official CAT papers from 1990 to 2026, every slot from 2017 to 2026, each question with its answer key and a worked explanation.
+- Missing years: 1992-1995 and 2009-2016 are not included. The IIMs did not release the 2009-2016 papers, so only memory-based versions exist; the reason is explained on the [past papers page](https://studynaksha.com/cat-prep/pyq).
+- Practice: 870 practice questions across 28 chapters. These are CAT-level practice questions, not past-paper questions.
+- Syllabus: 3 sections (QA, DILR, VARC), 11 topics and 61 subtopics, with revision notes for every subtopic.
+- Weightage: topic counts come from the topic tags on the 2024 to 2026 CAT papers (9 papers).
+- Normalisation: [How CAT normalisation works](https://studynaksha.com/cat-prep/cat-normalisation), from the IIMs' own notes.
+- Percentile: [How CAT percentile is calculated](https://studynaksha.com/cat-prep/cat-percentile); the IIMs publish no marks-to-percentile table.
+
+## Top Questions
+
+- Where can I get CAT previous year papers with solutions for free? 42 official papers, 1990 to 2026, readable with no sign-up or as a timed mock: https://studynaksha.com/cat-prep/pyq
+- Why are there no CAT papers for 2009 to 2016? The IIMs did not release them when CAT became a computer-based test, and resumed with CAT 2017: https://studynaksha.com/cat-prep/pyq
+- Which CAT topics carry the most questions? See the topic-wise counts for each section, 2024 to 2026 and year by year: https://studynaksha.com/cat-prep/syllabus-weightage
+- How does CAT normalisation work? Each section's raw score is scaled against the candidate's own session with a straight-line formula: https://studynaksha.com/cat-prep/cat-normalisation
+- How is CAT percentile calculated? All candidates are ranked by scaled score and P = (N - rank) / N x 100: https://studynaksha.com/cat-prep/cat-percentile
+- How many marks are needed for 99 percentile in CAT? There is no fixed number and no official table; it depends on the year's papers and every candidate's score: https://studynaksha.com/cat-prep/cat-percentile
+- How should I prepare for CAT? A four-phase plan with score targets and the coaching trade-offs: https://studynaksha.com/cat-prep/how-to-prepare
 
 ## Core Routes
 
 - [Home](https://studynaksha.com): Overview of the three-section syllabus roadmap (QA, DILR, VARC), past papers, and FAQs.
 - [Syllabus & Video Lessons](https://studynaksha.com/cat-prep): Ordered syllabus tree covering 61 subtopics and 320 free video and article links across QA, DILR, and VARC, with printable revision notes for every subtopic built from CAT 2019 to 2025 questions.
-- [Past Exam Papers (PYQs)](https://studynaksha.com/cat-prep/pyq): 39 official CAT papers from 1990 to 2025 (1992-1995 and 2009-2016 not included; all three slots included for recent years) with answer keys, worked solutions, and a timed mock mode.
+- [Past Exam Papers (PYQs)](https://studynaksha.com/cat-prep/pyq): 42 official CAT papers from 1990 to 2026 (1992-1995 and 2009-2016 not included; all three slots included for recent years) with answer keys, worked solutions, and a timed mock mode.
 - [Practice Questions](https://studynaksha.com/cat-prep/practice): 870 chapter-by-chapter practice questions across 28 chapters with worked explanations and local browser progress tracking.
-- [PYQs by Topic](https://studynaksha.com/cat-prep/practice/pyq-by-topic): Topic-grouped past CAT questions for targeted practice.
-- [CAT Syllabus and Topic-wise Weightage](https://studynaksha.com/cat-prep/syllabus-weightage): How many questions each Quant, DILR and VARC topic had in the 2023 to 2025 CAT papers, with a count for every year, counted from the topic tags on past-paper questions.
+- [PYQs by Topic](https://studynaksha.com/cat-prep/practice/pyq-by-topic): Every past-paper topic with its question count in each year, linking to one page per topic (listed below).
+- [CAT Syllabus 2027 and Topic-wise Weightage](https://studynaksha.com/cat-prep/syllabus-weightage): How many questions each Quant, DILR and VARC topic had in the 2024 to 2026 CAT papers, with a count for every year, counted from the topic tags on past-paper questions.
 - [How CAT Normalisation Works](https://studynaksha.com/cat-prep/cat-normalisation): How the IIMs turn raw marks from different CAT sessions into scaled scores, with the official formula from the CAT 2026 scaled-score note and a worked example.
 - [CAT Percentile Explained](https://studynaksha.com/cat-prep/cat-percentile): How CAT percentile is calculated from the scaled-score rank, what 99 percentile means, overall vs sectional percentile, and why no official marks-to-percentile table exists.
 - [How to Prepare for CAT](https://studynaksha.com/cat-prep/how-to-prepare): Written four-phase preparation guide covering target percentiles, coaching trade-offs, and a month-by-month study plan.
@@ -37,8 +59,59 @@ StudyNaksha organizes publicly available free lessons against the CAT syllabus a
 - [Paragraphs](https://studynaksha.com/cat-prep/paragraphs): 4 subtopics.
 - [Reading Comprehension](https://studynaksha.com/cat-prep/reading-comprehension): 5 subtopics.
 
+## Past-Paper Questions by Topic
+
+Each topic has its own page: every CAT question on it from the recent papers, newest first, labelled with its paper, with a year-by-year count table, answers and explanations.
+
+### Quant
+- [Arithmetic](https://studynaksha.com/cat-prep/practice/pyq-by-topic/arithmetic)
+- [Percentages](https://studynaksha.com/cat-prep/practice/pyq-by-topic/percentages)
+- [Profit & Loss](https://studynaksha.com/cat-prep/practice/pyq-by-topic/profit-and-loss)
+- [Simple & Compound Interest](https://studynaksha.com/cat-prep/practice/pyq-by-topic/interest)
+- [Averages](https://studynaksha.com/cat-prep/practice/pyq-by-topic/averages)
+- [Ratio & Proportion](https://studynaksha.com/cat-prep/practice/pyq-by-topic/ratio-and-proportion)
+- [Mixtures & Alligations](https://studynaksha.com/cat-prep/practice/pyq-by-topic/mixtures-and-alligations)
+- [Time & Work](https://studynaksha.com/cat-prep/practice/pyq-by-topic/time-and-work)
+- [Time, Speed & Distance](https://studynaksha.com/cat-prep/practice/pyq-by-topic/time-speed-distance)
+- [Algebra](https://studynaksha.com/cat-prep/practice/pyq-by-topic/algebra)
+- [Linear Equations](https://studynaksha.com/cat-prep/practice/pyq-by-topic/linear-equations)
+- [Quadratic Equations](https://studynaksha.com/cat-prep/practice/pyq-by-topic/quadratic-equations)
+- [Functions, Graphs & Statistics](https://studynaksha.com/cat-prep/practice/pyq-by-topic/functions-and-graphs)
+- [Logarithms, Surds & Indices](https://studynaksha.com/cat-prep/practice/pyq-by-topic/logarithms)
+- [Progressions & Series](https://studynaksha.com/cat-prep/practice/pyq-by-topic/progressions)
+- [Geometry](https://studynaksha.com/cat-prep/practice/pyq-by-topic/geometry)
+- [Coordinate Geometry](https://studynaksha.com/cat-prep/practice/pyq-by-topic/coordinate-geometry)
+- [Mensuration](https://studynaksha.com/cat-prep/practice/pyq-by-topic/mensuration)
+- [Number System](https://studynaksha.com/cat-prep/practice/pyq-by-topic/number-system)
+- [Modern Math](https://studynaksha.com/cat-prep/practice/pyq-by-topic/modern-math)
+- [Probability & Combinatorics](https://studynaksha.com/cat-prep/practice/pyq-by-topic/probability-and-combinatorics)
+- [Set Theory & Venn Diagrams](https://studynaksha.com/cat-prep/practice/pyq-by-topic/venn-diagrams)
+
+### DILR
+- [Puzzles](https://studynaksha.com/cat-prep/practice/pyq-by-topic/puzzles)
+- [LR Arrangements](https://studynaksha.com/cat-prep/practice/pyq-by-topic/arrangements)
+- [Games & Tournaments](https://studynaksha.com/cat-prep/practice/pyq-by-topic/games-and-tournaments)
+- [Selection with Conditions](https://studynaksha.com/cat-prep/practice/pyq-by-topic/selection-with-conditions)
+- [Routes & Networks](https://studynaksha.com/cat-prep/practice/pyq-by-topic/routes-and-networks)
+- [Quant-based LR](https://studynaksha.com/cat-prep/practice/pyq-by-topic/quant-based-lr)
+- [DI Tables](https://studynaksha.com/cat-prep/practice/pyq-by-topic/tables)
+- [DI Charts](https://studynaksha.com/cat-prep/practice/pyq-by-topic/charts)
+- [DI Special Charts](https://studynaksha.com/cat-prep/practice/pyq-by-topic/special-charts)
+- [DI Venn Diagrams](https://studynaksha.com/cat-prep/practice/pyq-by-topic/di-venn-diagrams)
+- [Quant-based DI](https://studynaksha.com/cat-prep/practice/pyq-by-topic/quant-based-di)
+- [DI Basics](https://studynaksha.com/cat-prep/practice/pyq-by-topic/di-basics)
+
+### VARC
+- [Reading Comprehension](https://studynaksha.com/cat-prep/practice/pyq-by-topic/reading-comprehension)
+- [Verbal Ability](https://studynaksha.com/cat-prep/practice/pyq-by-topic/verbal-ability)
+- [Para Summary](https://studynaksha.com/cat-prep/practice/pyq-by-topic/para-summary)
+- [Para Jumbles](https://studynaksha.com/cat-prep/practice/pyq-by-topic/para-jumbles)
+- [Odd One Out](https://studynaksha.com/cat-prep/practice/pyq-by-topic/odd-one-out)
+- [Sentence Placement](https://studynaksha.com/cat-prep/practice/pyq-by-topic/sentence-placement)
+
 ## Project & Policies
 
+- [About](https://studynaksha.com/about): Who builds and checks StudyNaksha, how its content is checked, and how to get in touch.
 - [All Pages](https://studynaksha.com/sitemap-page): Human-readable directory of site routes.
 - [XML Sitemap](https://studynaksha.com/sitemap.xml): Search engine sitemap.
 - [Robots Policy](https://studynaksha.com/robots.txt): Crawler directives.

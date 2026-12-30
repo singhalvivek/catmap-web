@@ -1,17 +1,23 @@
-// structuredData — constants shared by every JSON-LD builder: the organization's identity, audience level and language
+// structuredData — constants shared by every JSON-LD builder: the organization's and author's identity, audience level and language
 
 export const SCHEMA_CONTEXT = "https://schema.org";
 
 export const ORGANIZATION_NAME = "StudyNaksha";
 
+/** The person who builds and checks the site, named as every page's author (SEO012). */
+export const AUTHOR_NAME = "Vivek Agarwal";
+
 /** Fragments that, after the site URL, give the two site-wide nodes a stable `@id`. */
 export const ORGANIZATION_ID_FRAGMENT = "organization";
 export const WEBSITE_ID_FRAGMENT = "website";
+/** After the about page's URL, gives the author's Person node its `@id`. */
+export const AUTHOR_ID_FRAGMENT = "author";
 
 export const HOME_CRUMB_NAME = "Home";
 export const CAT_PREP_CRUMB_NAME = "CAT Prep";
 export const PRACTICE_CRUMB_NAME = "Practice";
 export const PYQ_CRUMB_NAME = "Past papers";
+export const PYQ_TOPIC_CRUMB_NAME = "Past-paper questions by topic";
 
 export const EDUCATIONAL_LEVEL = "Postgraduate Entrance Exam";
 
