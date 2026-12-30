@@ -7,19 +7,27 @@ import { fetchRcPassage } from "@/lib/practiceQueries";
 import { getDb } from "@/lib/mongodb";
 import { JsonLd } from "@/app/components/JsonLd";
 import { ENV } from "@/config/env";
+import { CONTENT_DATES } from "@/constants/contentDates";
 import { buildBreadcrumbSchema, buildLearningResourceSchema, buildQuizSchema, practiceCrumbs } from "@/lib/structuredData";
 import RcPlayer from "./RcPlayer";
 import PracticeHead from "@/app/cat-prep/practice/PracticeHead";
 import PracticeQuestionList, { setListItems } from "@/app/cat-prep/practice/PracticeQuestionList";
 import { VARC_NODE_ID } from "@/app/cat-prep/practice/sectionNodes";
+import { rcPassageHeading, rcPassageTitle } from "@/app/cat-prep/practice/practiceCopy";
 
 type Props = { params: Promise<{ rcNumber: string }> };
+
+// Shared by the metadata and the JSON-LD. The passages store no topic of their own, so the
+// number is all a title can honestly name.
+function passageDescription(rcNumber: string): string {
+  return `Practise CAT VARC reading comprehension with passage ${rcNumber}, a CAT-level passage and its questions. Detailed solutions, free, no sign-up needed.`;
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { rcNumber } = await params;
   // The old title never contained "CAT", so it competed for "reading comprehension 12".
-  const title = `CAT Reading Comprehension Practice: Passage ${rcNumber}`;
-  const description = `Practise CAT VARC reading comprehension with passage ${rcNumber} and its questions. Detailed solutions, free, no sign-up needed.`;
+  const title = rcPassageTitle(rcNumber);
+  const description = passageDescription(rcNumber);
   return {
     title,
     description,
@@ -45,10 +53,11 @@ export default async function RcPage({ params }: Props) {
   const pageUrl = `${ENV.SITE_URL}/cat-prep/practice/varc/reading-comprehensions/${rcNumber}`;
   const schemaPage = {
     siteUrl: ENV.SITE_URL,
-    name: `Reading Comprehension ${rcNumber} — VARC Practice`,
-    description: `Practise CAT Reading Comprehension passage ${rcNumber}. Timed RC practice with detailed solutions — free on StudyNaksha.`,
+    name: rcPassageTitle(rcNumber),
+    description: passageDescription(rcNumber),
     url: pageUrl,
     teaches: "Reading Comprehension",
+    dates: CONTENT_DATES.practice,
   };
   const jsonLd = [
     buildBreadcrumbSchema(ENV.SITE_URL, [
@@ -66,7 +75,7 @@ export default async function RcPage({ params }: Props) {
       <Header />
       <PracticeHead
         crumbs={[{ label: "VARC" }, { label: "Reading Comprehension" }, { label: `Passage ${num}` }]}
-        title="Reading Comprehension"
+        title={rcPassageHeading(num)}
         meta={`Passage ${num} of ${total}, ${passage.questions.length} questions, ${passage.level.toLowerCase()} difficulty`}
         subjectId={VARC_NODE_ID}
       />

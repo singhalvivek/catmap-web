@@ -19,6 +19,7 @@ import CitationAnchor from "@/app/components/CitationAnchor";
 import { buildSubtopicAnchor } from "@/lib/citationAnchor";
 import { buildBreadcrumbSchema, buildLearningResourceSchema, catPrepCrumbs } from "@/lib/structuredData";
 import { ENV } from "@/config/env";
+import { CONTENT_DATES } from "@/constants/contentDates";
 
 type Props = { params: Promise<{ topic: string; subtopic: string }> };
 
@@ -78,6 +79,7 @@ export default async function SubtopicPage({ params }: Props) {
             name: meta.title,
             description: meta.description,
             url: canonical,
+            dates: CONTENT_DATES.roadmap,
             teaches: subtopicNode.title,
           }),
         ]
@@ -102,6 +104,7 @@ export default async function SubtopicPage({ params }: Props) {
           allDescriptions={descriptions as Description[]}
           allResources={ALL_RESOURCES}
           allFaqs={faqs as FaqType[]}
+          updated={CONTENT_DATES.roadmap}
           initialNode={subtopicNode}
           initialExpandedTopicId={topicNode.id}
           overview={<CitationAnchor content={buildSubtopicAnchor(subtopicNode, topicNode)} />}

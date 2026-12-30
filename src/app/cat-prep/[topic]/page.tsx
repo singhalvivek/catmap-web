@@ -18,6 +18,7 @@ import CitationAnchor from "@/app/components/CitationAnchor";
 import { buildTopicAnchor } from "@/lib/citationAnchor";
 import { buildBreadcrumbSchema, buildLearningResourceSchema, catPrepCrumbs } from "@/lib/structuredData";
 import { ENV } from "@/config/env";
+import { CONTENT_DATES } from "@/constants/contentDates";
 
 type Props = { params: Promise<{ topic: string }> };
 
@@ -66,6 +67,7 @@ export default async function TopicPage({ params }: Props) {
             name: meta.title,
             description: meta.description,
             url: canonical,
+            dates: CONTENT_DATES.roadmap,
             teaches: node.title,
           }),
         ]
@@ -87,6 +89,7 @@ export default async function TopicPage({ params }: Props) {
           allDescriptions={descriptions as Description[]}
           allResources={ALL_RESOURCES}
           allFaqs={faqs as FaqType[]}
+          updated={CONTENT_DATES.roadmap}
           initialExpandedTopicId={node.id}
           overview={<CitationAnchor content={buildTopicAnchor(node)} />}
           beforeFooter={

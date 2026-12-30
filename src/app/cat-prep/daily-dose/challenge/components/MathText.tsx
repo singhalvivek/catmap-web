@@ -4,6 +4,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { inlineLoneMath } from "@/lib/mathDelimiters";
 
 type MathJaxInstance = {
   typesetPromise?: (els: HTMLElement[]) => Promise<void>;
@@ -16,7 +17,7 @@ function escapeHtml(text: string): string {
 
 export default function MathText({ text }: { text: string }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const html = escapeHtml(text);
+  const html = escapeHtml(inlineLoneMath(text));
 
   useEffect(() => {
     const el = ref.current;

@@ -1,9 +1,10 @@
-// structuredData.test — site graph, breadcrumbs, learning resource and quiz builders emit the agreed JSON-LD and never list answers
+// structuredData.test — site graph, breadcrumbs, learning resource, quiz and about-page builders emit the agreed JSON-LD and never list answers
 import { describe, it, expect } from "vitest";
 import { GITHUB_URL } from "../constants/contact";
 import { SOCIAL_PROFILES } from "../constants/social";
-import { EDUCATIONAL_LEVEL } from "../constants/structuredData";
+import { AUTHOR_NAME, EDUCATIONAL_LEVEL } from "../constants/structuredData";
 import {
+  buildAboutPageSchema,
   buildBreadcrumbSchema,
   buildLearningResourceSchema,
   buildQuizSchema,
@@ -14,6 +15,7 @@ import {
 
 const SITE = "https://example.test";
 const ORG_ID = `${SITE}/#organization`;
+const AUTHOR = { "@type": "Person", "@id": `${SITE}/about#author`, name: AUTHOR_NAME, url: `${SITE}/about` };
 
 const page = {
   siteUrl: SITE,
@@ -21,6 +23,7 @@ const page = {
   description: "Practise percentages.",
   url: `${SITE}/cat-prep/arithmetic/percentages`,
   teaches: "Percentages",
+  dates: { modified: "2026-12-30" },
 };
 
 describe("buildSiteSchema", () => {
@@ -84,6 +87,40 @@ describe("buildLearningResourceSchema", () => {
       name: "StudyNaksha",
       url: SITE,
     });
+  });
+});
+
+describe("page credits", () => {
+  it.each([
+    ["LearningResource", buildLearningResourceSchema],
+    ["Quiz", buildQuizSchema],
+  ])("%s names the author and publisher and carries the content dates", (_, build) => {
+    const schema = build({ ...page, dates: { published: "2026-12-13", modified: "2026-12-30" } });
+    expect(schema.author).toEqual(AUTHOR);
+    expect(schema.publisher).toMatchObject({ "@id": ORG_ID });
+    expect(schema.datePublished).toBe("2026-12-13");
+    expect(schema.dateModified).toBe("2026-12-30");
+  });
+
+  it("leaves datePublished out when it is not known", () => {
+    expect(buildLearningResourceSchema(page)).not.toHaveProperty("datePublished");
+  });
+});
+
+describe("buildAboutPageSchema", () => {
+  const graph = buildAboutPageSchema({
+    siteUrl: SITE,
+    name: "About",
+    description: "Who builds it.",
+    dates: { modified: "2026-12-30" },
+  })["@graph"] as Record<string, unknown>[];
+
+  it("defines the author's Person and the Organization, and points the page at both", () => {
+    expect(graph.find((n) => n["@type"] === "Person")).toEqual(AUTHOR);
+    expect(graph.find((n) => n["@type"] === "Organization")).toMatchObject({ "@id": ORG_ID, url: SITE });
+    const about = graph.find((n) => n["@type"] === "AboutPage")!;
+    expect(about.mainEntity).toEqual({ "@id": AUTHOR["@id"] });
+    expect(about.about).toEqual({ "@id": ORG_ID });
   });
 });
 

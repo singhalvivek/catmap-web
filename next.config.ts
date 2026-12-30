@@ -1,7 +1,8 @@
-// next.config — Next.js config: compiler, image hosts, revision-note file tracing, redirects (with the tagged short links), indexing headers and the Firebase auth proxy
+// next.config — Next.js config: compiler, image hosts, revision-note file tracing, redirects (with the tagged short links and short past-paper slugs), indexing headers and the Firebase auth proxy
 import type { NextConfig } from "next";
 import { ENV } from "./src/config/env";
 import { shortLinkRedirects } from "./src/constants/shortLinks";
+import { pyqShortSlugRedirects } from "./src/constants/pyqPapers";
 import { REVISION_FILES_GLOB } from "./src/constants/revision";
 import { LEARN_INDEX } from "./src/constants/routes";
 
@@ -50,6 +51,8 @@ const nextConfig: NextConfig = {
       { source: "/:path*", has: [{ type: "host", value: `www\\.${APEX_PATTERN}` }], destination: `${SITE_URL.origin}/:path*`, statusCode: 301 },
       // After the www rule, which keeps the query, so www.studynaksha.com/ig works too.
       ...shortLinkRedirects(),
+      // /cat-prep/pyq/cat-2024-slot-1 and the like, guessed without the slug's suffix.
+      ...pyqShortSlugRedirects(),
       // The Daily Essay was removed (U005); its old and current URLs land on Daily Dose.
       { source: "/cat-prep/daily-essay", destination: "/cat-prep/daily-dose", permanent: true },
       { source: "/cat-prep/daily-essay/:path*", destination: "/cat-prep/daily-dose", permanent: true },

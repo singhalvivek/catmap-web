@@ -9,7 +9,8 @@ import type { Faq as FaqType } from "../models/faq";
 import { ProgressStatus } from "../models/progress";
 import { SUBJECT_LINE, SUBJECT_META } from "../lib/subjectMeta";
 
-import { toSlug } from "../lib/nodeMetadata";
+import { nodeHeading, toSlug } from "../lib/nodeMetadata";
+import type { ContentDates } from "@/constants/contentDates";
 import Header from "./Header";
 import Footer from "./Footer";
 import { trackEvent } from "@/app/components/analytics";
@@ -55,6 +56,7 @@ export default function RoadmapContent({
   beforeFooter = null,
   overview = null,
   initialNotes = null,
+  updated = null,
 }: {
   subjects: Node[];
   allDescriptions: Description[];
@@ -70,6 +72,8 @@ export default function RoadmapContent({
   overview?: ReactNode;
   /** initialNode's revision notes, so the reader server-renders them; other subtopics fetch theirs. */
   initialNotes?: SubtopicRevisionView | null;
+  /** The page group's content dates, for the hero's "Updated" line. */
+  updated?: ContentDates | null;
 }) {
   const allTopics = useMemo(() => subjects.flatMap((s) => s.children ?? []), [subjects]);
 
@@ -190,6 +194,10 @@ export default function RoadmapContent({
     return { path: "/cat-prep", topic: null, subtopic: null };
   }, [selected, activeTopicId, allTopics]);
   const routePath = route.path;
+  // The h1 follows the route like the URL does. Prerender starts from initialNode and
+  // initialExpandedTopicId, so the server HTML already carries the landing page's own heading.
+  const routeNode = route.subtopic ?? route.topic;
+  const heading = isLearn && routeNode ? nodeHeading(routeNode) : null;
   // overview and beforeFooter are server-rendered for the page landed on, and browsing the map
   // only rewrites the URL. Off that path the overview is rebuilt for what the map shows (without
   // its JSON-LD, which belongs to the landing URL) and the landing page's links are hidden.
@@ -251,6 +259,8 @@ export default function RoadmapContent({
         learn={{ done: doneSubs, total: totalSubs }}
         practice={{ done: practiceMastery.done, total: practiceMastery.total }}
         pyq={{ solved: pyqSolved.solved, target: pyqSolved.target }}
+        heading={heading}
+        updated={updated}
       />
 
 

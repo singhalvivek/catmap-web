@@ -94,11 +94,12 @@ export default function RootLayout({
         {children}
         <JsonLd data={siteSchema} />
         <GoogleAnalytics />
-        {/* MathJax config must be set before the lib loads. $$ listed before $ so
-            cracku's PYQ content (which uses $$..$$ inline, not display math) matches
-            before the single-dollar percentyl delimiter does. */}
+        {/* MathJax config must be set before the lib loads. $$..$$ is display math (MathJax's
+            default display list claims it whatever the inline list says); past-paper text turns
+            a lone $$ formula into \(..\) to keep it in its sentence (src/lib/mathDelimiters.ts).
+            $..$ is the percentyl practice data's inline delimiter. */}
         <Script id="mathjax-config" strategy="beforeInteractive">
-          {`window.MathJax={tex:{inlineMath:[['$$','$$'],['$','$']],processEscapes:true}};`}
+          {`window.MathJax={tex:{inlineMath:[['\\\\(','\\\\)'],['$','$']],displayMath:[['$$','$$'],['\\\\[','\\\\]']],processEscapes:true}};`}
         </Script>
         <Script
           src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"

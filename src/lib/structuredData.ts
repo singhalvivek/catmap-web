@@ -1,8 +1,11 @@
-// structuredData — pure schema.org JSON-LD builders (site graph, breadcrumbs, learning resource, quiz) shared by every page
+// structuredData — pure schema.org JSON-LD builders (site graph, breadcrumbs, learning resource, quiz, about page) shared by every page
 import { GITHUB_URL } from "@/constants/contact";
+import type { ContentDates } from "@/constants/contentDates";
 import { SOCIAL_PROFILES } from "@/constants/social";
-import { LEARN_INDEX, PRACTICE_INDEX, PYQ_INDEX } from "@/constants/routes";
+import { ABOUT_PATH, LEARN_INDEX, PRACTICE_INDEX, PYQ_INDEX, PYQ_TOPIC_PRACTICE } from "@/constants/routes";
 import {
+  AUTHOR_ID_FRAGMENT,
+  AUTHOR_NAME,
   CAT_PREP_CRUMB_NAME,
   EDUCATIONAL_LEVEL,
   EXAM_NAME,
@@ -11,6 +14,7 @@ import {
   ORGANIZATION_NAME,
   PRACTICE_CRUMB_NAME,
   PYQ_CRUMB_NAME,
+  PYQ_TOPIC_CRUMB_NAME,
   SCHEMA_CONTEXT,
   SCHEMA_LANGUAGE,
   WEBSITE_ID_FRAGMENT,
@@ -29,6 +33,8 @@ type PageSchemaInput = {
   description: string;
   url: string;
   teaches: string | string[];
+  /** The page group's dates from CONTENT_DATES, the same ones its "Updated" line shows. */
+  dates: ContentDates;
 };
 
 function organizationId(siteUrl: string): string {
@@ -47,17 +53,43 @@ function organizationRef(siteUrl: string): JsonLdNode {
   };
 }
 
+function organizationNode(siteUrl: string): JsonLdNode {
+  return {
+    "@type": "Organization",
+    "@id": organizationId(siteUrl),
+    name: ORGANIZATION_NAME,
+    url: siteUrl,
+    sameAs: [...SOCIAL_PROFILES.map((profile) => profile.url), GITHUB_URL],
+  };
+}
+
+// Complete wherever it appears, for the same reason as organizationRef: the about page that
+// defines the Person is a different document from the pages that name it as author.
+function authorNode(siteUrl: string): JsonLdNode {
+  const aboutUrl = `${siteUrl}${ABOUT_PATH}`;
+  return {
+    "@type": "Person",
+    "@id": `${aboutUrl}#${AUTHOR_ID_FRAGMENT}`,
+    name: AUTHOR_NAME,
+    url: aboutUrl,
+  };
+}
+
+/** Who wrote and who publishes a page, and when: shared by every page-level builder. */
+function credits(siteUrl: string, dates: ContentDates): JsonLdNode {
+  return {
+    author: authorNode(siteUrl),
+    publisher: organizationRef(siteUrl),
+    ...(dates.published ? { datePublished: dates.published } : {}),
+    dateModified: dates.modified,
+  };
+}
+
 export function buildSiteSchema(siteUrl: string, description: string): JsonLdNode {
   return {
     "@context": SCHEMA_CONTEXT,
     "@graph": [
-      {
-        "@type": "Organization",
-        "@id": organizationId(siteUrl),
-        name: ORGANIZATION_NAME,
-        url: siteUrl,
-        sameAs: [...SOCIAL_PROFILES.map((profile) => profile.url), GITHUB_URL],
-      },
+      organizationNode(siteUrl),
       {
         "@type": "WebSite",
         "@id": `${siteUrl}/#${WEBSITE_ID_FRAGMENT}`,
@@ -80,6 +112,11 @@ export function catPrepCrumbs(siteUrl: string): Crumb[] {
 // practice URLs have no page of their own, so a crumb to one would be a link to a 404.
 export function practiceCrumbs(siteUrl: string): Crumb[] {
   return [...catPrepCrumbs(siteUrl), { name: PRACTICE_CRUMB_NAME, url: `${siteUrl}${PRACTICE_INDEX}` }];
+}
+
+/** A past-paper topic page sits under the by-topic hub, which sits under practice. */
+export function pyqTopicCrumbs(siteUrl: string): Crumb[] {
+  return [...practiceCrumbs(siteUrl), { name: PYQ_TOPIC_CRUMB_NAME, url: `${siteUrl}${PYQ_TOPIC_PRACTICE}` }];
 }
 
 export function pyqCrumbs(siteUrl: string): Crumb[] {
@@ -113,6 +150,7 @@ export function buildLearningResourceSchema(input: PageSchemaInput): JsonLdNode 
     isAccessibleForFree: true,
     inLanguage: SCHEMA_LANGUAGE,
     provider: organizationRef(input.siteUrl),
+    ...credits(input.siteUrl, input.dates),
   };
 }
 
@@ -134,5 +172,35 @@ export function buildQuizSchema(input: PageSchemaInput): JsonLdNode {
     inLanguage: SCHEMA_LANGUAGE,
     isAccessibleForFree: true,
     provider: organizationRef(input.siteUrl),
+    ...credits(input.siteUrl, input.dates),
+  };
+}
+
+/** The about page: the page itself, the person it is about, and the organization they run the site as. */
+export function buildAboutPageSchema(input: {
+  siteUrl: string;
+  name: string;
+  description: string;
+  dates: ContentDates;
+}): JsonLdNode {
+  const author = authorNode(input.siteUrl);
+  const aboutUrl = `${input.siteUrl}${ABOUT_PATH}`;
+  return {
+    "@context": SCHEMA_CONTEXT,
+    "@graph": [
+      {
+        "@type": "AboutPage",
+        "@id": aboutUrl,
+        url: aboutUrl,
+        name: input.name,
+        description: input.description,
+        inLanguage: SCHEMA_LANGUAGE,
+        about: { "@id": organizationId(input.siteUrl) },
+        mainEntity: { "@id": author["@id"] },
+        ...credits(input.siteUrl, input.dates),
+      },
+      author,
+      organizationNode(input.siteUrl),
+    ],
   };
 }

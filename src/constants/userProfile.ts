@@ -1,4 +1,4 @@
-// userProfile — options, consent wording and storage keys for the learner profile and its consents
+// userProfile — options, consent wording and storage keys for the learner profile and its consents, and the next CAT sitting's year
 import { yearMonthIST } from "@/lib/dateIST";
 
 export const USER_PROFILES_COLLECTION = "user_profiles";
@@ -20,14 +20,19 @@ const TARGET_YEAR_SPAN = 3;
 /** CAT sits in late November, so from December the next sitting is next year's. */
 const LAST_MONTH_FOR_THIS_YEARS_EXAM = 10;
 
+/** The year of the next CAT sitting: this year's until November ends, then next year's. */
+export function upcomingCatYear(now: Date = new Date()): number {
+  const { year, month } = yearMonthIST(now);
+  return month > LAST_MONTH_FOR_THIS_YEARS_EXAM ? year + 1 : year;
+}
+
 /**
  * The years the form offers. `keep` is the year already on the profile: once that sitting
  * has passed it drops out of the window, but it must stay valid, or every later save,
  * including just unticking a consent box, would be refused until the user picks a new year.
  */
 export function targetYearOptions(now: Date = new Date(), keep?: number): number[] {
-  const { year, month } = yearMonthIST(now);
-  const first = month > LAST_MONTH_FOR_THIS_YEARS_EXAM ? year + 1 : year;
+  const first = upcomingCatYear(now);
   const window = Array.from({ length: TARGET_YEAR_SPAN }, (_, i) => first + i);
   return keep !== undefined && !window.includes(keep) ? [keep, ...window] : window;
 }

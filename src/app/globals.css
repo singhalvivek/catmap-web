@@ -1247,6 +1247,17 @@ textarea.ed-field {
 .pyq-pager .pyq-pager__range {
   margin: 0;
 }
+.pyq-pager__num {
+  display: inline-block;
+  min-width: 1.75em;
+  padding: 2px 4px;
+  text-align: center;
+  color: var(--ink);
+}
+.pyq-pager__num[aria-current="page"] {
+  font-weight: 600;
+  border-bottom: 2px solid var(--ink);
+}
 
 /* ---- Roadmap feedback band and FAQ (below every roadmap surface) ---- */
 .roadmap-feedback {

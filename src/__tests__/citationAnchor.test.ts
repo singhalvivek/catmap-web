@@ -1,4 +1,4 @@
-// citationAnchor.test — every topic, subtopic and paper anchor stays in word range, has four FAQs and quotes repo figures
+// citationAnchor.test — every topic, subtopic, paper and past-paper-topic anchor stays in word range, has its FAQs and quotes the figures it is given
 import { describe, it, expect, vi } from "vitest";
 import data from "../app/cat-prep/data.json";
 import type { Node } from "../app/cat-prep/models/node";
@@ -9,8 +9,16 @@ import { NODE_WEIGHTAGE, SECTION_QUESTIONS, WEIGHTAGE_PAPERS, WEIGHTAGE_YEARS } 
 vi.mock("../app/cat-prep/lib/nodeMetadata", () => ({
   toSlug: (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
 }));
-const { OVERVIEW_MAX_WORDS, OVERVIEW_MIN_WORDS, buildPyqAnchor, buildSubtopicAnchor, buildTopicAnchor, buildWeightageAnchor, wordCount } =
-  await import("../lib/citationAnchor");
+const {
+  OVERVIEW_MAX_WORDS,
+  OVERVIEW_MIN_WORDS,
+  buildPyqAnchor,
+  buildPyqTopicAnchor,
+  buildSubtopicAnchor,
+  buildTopicAnchor,
+  buildWeightageAnchor,
+  wordCount,
+} = await import("../lib/citationAnchor");
 
 const nodes = data as Node[];
 const topics = nodes.filter((n) => n.type === "TOPIC");
@@ -112,5 +120,52 @@ describe("weightage anchor", () => {
     expect(a.faqs).toHaveLength(4);
     expect(a.faqs[2].answer).toContain(`about ${Math.round(144 / WEIGHTAGE_PAPERS)} a paper`);
     expect(a.faqs[3].answer.startsWith("No.")).toBe(true);
+  });
+});
+
+describe("past-paper topic anchor", () => {
+  const slots = (...counts: number[]) => counts.map((count, i) => ({ examSlot: i + 1, count }));
+  const years = [
+    { year: 2025, total: 6, papers: slots(2, 3, 1) },
+    { year: 2024, total: 9, papers: slots(3, 3, 3) },
+    { year: 2018, total: 0, papers: slots(0, 0) },
+  ];
+  const input = { name: "Time, Speed & Distance", years, links: [] };
+
+  it("is in word range and answers first with the span, the rate and the latest papers", () => {
+    const a = buildPyqTopicAnchor(input);
+    const words = wordCount(a.overview);
+    expect(words).toBeGreaterThanOrEqual(OVERVIEW_MIN_WORDS);
+    expect(words).toBeLessThanOrEqual(OVERVIEW_MAX_WORDS);
+    expect(a.overview).toContain("15 questions on Time, Speed & Distance in its 6 papers from 2024 to 2025, about 3 a paper");
+    expect(a.overview).toContain("The 2025 papers had 6 (Slot 1: 2, Slot 2: 3, Slot 3: 1)");
+  });
+
+  it("names the years with the most and fewest questions", () => {
+    const answer = buildPyqTopicAnchor(input).faqs[1].answer;
+    expect(answer).toContain("2024 had the most: 9 questions across its 3 papers.");
+    expect(answer).toContain("2025 had the fewest: 6 questions across its 3 papers.");
+  });
+
+  it("has three FAQs alone and a fourth against its umbrella", () => {
+    expect(buildPyqTopicAnchor(input).faqs).toHaveLength(3);
+    const withParent = buildPyqTopicAnchor({ ...input, parent: { name: "Arithmetic", total: 60 } });
+    expect(withParent.faqs).toHaveLength(4);
+    expect(withParent.faqs[2].answer).toContain("15 of the 60 Arithmetic questions");
+    expect(withParent.faqs[2].answer).toContain("about 25%");
+  });
+
+  it("ranks an umbrella's topics by their questions", () => {
+    const a = buildPyqTopicAnchor({
+      ...input,
+      name: "Arithmetic",
+      children: [
+        { name: "Percentages", total: 4 },
+        { name: "Time & Work", total: 9 },
+        { name: "Averages", total: 2 },
+        { name: "Interest", total: 7 },
+      ],
+    });
+    expect(a.faqs[2].answer).toContain("Time & Work (9), Interest (7) and Percentages (4)");
   });
 });

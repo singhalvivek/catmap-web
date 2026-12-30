@@ -9,7 +9,7 @@ import ContinuePractice from "./ContinuePractice";
 import PracticeTopicRow from "./PracticeTopicRow";
 import PyqTopicCard from "./PyqTopicCard";
 import { practiceChapterHref } from "./practice/practiceHref";
-import { getPracticeSubject, type PracticeSubject } from "@/constants/practiceChapters";
+import { getPracticeSubject, practiceTopicLabel, type PracticeSubject } from "@/constants/practiceChapters";
 import type { usePracticeMasterySummary } from "../lib/usePracticeMasterySummary";
 
 /** The first chapter of a practice subject, with the route that opens it. */
@@ -20,7 +20,7 @@ function firstChapterOf(subject: PracticeSubject | undefined) {
     if (!chapter) continue;
     return {
       name: chapter.name,
-      topic: topic.name,
+      topic: practiceTopicLabel(topic),
       questionCount: chapter.questionCount,
       href: practiceChapterHref(subject.section, topic.slug, chapter.slug),
     };

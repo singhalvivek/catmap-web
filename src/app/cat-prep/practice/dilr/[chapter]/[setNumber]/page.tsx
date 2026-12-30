@@ -5,6 +5,7 @@ import Footer from "@/app/cat-prep/components/Footer";
 import type { Metadata } from "next";
 import { fetchDilrSet, fetchDilrSetNumbersByChapter } from "@/lib/practiceQueries";
 import { PRACTICE_SUBJECTS } from "@/constants/practiceChapters";
+import { CONTENT_DATES } from "@/constants/contentDates";
 import { JsonLd } from "@/app/components/JsonLd";
 import { ENV } from "@/config/env";
 import { buildBreadcrumbSchema, buildLearningResourceSchema, buildQuizSchema, practiceCrumbs } from "@/lib/structuredData";
@@ -12,6 +13,7 @@ import DilrPlayer from "./DilrPlayer";
 import PracticeHead from "@/app/cat-prep/practice/PracticeHead";
 import PracticeQuestionList, { setListItems } from "@/app/cat-prep/practice/PracticeQuestionList";
 import { DILR_NODE_ID } from "@/app/cat-prep/practice/sectionNodes";
+import { dilrSetHeading, dilrSetTitle } from "@/app/cat-prep/practice/practiceCopy";
 
 type Props = { params: Promise<{ chapter: string; setNumber: string }> };
 
@@ -36,12 +38,18 @@ function resolveChapterName(slug: string): string | undefined {
   return chapter?.name;
 }
 
+// Shared by the metadata and the JSON-LD. The sets store no subject line of their own, so the
+// chapter and set number are all a title can honestly name.
+function setDescription(chapterName: string, setNumber: number | string): string {
+  return `Solve CAT DILR ${chapterName.toLowerCase()} practice set ${setNumber}, a CAT-level set with full reasoning and step-by-step solutions. Free, no sign-up needed.`;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { chapter, setNumber } = await params;
   const chapterName = resolveChapterName(chapter) ?? chapter;
   // Leads with "CAT DILR" — the old title buried the only searched term at the end.
-  const title = `CAT DILR Practice: ${chapterName} Set ${setNumber}`;
-  const description = `Solve a CAT DILR ${chapterName.toLowerCase()} set with full reasoning and step-by-step solutions. Free practice, no sign-up needed.`;
+  const title = dilrSetTitle(chapterName, setNumber);
+  const description = setDescription(chapterName, setNumber);
   return {
     title,
     description,
@@ -75,10 +83,11 @@ export default async function DilrSetPage({ params }: Props) {
   const pageUrl = `${ENV.SITE_URL}/cat-prep/practice/dilr/${chapterSlug}/${num}`;
   const schemaPage = {
     siteUrl: ENV.SITE_URL,
-    name: `${chapterName} Set ${num} — DILR Practice`,
-    description: `Solve ${chapterName} Set ${num} for CAT DILR prep. Free practice sets with detailed solutions on StudyNaksha.`,
+    name: dilrSetTitle(chapterName, num),
+    description: setDescription(chapterName, num),
     url: pageUrl,
     teaches: chapterName,
+    dates: CONTENT_DATES.practice,
   };
   const jsonLd = [
     buildBreadcrumbSchema(ENV.SITE_URL, [
@@ -96,7 +105,7 @@ export default async function DilrSetPage({ params }: Props) {
       <Header />
       <PracticeHead
         crumbs={[{ label: "DILR" }, { label: chapterName }, { label: `Set ${num}` }]}
-        title={chapterName}
+        title={dilrSetHeading(chapterName, num)}
         meta={`Set ${num} of ${totalSets}, ${set.questions.length} questions on one set, ${set.level.toLowerCase()} difficulty`}
         subjectId={DILR_NODE_ID}
       />

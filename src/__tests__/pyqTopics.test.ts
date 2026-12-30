@@ -1,7 +1,17 @@
-// pyqTopics.test — the PYQ topic catalog and the pure helpers that turn a selection into queries and pages
+// pyqTopics.test — the PYQ topic catalog, its topic pages and the pure helpers that turn a selection into queries and pages
 import { describe, it, expect } from "vitest";
-import { PYQ_TOPICS, PYQ_TOPIC_SECTIONS, PYQ_TOPIC_YEARS } from "../constants/pyqTopics";
-import { PYQ_LATEST_YEAR, PYQ_YEARS_COVERED } from "../constants/pyqPapers";
+import {
+  PYQ_TOPICS,
+  PYQ_TOPIC_PRACTICE_CHAPTER,
+  PYQ_TOPIC_SECTIONS,
+  PYQ_TOPIC_YEARS,
+  pyqTopicChildren,
+  pyqTopicPageName,
+  pyqTopicParent,
+} from "../constants/pyqTopics";
+import { PYQ_LATEST_YEAR, PYQ_PAPERS, PYQ_YEARS_COVERED } from "../constants/pyqPapers";
+import { PRACTICE_SUBJECTS } from "../constants/practiceChapters";
+import { PYQ_TOPIC_PRACTICE, pyqTopicPagePath } from "../constants/routes";
 import { NODE_WEIGHTAGE, PYQ_TOPIC_NODE, SECTION_QUESTIONS, WEIGHTAGE_YEARS } from "../constants/topicWeightage";
 import { syllabusNodeHref } from "../app/cat-prep/lib/nodeMetadata";
 import {
@@ -11,6 +21,12 @@ import {
   paginatePyqTopicPapers,
   parsePageIndex,
   parsePyqTopicSelection,
+  parseTopicPageNumber,
+  PYQ_TOPIC_PAGE_QUESTIONS,
+  pyqTopicPagePapers,
+  pyqTopicSpan,
+  pyqTopicYearPapers,
+  sumPaperSizes,
   pyqTopicGroups,
   pyqTopicHref,
   pyqSectionWeightage,
@@ -381,5 +397,76 @@ describe("PYQ_TOPIC_NODE", () => {
 
   it("uses the same recent window as the weightage counts", () => {
     expect(WEIGHTAGE_YEARS.every((y) => PYQ_TOPIC_YEARS.includes(y))).toBe(true);
+  });
+});
+
+describe("topic pages", () => {
+  it("names an umbrella by its group, and keeps any other name unless the catalog overrides it", () => {
+    expect(pyqTopicPageName(topic("arithmetic"))).toBe("Arithmetic");
+    expect(pyqTopicPageName(topic("tables"))).toBe("DI Tables");
+    expect(pyqTopicPageName(topic("time-speed-distance"))).toBe("Time, Speed & Distance");
+  });
+
+  it("gives an umbrella its group's other topics, each of which has it as parent", () => {
+    const arithmetic = topic("arithmetic");
+    const children = pyqTopicChildren(arithmetic);
+    expect(children.map((t) => t.slug)).toContain("time-speed-distance");
+    expect(children).not.toContain(arithmetic);
+    for (const child of children) expect(pyqTopicParent(child)).toBe(arithmetic);
+  });
+
+  it("gives a topic outside any umbrella neither parent nor children", () => {
+    expect(pyqTopicChildren(topic("puzzles"))).toEqual([]);
+    expect(pyqTopicParent(topic("puzzles"))).toBeUndefined();
+  });
+
+  it.each(Object.entries(PYQ_TOPIC_PRACTICE_CHAPTER))("maps %s to a practice chapter that exists", (slug, mapped) => {
+    expect(topic(slug).slug).toBe(slug);
+    const chapter = PRACTICE_SUBJECTS.find((s) => s.section === mapped.section)
+      ?.topics.find((t) => t.slug === mapped.topicSlug)
+      ?.chapters.find((c) => c.slug === mapped.chapterSlug);
+    expect(chapter).toBeDefined();
+  });
+
+  it("numbers a topic's pages only after the first", () => {
+    expect(pyqTopicPagePath("averages")).toBe(`${PYQ_TOPIC_PRACTICE}/averages`);
+    expect(pyqTopicPagePath("averages", 1)).toBe(`${PYQ_TOPIC_PRACTICE}/averages/page/2`);
+  });
+
+  it("reads a page number only as written for a later page that exists", () => {
+    expect(parseTopicPageNumber("2", 3)).toBe(1);
+    expect(parseTopicPageNumber("3", 3)).toBe(2);
+    for (const value of ["1", "4", "02", "2.0", "x", ""]) expect(parseTopicPageNumber(value, 3)).toBeNull();
+  });
+
+  it("lists every offered year with each of its papers, zeros included", () => {
+    const years = pyqTopicYearPapers({ [S1_2024]: 3, [S2_2024]: 1 });
+    expect(years.map((y) => y.year)).toEqual(PYQ_TOPIC_YEARS);
+    const y2024 = years.find((y) => y.year === 2024)!;
+    expect(y2024.total).toBe(4);
+    expect(y2024.papers.map((p) => p.count)).toEqual(
+      PYQ_PAPERS.filter((p) => p.examYear === 2024).map((p) => (p.slug === S1_2024 ? 3 : p.slug === S2_2024 ? 1 : 0))
+    );
+    expect(years.find((y) => y.year === 2023)!.total).toBe(0);
+  });
+
+  it("spans only the years from a topic's first question to its latest", () => {
+    const three = [1, 2, 3];
+    const span = pyqTopicSpan([
+      { year: 2025, total: 0, papers: three },
+      { year: 2024, total: 4, papers: three },
+      { year: 2023, total: 0, papers: three },
+      { year: 2022, total: 2, papers: three },
+      { year: 2021, total: 0, papers: three },
+    ]);
+    expect(span).toEqual({ first: 2022, last: 2024, total: 6, papers: 9 });
+  });
+
+  it("keeps each page within the topic page size and never splits a paper", () => {
+    const byPaper = Object.fromEntries(PYQ_PAPERS.filter((p) => PYQ_TOPIC_YEARS.includes(p.examYear)).map((p) => [p.slug, 15]));
+    const pages = pyqTopicPagePapers(byPaper);
+    expect(pages.length).toBeGreaterThan(1);
+    for (const page of pages) expect(sumPaperSizes(page)).toBeLessThanOrEqual(PYQ_TOPIC_PAGE_QUESTIONS);
+    expect(pages.flat().map((p) => p.paperSlug)).toEqual(Object.keys(byPaper));
   });
 });
