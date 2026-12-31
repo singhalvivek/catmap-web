@@ -1326,3 +1326,11 @@
 .nk-pagetoc a:hover {
   color: var(--ink);
 }
+
+/* In-page jumps on the desktop page ("On this page", the short-notes button, a #rule- link) stop
+   below the sticky header and nav instead of under them, where the section's heading was hidden. */
+@media (min-width: 1024px) {
+  .nk-roadmap[data-reading] :is(#lessons, #revision-notes, #nk-anchor-title, #related-topics, [id^="rule-"]) {
+    scroll-margin-top: calc(var(--chrome-h) + 16px);
+  }
+}
