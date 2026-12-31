@@ -12,9 +12,17 @@ const FOCUSABLE =
  * on close. Without the trap, Tab walks straight out of an open dialog and into the page
  * behind it, which a keyboard or screen-reader user cannot tell has happened.
  *
- * Returns the ref to attach to the dialog's own element.
+ * Returns the ref to attach to the dialog's own element. `enabled` false turns all of it off, for
+ * an element that is a dialog only at some widths (the lesson reader is the page on desktop).
  */
-export function useDialog(onClose: () => void) {
+/*
+ * Open dialogs, newest last. A dialog opened over another (sign-in over the lesson sheet) must be
+ * the only one that answers Escape and Tab: each listens on document, and stopPropagation cannot
+ * stop another listener on the same node, so one Escape used to close both.
+ */
+const openDialogs: symbol[] = [];
+
+export function useDialog(onClose: () => void, enabled = true) {
   const ref = useRef<HTMLDivElement>(null);
   const restoreTo = useRef<HTMLElement | null>(null);
 
@@ -31,6 +39,10 @@ export function useDialog(onClose: () => void) {
   });
 
   useEffect(() => {
+    if (!enabled) return;
+    const self = Symbol("dialog");
+    openDialogs.push(self);
+    const isTop = () => openDialogs[openDialogs.length - 1] === self;
     restoreTo.current = document.activeElement as HTMLElement | null;
 
     const node = ref.current;
@@ -40,6 +52,7 @@ export function useDialog(onClose: () => void) {
     }
 
     function onKeyDown(e: KeyboardEvent) {
+      if (!isTop()) return;
       if (e.key === "Escape") {
         e.stopPropagation();
         closeRef.current();
@@ -66,10 +79,11 @@ export function useDialog(onClose: () => void) {
 
     document.addEventListener("keydown", onKeyDown, true);
     return () => {
+      openDialogs.splice(openDialogs.indexOf(self), 1);
       document.removeEventListener("keydown", onKeyDown, true);
       restoreTo.current?.focus?.();
     };
-  }, []);
+  }, [enabled]);
 
   return ref;
 }

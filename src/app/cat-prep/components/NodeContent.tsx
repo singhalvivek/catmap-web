@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Node } from "../models/node";
 import type { Resource } from "../models/resource";
 import { toSlug } from "../lib/nodeMetadata";
+import { RELATED_TOPICS_ID } from "@/constants/pageAnchors";
 
 // Subtopic pages pass initialNode to RoadmapContent, which server-renders DetailsPanel —
 // and that already emits the node's description and resource list. Rendering them again
@@ -72,7 +73,7 @@ export default function NodeContent({
 
         {related.length > 0 && (
           <>
-            <h3 className="nk-node__heading">{relatedHeading}</h3>
+            <h3 id={RELATED_TOPICS_ID} className="nk-node__heading">{relatedHeading}</h3>
             <ul className="nk-node__related">
               {related.map((n) => (
                 <li key={n.id}>

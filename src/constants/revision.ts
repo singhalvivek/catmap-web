@@ -27,6 +27,10 @@ export const ASKED_IN_VISIBLE_CHIPS = 6;
 
 /** The notes section's own anchor on a learning page. */
 export const REVISION_NOTES_ANCHOR = "revision-notes";
+/** The lesson reader's own id, the target of the desktop outline's skip link. */
+export const READER_ANCHOR = "subtopic-reader";
+/** The lesson list inside the reader. */
+export const LESSONS_ANCHOR = "lessons";
 
 /** A rule's anchor is this plus its id; "Concept behind" links land there. */
 export const RULE_ANCHOR_PREFIX = "rule-";

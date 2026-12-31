@@ -1,7 +1,7 @@
-// DetailsPanel — the lesson reader: a right drawer on desktop, a bottom sheet on phones, around one subtopic
+// DetailsPanel — the lesson reader around one subtopic: the page itself on desktop (U010), a bottom sheet on phones
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDialog } from "../../lib/useDialog";
 import { Node } from "../../models/node";
 import { Description } from "../../models/description";
@@ -20,10 +20,13 @@ import ResourceList from "./ResourceList";
 import FeedbackForm from "./FeedbackForm";
 import ResourceViewer from "./ResourceViewer";
 import ReaderRevisionNotes from "../revision/ReaderRevisionNotes";
+import ReaderStudyLinks from "./ReaderStudyLinks";
+import ReaderPager from "./ReaderPager";
+import { subtopicStudy } from "../../lib/subtopicStudy";
 import SignInDialog from "../signin/SignInDialog";
 import { SIGN_IN_PROMPT } from "../signin/signInScreen";
 import { trackEvent } from "@/app/components/analytics";
-import { REVISION_NOTES_ANCHOR } from "@/constants/revision";
+import { READER_ANCHOR, REVISION_NOTES_ANCHOR } from "@/constants/revision";
 import { useRevisionNotes } from "../../lib/useRevisionNotes";
 import { notesPreviewStats } from "../../lib/revisionPresentation";
 
@@ -32,6 +35,11 @@ export default function DetailsPanel({
   descriptions,
   resources,
   initialNotes = null,
+  isDesktop,
+  position = null,
+  prev = null,
+  next = null,
+  onNavigate,
   onClose,
 }: {
   selected: Node;
@@ -39,6 +47,18 @@ export default function DetailsPanel({
   resources: Resource[];
   /** The notes of the subtopic the page was opened on; any other subtopic's are fetched. */
   initialNotes?: SubtopicRevisionView | null;
+  /**
+   * From useMinWidth: true lays the reader out as the page, false as a modal sheet, null (before
+   * mount) as neither, so hydration matches the server and no focus trap fires on a desktop load.
+   * The layout itself is CSS, keyed on the width, so the first paint is right either way.
+   */
+  isDesktop: boolean | null;
+  /** Where the subtopic sits in its topic, e.g. "subtopic 2 of 8". */
+  position?: string | null;
+  /** The subtopics before and after this one in syllabus order. */
+  prev?: Node | null;
+  next?: Node | null;
+  onNavigate: (node: Node) => void;
   onClose: () => void;
 }) {
   const originalDesc = useMemo(
@@ -83,10 +103,20 @@ export default function DetailsPanel({
 
   // Touch tracking for swipe-to-close (mobile + tablet bottom sheet)
   const panelRef    = useRef<HTMLDivElement>(null);
+  const bodyRef     = useRef<HTMLDivElement>(null);
   const touchStartY = useRef(0);
   const touchDeltaY = useRef(0);
-  // Escape, focus trap and focus restoration — the panel had none of the three.
-  const dialogRef = useDialog(onClose);
+  // Escape, focus trap and focus restoration on the sheet; none of them where the reader is the page.
+  const isModal = isDesktop === false;
+  const dialogRef = useDialog(onClose, isModal);
+
+  // The sheet scrolls inside itself: a subtopic opened from the pager starts at its top, not where the last one was left.
+  const shownId = useRef(selected.id);
+  useEffect(() => {
+    if (shownId.current === selected.id) return;
+    shownId.current = selected.id;
+    bodyRef.current?.scrollTo({ top: 0 });
+  }, [selected.id]);
 
   const { percent } = useMemo(
     () => calculateNodeProgress(selected, progress),
@@ -100,6 +130,7 @@ export default function DetailsPanel({
       ? findNodeById(selected.parent_id) ?? null
       : null;
   const sectionId = (topic ?? selected).parent_id;
+  const study = useMemo(() => subtopicStudy(selected, topic), [selected, topic]);
 
   // The "short notes" lesson is the notes section further down the reader: scroll to it.
   function openShortNotes() {
@@ -114,6 +145,30 @@ export default function DetailsPanel({
       subtopic_id: String(selected.id),
       subtopic_name: selected.title,
     });
+  }
+
+  // A lesson replaces the reader's content; Back from it returns to the same place in the list.
+  const returnScroll = useRef<number | null>(null);
+  function openResource(resource: Resource) {
+    returnScroll.current = isDesktop ? window.scrollY : (bodyRef.current?.scrollTop ?? 0);
+    setViewingResource(resource);
+    // On the page (desktop) the viewer starts at the reader's top, not wherever the lesson row was.
+    if (isDesktop) {
+      requestAnimationFrame(() => document.getElementById(READER_ANCHOR)?.scrollIntoView({ block: "start" }));
+    }
+  }
+  function closeResource() {
+    setViewingResource(null);
+    const y = returnScroll.current;
+    returnScroll.current = null;
+    if (y === null) return;
+    // Two frames: the reader's content is back in the DOM before the scroll is restored.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (isDesktop) window.scrollTo({ top: y });
+        else bodyRef.current?.scrollTo({ top: y });
+      })
+    );
   }
 
   async function handleStatusChange(newStatus: ProgressStatus) {
@@ -159,10 +214,21 @@ export default function DetailsPanel({
     }
   }
 
+  const progressPicker = (
+    <ProgressPicker
+      status={status}
+      isLoggedIn={isLoggedIn}
+      saving={savingProgress}
+      error={progressError}
+      onStatusChange={handleStatusChange}
+      onNeedSignIn={() => setShowSignInModal(true)}
+    />
+  );
+
   return (
     <>
-      {/* Backdrop — click outside to close */}
-      <div className="fixed inset-0 z-[199] nk-reader__scrim" onClick={onClose} aria-hidden />
+      {/* Backdrop — click outside to close. Hidden by CSS where the reader is the page. */}
+      {isDesktop !== true && <div className="fixed inset-0 z-[199] nk-reader__scrim" onClick={onClose} aria-hidden />}
 
       {/* Panel
           Mobile + Tablet (< lg) : bottom sheet, full width, 82vh, slide from bottom
@@ -173,8 +239,9 @@ export default function DetailsPanel({
           panelRef.current = node;
           dialogRef.current = node;
         }}
-        role="dialog"
-        aria-modal="true"
+        id={READER_ANCHOR}
+        role={isModal ? "dialog" : undefined}
+        aria-modal={isModal ? true : undefined}
         aria-label={selected ? `${selected.title} details` : "Subtopic details"}
         tabIndex={-1}
         className="details-panel nk-reader fixed z-[200] flex flex-col"
@@ -192,29 +259,18 @@ export default function DetailsPanel({
         </div>
 
         {viewingResource ? (
-          <ResourceViewer
-            resource={viewingResource}
-            onBack={() => setViewingResource(null)}
-          />
+          <ResourceViewer resource={viewingResource} onBack={closeResource} />
         ) : (
           <>
             <NodeHeader
               selected={selected}
               topicTitle={topic?.title ?? null}
               sectionId={sectionId}
+              position={position}
               onClose={onClose}
             />
 
-            <div className="nk-reader__body">
-              <ProgressPicker
-                status={status}
-                isLoggedIn={isLoggedIn}
-                saving={savingProgress}
-                error={progressError}
-                onStatusChange={handleStatusChange}
-                onNeedSignIn={() => setShowSignInModal(true)}
-              />
-
+            <div className="nk-reader__body" ref={bodyRef}>
               {isLocked ? (
                 <div className="nk-reader__locked">
                   <p className="nk-reader__locked-title">Revision and sectional test locked</p>
@@ -226,6 +282,13 @@ export default function DetailsPanel({
               ) : (
                 <>
                   <NodeDescription originalDesc={originalDesc} />
+                  <ReaderStudyLinks
+                    study={study}
+                    subtopicId={selected.id}
+                    onOpenShortNotes={shortNotes ? openShortNotes : null}
+                  />
+                  {/* After what the subtopic is and where to start: progress is the reader's own note on it. */}
+                  {progressPicker}
                   <ResourceList
                     originalResources={originalResources}
                     shortNotes={shortNotes}
@@ -233,7 +296,7 @@ export default function DetailsPanel({
                     onOpen={(resource) => {
                       // An article whose site refuses framing opened in a new tab; only record it.
                       if (resource.type !== "ARTICLE" || resource.embeddable !== false) {
-                        setViewingResource(resource);
+                        openResource(resource);
                       }
                       trackEvent("resource_clicked", {
                         resource_type: resource.type,
@@ -254,8 +317,11 @@ export default function DetailsPanel({
                   )}
                 </>
               )}
+              {isLocked && progressPicker}
+              <ReaderPager prev={prev} next={next} onNavigate={onNavigate} />
+              {/* Inside the scrolling body, not pinned under it: pinned, it took a sixth of a phone's sheet. */}
+              <FeedbackForm topicTitle={selected.title} />
             </div>
-            <FeedbackForm topicTitle={selected.title} />
           </>
         )}
       </div>
