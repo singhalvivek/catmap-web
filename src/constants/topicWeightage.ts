@@ -43,7 +43,7 @@ export const NODE_WEIGHTAGE: Record<number, NodeWeightage> = {
   46: { section: "DILR", questions: 8 }, // Tables
   51: { section: "DILR", questions: 0 }, // Venn Diagrams
   52: { section: "QA", questions: 8 }, // Averages
-  54: { section: "VARC", label: "Verbal Ability", questions: 63 }, // Paragraphs
+  54: { section: "VARC", label: "Verbal Ability", questions: 72 }, // Paragraphs
   55: { section: "VARC", questions: 144 }, // Reading Comprehension
   60: { section: "VARC", questions: 21 }, // Para Summary
   63: { section: "VARC", questions: 12 }, // Para Odd One Out

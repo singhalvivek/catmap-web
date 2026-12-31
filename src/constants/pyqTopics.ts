@@ -24,6 +24,8 @@ export type PyqTopic = {
 const VERBAL_ABILITY = "cat-verbal-ability-questions";
 const PARA_SUMMARY = "cat-para-summary-questions";
 const ODD_ONE_OUT = "cat-odd-one-out-questions";
+// Not a Cracku tag: CAT 2026 brought fill-in-the-blank passages, tagged by hand alongside Verbal Ability.
+const FILL_IN_THE_BLANKS = "cat-fill-in-the-blanks-questions";
 
 export const PYQ_TOPIC_SECTIONS: { section: PyqSection; label: string }[] = [
   { section: "QA", label: "Quant" },
@@ -84,10 +86,11 @@ export const PYQ_TOPICS: PyqTopic[] = [
   { slug: "verbal-ability", name: "All Verbal Ability", section: "VARC", group: "Verbal Ability", tags: [VERBAL_ABILITY], umbrella: true },
   { slug: "para-summary", name: "Para Summary", section: "VARC", group: "Verbal Ability", tags: [PARA_SUMMARY] },
   // Cracku has no para-jumble or sentence-placement tag; both sit under Verbal Ability.
-  // The only other TITA there is Odd One Out, and the only other MCQ is Para Summary.
-  { slug: "para-jumbles", name: "Para Jumbles", section: "VARC", group: "Verbal Ability", tags: [VERBAL_ABILITY], excludeTags: [ODD_ONE_OUT], type: "tita" },
+  // The other TITAs there are Odd One Out and (from 2026) Fill in the Blanks; the only other MCQ is Para Summary.
+  { slug: "para-jumbles", name: "Para Jumbles", section: "VARC", group: "Verbal Ability", tags: [VERBAL_ABILITY], excludeTags: [ODD_ONE_OUT, FILL_IN_THE_BLANKS], type: "tita" },
   { slug: "odd-one-out", name: "Odd One Out", section: "VARC", group: "Verbal Ability", tags: [ODD_ONE_OUT] },
   { slug: "sentence-placement", name: "Sentence Placement", section: "VARC", group: "Verbal Ability", tags: [VERBAL_ABILITY], excludeTags: [PARA_SUMMARY], type: "mcq" },
+  { slug: "fill-in-the-blanks", name: "Fill in the Blanks", section: "VARC", group: "Verbal Ability", tags: [FILL_IN_THE_BLANKS] },
 ];
 
 /**
