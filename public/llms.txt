@@ -108,6 +108,7 @@ Each topic has its own page: every CAT question on it from the recent papers, ne
 - [Para Jumbles](https://studynaksha.com/cat-prep/practice/pyq-by-topic/para-jumbles)
 - [Odd One Out](https://studynaksha.com/cat-prep/practice/pyq-by-topic/odd-one-out)
 - [Sentence Placement](https://studynaksha.com/cat-prep/practice/pyq-by-topic/sentence-placement)
+- [Fill in the Blanks](https://studynaksha.com/cat-prep/practice/pyq-by-topic/fill-in-the-blanks)
 
 ## Project & Policies
 

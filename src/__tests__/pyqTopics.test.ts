@@ -294,12 +294,21 @@ describe("buildPyqTopicFilter", () => {
     });
   });
 
-  it("carves para jumbles out of verbal ability as its TITA questions that are not odd one out", () => {
+  it("carves para jumbles out of verbal ability as its TITA questions that are not odd one out or fill in the blanks", () => {
     expect(buildPyqTopicFilter(topic("para-jumbles"), [2025])).toEqual({
       section: "VARC",
       examYear: { $in: [2025] },
-      "topics.slug": { $in: ["cat-verbal-ability-questions"], $nin: ["cat-odd-one-out-questions"] },
+      "topics.slug": {
+        $in: ["cat-verbal-ability-questions"],
+        $nin: ["cat-odd-one-out-questions", "cat-fill-in-the-blanks-questions"],
+      },
       type: "tita",
+    });
+  });
+
+  it("gives fill in the blanks its own tag, not the verbal ability umbrella", () => {
+    expect(buildPyqTopicFilter(topic("fill-in-the-blanks"), [2026])["topics.slug"]).toEqual({
+      $in: ["cat-fill-in-the-blanks-questions"],
     });
   });
 

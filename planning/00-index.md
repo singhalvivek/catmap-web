@@ -39,6 +39,7 @@ See [README.md](./README.md) for the workflow and [instructions.md](./instructio
 | SEO011 | ✅ | [SEO011-crawlable-practice.md](./SEO011-crawlable-practice.md) | Practice pages send every question of the set as server HTML (folded below the player), not just question 1; the client-only daily challenge leaves the sitemap |
 | SEO012 | 🔄 | audit kept outside the repo | Search growth build: CAT 2026 papers, a page per past-paper topic, section-by-slot paper pages, a print-to-PDF view, short-slug redirects, unique headings and descriptions, real content dates, an about page with author markup |
 | SEO013 | 📝 | [SEO013-topic-pyq-pages.md](./SEO013-topic-pyq-pages.md) | One static page per past-paper topic at `/cat-prep/practice/pyq-by-topic/{slug}` (later pages `/page/{n}`, 40 questions each): answer-first counts, year × slot table, FAQ, every question labelled with its paper and solutions folded; hub, sitemaps and llms.txt link them |
+| SEO014 | 🔄 | — | Fill in the Blanks: the 9 CAT 2026 fill-in-the-blank passages tagged Verbal Ability + Fill in the Blanks in MongoDB, a topic page of their own, kept out of Para Jumbles; Verbal Ability weightage 2024–2026 recounted to 72 |
 
 ---
 
