@@ -713,3 +713,624 @@
   border-top: none;
 }
 
+
+/* =========================================== */
+/* U010: on desktop an open subtopic is the     */
+/* page, beside the syllabus as an outline      */
+/* =========================================== */
+
+.nk-outline {
+  display: none;
+}
+
+/* The reader's additions, at every width. */
+.nk-reader__position {
+  color: var(--ink-faint);
+}
+.nk-study-links__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.nk-pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 8px 0 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+}
+.nk-pager__link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--rule-firm);
+  border-radius: 10px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 150ms var(--nk-ease);
+}
+.nk-pager__link:hover {
+  background: var(--paper-sunk);
+}
+.nk-pager__link[data-rel="next"] {
+  grid-column: 2;
+  text-align: right;
+}
+.nk-pager__dir {
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+.nk-pager__title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* The outline. */
+.nk-outline__inner {
+  padding: 20px 0 32px;
+}
+.nk-outline__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px 12px 20px;
+}
+.nk-outline__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--rule-firm);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.nk-outline__toggle:hover {
+  background: var(--paper-sunk);
+  color: var(--ink);
+}
+.nk-outline__rail {
+  display: flex;
+  justify-content: center;
+  padding-top: 20px;
+}
+.nk-outline__search {
+  display: block;
+  width: calc(100% - 36px);
+  margin: 0 16px 16px 20px;
+  padding: 8px 12px;
+  border: 1px solid var(--rule-firm);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+.nk-outline__search::placeholder {
+  color: var(--ink-faint);
+}
+.nk-outline__section {
+  padding: 6px 0 10px;
+}
+.nk-outline__section-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 16px 6px 20px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.nk-outline__topics,
+.nk-outline__subs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nk-outline__topic {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 16px 7px 20px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+.nk-outline__topic:hover,
+.nk-outline__topic[data-current] {
+  color: var(--ink);
+}
+.nk-outline__topic[data-current] {
+  font-weight: 600;
+}
+.nk-outline__topic-name {
+  flex: 1;
+  min-width: 0;
+}
+.nk-outline__count {
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+/* Subtopics hang off the section's line, as on the map. */
+.nk-outline__subs {
+  margin: 2px 0 6px 25px;
+  border-left: 2px solid var(--nk-line-color, var(--rule-firm));
+}
+.nk-outline__section[data-line="1"] {
+  --nk-line-color: var(--nk-line-1);
+}
+.nk-outline__section[data-line="2"] {
+  --nk-line-color: var(--nk-line-2);
+}
+.nk-outline__section[data-line="3"] {
+  --nk-line-color: var(--nk-line-3);
+}
+.nk-outline__sub {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: 10px;
+  padding: 6px 12px 6px 16px;
+  border-radius: 0 8px 8px 0;
+  color: var(--ink-soft);
+  font-size: 14.5px;
+  text-decoration: none;
+}
+.nk-outline__sub::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 8px;
+  height: 2px;
+  background: var(--nk-line-color, var(--rule-firm));
+}
+.nk-outline__sub:hover {
+  color: var(--ink);
+  background: var(--paper-sunk);
+}
+.nk-outline__sub[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+  background: var(--nk-card);
+  box-shadow: inset 3px 0 0 var(--nk-line-color, var(--ink));
+}
+.nk-outline__sub-name {
+  flex: 1;
+  min-width: 0;
+}
+.nk-outline__empty {
+  margin: 8px 20px;
+  font-size: 14px;
+  color: var(--ink-faint);
+}
+
+/* The layout. One DOM for every width: these rules alone make the desktop page, so the first paint
+   is right before any script runs. Below 1024px the reader stays the bottom sheet. */
+@media (min-width: 1024px) {
+  .nk-roadmap[data-reading] .roadmap-hero {
+    display: none;
+  }
+  .nk-roadmap[data-reading] .nk-study {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    align-items: start;
+  }
+  .nk-roadmap[data-reading][data-outline="collapsed"] .nk-study {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+  .nk-roadmap[data-reading] .nk-study > .nk-surface {
+    display: none;
+  }
+  .nk-roadmap[data-reading] .nk-outline {
+    display: block;
+    grid-column: 1;
+    grid-row: 1;
+    position: sticky;
+    top: var(--chrome-h);
+    height: calc(100vh - var(--chrome-h));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-right: 1px solid var(--rule);
+  }
+  .nk-roadmap[data-reading] .nk-study__page {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .nk-roadmap[data-reading] .nk-reader__scrim {
+    display: none;
+  }
+  .nk .nk-roadmap[data-reading] .details-panel.nk-reader {
+    position: static;
+    z-index: auto;
+    width: auto;
+    max-width: 820px;
+    height: auto;
+    margin: 0 auto;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    animation: none;
+  }
+  .nk-roadmap[data-reading] .nk-reader__head {
+    padding: 32px 24px 16px;
+    border-bottom: 0;
+  }
+  .nk-roadmap[data-reading] .nk-reader__title {
+    font-size: 40px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .nk-roadmap[data-reading] .nk-reader__body {
+    flex: none;
+    overflow: visible;
+    padding: 8px 24px 16px;
+  }
+  .nk-roadmap[data-reading] .nk-reader__foot {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+/* U010 review fixes: skip link, focus inside the outline's scroll box, the current row, the page column. */
+.nk-skip {
+  position: absolute;
+  left: 12px;
+  top: 8px;
+  z-index: 2;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.nk-skip:focus-visible {
+  transform: none;
+}
+.nk-outline__topic:focus-visible,
+.nk-outline__sub:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.nk-outline__sub[aria-current="page"] {
+  background: color-mix(in srgb, var(--nk-line-color, var(--ink)) 16%, transparent);
+}
+@media (min-width: 1024px) {
+  /* The skip link is placed against the outline, its sticky (so positioned) container. */
+  .nk-roadmap[data-reading] .nk-outline {
+    isolation: isolate;
+  }
+  /* The overview and the related links below the reader share its column, so they read as one page. */
+  .nk-roadmap[data-reading] .nk-study__page > :not(.details-panel):not(.nk-reader__scrim) {
+    max-width: 820px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* U010 follow-up: a wider outline, and the three sections as tabs side by side at its top. */
+.nk-outline__tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 0 16px 10px 20px;
+}
+.nk-outline__tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px 6px;
+  border: 1px solid var(--rule-firm);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-faint);
+  font: inherit;
+  cursor: pointer;
+}
+.nk-outline__tab:hover {
+  background: var(--paper-sunk);
+}
+.nk-outline__tab[aria-pressed="true"] {
+  border-color: var(--nk-line-color, var(--ink));
+  background: color-mix(in srgb, var(--nk-line-color, var(--ink)) 14%, transparent);
+  color: var(--ink);
+}
+.nk-outline__tab[data-line="1"] {
+  --nk-line-color: var(--nk-line-1);
+}
+.nk-outline__tab[data-line="2"] {
+  --nk-line-color: var(--nk-line-2);
+}
+.nk-outline__tab[data-line="3"] {
+  --nk-line-color: var(--nk-line-3);
+}
+.nk-outline__tab-count {
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.nk-outline__tab:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+@media (min-width: 1024px) {
+  .nk-roadmap[data-reading] .nk-study {
+    grid-template-columns: 360px minmax(0, 1fr);
+  }
+}
+
+/* =========================================== */
+/* U010 review pass (interactions, SEO, space,  */
+/* design): the outline as part of the map,     */
+/* a reading measure, a docs-style frame        */
+/* =========================================== */
+
+/* Outline: search and collapse in one row, then the sections as platform signs. */
+.nk-outline__head {
+  gap: 8px;
+  padding: 16px 16px 12px 20px;
+}
+.nk-outline__search {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}
+.nk-outline__tab {
+  justify-content: flex-start;
+  padding: 8px 2px 6px;
+  border: 0;
+  border-top: 4px solid var(--rule-firm);
+  border-radius: 0;
+  background: none;
+}
+.nk-outline__tab:hover {
+  background: none;
+  color: var(--ink);
+}
+.nk-outline__tab[aria-pressed="true"] {
+  border-top-color: var(--nk-line-color, var(--ink));
+  background: none;
+}
+.nk-outline__section-name {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+}
+
+/* Topics are stations on the section's line, as on the map; subtopics hang off a 4px line. */
+.nk-outline .nk-roundel {
+  width: 14px;
+  height: 14px;
+  border-width: 3px;
+}
+.nk-outline .nk-roundel[data-state="partial"]::after {
+  inset: 2px;
+}
+.nk-outline__chev {
+  flex: none;
+  color: var(--ink-faint);
+  transition: transform 150ms var(--nk-ease);
+}
+.nk-outline__topic[aria-expanded="true"] .nk-outline__chev {
+  transform: rotate(180deg);
+}
+.nk-outline__subs {
+  border-left-width: 4px;
+}
+.nk-outline__sub::before {
+  width: 12px;
+  height: 4px;
+  margin-top: -2px;
+}
+/* A stop's status sits on the line itself: a ring once started, a filled dot once read. */
+.nk-outline__sub[data-state="caution"]::before,
+.nk-outline__sub[data-state="correct"]::before {
+  left: -8px;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: 3px solid var(--nk-line-color, var(--ink));
+  background: var(--paper);
+}
+.nk-outline__sub[data-state="correct"]::before {
+  background: var(--nk-line-color, var(--ink));
+}
+
+/* Map stops are links now (crawlable); they keep the chip's look. */
+.tree-branch {
+  text-decoration: none;
+}
+
+/* Reader head: the place in the topic, and the way back as words in that row on desktop. */
+.nk-reader__position::before {
+  content: "·";
+  margin-right: 8px;
+}
+.nk-reader__back {
+  display: none;
+}
+
+/* A reading measure: prose stops near 80 characters, while lists, formulas and buttons keep the column. */
+.nk-roadmap :is(.nk-reader__prose, .nk-rev__summary, .nk-rev__body, .nk-rev__line, .nk-concept__item, .nk-anchor__overview) {
+  max-width: 34em;
+}
+.nk-roadmap .nk-rev__body {
+  font-size: 16px;
+}
+.nk-rev__summary {
+  border-left-color: var(--nk-line, var(--ink));
+}
+.nk-study-links__recent {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.nk-notes-thumb__title {
+  -webkit-line-clamp: 1;
+}
+.nk-pager__link {
+  border-radius: 8px;
+}
+
+/* The feedback box scrolls with the reader instead of being pinned under it. */
+.nk-reader__body .nk-reader__foot {
+  margin-top: 8px;
+  padding: 20px 0 8px;
+  background: none;
+}
+.nk-reader__body .nk-reader__foot .ed-btn {
+  align-self: flex-start;
+}
+
+.nk-pagetoc {
+  display: none;
+}
+
+/* Phones and tablets: a taller sheet, and the study buttons as an even grid. */
+@media (max-width: 1023px) {
+  .nk .details-panel.nk-reader {
+    height: 92dvh;
+  }
+}
+@media (max-width: 639px) {
+  .nk-study-links__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .nk-study-links__row > :first-child {
+    grid-column: 1 / -1;
+  }
+  .nk-study-links__row .ed-btn {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* While reading, the header and nav span the window, so the logo, the outline and the page share edges. */
+  body:has(.nk-roadmap[data-reading]) .site-header .ed-shell,
+  body:has(.nk-roadmap[data-reading]) .roadmap-navbar__inner {
+    max-width: none;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .nk-roadmap[data-reading] .nk-reader__back {
+    display: inline-flex;
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .nk-roadmap[data-reading] .nk-reader__back:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+  .nk-roadmap[data-reading] .nk-reader__close {
+    display: none;
+  }
+  .nk-roadmap[data-reading] .details-panel {
+    scroll-margin-top: var(--chrome-h);
+  }
+  .nk-roadmap[data-reading] .nk-status {
+    max-width: 440px;
+  }
+  /* A single video or article fills the window instead of a 150px strip. */
+  .nk-roadmap[data-reading] .nk-viewer__full {
+    flex: none;
+    height: calc(100vh - var(--chrome-h) - 72px);
+  }
+  /* The overview and related links follow the reader without a second page break. */
+  .nk-roadmap[data-reading] .nk-node {
+    margin-top: 0;
+    border-top: 0;
+  }
+  .nk-roadmap[data-reading] .nk-node__inner {
+    padding-top: 24px;
+    padding-bottom: 48px;
+  }
+  .nk-roadmap[data-reading] .nk-reader__body .nk-reader__foot {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+/* Wide screens: the page's own sections in a third column instead of an empty band. */
+@media (min-width: 1440px) {
+  .nk-roadmap[data-reading] .nk-study {
+    grid-template-columns: 360px minmax(0, 1fr) 220px;
+  }
+  .nk-roadmap[data-reading][data-outline="collapsed"] .nk-study {
+    grid-template-columns: 56px minmax(0, 1fr) 220px;
+  }
+  .nk-roadmap[data-reading] .nk-pagetoc {
+    display: block;
+    grid-column: 3;
+    grid-row: 1;
+    position: sticky;
+    top: calc(var(--chrome-h) + 32px);
+    padding: 0 24px 0 0;
+  }
+}
+.nk-pagetoc__label {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.nk-pagetoc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 12px;
+  border-left: 2px solid var(--rule-firm);
+}
+.nk-pagetoc a {
+  display: block;
+  padding: 5px 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  text-decoration: none;
+}
+.nk-pagetoc a:hover {
+  color: var(--ink);
+}
+
+/* In-page jumps on the desktop page ("On this page", the short-notes button, a #rule- link) stop
+   below the sticky header and nav instead of under them, where the section's heading was hidden. */
+@media (min-width: 1024px) {
+  .nk-roadmap[data-reading] :is(#lessons, #revision-notes, #nk-anchor-title, #related-topics, [id^="rule-"]) {
+    scroll-margin-top: calc(var(--chrome-h) + 16px);
+  }
+}

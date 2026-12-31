@@ -16,6 +16,7 @@ export const ANALYTICS_EVENT = {
   pyqMockResumed: "pyq_mock_resumed",
   revisionNotesPrinted: "revision_notes_printed",
   pyqPaperPrinted: "pyq_paper_printed",
+  readerStudyLinkClicked: "reader_study_link_clicked",
   clientError: "client_error",
 } as const;
 
@@ -68,6 +69,12 @@ export const PRACTICE_FEATURE = {
 export type PracticeFeature = (typeof PRACTICE_FEATURE)[keyof typeof PRACTICE_FEATURE];
 
 export const PRACTICE_RESULT = { correct: "correct", wrong: "wrong", ungraded: "ungraded" } as const;
+
+// Which of the lesson reader's study links was followed, reported as `kind` on reader_study_link_clicked.
+export const READER_STUDY_LINK = { shortNotes: "short_notes", practice: "practice", pyq: "pyq" } as const;
+
+// Where a subtopic was opened from, reported as `from` on subtopic_clicked.
+export const SUBTOPIC_OPENED_FROM = { map: "map", outline: "outline", pager: "pager" } as const;
 
 export const CLIENT_ERROR_KIND = { render: "render", error: "error", rejection: "rejection" } as const;
 export type ClientErrorKind = (typeof CLIENT_ERROR_KIND)[keyof typeof CLIENT_ERROR_KIND];

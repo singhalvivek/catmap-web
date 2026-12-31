@@ -52,14 +52,17 @@ export function useTopicExpandState(subjects: Node[], forcedOpenId?: number | nu
   const toggle = useCallback(
     (topicId: number) => {
       setUserSet((prev) => {
+        // The same rule as isOpen: a topic forced open by the URL counts as open, so the first tap closes it.
         const currentlyOpen =
-          topicId in prev ? prev[topicId] : defaultOpen.has(topicId);
+          topicId in prev
+            ? prev[topicId]
+            : (forcedOpenId != null && forcedOpenId === topicId) || defaultOpen.has(topicId);
         const next = { ...prev, [topicId]: !currentlyOpen };
         saveUserSet(next);
         return next;
       });
     },
-    [defaultOpen]
+    [defaultOpen, forcedOpenId]
   );
 
   return { isOpen, toggle };

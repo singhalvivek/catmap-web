@@ -3,24 +3,11 @@
 
 import { Node } from "../models/node";
 import { ProgressStatus } from "../models/progress";
-
-/**
- * Status drives a data attribute rather than three inline colours, so the whole thing is
- * one CSS rule. This also removed the component's isHovered state: 61 of these render on
- * the Learn surface at once, and every one of them re-rendered on pointer move to simulate
- * a :hover that CSS can do for free.
- */
-const STATUS_STATE: Record<ProgressStatus, string> = {
-  [ProgressStatus.COMPLETED]: "correct",
-  [ProgressStatus.IN_PROGRESS]: "caution",
-  [ProgressStatus.NOT_STARTED]: "inert",
-};
-
-const STATUS_WORD: Record<ProgressStatus, string> = {
-  [ProgressStatus.COMPLETED]: "Done",
-  [ProgressStatus.IN_PROGRESS]: "In progress",
-  [ProgressStatus.NOT_STARTED]: "Not started",
-};
+// Status is a data attribute, not inline colours or hover state: 61 of these render on the Learn
+// surface at once, and CSS does the :hover for free.
+import { STATUS_STATE, STATUS_WORD } from "../lib/progressStatusCopy";
+import { syllabusNodeHref } from "../lib/nodeMetadata";
+import { isPlainClick } from "../lib/plainClick";
 
 export default function SubtopicChip({
   node,
@@ -45,9 +32,15 @@ export default function SubtopicChip({
   const status = progress[node.id] ?? ProgressStatus.NOT_STARTED;
 
   return (
-    <button
-      type="button"
-      onClick={() => onClick(node)}
+    // A link, so crawlers can follow the map from /cat-prep to every subtopic page; a plain click opens
+    // the reader in place, a modified click opens the page in a new tab.
+    <a
+      href={syllabusNodeHref(node.id)}
+      onClick={(e) => {
+        if (!isPlainClick(e)) return;
+        e.preventDefault();
+        onClick(node);
+      }}
       className="ed-chip tree-branch"
       data-state={STATUS_STATE[status]}
       data-selected={isSelected}
@@ -66,6 +59,6 @@ export default function SubtopicChip({
       <span className="tree-branch__status" aria-hidden="true">
         {status === ProgressStatus.NOT_STARTED ? "" : STATUS_WORD[status]}
       </span>
-    </button>
+    </a>
   );
 }
