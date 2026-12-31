@@ -5,9 +5,14 @@ import { useMemo, useState } from "react";
 import type { Node } from "../models/node";
 import { ProgressStatus } from "../models/progress";
 import { syllabusNodeHref } from "../lib/nodeMetadata";
-import { SUBJECT_LINE } from "../lib/subjectMeta";
+import { SUBJECT_LINE, SUBJECT_META } from "../lib/subjectMeta";
 import { STATUS_STATE, STATUS_WORD } from "../lib/progressStatusCopy";
 import LineBullet from "@/app/components/LineBullet";
+
+function subjectOf(subjects: Node[], topicId: number | null): number | null {
+  if (topicId === null) return null;
+  return subjects.find((s) => s.children?.some((t) => t.id === topicId))?.id ?? null;
+}
 
 function topicOf(subjects: Node[], nodeId: number | null): number | null {
   if (nodeId === null) return null;
@@ -39,9 +44,15 @@ export default function SyllabusOutline({
   const selectedTopicId = topicOf(subjects, selectedId);
   const [openTopicId, setOpenTopicId] = useState<number | null>(selectedTopicId);
   const [followedTopicId, setFollowedTopicId] = useState<number | null>(selectedTopicId);
+  // The three sections sit side by side as tabs; the list shows one, the reader's unless another is picked.
+  const [activeSubjectId, setActiveSubjectId] = useState<number | null>(
+    () => subjectOf(subjects, selectedTopicId) ?? subjects[0]?.id ?? null
+  );
   if (followedTopicId !== selectedTopicId) {
     setFollowedTopicId(selectedTopicId);
     setOpenTopicId(selectedTopicId);
+    const subjectId = subjectOf(subjects, selectedTopicId);
+    if (subjectId !== null) setActiveSubjectId(subjectId);
   }
 
   const [query, setQuery] = useState("");
@@ -108,7 +119,35 @@ export default function SyllabusOutline({
         onChange={(e) => setQuery(e.target.value)}
       />
 
-      {sections.map(({ subject, topics }) => {
+      {/* While searching, every section's matches show, so the tabs step aside. */}
+      {!q && (
+        <div className="nk-outline__tabs" role="group" aria-label="Section">
+          {subjects.map((subject) => {
+            const subs = (subject.children ?? []).flatMap((t) => t.children ?? []);
+            const done = subs.filter((st) => progress[st.id] === ProgressStatus.COMPLETED).length;
+            return (
+              <button
+                key={subject.id}
+                type="button"
+                className="nk-outline__tab"
+                data-line={SUBJECT_LINE[subject.id]}
+                aria-pressed={subject.id === activeSubjectId}
+                title={SUBJECT_META[subject.id]?.label ?? subject.title}
+                onClick={() => setActiveSubjectId(subject.id)}
+              >
+                <LineBullet subjectId={subject.id} size="sm" labelled={false} />
+                <span className="nk-outline__tab-count" aria-label={`${done} of ${subs.length} done`}>
+                  {done}/{subs.length}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {sections
+        .filter(({ subject }) => q !== "" || subject.id === activeSubjectId)
+        .map(({ subject, topics }) => {
         return (
           <section key={subject.id} className="nk-outline__section" data-line={SUBJECT_LINE[subject.id]}>
             <h2 className="nk-outline__section-name">

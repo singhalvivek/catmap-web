@@ -1071,3 +1071,55 @@
     margin-right: auto;
   }
 }
+
+/* U010 follow-up: a wider outline, and the three sections as tabs side by side at its top. */
+.nk-outline__tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 0 16px 10px 20px;
+}
+.nk-outline__tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px 6px;
+  border: 1px solid var(--rule-firm);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-faint);
+  font: inherit;
+  cursor: pointer;
+}
+.nk-outline__tab:hover {
+  background: var(--paper-sunk);
+}
+.nk-outline__tab[aria-pressed="true"] {
+  border-color: var(--nk-line-color, var(--ink));
+  background: color-mix(in srgb, var(--nk-line-color, var(--ink)) 14%, transparent);
+  color: var(--ink);
+}
+.nk-outline__tab[data-line="1"] {
+  --nk-line-color: var(--nk-line-1);
+}
+.nk-outline__tab[data-line="2"] {
+  --nk-line-color: var(--nk-line-2);
+}
+.nk-outline__tab[data-line="3"] {
+  --nk-line-color: var(--nk-line-3);
+}
+.nk-outline__tab-count {
+  font-family: var(--nk-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.nk-outline__tab:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+@media (min-width: 1024px) {
+  .nk-roadmap[data-reading] .nk-study {
+    grid-template-columns: 360px minmax(0, 1fr);
+  }
+}
