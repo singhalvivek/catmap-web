@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import data from "./data.json";
 import descriptions from "./description.json";
 import faqs from "./faq.json";
+import { ROADMAP_FAQ_COUNT } from "@/constants/pageAnchors";
 
 import { buildTree } from "./lib/buildTree";
 import { ALL_RESOURCES } from "./lib/allResources";
@@ -39,7 +40,8 @@ export default function CatPrepPage() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: (faqs as FaqType[]).map((faq) => ({
+    // Only the questions the page shows: structured data listing more than the visible FAQ is a mismatch.
+    mainEntity: (faqs as FaqType[]).slice(0, ROADMAP_FAQ_COUNT).map((faq) => ({
       "@type": "Question",
       name: faq.question,
       acceptedAnswer: { "@type": "Answer", text: faq.answer },

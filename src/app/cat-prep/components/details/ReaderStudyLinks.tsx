@@ -25,7 +25,7 @@ export default function ReaderStudyLinks({
   return (
     <div className="nk-reader__section nk-study-links">
       {recent && (
-        <p className="nk-reader__prose">
+        <p className="nk-reader__prose nk-study-links__recent">
           CAT asked {recent.questions} questions on {recent.label} in its {recent.from}–{recent.to} papers.
         </p>
       )}

@@ -15,6 +15,13 @@ const FOCUSABLE =
  * Returns the ref to attach to the dialog's own element. `enabled` false turns all of it off, for
  * an element that is a dialog only at some widths (the lesson reader is the page on desktop).
  */
+/*
+ * Open dialogs, newest last. A dialog opened over another (sign-in over the lesson sheet) must be
+ * the only one that answers Escape and Tab: each listens on document, and stopPropagation cannot
+ * stop another listener on the same node, so one Escape used to close both.
+ */
+const openDialogs: symbol[] = [];
+
 export function useDialog(onClose: () => void, enabled = true) {
   const ref = useRef<HTMLDivElement>(null);
   const restoreTo = useRef<HTMLElement | null>(null);
@@ -33,6 +40,9 @@ export function useDialog(onClose: () => void, enabled = true) {
 
   useEffect(() => {
     if (!enabled) return;
+    const self = Symbol("dialog");
+    openDialogs.push(self);
+    const isTop = () => openDialogs[openDialogs.length - 1] === self;
     restoreTo.current = document.activeElement as HTMLElement | null;
 
     const node = ref.current;
@@ -42,6 +52,7 @@ export function useDialog(onClose: () => void, enabled = true) {
     }
 
     function onKeyDown(e: KeyboardEvent) {
+      if (!isTop()) return;
       if (e.key === "Escape") {
         e.stopPropagation();
         closeRef.current();
@@ -68,6 +79,7 @@ export function useDialog(onClose: () => void, enabled = true) {
 
     document.addEventListener("keydown", onKeyDown, true);
     return () => {
+      openDialogs.splice(openDialogs.indexOf(self), 1);
       document.removeEventListener("keydown", onKeyDown, true);
       restoreTo.current?.focus?.();
     };

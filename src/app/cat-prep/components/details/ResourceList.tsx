@@ -5,7 +5,7 @@ import { useState } from "react";
 import Image from "next/image";
 import type { Resource } from "../../models/resource";
 import { getYouTubeThumbnail } from "../../lib/youtubeUtils";
-import { REVISION_FIRST_YEAR, REVISION_LAST_YEAR } from "@/constants/revision";
+import { LESSONS_ANCHOR, REVISION_FIRST_YEAR, REVISION_LAST_YEAR } from "@/constants/revision";
 
 const KIND_LABEL: Record<Resource["type"], string> = {
   VIDEO: "Video",
@@ -101,7 +101,7 @@ export default function ResourceList({
   const total = originalResources.length + offset;
 
   return (
-    <section className="nk-reader__section">
+    <section className="nk-reader__section" id={LESSONS_ANCHOR}>
       <h3 className="nk-reader__label">
         Lessons
         {total > 0 && <span className="nk-reader__count">{total}</span>}

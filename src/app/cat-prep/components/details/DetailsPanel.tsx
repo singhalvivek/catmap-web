@@ -147,6 +147,30 @@ export default function DetailsPanel({
     });
   }
 
+  // A lesson replaces the reader's content; Back from it returns to the same place in the list.
+  const returnScroll = useRef<number | null>(null);
+  function openResource(resource: Resource) {
+    returnScroll.current = isDesktop ? window.scrollY : (bodyRef.current?.scrollTop ?? 0);
+    setViewingResource(resource);
+    // On the page (desktop) the viewer starts at the reader's top, not wherever the lesson row was.
+    if (isDesktop) {
+      requestAnimationFrame(() => document.getElementById(READER_ANCHOR)?.scrollIntoView({ block: "start" }));
+    }
+  }
+  function closeResource() {
+    setViewingResource(null);
+    const y = returnScroll.current;
+    returnScroll.current = null;
+    if (y === null) return;
+    // Two frames: the reader's content is back in the DOM before the scroll is restored.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (isDesktop) window.scrollTo({ top: y });
+        else bodyRef.current?.scrollTo({ top: y });
+      })
+    );
+  }
+
   async function handleStatusChange(newStatus: ProgressStatus) {
     setProgressError(null);
     setSavingProgress(true);
@@ -190,6 +214,17 @@ export default function DetailsPanel({
     }
   }
 
+  const progressPicker = (
+    <ProgressPicker
+      status={status}
+      isLoggedIn={isLoggedIn}
+      saving={savingProgress}
+      error={progressError}
+      onStatusChange={handleStatusChange}
+      onNeedSignIn={() => setShowSignInModal(true)}
+    />
+  );
+
   return (
     <>
       {/* Backdrop — click outside to close. Hidden by CSS where the reader is the page. */}
@@ -224,10 +259,7 @@ export default function DetailsPanel({
         </div>
 
         {viewingResource ? (
-          <ResourceViewer
-            resource={viewingResource}
-            onBack={() => setViewingResource(null)}
-          />
+          <ResourceViewer resource={viewingResource} onBack={closeResource} />
         ) : (
           <>
             <NodeHeader
@@ -235,21 +267,10 @@ export default function DetailsPanel({
               topicTitle={topic?.title ?? null}
               sectionId={sectionId}
               position={position}
-              closeLabel={isDesktop ? "Back to the map" : "Close panel"}
-              closeAsText={isDesktop === true}
               onClose={onClose}
             />
 
             <div className="nk-reader__body" ref={bodyRef}>
-              <ProgressPicker
-                status={status}
-                isLoggedIn={isLoggedIn}
-                saving={savingProgress}
-                error={progressError}
-                onStatusChange={handleStatusChange}
-                onNeedSignIn={() => setShowSignInModal(true)}
-              />
-
               {isLocked ? (
                 <div className="nk-reader__locked">
                   <p className="nk-reader__locked-title">Revision and sectional test locked</p>
@@ -266,6 +287,8 @@ export default function DetailsPanel({
                     subtopicId={selected.id}
                     onOpenShortNotes={shortNotes ? openShortNotes : null}
                   />
+                  {/* After what the subtopic is and where to start: progress is the reader's own note on it. */}
+                  {progressPicker}
                   <ResourceList
                     originalResources={originalResources}
                     shortNotes={shortNotes}
@@ -273,7 +296,7 @@ export default function DetailsPanel({
                     onOpen={(resource) => {
                       // An article whose site refuses framing opened in a new tab; only record it.
                       if (resource.type !== "ARTICLE" || resource.embeddable !== false) {
-                        setViewingResource(resource);
+                        openResource(resource);
                       }
                       trackEvent("resource_clicked", {
                         resource_type: resource.type,
@@ -294,9 +317,11 @@ export default function DetailsPanel({
                   )}
                 </>
               )}
+              {isLocked && progressPicker}
               <ReaderPager prev={prev} next={next} onNavigate={onNavigate} />
+              {/* Inside the scrolling body, not pinned under it: pinned, it took a sixth of a phone's sheet. */}
+              <FeedbackForm topicTitle={selected.title} />
             </div>
-            <FeedbackForm topicTitle={selected.title} />
           </>
         )}
       </div>

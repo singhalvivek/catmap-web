@@ -8,6 +8,7 @@ import { syllabusNodeHref } from "../lib/nodeMetadata";
 import { SUBJECT_LINE, SUBJECT_META } from "../lib/subjectMeta";
 import { STATUS_STATE, STATUS_WORD } from "../lib/progressStatusCopy";
 import LineBullet from "@/app/components/LineBullet";
+import { isPlainClick } from "../lib/plainClick";
 
 function subjectOf(subjects: Node[], topicId: number | null): number | null {
   if (topicId === null) return null;
@@ -97,8 +98,16 @@ export default function SyllabusOutline({
 
   return (
     <nav className="nk-outline__inner" aria-label="Syllabus outline">
+      {/* Search and the collapse toggle share one row: the controls above the first topic stay short. */}
       <div className="nk-outline__head">
-        <span className="nk-outline__label">Syllabus</span>
+        <input
+          type="search"
+          className="nk-outline__search"
+          placeholder={`Search ${subtopicCount} subtopics`}
+          aria-label="Search subtopics"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
         <button
           type="button"
           className="nk-outline__toggle"
@@ -110,14 +119,6 @@ export default function SyllabusOutline({
           ‹
         </button>
       </div>
-      <input
-        type="search"
-        className="nk-outline__search"
-        placeholder={`Search ${subtopicCount} subtopics`}
-        aria-label="Search subtopics"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
 
       {/* While searching, every section's matches show, so the tabs step aside. */}
       {!q && (
@@ -150,10 +151,16 @@ export default function SyllabusOutline({
         .map(({ subject, topics }) => {
         return (
           <section key={subject.id} className="nk-outline__section" data-line={SUBJECT_LINE[subject.id]}>
-            <h2 className="nk-outline__section-name">
-              <LineBullet subjectId={subject.id} size="sm" labelled={false} />
-              <span>{subject.title}</span>
-            </h2>
+            {/* The tab names the section; while searching (tabs hidden) the results need the name. Not a
+                heading: the outline is navigation, and the page's heading order belongs to the reader. */}
+            {q ? (
+              <p className="nk-outline__section-name">
+                <LineBullet subjectId={subject.id} size="sm" labelled={false} />
+                <span>{subject.title}</span>
+              </p>
+            ) : (
+              <p className="ed-sr-only">{subject.title}</p>
+            )}
             <ul className="nk-outline__topics">
               {topics.map(({ topic, subtopics }) => {
                 const open = q ? true : openTopicId === topic.id;
@@ -168,11 +175,19 @@ export default function SyllabusOutline({
                       data-current={topic.id === selectedTopicId || undefined}
                       onClick={() => setOpenTopicId(open ? null : topic.id)}
                     >
-                      <span className="nk-outline__chev" aria-hidden="true" />
+                      {/* A station on the line, as on the map: filled when every stop is read, half when some are. */}
+                      <span
+                        className="nk-roundel"
+                        data-state={done === 0 ? "todo" : done === all.length ? "done" : "partial"}
+                        aria-hidden="true"
+                      />
                       <span className="nk-outline__topic-name">{topic.title}</span>
                       <span className="nk-outline__count" aria-label={`${done} of ${all.length} done`}>
                         {done}/{all.length}
                       </span>
+                      <svg className="nk-outline__chev" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                        <path d="M3 4.5 L6 7.5 L9 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
                     </button>
                     {open && (
                       <ul className="nk-outline__subs">
@@ -186,12 +201,12 @@ export default function SyllabusOutline({
                                 data-state={STATUS_STATE[status]}
                                 aria-current={st.id === selectedId ? "page" : undefined}
                                 onClick={(e) => {
+                                  if (!isPlainClick(e)) return;
                                   e.preventDefault();
                                   onSelect(st);
                                 }}
                               >
                                 <span className="nk-outline__sub-name">{st.title}</span>
-                                <span className="nk-outline__dot" aria-hidden="true" />
                                 <span className="ed-sr-only">, {STATUS_WORD[status]}</span>
                               </a>
                             </li>

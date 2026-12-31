@@ -21,7 +21,8 @@ export type LineProgress = {
 
 const byOrder = (a: Node, b: Node) => a.order_index - b.order_index;
 
-function sortedChildren(node: Node | undefined): Node[] {
+/** A node's children in order_index order: the sequence the map, the outline and the pager all follow. */
+export function sortedChildren(node: Node | undefined): Node[] {
   return [...(node?.children ?? [])].sort(byOrder);
 }
 

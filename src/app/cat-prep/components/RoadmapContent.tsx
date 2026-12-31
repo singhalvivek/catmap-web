@@ -26,15 +26,17 @@ import PyqSurface from "./PyqSurface";
 import ContinueLearning from "./ContinueLearning";
 import DetailsPanel from "./details/DetailsPanel";
 import SyllabusOutline from "./SyllabusOutline";
+import ReaderPageToc from "./details/ReaderPageToc";
 import { useMinWidth, DESKTOP_MIN_WIDTH } from "../lib/useMinWidth";
 import { SUBTOPIC_OPENED_FROM } from "@/constants/analyticsEvents";
 import { READER_ANCHOR } from "@/constants/revision";
+import { ROADMAP_FAQ_COUNT } from "@/constants/pageAnchors";
 
 import { useProgressContext } from "../lib/ProgressContext";
 import { useTopicExpandState } from "../lib/useTopicExpandState";
 import { usePracticeMasterySummary } from "../lib/usePracticeMasterySummary";
 import { usePyqSolvedSummary } from "../lib/usePyqSolvedSummary";
-import { lineProgress, topicAnchorId } from "../lib/lineProgress";
+import { lineProgress, sortedChildren, topicAnchorId } from "../lib/lineProgress";
 import type { PyqPaperSummary } from "../models/pyq";
 import type { SubtopicRevisionView } from "../models/revision";
 import type { Mode } from "../models/mode";
@@ -177,16 +179,15 @@ export default function RoadmapContent({
   // Desktop shows the open subtopic as the page beside an outline (U010); below that it is a sheet.
   const isDesktop = useMinWidth(DESKTOP_MIN_WIDTH);
   const [outlineCollapsed, setOutlineCollapsed] = useState(false);
+  // Escape on the sheet is useDialog's (DetailsPanel): it answers only when the sheet is the top dialog.
 
+  // Landing on a topic URL: the map opens that topic, so bring it into view instead of the line's first topic.
   useEffect(() => {
-    // Escape closes the sheet; where the reader is the page there is nothing to dismiss.
-    if (isDesktop !== false) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelected(null);
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [isDesktop]);
+    if (initialNode !== null || initialExpandedTopicId === null) return;
+    requestAnimationFrame(() =>
+      document.getElementById(topicAnchorId(initialExpandedTopicId))?.scrollIntoView({ block: "start" })
+    );
+  }, [initialNode, initialExpandedTopicId]);
 
   // The path the map shows for what is open: the subtopic in the reader, else the active topic.
   const route = useMemo((): { path: string; topic: Node | null; subtopic: Node | null } => {
@@ -291,14 +292,23 @@ export default function RoadmapContent({
     return counts;
   }, [allResources]);
 
-  // Every subtopic in syllabus order, for the reader's place in its topic and its previous/next links.
-  const subtopicOrder = useMemo(
-    () => subjects.flatMap((s) => (s.children ?? []).flatMap((t) => t.children ?? [])),
+  // The syllabus in order_index order, as the map draws it, for the outline and the pager.
+  const orderedSubjects = useMemo(
+    () =>
+      subjects.map((s) => ({
+        ...s,
+        children: sortedChildren(s).map((t) => ({ ...t, children: sortedChildren(t) })),
+      })),
     [subjects]
+  );
+  // Every subtopic in that order, for the reader's place in its topic and its previous/next links.
+  const subtopicOrder = useMemo(
+    () => orderedSubjects.flatMap((s) => s.children.flatMap((t) => t.children)),
+    [orderedSubjects]
   );
   const readerPlace = useMemo(() => {
     if (selected?.type !== "SUBTOPIC") return { position: null, prev: null, next: null };
-    const siblings = allTopics.find((t) => t.id === selected.parent_id)?.children ?? [];
+    const siblings = orderedSubjects.flatMap((s) => s.children).find((t) => t.id === selected.parent_id)?.children ?? [];
     const inTopic = siblings.findIndex((n) => n.id === selected.id);
     const i = subtopicOrder.findIndex((n) => n.id === selected.id);
     return {
@@ -306,7 +316,7 @@ export default function RoadmapContent({
       prev: i > 0 ? subtopicOrder[i - 1] : null,
       next: i >= 0 && i < subtopicOrder.length - 1 ? subtopicOrder[i + 1] : null,
     };
-  }, [selected, allTopics, subtopicOrder]);
+  }, [selected, orderedSubjects, subtopicOrder]);
 
   /** Opens a subtopic from the outline or the pager: the page swaps, so start it at the top. */
   const openFromPage = useCallback(
@@ -323,29 +333,33 @@ export default function RoadmapContent({
   );
 
   // On desktop a newly opened subtopic is a new page: start it at the top, wherever the map was
-  // scrolled to. Not on the first render, so a #rule- link on the landing URL keeps its target.
+  // scrolled to, and move focus into it. Not on the first render, so a #rule- link on the landing
+  // URL keeps its target.
   const scrolledFor = useRef<number | null | undefined>(undefined);
   useEffect(() => {
     const id = selected?.id ?? null;
-    const first = scrolledFor.current === undefined;
+    // Only a change of subtopic counts: this also re-runs when the width check settles after mount.
+    const changed = scrolledFor.current !== undefined && scrolledFor.current !== id;
     scrolledFor.current = id;
-    if (!first && id !== null && isDesktop) window.scrollTo({ top: 0 });
+    if (!changed || id === null || !isDesktop) return;
+    window.scrollTo({ top: 0 });
+    document.getElementById(READER_ANCHOR)?.focus({ preventScroll: true });
   }, [selected, isDesktop]);
 
-  /** Closes the reader; on desktop, lands back on the map at the subtopic's topic. */
+  /** Closes the reader and lands back on the map at the subtopic's topic, at every width. */
   const closeReader = useCallback(() => {
     const topicId = selected?.type === "SUBTOPIC" ? selected.parent_id : selected?.id ?? null;
     setSelected(null);
-    if (!isDesktop || topicId == null) return;
+    if (topicId == null) return;
     requestAnimationFrame(() =>
       document.getElementById(topicAnchorId(topicId))?.scrollIntoView({ block: "start" })
     );
-  }, [selected, isDesktop]);
+  }, [selected]);
 
   // A node open in Learn turns the desktop layout into outline + page (CSS keys on these attributes).
   const reading = isLearn && selected !== null;
 
-  const faqSlice = allFaqs.slice(0, 3);
+  const faqSlice = allFaqs.slice(0, ROADMAP_FAQ_COUNT);
 
   return (
     <div
@@ -363,6 +377,8 @@ export default function RoadmapContent({
         practice={{ done: practiceMastery.done, total: practiceMastery.total }}
         pyq={{ solved: pyqSolved.solved, target: pyqSolved.target }}
         heading={heading}
+        // While a node is open its title in the reader is the page's h1, at every width.
+        headingAs={reading ? "p" : "h1"}
         updated={updated}
       />
 
@@ -376,7 +392,7 @@ export default function RoadmapContent({
               Skip to the subtopic
             </a>
             <SyllabusOutline
-              subjects={subjects}
+              subjects={orderedSubjects}
               selectedId={selected?.id ?? null}
               progress={progress}
               collapsed={outlineCollapsed}
@@ -505,7 +521,7 @@ export default function RoadmapContent({
             Below desktop the reader is a fixed sheet, so only the overview and links take space here.
             Server-rendered by the route and passed through as slots — this component owns <Footer />,
             so anything a page renders as a sibling of <RoadmapContent> lands below it. */}
-        <div className="nk-study__page">
+        <main className="nk-study__page">
           {selected && (
             <DetailsPanel
               selected={selected}
@@ -522,7 +538,10 @@ export default function RoadmapContent({
           )}
           {isLearn && (onLandingPage ? overview : routeOverview && <CitationAnchor content={routeOverview} structuredData={false} />)}
           {onLandingPage && beforeFooter}
-        </div>
+        </main>
+
+        {/* Wide screens only: the page's own sections, beside it. */}
+        {reading && <ReaderPageToc key={selected?.id} />}
       </div>
 
       <Footer />

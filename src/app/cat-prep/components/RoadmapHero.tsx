@@ -46,10 +46,13 @@ export type RoadmapHeroProps = {
   heading?: string | null;
   /** Shown as the "Updated" line when the page passes its content dates. */
   updated?: ContentDates | null;
+  /** "p" while a node is open in the reader, whose title is then the page's one h1. */
+  headingAs?: "h1" | "p";
 };
 
-export default function RoadmapHero({ mode, showNav, learn, practice, pyq, heading, updated }: RoadmapHeroProps) {
+export default function RoadmapHero({ mode, showNav, learn, practice, pyq, heading, updated, headingAs = "h1" }: RoadmapHeroProps) {
   const copy = MODE_COPY[mode];
+  const Heading = headingAs;
 
   return (
     <>
@@ -58,7 +61,7 @@ export default function RoadmapHero({ mode, showNav, learn, practice, pyq, headi
           <p className="ed-kicker" style={{ margin: "0 0 12px" }}>
             CAT preparation
           </p>
-          <h1 className="display roadmap-hero__title">{heading ?? copy.title}</h1>
+          <Heading className="display roadmap-hero__title">{heading ?? copy.title}</Heading>
           <p className="roadmap-hero__subtitle">{copy.subtitle}</p>
           {updated && <ContentUpdated dates={updated} />}
 

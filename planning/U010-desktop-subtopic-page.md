@@ -62,3 +62,38 @@ Phones and tablets below 1024px keep today's bottom sheet.
 - `tsc`, eslint and the unit tests (the helpers).
 - On a local server, Playwright screenshots at 1440×900 and 390×844 of a subtopic URL.
 - An independent fresh-eyes walkthrough on phone and desktop before hand-back.
+
+## Review pass (1 Jan 2027)
+
+Four independent reviews (interactions, SEO, space, visual design) and the decisions taken:
+
+- **Interactions**
+  - A single video or article plays at full height, and the page scrolls to it.
+  - Back from a lesson restores the list position.
+  - One Escape closes only the top dialog (useDialog keeps a stack).
+  - On a topic URL, the first tap on the topic works, and the page scrolls to the topic.
+  - Ctrl- and middle-click on outline, pager and map links open a tab.
+  - The feedback box scrolls with the reader.
+  - Focus moves to the reader when the subtopic changes.
+- **SEO**
+  - The reader title is the page's one h1 while a node is open; the hero heading steps down to a `<p>`.
+  - The outline has no headings.
+  - Map subtopics are real links, so /cat-prep now links to every subtopic.
+  - The /cat-prep FAQPage lists only the 3 FAQs the page shows.
+  - The page column is `<main>`.
+  - Both close controls are server-rendered and CSS picks one, so nothing shifts on load.
+- **Space**
+  - Prose is capped at 34em (about 80 characters per line).
+  - Header and nav go full width while reading, sharing edges with the outline.
+  - At 1440px and wider, an "On this page" column lists the page's sections.
+  - The phone sheet is 92dvh, with the study buttons in a 2-column grid.
+  - Progress moves below the study buttons and is capped at 440px.
+  - The page foot is tighter.
+- **Order:** the outline and pager use order_index, as the map does. This fixes "subtopic N of M" and Previous/Next disagreeing with the overview.
+- **Design**
+  - Outline topics are roundels on the section's line.
+  - Subtopic status sits on the line itself.
+  - Section tabs are platform signs, and the section name is no longer repeated.
+  - "Back to the map" is a text link in the eyebrow row.
+  - The revision summary rule takes the line colour.
+  - Radii are 8px.

@@ -3,16 +3,18 @@
 
 import type { Node } from "../../models/node";
 import { syllabusNodeHref } from "../../lib/nodeMetadata";
+import { isPlainClick } from "../../lib/plainClick";
 
 function PagerLink({ node, rel, onNavigate }: { node: Node; rel: "prev" | "next"; onNavigate: (node: Node) => void }) {
   return (
-    // A real link, so the route is in the HTML; a click swaps the reader in place instead of reloading.
+    // A real link, so the route is in the HTML; a plain click swaps the reader in place, a modified one opens a tab.
     <a
       href={syllabusNodeHref(node.id)}
       rel={rel}
       className="nk-pager__link"
       data-rel={rel}
       onClick={(e) => {
+        if (!isPlainClick(e)) return;
         e.preventDefault();
         onNavigate(node);
       }}
