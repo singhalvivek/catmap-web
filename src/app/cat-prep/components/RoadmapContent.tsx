@@ -1,7 +1,7 @@
 // RoadmapContent — client-side roadmap UI; receives pre-built tree data from server page
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Node } from "../models/node";
 import { Description } from "../models/description";
 import { Resource } from "../models/resource";
@@ -9,7 +9,7 @@ import type { Faq as FaqType } from "../models/faq";
 import { ProgressStatus } from "../models/progress";
 import { SUBJECT_LINE, SUBJECT_META } from "../lib/subjectMeta";
 
-import { nodeHeading, toSlug } from "../lib/nodeMetadata";
+import { nodeDocumentTitle, nodeHeading, toSlug } from "../lib/nodeMetadata";
 import type { ContentDates } from "@/constants/contentDates";
 import Header from "./Header";
 import Footer from "./Footer";
@@ -25,6 +25,10 @@ import PracticeSurface from "./PracticeSurface";
 import PyqSurface from "./PyqSurface";
 import ContinueLearning from "./ContinueLearning";
 import DetailsPanel from "./details/DetailsPanel";
+import SyllabusOutline from "./SyllabusOutline";
+import { useMinWidth, DESKTOP_MIN_WIDTH } from "../lib/useMinWidth";
+import { SUBTOPIC_OPENED_FROM } from "@/constants/analyticsEvents";
+import { READER_ANCHOR } from "@/constants/revision";
 
 import { useProgressContext } from "../lib/ProgressContext";
 import { useTopicExpandState } from "../lib/useTopicExpandState";
@@ -170,13 +174,19 @@ export default function RoadmapContent({
     });
   }, []);
 
+  // Desktop shows the open subtopic as the page beside an outline (U010); below that it is a sheet.
+  const isDesktop = useMinWidth(DESKTOP_MIN_WIDTH);
+  const [outlineCollapsed, setOutlineCollapsed] = useState(false);
+
   useEffect(() => {
+    // Escape closes the sheet; where the reader is the page there is nothing to dismiss.
+    if (isDesktop !== false) return;
     const handler = (e: KeyboardEvent) => {
       if (e.key === "Escape") setSelected(null);
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, []);
+  }, [isDesktop]);
 
   // The path the map shows for what is open: the subtopic in the reader, else the active topic.
   const route = useMemo((): { path: string; topic: Node | null; subtopic: Node | null } => {
@@ -208,15 +218,52 @@ export default function RoadmapContent({
     return route.subtopic ? buildSubtopicAnchor(route.subtopic, route.topic) : buildTopicAnchor(route.topic);
   }, [onLandingPage, overview, route]);
 
+  // The tab title the route was loaded with; other routes get their own page's title.
+  const [landingTitle] = useState(() => (typeof document === "undefined" ? "" : document.title));
+  const lastSelectedId = useRef<number | null | undefined>(undefined);
+  const fromHistory = useRef(false);
+
   useEffect(() => {
     if (mode !== "learn") return;
     const url = routePath;
+    const selectedId = selected?.id ?? null;
+    const firstRun = lastSelectedId.current === undefined;
+    const readerChanged = !firstRun && lastSelectedId.current !== selectedId;
+    lastSelectedId.current = selectedId;
+    document.title = onLandingPage || !routeNode ? landingTitle : (nodeDocumentTitle(routeNode.id) ?? landingTitle);
+    // Back/Forward already moved the URL; the state was only catching up with it.
+    if (fromHistory.current) {
+      fromHistory.current = false;
+      return;
+    }
+    if (readerChanged && url !== window.location.pathname) {
+      // Opening or closing a subtopic is a step Back should undo, so it gets its own history entry.
+      window.history.pushState(null, "", url);
+      return;
+    }
     // Keep the query while the path is unchanged: this runs on mount, and dropping it there erased ?utm_*
     // before analytics recorded the landing page. Once the reader opens a topic, the campaign tags go.
     // The #fragment stays too, so a link to one revision rule (#rule-…) still points there.
     const query = url === window.location.pathname ? window.location.search + window.location.hash : "";
     window.history.replaceState(null, "", url + query);
-  }, [mode, routePath]);
+  }, [mode, routePath, selected, onLandingPage, routeNode, landingTitle]);
+
+  // Back and Forward between the entries above: read the route from the URL and show it.
+  useEffect(() => {
+    if (mode !== "learn") return;
+    const onPopState = () => {
+      const [, , topicSlug, subtopicSlug] = window.location.pathname.split("/");
+      const topic = topicSlug ? allTopics.find((t) => toSlug(t.title) === topicSlug) : undefined;
+      const subtopic = topic && subtopicSlug ? topic.children?.find((st) => toSlug(st.title) === subtopicSlug) : undefined;
+      fromHistory.current = true;
+      setSelected(subtopic ?? null);
+      setActiveTopicId(topic?.id ?? null);
+      const subject = topic ? subjects.find((s) => s.id === topic.parent_id) : undefined;
+      if (subject) setActiveSubjectId(subject.id);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [mode, allTopics, subjects]);
 
   const activeSubject = subjects.find((s) => s.id === activeSubjectId);
   const meta = SUBJECT_META[activeSubjectId];
@@ -244,12 +291,68 @@ export default function RoadmapContent({
     return counts;
   }, [allResources]);
 
+  // Every subtopic in syllabus order, for the reader's place in its topic and its previous/next links.
+  const subtopicOrder = useMemo(
+    () => subjects.flatMap((s) => (s.children ?? []).flatMap((t) => t.children ?? [])),
+    [subjects]
+  );
+  const readerPlace = useMemo(() => {
+    if (selected?.type !== "SUBTOPIC") return { position: null, prev: null, next: null };
+    const siblings = allTopics.find((t) => t.id === selected.parent_id)?.children ?? [];
+    const inTopic = siblings.findIndex((n) => n.id === selected.id);
+    const i = subtopicOrder.findIndex((n) => n.id === selected.id);
+    return {
+      position: inTopic >= 0 ? `subtopic ${inTopic + 1} of ${siblings.length}` : null,
+      prev: i > 0 ? subtopicOrder[i - 1] : null,
+      next: i >= 0 && i < subtopicOrder.length - 1 ? subtopicOrder[i + 1] : null,
+    };
+  }, [selected, allTopics, subtopicOrder]);
+
+  /** Opens a subtopic from the outline or the pager: the page swaps, so start it at the top. */
+  const openFromPage = useCallback(
+    (node: Node, from: string) => {
+      handleSelectNode(node);
+      trackEvent("subtopic_clicked", {
+        subtopic_id: String(node.id),
+        subtopic_name: node.title,
+        topic_id: String(node.parent_id ?? ""),
+        from,
+      });
+    },
+    [handleSelectNode]
+  );
+
+  // On desktop a newly opened subtopic is a new page: start it at the top, wherever the map was
+  // scrolled to. Not on the first render, so a #rule- link on the landing URL keeps its target.
+  const scrolledFor = useRef<number | null | undefined>(undefined);
+  useEffect(() => {
+    const id = selected?.id ?? null;
+    const first = scrolledFor.current === undefined;
+    scrolledFor.current = id;
+    if (!first && id !== null && isDesktop) window.scrollTo({ top: 0 });
+  }, [selected, isDesktop]);
+
+  /** Closes the reader; on desktop, lands back on the map at the subtopic's topic. */
+  const closeReader = useCallback(() => {
+    const topicId = selected?.type === "SUBTOPIC" ? selected.parent_id : selected?.id ?? null;
+    setSelected(null);
+    if (!isDesktop || topicId == null) return;
+    requestAnimationFrame(() =>
+      document.getElementById(topicAnchorId(topicId))?.scrollIntoView({ block: "start" })
+    );
+  }, [selected, isDesktop]);
+
+  // A node open in Learn turns the desktop layout into outline + page (CSS keys on these attributes).
+  const reading = isLearn && selected !== null;
+
   const faqSlice = allFaqs.slice(0, 3);
 
   return (
     <div
-      className="min-h-screen flex flex-col"
+      className="min-h-screen flex flex-col nk-roadmap"
       style={{ background: "var(--paper)" }}
+      data-reading={reading || undefined}
+      data-outline={outlineCollapsed ? "collapsed" : undefined}
     >
       <Header />
 
@@ -264,8 +367,27 @@ export default function RoadmapContent({
       />
 
 
+      <div className="flex-1 nk-study">
+        {/* Desktop only, while a subtopic is open: the syllabus as an outline beside the page. */}
+        {reading && (
+          <aside className="nk-outline">
+            {/* Twenty-odd outline links sit before the page in tab order; this jumps them. */}
+            <a href={`#${READER_ANCHOR}`} className="nk-skip">
+              Skip to the subtopic
+            </a>
+            <SyllabusOutline
+              subjects={subjects}
+              selectedId={selected?.id ?? null}
+              progress={progress}
+              collapsed={outlineCollapsed}
+              onToggleCollapsed={() => setOutlineCollapsed((c) => !c)}
+              onSelect={(node) => openFromPage(node, SUBTOPIC_OPENED_FROM.outline)}
+            />
+          </aside>
+        )}
+
       {/* Main content */}
-      <div className="flex-1 nk-surface">
+      <div className="nk-surface">
         {/* Continue Learning strip */}
         {mode === "learn" && (
           <ContinueLearning subjects={subjects} progress={progress} onSelectNode={handleSelectNode} />
@@ -322,6 +444,7 @@ export default function RoadmapContent({
                           subtopic_name: node.title,
                           topic_id: String(station.topic.id),
                           subject: meta?.abbr ?? "",
+                          from: SUBTOPIC_OPENED_FROM.map,
                         });
                       }}
                       selectedId={selected?.id ?? null}
@@ -378,24 +501,31 @@ export default function RoadmapContent({
         </section>
       </div>
 
-      {/* Page-specific content, above the footer. Server-rendered by the route and passed
-          through as a slot — this component owns <Footer />, so anything a page renders
-          as a sibling of <RoadmapContent> lands below it. */}
-      {isLearn && (onLandingPage ? overview : routeOverview && <CitationAnchor content={routeOverview} structuredData={false} />)}
-      {onLandingPage && beforeFooter}
+        {/* The page column on desktop while reading: the reader, then the route's overview and links.
+            Below desktop the reader is a fixed sheet, so only the overview and links take space here.
+            Server-rendered by the route and passed through as slots — this component owns <Footer />,
+            so anything a page renders as a sibling of <RoadmapContent> lands below it. */}
+        <div className="nk-study__page">
+          {selected && (
+            <DetailsPanel
+              selected={selected}
+              descriptions={allDescriptions}
+              resources={allResources}
+              initialNotes={initialNotes}
+              isDesktop={isDesktop}
+              position={readerPlace.position}
+              prev={readerPlace.prev}
+              next={readerPlace.next}
+              onNavigate={(node) => openFromPage(node, SUBTOPIC_OPENED_FROM.pager)}
+              onClose={closeReader}
+            />
+          )}
+          {isLearn && (onLandingPage ? overview : routeOverview && <CitationAnchor content={routeOverview} structuredData={false} />)}
+          {onLandingPage && beforeFooter}
+        </div>
+      </div>
 
       <Footer />
-
-      {/* Details panel */}
-      {selected && (
-        <DetailsPanel
-          selected={selected}
-          descriptions={allDescriptions}
-          resources={allResources}
-          initialNotes={initialNotes}
-          onClose={() => setSelected(null)}
-        />
-      )}
     </div>
   );
 }

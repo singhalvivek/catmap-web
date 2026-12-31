@@ -3,14 +3,12 @@ import type { Metadata } from "next";
 import { ENV } from "@/config/env";
 import type { PyqTopicPaperCounts } from "@/app/cat-prep/models/pyq";
 import {
-  PYQ_TOPIC_PRACTICE_CHAPTER,
   getPyqTopic,
   pyqTopicChildren,
   pyqTopicPageName,
   pyqTopicParent,
   type PyqTopic,
 } from "@/constants/pyqTopics";
-import { PRACTICE_SUBJECTS } from "@/constants/practiceChapters";
 import { PYQ_TOPIC_NODE } from "@/constants/topicWeightage";
 import { PYQ_INDEX, PYQ_TOPIC_PRACTICE, pyqTopicPagePath } from "@/constants/routes";
 import { PYQ_TOPIC_CRUMB_NAME } from "@/constants/structuredData";
@@ -26,7 +24,7 @@ import {
 } from "@/lib/pyqTopicQuery";
 import type { AnchorLink } from "@/lib/citationAnchor";
 import { findNodeById, syllabusNodeHref } from "@/app/cat-prep/lib/nodeMetadata";
-import { practiceChapterHref } from "@/app/cat-prep/components/practice/practiceHref";
+import { pyqTopicPracticeLink } from "@/lib/pyqTopicLinks";
 
 /** A topic linked from another topic's page, with its questions over the offered years. */
 export type RelatedPyqTopic = { topic: PyqTopic; name: string; total: number };
@@ -62,18 +60,8 @@ function studyLinks(topic: PyqTopic, parent?: RelatedPyqTopic): AnchorLink[] {
   const node = nodeId === undefined ? undefined : findNodeById(nodeId);
   if (nodeHref && node) links.push({ href: nodeHref, label: `${node.title} lessons` });
 
-  const mapped = PYQ_TOPIC_PRACTICE_CHAPTER[topic.slug];
-  const chapter = mapped
-    ? PRACTICE_SUBJECTS.find((s) => s.section === mapped.section)
-        ?.topics.find((t) => t.slug === mapped.topicSlug)
-        ?.chapters.find((c) => c.slug === mapped.chapterSlug)
-    : undefined;
-  if (mapped && chapter) {
-    links.push({
-      href: practiceChapterHref(mapped.section, mapped.topicSlug, mapped.chapterSlug),
-      label: `${chapter.name} practice questions`,
-    });
-  }
+  const practice = pyqTopicPracticeLink(topic.slug);
+  if (practice) links.push(practice);
 
   if (parent) links.push({ href: pyqTopicPagePath(parent.topic.slug), label: `All ${parent.name} past-paper questions` });
   links.push({ href: PYQ_TOPIC_PRACTICE, label: PYQ_TOPIC_CRUMB_NAME });

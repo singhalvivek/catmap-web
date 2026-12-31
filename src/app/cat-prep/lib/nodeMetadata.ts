@@ -44,9 +44,10 @@ export function nodeHeading(node: Node): string {
   return `${node.title} for CAT`;
 }
 
-// Google renders roughly 60 characters of a title, and the layout template appends
-// " | StudyNaksha" (14) to whatever is returned here.
-const TITLE_BUDGET = 60 - " | StudyNaksha".length;
+// Google renders roughly 60 characters of a title, and the layout template ("%s | StudyNaksha")
+// appends this suffix to whatever is returned here.
+const TITLE_SUFFIX = " | StudyNaksha";
+const TITLE_BUDGET = 60 - TITLE_SUFFIX.length;
 
 // Google shows about 155 to 160 characters of a description. The old builder cut the text at 130
 // and added "...", which ended most descriptions mid-word ("the distance cov...").
@@ -77,6 +78,12 @@ function contextSentence(node: Node, parent: Node | undefined): string | null {
   }
   const section = parent?.parent_id != null ? SUBJECT_META[parent.parent_id]?.abbr : undefined;
   return parent && section ? `Part of ${parent.title} in CAT ${section}.` : null;
+}
+
+/** The browser tab title a node's own page gets, for when the roadmap shows it without a page load. */
+export function nodeDocumentTitle(nodeId: number): string | null {
+  const meta = buildNodePageMeta(nodeId);
+  return meta ? `${meta.title}${TITLE_SUFFIX}` : null;
 }
 
 export function buildNodePageMeta(nodeId: number): NodePageMeta | null {

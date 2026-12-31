@@ -1,0 +1,173 @@
+// SyllabusOutline — the syllabus as an outline beside the lesson page on desktop: sections, topics and subtopics, the open one marked
+"use client";
+
+import { useMemo, useState } from "react";
+import type { Node } from "../models/node";
+import { ProgressStatus } from "../models/progress";
+import { syllabusNodeHref } from "../lib/nodeMetadata";
+import { SUBJECT_LINE } from "../lib/subjectMeta";
+import { STATUS_STATE, STATUS_WORD } from "../lib/progressStatusCopy";
+import LineBullet from "@/app/components/LineBullet";
+
+function topicOf(subjects: Node[], nodeId: number | null): number | null {
+  if (nodeId === null) return null;
+  for (const subject of subjects) {
+    for (const topic of subject.children ?? []) {
+      if (topic.id === nodeId || topic.children?.some((st) => st.id === nodeId)) return topic.id;
+    }
+  }
+  return null;
+}
+
+export default function SyllabusOutline({
+  subjects,
+  selectedId,
+  progress,
+  collapsed,
+  onToggleCollapsed,
+  onSelect,
+}: {
+  subjects: Node[];
+  /** The node open in the reader. */
+  selectedId: number | null;
+  progress: Record<number, ProgressStatus>;
+  collapsed: boolean;
+  onToggleCollapsed: () => void;
+  onSelect: (node: Node) => void;
+}) {
+  // One topic open at a time: the reader's, until the reader opens one elsewhere or the reader picks another.
+  const selectedTopicId = topicOf(subjects, selectedId);
+  const [openTopicId, setOpenTopicId] = useState<number | null>(selectedTopicId);
+  const [followedTopicId, setFollowedTopicId] = useState<number | null>(selectedTopicId);
+  if (followedTopicId !== selectedTopicId) {
+    setFollowedTopicId(selectedTopicId);
+    setOpenTopicId(selectedTopicId);
+  }
+
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLowerCase();
+  // Each section with its topics, and each topic with the subtopics the search leaves; empty ones dropped while searching.
+  const sections = useMemo(
+    () =>
+      subjects
+        .map((subject) => ({
+          subject,
+          topics: (subject.children ?? [])
+            .map((topic) => ({
+              topic,
+              subtopics: (topic.children ?? []).filter((st) => !q || st.title.toLowerCase().includes(q)),
+            }))
+            .filter(({ subtopics }) => !q || subtopics.length > 0),
+        }))
+        .filter(({ topics }) => topics.length > 0),
+    [subjects, q]
+  );
+  const subtopicCount = useMemo(
+    () => subjects.reduce((n, s) => n + (s.children ?? []).reduce((m, t) => m + (t.children?.length ?? 0), 0), 0),
+    [subjects]
+  );
+
+  if (collapsed) {
+    return (
+      <div className="nk-outline__rail">
+        <button
+          type="button"
+          className="nk-outline__toggle"
+          onClick={onToggleCollapsed}
+          aria-expanded={false}
+          aria-label="Show the syllabus outline"
+          title="Show the syllabus outline"
+        >
+          ›
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <nav className="nk-outline__inner" aria-label="Syllabus outline">
+      <div className="nk-outline__head">
+        <span className="nk-outline__label">Syllabus</span>
+        <button
+          type="button"
+          className="nk-outline__toggle"
+          onClick={onToggleCollapsed}
+          aria-expanded={true}
+          aria-label="Hide the syllabus outline"
+          title="Hide the syllabus outline"
+        >
+          ‹
+        </button>
+      </div>
+      <input
+        type="search"
+        className="nk-outline__search"
+        placeholder={`Search ${subtopicCount} subtopics`}
+        aria-label="Search subtopics"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+
+      {sections.map(({ subject, topics }) => {
+        return (
+          <section key={subject.id} className="nk-outline__section" data-line={SUBJECT_LINE[subject.id]}>
+            <h2 className="nk-outline__section-name">
+              <LineBullet subjectId={subject.id} size="sm" labelled={false} />
+              <span>{subject.title}</span>
+            </h2>
+            <ul className="nk-outline__topics">
+              {topics.map(({ topic, subtopics }) => {
+                const open = q ? true : openTopicId === topic.id;
+                const all = topic.children ?? [];
+                const done = all.filter((st) => progress[st.id] === ProgressStatus.COMPLETED).length;
+                return (
+                  <li key={topic.id}>
+                    <button
+                      type="button"
+                      className="nk-outline__topic"
+                      aria-expanded={open}
+                      data-current={topic.id === selectedTopicId || undefined}
+                      onClick={() => setOpenTopicId(open ? null : topic.id)}
+                    >
+                      <span className="nk-outline__chev" aria-hidden="true" />
+                      <span className="nk-outline__topic-name">{topic.title}</span>
+                      <span className="nk-outline__count" aria-label={`${done} of ${all.length} done`}>
+                        {done}/{all.length}
+                      </span>
+                    </button>
+                    {open && (
+                      <ul className="nk-outline__subs">
+                        {subtopics.map((st) => {
+                          const status = progress[st.id] ?? ProgressStatus.NOT_STARTED;
+                          return (
+                            <li key={st.id}>
+                              <a
+                                href={syllabusNodeHref(st.id)}
+                                className="nk-outline__sub"
+                                data-state={STATUS_STATE[status]}
+                                aria-current={st.id === selectedId ? "page" : undefined}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  onSelect(st);
+                                }}
+                              >
+                                <span className="nk-outline__sub-name">{st.title}</span>
+                                <span className="nk-outline__dot" aria-hidden="true" />
+                                <span className="ed-sr-only">, {STATUS_WORD[status]}</span>
+                              </a>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
+      {q && sections.length === 0 && <p className="nk-outline__empty">No subtopic matches “{query.trim()}”.</p>}
+    </nav>
+  );
+}

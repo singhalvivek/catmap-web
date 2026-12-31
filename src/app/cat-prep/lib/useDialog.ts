@@ -12,9 +12,10 @@ const FOCUSABLE =
  * on close. Without the trap, Tab walks straight out of an open dialog and into the page
  * behind it, which a keyboard or screen-reader user cannot tell has happened.
  *
- * Returns the ref to attach to the dialog's own element.
+ * Returns the ref to attach to the dialog's own element. `enabled` false turns all of it off, for
+ * an element that is a dialog only at some widths (the lesson reader is the page on desktop).
  */
-export function useDialog(onClose: () => void) {
+export function useDialog(onClose: () => void, enabled = true) {
   const ref = useRef<HTMLDivElement>(null);
   const restoreTo = useRef<HTMLElement | null>(null);
 
@@ -31,6 +32,7 @@ export function useDialog(onClose: () => void) {
   });
 
   useEffect(() => {
+    if (!enabled) return;
     restoreTo.current = document.activeElement as HTMLElement | null;
 
     const node = ref.current;
@@ -69,7 +71,7 @@ export function useDialog(onClose: () => void) {
       document.removeEventListener("keydown", onKeyDown, true);
       restoreTo.current?.focus?.();
     };
-  }, []);
+  }, [enabled]);
 
   return ref;
 }
