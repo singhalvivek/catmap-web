@@ -17,6 +17,9 @@ type Props = {
   backHref?: string;
 };
 
+/** The bar's height: an XAT mock's section tabs stick just under it. */
+export const SECTION_HEADER_HEIGHT = 56;
+
 export default function SectionHeader({
   sectionName,
   sectionTimeLeft,
@@ -39,7 +42,7 @@ export default function SectionHeader({
       style={{
         background: "var(--invert-bg)",
         padding: "0 24px",
-        height: 56,
+        height: SECTION_HEADER_HEIGHT,
         display: "flex",
         alignItems: "center",
         position: "sticky",

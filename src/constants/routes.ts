@@ -1,4 +1,5 @@
 // routes — the few in-app paths that are repeated across unrelated files
+import type { PyqExam } from "@/app/cat-prep/models/pyq";
 
 /**
  * Where a practice player sends you when you leave it. All four players had the literal
@@ -15,6 +16,10 @@ export const DAILY_CHALLENGE_PATH = "/cat-prep/daily-dose/challenge";
 
 /** The past-papers index; one paper lives at `${PYQ_INDEX}/<paperSlug>`. */
 export const PYQ_INDEX = "/cat-prep/pyq";
+/** XAT's past-papers index. Its papers still live under PYQ_INDEX, as `xat-<year>-…` slugs. */
+export const XAT_PYQ_INDEX = "/cat-prep/xat-pyq";
+/** Each exam's past-papers index: CAT and XAT have a page each. */
+export const PYQ_HUB_PATH: Record<PyqExam, string> = { CAT: PYQ_INDEX, XAT: XAT_PYQ_INDEX };
 export const pyqPaperPath = (paperSlug: string) => `${PYQ_INDEX}/${paperSlug}`;
 /** One section of a slot paper; `sectionSlug` is from PYQ_SECTION_PAGES. */
 export const pyqSectionPath = (paperSlug: string, sectionSlug: string) => `${pyqPaperPath(paperSlug)}/${sectionSlug}`;
@@ -27,6 +32,10 @@ export const PYQ_QUESTION_ANCHOR_PREFIX = "q";
 
 /** Past-paper questions on one topic, across the years you pick. */
 export const PYQ_TOPIC_PRACTICE = "/cat-prep/practice/pyq-by-topic";
+/** XAT's topic picker. XAT topic pages still live under PYQ_TOPIC_PRACTICE, as `xat-…` slugs. */
+export const XAT_PYQ_TOPIC_PRACTICE = "/cat-prep/practice/xat-pyq-by-topic";
+/** Each exam's topic picker: CAT and XAT have a page each. */
+export const PYQ_TOPIC_PICKER_PATH: Record<PyqExam, string> = { CAT: PYQ_TOPIC_PRACTICE, XAT: XAT_PYQ_TOPIC_PRACTICE };
 
 /** The segment before a topic page's number: `${PYQ_TOPIC_PRACTICE}/<topicSlug>/page/2`. */
 export const PYQ_TOPIC_PAGE_SEGMENT = "page";

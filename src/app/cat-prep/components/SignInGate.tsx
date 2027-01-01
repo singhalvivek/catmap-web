@@ -6,6 +6,7 @@ import SignInPanel from "./SignInPanel";
 import Footer from "./Footer";
 import type { DailyTest } from "../models/dailyChallenge";
 import type { SignInLocation } from "@/constants/analyticsEvents";
+import { hasFreeNavigation, testTimeLimitSeconds } from "../lib/sectionedTestTiming";
 
 function minutes(seconds: number): string {
   const m = Math.round(seconds / 60);
@@ -30,6 +31,7 @@ export default function SignInGate({
   onSignIn,
   backHref,
   backLabel,
+  markingNote,
 }: {
   location: SignInLocation;
   title: string;
@@ -41,9 +43,12 @@ export default function SignInGate({
   onSignIn: () => void;
   backHref: string;
   backLabel: string;
+  /** How the test is marked, when that is not the current CAT's (an XAT mock). */
+  markingNote?: string;
 }) {
   const totalQuestions = test?.sections.reduce((n, s) => n + s.questions.length, 0) ?? 0;
-  const totalSeconds = test?.sections.reduce((n, s) => n + s.timeLimitSeconds, 0) ?? 0;
+  const totalSeconds = test ? testTimeLimitSeconds(test) : 0;
+  const oneClock = test !== null && hasFreeNavigation(test);
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: "var(--paper)" }}>
@@ -69,17 +74,20 @@ export default function SignInGate({
                 <li key={section.name}>
                   <span className="gate__section-name">{section.name}</span>
                   <span className="gate__section-meta">
-                    {section.questions.length} questions &middot;{" "}
-                    {minutes(section.timeLimitSeconds)}
+                    {section.questions.length} questions
+                    {!oneClock && <> &middot; {minutes(section.timeLimitSeconds)}</>}
                   </span>
                 </li>
               ))}
             </ul>
             {test.sections.length > 1 && (
               <p className="gate__note">
-                Sections are taken in order and timed separately, the way the real exam runs.
+                {oneClock
+                  ? "One clock for all the sections: move between them freely, the way the real exam runs."
+                  : "Sections are taken in order and timed separately, the way the real exam runs."}
               </p>
             )}
+            {markingNote && <p className="gate__note">{markingNote}</p>}
           </div>
         )}
       </SignInPanel>

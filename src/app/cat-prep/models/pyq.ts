@@ -1,7 +1,11 @@
-// pyq — domain types for scraped CAT previous-year-question papers (cracku_pyq_* collections)
+// pyq — domain types for the CAT and XAT previous-year-question papers (cracku_pyq_* collections)
 import type { RuleLink } from "./revision";
 
-export type PyqSection = "VARC" | "DILR" | "QA";
+export type PyqExam = "CAT" | "XAT";
+export type CatSection = "VARC" | "DILR" | "QA";
+/** Verbal & Logical Ability, Decision Making, Quantitative Ability & Data Interpretation: XAT's Part 1. */
+export type XatSection = "VALR" | "DM" | "QADI";
+export type PyqSection = CatSection | XatSection;
 export type PyqQuestionType = "mcq" | "tita";
 
 export type PyqOption = {
@@ -40,6 +44,7 @@ export type PyqSectionQuestions = {
 
 export type PyqPaper = {
   paperSlug: string;
+  exam: PyqExam;
   examYear: number;
   examSlot: number | null;
   sections: PyqSectionQuestions[];
@@ -64,6 +69,7 @@ export type PyqSolvedQuestion = PyqQuestion & {
 
 export type PyqSolvedPaper = {
   paperSlug: string;
+  exam: PyqExam;
   examYear: number;
   examSlot: number | null;
   sections: { name: PyqSection; questions: PyqSolvedQuestion[] }[];
@@ -72,6 +78,7 @@ export type PyqSolvedPaper = {
 // One paper's share of a topic set: only its questions on that topic, in paper order.
 export type PyqTopicPaper = {
   paperSlug: string;
+  exam: PyqExam;
   examYear: number;
   examSlot: number | null;
   questions: PyqSolvedQuestion[];
@@ -85,6 +92,7 @@ export type PyqTopicCounts = Record<string, Record<number, number>>;
 
 export type PyqPaperSummary = {
   paperSlug: string;
+  exam: PyqExam;
   examYear: number;
   examSlot: number | null;
   sectionCounts: Partial<Record<PyqSection, number>>;

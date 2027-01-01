@@ -1,5 +1,5 @@
 // dailyPool — which daily_pool unit a date gets: day number, subject rotation and position in that subject's pool
-import type { PyqSection } from "@/app/cat-prep/models/pyq";
+import type { CatSection } from "@/app/cat-prep/models/pyq";
 import { DAILY_CHALLENGE_START, DAILY_ROTATION } from "@/constants/dailyChallenge";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -15,7 +15,7 @@ export function dayNumber(date: string, start: string = DAILY_CHALLENGE_START): 
 const clamp = (day: number) => Math.max(0, day);
 
 /** The subject a day gets: each comes round every third day. */
-export function subjectForDay(day: number): PyqSection {
+export function subjectForDay(day: number): CatSection {
   return DAILY_ROTATION[clamp(day) % DAILY_ROTATION.length];
 }
 

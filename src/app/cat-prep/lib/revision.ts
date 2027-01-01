@@ -9,7 +9,7 @@ import type {
   SubtopicRevision,
   SubtopicRevisionView,
 } from "../models/revision";
-import { PYQ_PAPERS } from "@/constants/pyqPapers";
+import { PYQ_EXAM_SECTIONS, PYQ_PAPERS } from "@/constants/pyqPapers";
 import {
   CONCEPT_FORMULA_MAX_CHARS,
   REVISION_CONCEPTS_FOLDER,
@@ -17,7 +17,6 @@ import {
   REVISION_GROUPS,
   REVISION_NOTES_FOLDER,
 } from "@/constants/revision";
-import { PYQ_SECTION_ORDER } from "../pyq/pyqSections";
 import { syllabusNodeHref } from "./nodeMetadata";
 import { ruleAnchorId } from "./revisionPresentation";
 
@@ -62,7 +61,7 @@ const paperBySlug = new Map(PYQ_PAPERS.map((paper, order) => [paper.slug, { pape
 function compareAskedIn(a: RuleAskedIn, b: RuleAskedIn): number {
   const byPaper = (paperBySlug.get(a.paper)?.order ?? 0) - (paperBySlug.get(b.paper)?.order ?? 0);
   if (byPaper !== 0) return byPaper;
-  const bySection = PYQ_SECTION_ORDER.indexOf(a.section) - PYQ_SECTION_ORDER.indexOf(b.section);
+  const bySection = PYQ_EXAM_SECTIONS.CAT.indexOf(a.section) - PYQ_EXAM_SECTIONS.CAT.indexOf(b.section);
   return bySection !== 0 ? bySection : a.n - b.n;
 }
 

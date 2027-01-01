@@ -1,4 +1,4 @@
-// citationAnchor — answer-first overview and FAQ copy for topic, subtopic, past-paper, past-paper-topic and weightage pages, built only from repo data
+// citationAnchor — answer-first overview and FAQ copy for topic, subtopic, past-paper (CAT and XAT), past-paper-topic and weightage pages, built only from repo data
 import data from "@/app/cat-prep/data.json";
 import descriptions from "@/app/cat-prep/description.json";
 import type { Node } from "@/app/cat-prep/models/node";
@@ -6,9 +6,13 @@ import type { Description } from "@/app/cat-prep/models/description";
 import { ALL_RESOURCES } from "@/app/cat-prep/lib/allResources";
 import { toSlug } from "@/app/cat-prep/lib/nodeMetadata";
 import { HOME_COUNTS, PYQ_YEAR_RANGE } from "@/app/lib/homeCounts";
-import { PYQ_YEARS_COVERED } from "@/constants/pyqPapers";
+import type { PyqExam } from "@/app/cat-prep/models/pyq";
+import { PYQ_YEARS_COVERED, XAT_EARLIEST_YEAR, XAT_LATEST_YEAR, XAT_PAPERS } from "@/constants/pyqPapers";
+import { PYQ_TOPIC_SOLUTION_NOUN } from "@/constants/pyqTopics";
+import { xatMarkingLine, xatRulesFor } from "@/constants/xatRules";
 import { NODE_WEIGHTAGE, SECTION_QUESTIONS, WEIGHTAGE_PAPERS, WEIGHTAGE_YEARS } from "@/constants/topicWeightage";
-import { LEARN_INDEX, PRACTICE_INDEX, PYQ_INDEX, PYQ_TOPIC_PRACTICE } from "@/constants/routes";
+import { LEARN_INDEX, PRACTICE_INDEX, PYQ_INDEX, PYQ_TOPIC_PICKER_PATH, PYQ_TOPIC_PRACTICE, XAT_PYQ_INDEX } from "@/constants/routes";
+import { PYQ_HUB_CRUMB_NAME, PYQ_TOPIC_PICKER_CRUMB_NAME } from "@/constants/structuredData";
 import { pyqTopicSpan } from "./pyqTopicQuery";
 
 export const OVERVIEW_MIN_WORDS = 40;
@@ -29,9 +33,17 @@ export type PyqAnchorInput = {
   sections: { name: string; questionCount: number }[];
 };
 
+export type XatPyqAnchorInput = PyqAnchorInput & {
+  examYear: number;
+  /** Whether the paper has worked explanations; one without them promises only the key. */
+  explained: boolean;
+};
+
 export type PyqTopicAnchorInput = {
   /** The topic as its page names it. */
   name: string;
+  /** The exam whose papers the topic's questions come from. */
+  exam: PyqExam;
   /** Every offered exam year, newest first, zero years included. */
   years: { year: number; total: number; papers: { examSlot: number | null; count: number }[] }[];
   /** The umbrella this topic sits under, with its questions over the same years. */
@@ -59,6 +71,11 @@ const SIGN_IN_NOTE =
 
 const PRACTICE_LINK: AnchorLink = { href: PRACTICE_INDEX, label: "Practice questions" };
 const PYQ_LINK: AnchorLink = { href: PYQ_INDEX, label: "Past papers" };
+// XAT's pages link within XAT: the papers index and topic picker are its own.
+const XAT_LINKS: AnchorLink[] = [
+  { href: XAT_PYQ_INDEX, label: PYQ_HUB_CRUMB_NAME.XAT },
+  { href: PYQ_TOPIC_PICKER_PATH.XAT, label: PYQ_TOPIC_PICKER_CRUMB_NAME.XAT },
+];
 const SYLLABUS_LINK: AnchorLink = { href: LEARN_INDEX, label: "Syllabus and video lessons" };
 
 export function wordCount(text: string): number {
@@ -249,9 +266,15 @@ export function buildSubtopicAnchor(subtopic: Node, topic: Node): CitationAnchor
   };
 }
 
+function questionSplit(sections: PyqAnchorInput["sections"]): { total: number; split: string } {
+  return {
+    total: sections.reduce((sum, s) => sum + s.questionCount, 0),
+    split: sections.map((s) => `${s.name} ${s.questionCount}`).join(", "),
+  };
+}
+
 export function buildPyqAnchor({ searchName, sections }: PyqAnchorInput): CitationAnchorContent {
-  const total = sections.reduce((sum, s) => sum + s.questionCount, 0);
-  const split = sections.map((s) => `${s.name} ${s.questionCount}`).join(", ");
+  const { total, split } = questionSplit(sections);
 
   const overview =
     `This is the solved ${searchName} paper on StudyNaksha: ${plural(total, "question")} (${split}), each with its answer key and a worked explanation. ` +
@@ -277,6 +300,48 @@ export function buildPyqAnchor({ searchName, sections }: PyqAnchorInput): Citati
       {
         question: `How do I use the ${searchName} paper alongside the syllabus?`,
         answer: `Mark the questions you missed, then open the matching topic in the syllabus and video lessons and drill it on the chapter practice questions (${PRACTICE_TOTALS}).`,
+      },
+    ],
+  };
+}
+
+const XAT_TOTALS = `${plural(XAT_PAPERS.length, "XAT paper")} (${XAT_EARLIEST_YEAR} to ${XAT_LATEST_YEAR})`;
+
+// XAT's own copy: CAT's speaks of slots and the CAT archive, and XAT's mock runs on XAT's clock and marking.
+export function buildXatPyqAnchor({ searchName, sections, examYear, explained }: XatPyqAnchorInput): CitationAnchorContent {
+  const { total, split } = questionSplit(sections);
+  const solution = explained ? "its answer key and a worked explanation" : "its answer key";
+  const rules = xatRulesFor(examYear);
+
+  const overview =
+    `This is the ${searchName} paper on StudyNaksha: ${plural(total, "question")} (${split}), each with ${solution}. ` +
+    `It is Part 1 of the paper XLRI set; General Knowledge is not included. Read it free, or sign in for a timed mock. It is one of ${XAT_TOTALS}.`;
+
+  return {
+    heading: `About the ${searchName} paper`,
+    overview,
+    links: XAT_LINKS,
+    faqs: [
+      {
+        question: `What is included in the ${searchName} paper on this page?`,
+        answer: `All ${plural(total, "question")} of Part 1 (${split}), each with ${solution}, so you can answer and check as you read. General Knowledge is not included.`,
+      },
+      ...(rules
+        ? [
+            {
+              question: `How was the ${searchName} paper marked?`,
+              answer: `Part 1 ran for ${rules.part1Minutes} minutes across the three sections, with ${xatMarkingLine(rules.marking)}. General Knowledge carried no negative marks.`,
+            },
+          ]
+        : []),
+      {
+        question: `Can I read the ${searchName} paper without signing in?`,
+        answer:
+          "Yes. Reading the paper, answering and checking the answers needs no account. Google sign-in is needed only to take the paper as a timed mock, on one clock for the three sections and marked the XAT way, which saves your result to your profile.",
+      },
+      {
+        question: "Which XAT years does StudyNaksha have?",
+        answer: `StudyNaksha has ${XAT_TOTALS}, one a year, each with its Verbal & Logical Ability, Decision Making, and Quantitative Ability & Data Interpretation sections.`,
       },
     ],
   };
@@ -343,34 +408,36 @@ function yearsWith(rows: PyqTopicAnchorInput["years"], total: number, superlativ
   const matching = rows.filter((r) => r.total === total).sort((a, b) => a.year - b.year);
   if (matching.length === 1) {
     const [only] = matching;
-    return `${only.year} had the ${superlative}: ${plural(total, "question")} across its ${plural(only.papers.length, "paper")}.`;
+    const across = only.papers.length > 1 ? ` across its ${plural(only.papers.length, "paper")}` : "";
+    return `${only.year} had the ${superlative}: ${plural(total, "question")}${across}.`;
   }
   return `${joinTitles(matching.map((r) => String(r.year)))} had the ${superlative}, ${total} each.`;
 }
 
-export function buildPyqTopicAnchor({ name, years, parent, children = [], links }: PyqTopicAnchorInput): CitationAnchorContent {
+export function buildPyqTopicAnchor({ name, exam, years, parent, children = [], links }: PyqTopicAnchorInput): CitationAnchorContent {
   const { first, last, total, papers } = pyqTopicSpan(years);
   const span = years.filter((y) => y.year >= first && y.year <= last);
   const range = first === last ? `${first}` : `${first} to ${last}`;
   const latest = years[0];
+  const latestPapers = `The ${latest.year} ${latest.papers.length === 1 ? "paper" : "papers"}`;
   const latestCount = latest.total === 0 ? "none" : yearBreakdown(latest.papers, latest.total);
   const rate = perPaperRate(total, papers);
 
   const overview =
-    `CAT asked ${plural(total, "question")} on ${name} in its ${plural(papers, "paper")} from ${range}, ${rate}. ` +
-    `The ${latest.year} papers had ${latestCount}. ` +
-    "Every one is here, newest paper first, with its answer and explanation folded under it, free to read without an account.";
+    `${exam} asked ${plural(total, "question")} on ${name} in its ${plural(papers, "paper")} from ${range}, ${rate}. ` +
+    `${latestPapers} had ${latestCount}. ` +
+    `Every one is here, newest paper first, with its ${PYQ_TOPIC_SOLUTION_NOUN} folded under it, free to read without an account.`;
 
   const most = Math.max(...span.map((y) => y.total));
   const fewest = Math.min(...span.map((y) => y.total));
   const slotsVary = new Set(span.map((y) => y.papers.length)).size > 1;
 
   const howMany: AnchorFaq = {
-    question: `How many ${name} questions come in CAT?`,
-    answer: `${plural(total, "question")} across the ${plural(papers, "CAT paper")} from ${range}, ${rate}. The ${latest.year} papers had ${latestCount}. Each paper is a different question set, so the number moves from year to year.`,
+    question: `How many ${name} questions come in ${exam}?`,
+    answer: `${plural(total, "question")} across the ${plural(papers, `${exam} paper`)} from ${range}, ${rate}. ${latestPapers} had ${latestCount}. Each paper is a different question set, so the number moves from year to year.`,
   };
   const whichYear: AnchorFaq = {
-    question: `Which CAT year had the most ${name} questions?`,
+    question: `Which ${exam} year had the most ${name} questions?`,
     answer: [
       yearsWith(span, most, "most"),
       most === fewest ? "" : yearsWith(span, fewest, "fewest"),
@@ -387,18 +454,18 @@ export function buildPyqTopicAnchor({ name, years, parent, children = [], links 
   const ranked = [...children].sort((a, b) => b.total - a.total).slice(0, TOPIC_CHILDREN_LISTED);
   const relation: AnchorFaq | null = ranked.length
     ? {
-        question: `Which ${name} topics come up most in CAT?`,
+        question: `Which ${name} topics come up most in ${exam}?`,
         answer: `From ${range}: ${joinTitles(ranked.map((c) => `${c.name} (${c.total})`))}. A question can carry more than one topic tag, so these counts can overlap.`,
       }
     : parent && parent.total > 0
       ? {
-          question: `How much of CAT ${parent.name} is ${name}?`,
+          question: `How much of ${exam} ${parent.name} is ${name}?`,
           answer: `${total} of the ${parent.total} ${parent.name} questions in the papers from ${years[years.length - 1].year} to ${years[0].year}, about ${Math.round((total / parent.total) * 100)}%. A question can carry more than one topic tag.`,
         }
       : null;
 
   return {
-    heading: `${name} in CAT at a glance`,
+    heading: `${name} in ${exam} at a glance`,
     overview,
     links,
     faqs: [howMany, whichYear, ...(relation ? [relation] : []), solutions],

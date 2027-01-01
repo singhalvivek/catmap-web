@@ -745,6 +745,15 @@
   line-height: 1.6;
   color: var(--ink-soft);
 }
+.np-topic-index__intro a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* The line to the other exam's picker, after the last table. */
+.np-topic-index__other {
+  margin: 40px 0 0;
+}
 .np-topic-index__section + .np-topic-index__section {
   margin-top: 40px;
 }

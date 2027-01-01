@@ -4,7 +4,7 @@
 import { Fragment, useState } from "react";
 import Link from "next/link";
 import type { PyqSolvedQuestion } from "@/app/cat-prep/models/pyq";
-import { buildComprehensionGroups, letterFromIndex, pyqAnswerKey, pyqQuestionAnchorId } from "@/lib/pyqPresentation";
+import { buildComprehensionGroups, hasExplanation, letterFromIndex, pyqAnswerKey, pyqQuestionAnchorId } from "@/lib/pyqPresentation";
 import PyqInlineContent, { PyqPassage } from "./PyqInlineContent";
 import { PYQ_QUESTION_ANCHOR_PREFIX } from "@/constants/routes";
 import type { usePracticeProgress } from "@/app/cat-prep/lib/usePracticeProgress";
@@ -46,6 +46,7 @@ function QuestionBlock({
   // Explanation images load only once the reader opens the explanation (or checks the answer,
   // which opens it): most readers open few, and each image is a CDN request.
   const [explanationOpened, setExplanationOpened] = useState(false);
+  const explained = hasExplanation(question);
 
   function optionState(key: string): OptionState {
     if (correctKey) {
@@ -137,12 +138,13 @@ function QuestionBlock({
           if (e.currentTarget.open) setExplanationOpened(true);
         }}
       >
-        <summary className="nk-pq__summary">Answer and explanation</summary>
+        <summary className="nk-pq__summary">{explained ? "Answer and explanation" : "Answer"}</summary>
         <div className="nk-read nk-pq__explain">
           <p className="nk-pq__answer">
             Answer: <span className="nk-pq__key">{resolveCorrectKey(question)}</span>
           </p>
-          {question.explanation.text || question.explanation.imageUrls.length > 0 ? (
+          {/* A question without an explanation shows the key alone. */}
+          {explained && (
             <PyqInlineContent
               text={question.explanation.text}
               imageUrls={question.explanation.imageUrls}
@@ -150,8 +152,6 @@ function QuestionBlock({
               textClass="nk-pq__para"
               showImages={explanationOpened || isChecked}
             />
-          ) : (
-            <p className="nk-pq__para">No explanation is available for this question.</p>
           )}
           <ConceptBehind concepts={question.explanation.concepts} />
         </div>

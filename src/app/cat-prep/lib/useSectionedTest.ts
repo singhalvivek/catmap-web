@@ -1,4 +1,4 @@
-// useSectionedTest — manages timers, navigation, and answer state for any multi-section timed test
+// useSectionedTest — manages timers, navigation, and answer state for any multi-section timed test: a clock per section in order, or one clock with free section switching
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -7,10 +7,17 @@ import type {
   DailyTest,
   VisitStatus,
 } from "../models/dailyChallenge";
+import { canOpenSection, clockExpiry, hasFreeNavigation, initialClockSeconds } from "./sectionedTestTiming";
 
 export type TestHook = ReturnType<typeof useSectionedTest>;
 
+/**
+ * `sectionTimeLeft` is the running clock: the current section's, or the whole test's when the
+ * test sets `totalTimeLimitSeconds` (`freeNavigation`), in which case `openSection` can move to
+ * any section without touching it.
+ */
 export function useSectionedTest(test: DailyTest, draft?: DailyChallengeDraft) {
+  const freeNavigation = hasFreeNavigation(test);
   // Clamp draft indices so stale drafts don't crash if the test structure changed
   const initSectionIndex = Math.min(
     draft?.sectionIndex ?? 0,
@@ -24,9 +31,7 @@ export function useSectionedTest(test: DailyTest, draft?: DailyChallengeDraft) {
 
   const [sectionIndex, setSectionIndex] = useState(initSectionIndex);
   const [questionIndex, setQuestionIndex] = useState(initQuestionIndex);
-  const [sectionTimeLeft, setSectionTimeLeft] = useState(
-    draft?.sectionTimeLeft ?? (test.sections[0]?.timeLimitSeconds ?? 0)
-  );
+  const [sectionTimeLeft, setSectionTimeLeft] = useState(() => initialClockSeconds(test, draft));
   // Per-question timer is not persisted — starts fresh on resume
   const [questionTimeLeft, setQuestionTimeLeft] = useState<number | null>(
     () => initSection?.questions[initQuestionIndex]?.timeLimitSeconds ?? null
@@ -75,19 +80,19 @@ export function useSectionedTest(test: DailyTest, draft?: DailyChallengeDraft) {
     }
   }
 
-  // Auto-advance section when its countdown reaches zero
+  // When the clock reaches zero: submit, or move to the next section on its own clock
   const [prevSectionTimeLeft, setPrevSectionTimeLeft] = useState(sectionTimeLeft);
   if (prevSectionTimeLeft !== sectionTimeLeft) {
     setPrevSectionTimeLeft(sectionTimeLeft);
     if (!isComplete && sectionTimeLeft === 0) {
-      if (sectionIndex >= test.sections.length - 1) {
+      const expiry = clockExpiry(test, sectionIndex);
+      if (expiry.kind === "submit") {
         setIsComplete(true);
       } else {
-        const next = sectionIndex + 1;
-        const nextSection = test.sections[next];
-        setSectionIndex(next);
+        const nextSection = test.sections[expiry.sectionIndex];
+        setSectionIndex(expiry.sectionIndex);
         setQuestionIndex(0);
-        setSectionTimeLeft(nextSection.timeLimitSeconds);
+        setSectionTimeLeft(expiry.clockSeconds);
         setQuestionTimeLeft(nextSection.questions[0]?.timeLimitSeconds ?? null);
       }
     }
@@ -116,14 +121,15 @@ export function useSectionedTest(test: DailyTest, draft?: DailyChallengeDraft) {
     questionEnterTimeRef.current = Date.now();
   }, [questionId]);
 
-  // Section countdown — restarts when section changes
+  // Countdown — restarts with each section's clock; one clock for the whole test runs straight on
+  const clockKey = freeNavigation ? -1 : sectionIndex;
   useEffect(() => {
     if (isComplete) return;
     const id = setInterval(() => {
       setSectionTimeLeft((t) => Math.max(0, t - 1));
     }, 1000);
     return () => clearInterval(id);
-  }, [sectionIndex, isComplete]);
+  }, [clockKey, isComplete]);
 
   // Per-question override timer — initial reset is handled above; only manages the interval
   useEffect(() => {
@@ -171,16 +177,21 @@ export function useSectionedTest(test: DailyTest, draft?: DailyChallengeDraft) {
     setIsComplete(true);
   }, []);
 
-  // No goToPrevSection exists by design — sections are forward-only once started.
-  const goToNextSection = useCallback(() => {
-    const next = sectionIndex + 1;
-    if (next >= test.sections.length) return;
-    const nextSection = test.sections[next];
-    setSectionIndex(next);
-    setQuestionIndex(0);
-    setSectionTimeLeft(nextSection.timeLimitSeconds);
-    setQuestionTimeLeft(nextSection.questions[0]?.timeLimitSeconds ?? null);
-  }, [sectionIndex, test.sections]);
+  // Under a clock per section, only the next section opens (starting its clock): sections are
+  // forward-only once started. Under one clock, any section opens and the clock runs on.
+  const openSection = useCallback(
+    (next: number, nextQuestion = 0) => {
+      if (!canOpenSection(test, sectionIndex, next)) return;
+      const nextSection = test.sections[next];
+      setSectionIndex(next);
+      setQuestionIndex(nextQuestion);
+      if (!freeNavigation) setSectionTimeLeft(nextSection.timeLimitSeconds);
+      setQuestionTimeLeft(nextSection.questions[nextQuestion]?.timeLimitSeconds ?? null);
+    },
+    [test, sectionIndex, freeNavigation]
+  );
+
+  const goToNextSection = useCallback(() => openSection(sectionIndex + 1), [openSection, sectionIndex]);
 
   /**
    * Snapshot current timing data for submission.
@@ -212,8 +223,10 @@ export function useSectionedTest(test: DailyTest, draft?: DailyChallengeDraft) {
     visitStatus,
     responses,
     isComplete,
+    freeNavigation,
     goToQuestion,
     goToNextSection,
+    openSection,
     setMCQAnswer,
     setTITAAnswer,
     toggleMarkForReview,

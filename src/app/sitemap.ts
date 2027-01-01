@@ -6,15 +6,17 @@ import data from "@/app/cat-prep/data.json";
 import type { Node } from "@/app/cat-prep/models/node";
 import { toSlug } from "@/app/cat-prep/lib/nodeMetadata";
 import { PRACTICE_SUBJECTS, RC_CHAPTER_SLUG } from "@/constants/practiceChapters";
-import { PYQ_PAPERS, PYQ_SECTION_PAGES, hasSectionPages } from "@/constants/pyqPapers";
+import { ALL_PYQ_PAPERS, PYQ_SECTION_PAGES, hasSectionPages, pyqSectionsOf } from "@/constants/pyqPapers";
 import { CONTENT_DATES } from "@/constants/contentDates";
-import { PYQ_TOPICS } from "@/constants/pyqTopics";
+import { ALL_PYQ_TOPICS } from "@/constants/pyqTopics";
 import {
   ABOUT_PATH,
   CAT_NORMALISATION_PATH,
   CAT_PERCENTILE_PATH,
   PRIVACY_PATH,
   PYQ_TOPIC_PRACTICE,
+  XAT_PYQ_INDEX,
+  XAT_PYQ_TOPIC_PRACTICE,
   SYLLABUS_WEIGHTAGE_PATH,
   TERMS_PATH,
   pyqPaperPath,
@@ -124,7 +126,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  const pyqEntries: MetadataRoute.Sitemap = PYQ_PAPERS.map((p) => ({
+  const pyqEntries: MetadataRoute.Sitemap = ALL_PYQ_PAPERS.map((p) => ({
     url: `${ENV.SITE_URL}${pyqPaperPath(p.slug)}`,
     lastModified: PAPERS_UPDATED,
     changeFrequency: "yearly" as const,
@@ -132,18 +134,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   // The print view is left out: it is noindex, a copy of the paper page laid out for paper.
-  const pyqSectionEntries: MetadataRoute.Sitemap = PYQ_PAPERS.filter(hasSectionPages).flatMap((p) =>
-    Object.values(PYQ_SECTION_PAGES).map(({ slug }) => ({
-      url: `${ENV.SITE_URL}${pyqSectionPath(p.slug, slug)}`,
+  const pyqSectionEntries: MetadataRoute.Sitemap = ALL_PYQ_PAPERS.filter(hasSectionPages).flatMap((p) =>
+    pyqSectionsOf(p).map((section) => ({
+      url: `${ENV.SITE_URL}${pyqSectionPath(p.slug, PYQ_SECTION_PAGES[section].slug)}`,
       lastModified: PAPERS_UPDATED,
       changeFrequency: "yearly" as const,
       priority: 0.7,
     }))
   );
 
-  // First pages only: the numbered pages are linked from them. A topic with no question
-  // has no page (it 404s), so it is left out.
-  const pyqTopicEntries: MetadataRoute.Sitemap = PYQ_TOPICS.filter((t) =>
+  // CAT and XAT topics, first pages only: the numbered pages are linked from them. A topic
+  // with no question has no page (it 404s), so it is left out.
+  const pyqTopicEntries: MetadataRoute.Sitemap = ALL_PYQ_TOPICS.filter((t) =>
     pyqTopicHasQuestions(pyqTopicCounts, t.slug)
   ).map((t) => ({
     url: `${ENV.SITE_URL}${pyqTopicPagePath(t.slug)}`,
@@ -161,7 +163,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${ENV.SITE_URL}${CAT_PERCENTILE_PATH}`, lastModified: CONTENT_DATES.catPercentile.modified, changeFrequency: "yearly", priority: 0.7 },
     { url: `${ENV.SITE_URL}/cat-prep/practice`, lastModified: PRACTICE_UPDATED, changeFrequency: "weekly", priority: 0.8 },
     { url: `${ENV.SITE_URL}${PYQ_TOPIC_PRACTICE}`, lastModified: PAPERS_UPDATED, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${ENV.SITE_URL}${XAT_PYQ_TOPIC_PRACTICE}`, lastModified: PAPERS_UPDATED, changeFrequency: "monthly", priority: 0.7 },
     { url: `${ENV.SITE_URL}/cat-prep/pyq`, lastModified: PAPERS_UPDATED, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${ENV.SITE_URL}${XAT_PYQ_INDEX}`, lastModified: PAPERS_UPDATED, changeFrequency: "weekly", priority: 0.8 },
     { url: `${ENV.SITE_URL}/cat-prep/daily-dose`, lastModified: CONTENT_DATES.dailyDose.modified, changeFrequency: "daily", priority: 0.8 },
     // The daily challenge is left out: it renders in the browser, so a crawler gets only "Loading…"
     // (SEO011). Daily Dose above links to it.

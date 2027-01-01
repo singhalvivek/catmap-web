@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PYQ_PAPERS } from "@/constants/pyqPapers";
+import { ALL_PYQ_PAPERS } from "@/constants/pyqPapers";
 import { PYQ_PROGRESS_API_PATH } from "@/constants/routes";
 import { USER_CACHE } from "@/constants/userCache";
 import { authedFetch } from "./authedFetch";
@@ -56,7 +56,7 @@ export function usePyqSolvedSummary(enabled = true): PyqSolvedSummary {
 
     function publish() {
       const browseCounts: Record<string, number> = {};
-      for (const paper of PYQ_PAPERS) {
+      for (const paper of ALL_PYQ_PAPERS) {
         const progress = loadLocalProgress(paper.slug);
         browseCounts[paper.slug] = progress ? Object.keys(progress.answers).length : 0;
       }
@@ -69,7 +69,7 @@ export function usePyqSolvedSummary(enabled = true): PyqSolvedSummary {
        */
       const byPaper: Record<string, number> = {};
       let total = 0;
-      for (const paper of PYQ_PAPERS) {
+      for (const paper of ALL_PYQ_PAPERS) {
         const count = Math.max(browseCounts[paper.slug] ?? 0, counts[paper.slug] ?? 0);
         byPaper[paper.slug] = count;
         total += count;

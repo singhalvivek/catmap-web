@@ -1487,6 +1487,15 @@ mjx-container {
 mjx-container[display="true"] {
   padding-bottom: 2px;
 }
+/* An inline formula is an inline box, which max-width and overflow do not reach, so a long
+   one still widened the page (XAT explanations, to 694px at 390). As an inline-block it
+   scrolls in its own box; middle keeps it on the text line, as a scroll box has no baseline. */
+mjx-container:not([display="true"]) {
+  display: inline-block;
+  vertical-align: middle;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
 
 /* ---- Sticky surface switcher ---- */
 /*
@@ -2066,6 +2075,10 @@ mjx-container[display="true"] {
   color: var(--ink-faint);
   line-height: 1.55;
   margin: 0;
+}
+/* The clock line and an XAT mock's marking line are two notes, not one run-on paragraph. */
+.gate__note + .gate__note {
+  margin-top: 8px;
 }
 
 .gate__actions {
