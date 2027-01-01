@@ -52,11 +52,13 @@ export function PyqPassage({
   eager?: boolean;
 }) {
   if (!group.comprehensionText) return null;
+  const first = group.questions[0].questionNumber;
+  const last = group.questions[group.questions.length - 1].questionNumber;
   return (
     <div className="nk-pq-passage">
+      {/* XAT has caselets with a single question: "question 48", not "questions 48–48". */}
       <h3 className="nk-pq-passage__title">
-        Passage for questions {group.questions[0].questionNumber}–
-        {group.questions[group.questions.length - 1].questionNumber}
+        {first === last ? `Passage for question ${first}` : `Passage for questions ${first}–${last}`}
       </h3>
       <PyqInlineContent
         text={group.comprehensionText}

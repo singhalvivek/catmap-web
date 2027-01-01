@@ -80,6 +80,8 @@ export default function PyqPapersList({
   const currentYears = years.filter((y) => y > OLD_PATTERN_LAST_YEAR);
   const oldYears = years.filter((y) => y <= OLD_PATTERN_LAST_YEAR);
   const oldPapers = oldYears.flatMap((y) => byYear.get(y)!);
+  // XAT sets one paper a year, whose row already names it: a year heading over each would say it twice.
+  const onePerYear = currentYears.every((y) => byYear.get(y)!.length === 1);
 
   if (years.length === 0) {
     return (
@@ -113,9 +115,27 @@ export default function PyqPapersList({
         </Scroller>
       </nav>
 
-      {currentYears.map((year) => (
-        <YearGroup key={year} year={year} papers={byYear.get(year)!} solvedByPaper={solvedByPaper} heading="h3" />
-      ))}
+      {onePerYear ? (
+        <div className="nk-board nk-pp-board nk-pp-board--years">
+          <ol className="nk-board__rows">
+            {currentYears.map((year) => {
+              const paper = byYear.get(year)![0];
+              return (
+                <PyqPaperRow
+                  key={paper.paperSlug}
+                  id={`year-${year}`}
+                  paper={paper}
+                  solved={solvedByPaper[paper.paperSlug] ?? 0}
+                />
+              );
+            })}
+          </ol>
+        </div>
+      ) : (
+        currentYears.map((year) => (
+          <YearGroup key={year} year={year} papers={byYear.get(year)!} solvedByPaper={solvedByPaper} heading="h3" />
+        ))
+      )}
 
       {oldYears.length > 0 && (
         <section className="nk-pp-old" aria-labelledby={OLD_ANCHOR}>

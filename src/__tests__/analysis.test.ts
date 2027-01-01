@@ -90,3 +90,64 @@ describe("deriveAttemptAnalysis cold-start (no stats)", () => {
     expect(a.statsCoverage).toEqual({ withStats: 0, total: 1, sampleSize: null });
   });
 });
+
+describe("deriveAttemptAnalysis on an XAT paper", () => {
+  // XAT 2024: +1 / −0.25, and −0.10 for each unanswered question beyond 8 across the paper.
+  const blanks = Array.from({ length: 9 }, (_, i) => ({
+    questionId: `b${i + 1}`, section: "QADI", type: "mcq" as const, topic: null, given: null, correct: false, marks: 0, timeSpentSeconds: 0,
+  }));
+  const a = deriveAttemptAnalysis({
+    paperSlug: "xat-2024-question-paper-solved",
+    totalTimeSeconds: 600,
+    questions: [
+      { questionId: "x1", section: "VALR", type: "mcq", topic: null, given: 1, correct: true, marks: 1, timeSpentSeconds: 60, stats: stats("Easy", 0.8, 90) },
+      { questionId: "x2", section: "DM", type: "mcq", topic: null, given: 0, correct: false, marks: -0.25, timeSpentSeconds: 120, stats: stats("Hard", 0.2, 90) },
+      { questionId: "x3", section: "QADI", type: "mcq", topic: null, given: null, correct: false, marks: 0, timeSpentSeconds: 0, stats: stats("Easy", 0.8, 90) },
+      ...blanks,
+    ],
+  });
+
+  it("marks out of 1 a question and takes the unanswered penalty off the net", () => {
+    expect(a.totalMarks).toBe(12);
+    expect(a.blank).toBe(10);
+    expect(a.unansweredPenalty).toBe(-0.2);
+    expect(a.net).toBe(0.55); // 1 − 0.25 − 0.2
+    expect(a.sections.map((s) => [s.name, s.score, s.totalMarks])).toEqual([["VALR", 1, 1], ["DM", -0.25, 1], ["QADI", 0, 10]]);
+  });
+
+  it("shows no percentile: the curve is CAT's", () => {
+    expect(a.percentile).toBeNull();
+    expect(a.percentileSource).toBe("none");
+    expect(a.sections.every((s) => s.percentile === null)).toBe(true);
+    expect(a.idealNet.idealPercentile).toBeNull();
+  });
+
+  it("counts the penalty a skip adds or an attempt saves in the what-if", () => {
+    expect(a.idealNet.doubleFaults).toEqual({ count: 1, marksGain: 0.15 }); // +0.25, then an 11th blank at −0.10
+    expect(a.idealNet.missedEasy).toEqual({ count: 1, marksGain: 1.1 }); // +1, and a blank fewer to pay for
+    expect(a.idealNet.ideal).toBe(1.8);
+  });
+
+  it("reckons the ideal on both fixes at once, where the penalty stops at the free allowance", () => {
+    // 9 blanks (3 of them missed-easy) and 2 double-faults: fixing both leaves 8 blanks, so no penalty.
+    const hardWrong = (id: string) => ({
+      questionId: id, section: "DM", type: "mcq" as const, topic: null, given: 0, correct: false, marks: -0.25, timeSpentSeconds: 120, stats: stats("Hard", 0.2, 90),
+    });
+    const easyBlank = (id: string) => ({
+      questionId: id, section: "QADI", type: "mcq" as const, topic: null, given: null, correct: false, marks: 0, timeSpentSeconds: 0, stats: stats("Easy", 0.8, 90),
+    });
+    const b = deriveAttemptAnalysis({
+      paperSlug: "xat-2024-question-paper-solved",
+      totalTimeSeconds: 600,
+      questions: [hardWrong("d1"), hardWrong("d2"), easyBlank("e1"), easyBlank("e2"), easyBlank("e3"), ...blanks.slice(0, 6)],
+    });
+    expect(b.net).toBe(-0.6); // −0.5, and −0.10 for the 9th blank
+    expect(b.idealNet.doubleFaults.marksGain).toBe(0.3); // +0.5, then 11 blanks at −0.30
+    expect(b.idealNet.missedEasy.marksGain).toBe(3.1); // +3, and 6 blanks cost nothing
+    expect(b.idealNet.ideal).toBe(3); // −0.6 + 0.5 + 3 + 0.1: not −0.6 + 0.3 + 3.1
+  });
+
+  it("leaves the penalty off a CAT analysis", () => {
+    expect(deriveAttemptAnalysis(SAMPLE).unansweredPenalty).toBeUndefined();
+  });
+});

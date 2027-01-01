@@ -1,11 +1,11 @@
-// PyqTopicPicker — choose one topic and any of the offered exam years; submits as a plain GET form
+// PyqTopicPicker — choose one of an exam's topics and any of its offered years; submits as a plain GET form to that exam's picker page
 "use client";
 
 import { useState } from "react";
 import Form from "next/form";
-import type { PyqSection, PyqTopicCounts } from "@/app/cat-prep/models/pyq";
-import { PYQ_TOPIC_SECTIONS, PYQ_TOPIC_YEARS, getPyqTopic } from "@/constants/pyqTopics";
-import { PYQ_TOPIC_PRACTICE } from "@/constants/routes";
+import type { PyqExam, PyqSection, PyqTopicCounts } from "@/app/cat-prep/models/pyq";
+import { PYQ_TOPIC_EXAM_SECTIONS, PYQ_TOPIC_EXAM_YEARS, getPyqTopic } from "@/constants/pyqTopics";
+import { PYQ_TOPIC_PICKER_PATH } from "@/constants/routes";
 import {
   listYears,
   pyqTopicGroups,
@@ -13,28 +13,34 @@ import {
   topicCountForYears,
 } from "@/lib/pyqTopicQuery";
 import { trackEvent } from "@/app/components/analytics";
-import LineBullet from "@/app/components/LineBullet";
-import { subjectIdForSection } from "@/app/cat-prep/lib/sectionSubject";
+import PyqSectionBullet from "@/app/cat-prep/components/PyqSectionBullet";
 
-const QUICK_PICKS = [
-  { label: "Last 3", years: PYQ_TOPIC_YEARS.slice(0, 3) },
-  { label: "Last 5", years: PYQ_TOPIC_YEARS.slice(0, 5) },
-  { label: "All", years: PYQ_TOPIC_YEARS },
-  { label: "Clear", years: [] },
-];
+function quickPicks(examYears: number[]) {
+  return [
+    { label: "Last 3", years: examYears.slice(0, 3) },
+    { label: "Last 5", years: examYears.slice(0, 5) },
+    { label: "All", years: examYears },
+    { label: "Clear", years: [] },
+  ];
+}
 
-// The tab a topic lives under, or the first tab when nothing is picked yet.
-function sectionOf(topicSlug: string | null): PyqSection {
-  return getPyqTopic(topicSlug ?? "")?.section ?? PYQ_TOPIC_SECTIONS[0].section;
+// The tab a topic lives under, or the exam's first tab when nothing of it is picked yet.
+function sectionOf(exam: PyqExam, topicSlug: string | null): PyqSection {
+  const topic = getPyqTopic(topicSlug ?? "");
+  return topic?.exam === exam ? topic.section : PYQ_TOPIC_EXAM_SECTIONS[exam][0].section;
 }
 
 export default function PyqTopicPicker({
   counts,
+  exam,
   initialTopic,
   initialYears,
   collapsed,
 }: {
+  /** Both exams' counts: their topic slugs never collide. */
   counts: PyqTopicCounts;
+  /** CAT and XAT each have their own picker page. */
+  exam: PyqExam;
   initialTopic: string | null;
   initialYears: number[];
   /** A set is showing below, so the picker starts as a one-line summary of it. */
@@ -43,19 +49,20 @@ export default function PyqTopicPicker({
   const [isOpen, setIsOpen] = useState(!collapsed);
   const [topicSlug, setTopicSlug] = useState(initialTopic);
   const [years, setYears] = useState(initialYears);
-  const [section, setSection] = useState(sectionOf(initialTopic));
+  const [section, setSection] = useState(sectionOf(exam, initialTopic));
   const topic = topicSlug ? getPyqTopic(topicSlug) : undefined;
+  const examYears = PYQ_TOPIC_EXAM_YEARS[exam];
 
   const total = topic ? topicCountForYears(counts, topic.slug, years) : 0;
   // With no year picked yet, a topic's count is over every offered year, so the chips
   // still say which topics are worth choosing.
-  const countYears = years.length > 0 ? years : PYQ_TOPIC_YEARS;
+  const countYears = years.length > 0 ? years : examYears;
 
   if (!isOpen && topic) {
     return (
       <div className="pyq-picker" data-collapsed="true">
         <p className="pyq-picker__summary">
-          <strong>{topic.name}</strong> · CAT {listYears(years)} · {questionCountLabel(total)}
+          <strong>{topic.name}</strong> · {topic.exam} {listYears(years)} · {questionCountLabel(total)}
         </p>
         <button type="button" className="ed-btn" data-weight="secondary" onClick={() => setIsOpen(true)}>
           Change topic or years
@@ -68,14 +75,14 @@ export default function PyqTopicPicker({
     setYears((prev) =>
       prev.includes(year)
         ? prev.filter((y) => y !== year)
-        : PYQ_TOPIC_YEARS.filter((y) => y === year || prev.includes(y))
+        : examYears.filter((y) => y === year || prev.includes(y))
     );
   }
 
   function cancel() {
     setTopicSlug(initialTopic);
     setYears(initialYears);
-    setSection(sectionOf(initialTopic));
+    setSection(sectionOf(exam, initialTopic));
     setIsOpen(false);
   }
 
@@ -84,12 +91,12 @@ export default function PyqTopicPicker({
     : years.length === 0
       ? "Choose at least one year."
       : total === 0
-        ? `No ${topic.name} questions in CAT ${listYears(years)}. Add another year.`
-        : `${questionCountLabel(total)} from CAT ${listYears(years)}.`;
+        ? `No ${topic.name} questions in ${topic.exam} ${listYears(years)}. Add another year.`
+        : `${questionCountLabel(total)} from ${topic.exam} ${listYears(years)}.`;
 
   return (
     <Form
-      action={PYQ_TOPIC_PRACTICE}
+      action={PYQ_TOPIC_PICKER_PATH[exam]}
       className="pyq-picker"
       onSubmit={() => {
         if (topic) {
@@ -106,33 +113,30 @@ export default function PyqTopicPicker({
           <span className="np-step__num" aria-hidden="true">1</span>
           Choose a topic
         </legend>
-        <div className="pyq-picker__chips" role="group" aria-label="Section">
-          {PYQ_TOPIC_SECTIONS.map((s) => {
-            const subjectId = subjectIdForSection(s.section);
-            return (
-              <button
-                key={s.section}
-                type="button"
-                className="ed-chip np-section-chip"
-                data-selected={section === s.section}
-                aria-pressed={section === s.section}
-                onClick={() => setSection(s.section)}
-              >
-                {subjectId != null && <LineBullet subjectId={subjectId} size="sm" labelled={false} />}
-                {s.label}
-              </button>
-            );
-          })}
+        <div className="pyq-picker__chips" role="group" aria-label={`${exam} section`}>
+          {PYQ_TOPIC_EXAM_SECTIONS[exam].map((s) => (
+            <button
+              key={s.section}
+              type="button"
+              className="ed-chip np-section-chip"
+              data-selected={section === s.section}
+              aria-pressed={section === s.section}
+              onClick={() => setSection(s.section)}
+            >
+              <PyqSectionBullet section={s.section} size="sm" labelled={false} />
+              {s.label}
+            </button>
+          ))}
         </div>
         <p className="pyq-picker__hint">
-          Counts are for {years.length > 0 ? "the years you picked" : `all ${PYQ_TOPIC_YEARS.length} years`}.
+          Counts are for {years.length > 0 ? "the years you picked" : `all ${examYears.length} ${exam} years`}.
         </p>
 
         {/* Every section's radios stay in the form, only hidden, so a topic picked under
             Quant is still submitted after a look at VARC. */}
-        {PYQ_TOPIC_SECTIONS.map((s) => (
+        {PYQ_TOPIC_EXAM_SECTIONS[exam].map((s) => (
           <div key={s.section} hidden={s.section !== section}>
-            {pyqTopicGroups(s.section).map(({ group, topics }) => (
+            {pyqTopicGroups(s.section, counts).map(({ group, topics }) => (
               <div key={group} className="pyq-picker__group">
                 <p className="pyq-picker__group-name">{group}</p>
                 <div className="pyq-picker__chips">
@@ -172,7 +176,7 @@ export default function PyqTopicPicker({
           Choose the years
         </legend>
         <div className="pyq-picker__chips">
-          {PYQ_TOPIC_YEARS.map((year) => {
+          {examYears.map((year) => {
             const checked = years.includes(year);
             return (
               <label key={year} className="ed-chip" data-selected={checked}>
@@ -191,7 +195,7 @@ export default function PyqTopicPicker({
           })}
         </div>
         <div className="pyq-picker__quick">
-          {QUICK_PICKS.map((pick) => (
+          {quickPicks(examYears).map((pick) => (
             <button
               key={pick.label}
               type="button"

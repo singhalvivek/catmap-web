@@ -71,6 +71,13 @@
 .nk-pp-board {
   --board-cols: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 4fr) auto;
 }
+/* One paper a year: the rows sit straight under the year jump, each its own year's anchor. */
+.nk-pp-board--years {
+  margin-top: 32px;
+}
+.nk-pp-board--years .nk-pp-row {
+  scroll-margin-top: calc(var(--chrome-h) + 16px);
+}
 .nk-pp-row {
   position: relative;
   align-items: center;
@@ -193,6 +200,47 @@
 }
 .nk-pp-old__more[open] .nk-pp-old__hide {
   display: inline;
+}
+
+/* CAT papers / XAT papers: each exam's index is its own page, switched from the top of both. */
+.nk-pp-exams {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 40px;
+}
+.nk-pp-block__title {
+  scroll-margin-top: calc(var(--chrome-h) + 16px);
+}
+/* Practise by topic, then Full papers: a rule between them, as before "Why sit the real papers". */
+.nk-pp-block + .nk-pp-block {
+  margin-top: 56px;
+  padding-top: 32px;
+  border-top: 1px solid var(--rule);
+}
+/* Practise by topic: the picker opens under its button, which then offers to hide it. */
+.nk-pp-topics__hide,
+.nk-pp-topics[open] .nk-pp-topics__show {
+  display: none;
+}
+.nk-pp-topics[open] .nk-pp-topics__hide {
+  display: inline;
+}
+.nk-pp-topics__body {
+  margin-top: 32px;
+}
+
+/* The block's own rule follows the picker, so it drops the one it has on its own page. */
+.nk .nk-pp-block .pyq-picker {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+.nk-pp-block .nk-pp__intro a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .nk-pp__why {

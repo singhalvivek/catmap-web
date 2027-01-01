@@ -1,11 +1,16 @@
-// PyqSectionLinks — links between a slot paper's section pages: on the paper, its three sections; on a section, the paper, its other sections and the same section in the year's other slots
+// PyqSectionLinks — links between a paper's section pages: on the paper, its three sections; on a section, the paper, its other sections and the same section in the year's other slots
 import Link from "next/link";
-import type { PyqSection } from "@/app/cat-prep/models/pyq";
-import { PYQ_PAPERS, PYQ_SECTION_PAGES, hasSectionPages, pyqPaperSearchName } from "@/constants/pyqPapers";
+import type { PyqExam, PyqSection } from "@/app/cat-prep/models/pyq";
+import {
+  ALL_PYQ_PAPERS,
+  PYQ_SECTION_PAGES,
+  hasSectionPages,
+  pyqPaperSearchName,
+  pyqSectionsOf,
+} from "@/constants/pyqPapers";
 import { pyqPaperPath, pyqSectionPath } from "@/constants/routes";
-import { PYQ_SECTION_ORDER } from "../pyqSections";
 
-type PaperRef = { paperSlug: string; examYear: number; examSlot: number | null };
+type PaperRef = { paperSlug: string; exam: PyqExam; examYear: number; examSlot: number | null };
 
 function LinkRow({ label, links }: { label: string; links: { href: string; text: string; ariaLabel: string }[] }) {
   if (links.length === 0) return null;
@@ -29,7 +34,7 @@ export default function PyqSectionLinks({ paper, current }: { paper: PaperRef; c
   if (!hasSectionPages(paper)) return null;
   const name = pyqPaperSearchName(paper);
 
-  const sectionLinks = PYQ_SECTION_ORDER.filter((s) => s !== current).map((s) => ({
+  const sectionLinks = pyqSectionsOf(paper).filter((s) => s !== current).map((s) => ({
     href: pyqSectionPath(paper.paperSlug, PYQ_SECTION_PAGES[s].slug),
     text: PYQ_SECTION_PAGES[s].short,
     ariaLabel: `${name} ${PYQ_SECTION_PAGES[s].name} questions`,
@@ -43,8 +48,8 @@ export default function PyqSectionLinks({ paper, current }: { paper: PaperRef; c
     );
   }
 
-  const otherSlots = PYQ_PAPERS.filter(
-    (p) => p.examYear === paper.examYear && p.slug !== paper.paperSlug && hasSectionPages(p)
+  const otherSlots = ALL_PYQ_PAPERS.filter(
+    (p) => p.exam === paper.exam && p.examYear === paper.examYear && p.slug !== paper.paperSlug && hasSectionPages(p)
   ).map((p) => ({
     href: pyqSectionPath(p.slug, PYQ_SECTION_PAGES[current].slug),
     text: `Slot ${p.examSlot}`,
@@ -54,13 +59,13 @@ export default function PyqSectionLinks({ paper, current }: { paper: PaperRef; c
   return (
     <nav className="nk-pp-sections" aria-label={`More from ${name}`}>
       <LinkRow
-        label="This slot"
+        label={paper.examSlot ? "This slot" : "This paper"}
         links={[
           { href: pyqPaperPath(paper.paperSlug), text: "Full paper", ariaLabel: `${name} full question paper` },
           ...sectionLinks,
         ]}
       />
-      <LinkRow label={`${PYQ_SECTION_PAGES[current].short} in the other CAT ${paper.examYear} slots`} links={otherSlots} />
+      <LinkRow label={`${PYQ_SECTION_PAGES[current].short} in the other ${paper.exam} ${paper.examYear} slots`} links={otherSlots} />
     </nav>
   );
 }

@@ -1,20 +1,28 @@
-// page — one PYQ paper, server-rendered with its facts, source, every question and solution, and links to its sections and print view
+// page — one CAT or XAT paper, server-rendered with its facts, source, every question and solution, and links to its sections, print view and timed mock
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { fetchPyqPaperSolutions } from "@/lib/pyqQueries";
-import { PYQ_PAPERS, pyqPaperLabel, pyqPaperSearchName, pyqPaperTitle } from "@/constants/pyqPapers";
+import {
+  ALL_PYQ_PAPERS,
+  PYQ_SECTION_PAGES,
+  hasPyqMock,
+  pyqPaperLabel,
+  pyqPaperSearchName,
+  pyqPaperTitle,
+} from "@/constants/pyqPapers";
 import { pyqOfficialFaq } from "@/constants/pyqSource";
-import { LEARN_INDEX, PYQ_INDEX, pyqPaperMockPath, pyqPaperPath, pyqPaperPrintPath } from "@/constants/routes";
-import { SECTION_TIPS } from "@/constants/catPrepGuide";
+import { LEARN_INDEX, PYQ_HUB_PATH, pyqPaperMockPath, pyqPaperPath, pyqPaperPrintPath } from "@/constants/routes";
 import { ENV } from "@/config/env";
 import { CONTENT_DATES } from "@/constants/contentDates";
+import { PYQ_EXAM_SCHEMA_NAME, PYQ_HUB_CRUMB_NAME } from "@/constants/structuredData";
 import type { PyqSolvedPaper } from "@/app/cat-prep/models/pyq";
 import Header from "@/app/cat-prep/components/Header";
 import CitationAnchor from "@/app/components/CitationAnchor";
 import ContentUpdated from "@/app/components/ContentUpdated";
 import { JsonLd } from "@/app/components/JsonLd";
-import { buildPyqAnchor } from "@/lib/citationAnchor";
+import { buildPyqAnchor, buildXatPyqAnchor } from "@/lib/citationAnchor";
+import { anyExplained } from "@/lib/pyqPresentation";
 import { buildBreadcrumbSchema, buildQuizSchema, pyqCrumbs } from "@/lib/structuredData";
 import PyqPaperReader from "./PyqPaperReader";
 import PyqPaperFacts from "./PyqPaperFacts";
@@ -23,21 +31,23 @@ import PyqSectionLinks from "./PyqSectionLinks";
 type Props = { params: Promise<{ paperSlug: string }> };
 
 export function generateStaticParams() {
-  return PYQ_PAPERS.map((p) => ({ paperSlug: p.slug }));
+  return ALL_PYQ_PAPERS.map((p) => ({ paperSlug: p.slug }));
 }
 
 // Shared by the metadata and the Quiz JSON-LD, so the two cannot describe the paper differently.
 function paperCopy(paper: PyqSolvedPaper) {
   const name = pyqPaperSearchName(paper);
-  const questionCount = paper.sections.reduce((sum, s) => sum + s.questions.length, 0);
+  const questions = paper.sections.flatMap((s) => s.questions);
+  const explained = anyExplained(questions);
+  const mock = hasPyqMock(paper);
   return {
     title: pyqPaperTitle(paper),
-    description: `All ${questionCount} questions from the ${name} paper with the answer key and a worked explanation for each. Solve them online free, take the paper as a timed mock, or save it as a PDF.`,
+    description: `All ${questions.length} questions from the ${name} paper with the answer key${explained ? " and a worked explanation for each" : ""}. Solve them online free${mock ? ", take the paper as a timed mock," : ""} or save it as a PDF.`,
     // Only the sections this paper has questions in: a paper missing one must not claim it.
-    teaches: SECTION_TIPS.filter((tip) =>
-      paper.sections.some((s) => s.name === tip.section && s.questions.length > 0)
-    ).map((tip) => tip.full),
-    questionCount,
+    teaches: paper.sections.filter((s) => s.questions.length > 0).map((s) => PYQ_SECTION_PAGES[s.name].full),
+    questionCount: questions.length,
+    explained,
+    mock,
   };
 }
 
@@ -62,14 +72,18 @@ export default async function PyqPaperPage({ params }: Props) {
   if (!paper) notFound();
 
   const label = pyqPaperLabel(paper);
-  const { title, description, teaches, questionCount: totalQuestions } = paperCopy(paper);
+  const { title, description, teaches, questionCount: totalQuestions, explained, mock } = paperCopy(paper);
   const pageUrl = `${ENV.SITE_URL}${pyqPaperPath(paperSlug)}`;
-  const anchor = buildPyqAnchor({
+  const anchorInput = {
     searchName: pyqPaperSearchName(paper),
     sections: paper.sections.map((s) => ({ name: s.name, questionCount: s.questions.length })),
-  });
+  };
+  const anchor =
+    paper.exam === "XAT"
+      ? buildXatPyqAnchor({ ...anchorInput, examYear: paper.examYear, explained })
+      : buildPyqAnchor(anchorInput);
   const jsonLd = [
-    buildBreadcrumbSchema(ENV.SITE_URL, [...pyqCrumbs(ENV.SITE_URL), { name: label, url: pageUrl }]),
+    buildBreadcrumbSchema(ENV.SITE_URL, [...pyqCrumbs(ENV.SITE_URL, paper.exam), { name: label, url: pageUrl }]),
     buildQuizSchema({
       siteUrl: ENV.SITE_URL,
       name: title,
@@ -77,6 +91,7 @@ export default async function PyqPaperPage({ params }: Props) {
       url: pageUrl,
       teaches,
       dates: CONTENT_DATES.papers,
+      examName: PYQ_EXAM_SCHEMA_NAME[paper.exam],
     }),
   ];
 
@@ -92,22 +107,29 @@ export default async function PyqPaperPage({ params }: Props) {
               <Link href={LEARN_INDEX}>Syllabus</Link>
             </li>
             <li>
-              <Link href={PYQ_INDEX}>Past papers</Link>
+              <Link href={PYQ_HUB_PATH[paper.exam]}>{PYQ_HUB_CRUMB_NAME[paper.exam]}</Link>
             </li>
             <li aria-current="page">{label}</li>
           </ol>
           {/* The heading carries the searched phrase too, like the title; the crumb keeps the short label. */}
           <h1 className="display nk-head__title">{title}</h1>
           <p className="nk-head__meta">
-            {totalQuestions} questions, each with its answer and a worked explanation. Answer as
-            you go; nothing here needs an account.
+            {totalQuestions} questions, each with its answer{explained ? " and a worked explanation" : " key"}.
+            Answer as you go; nothing here needs an account.
           </p>
           <ContentUpdated dates={CONTENT_DATES.papers} />
           <div className="nk-head__actions">
-            <Link href={pyqPaperMockPath(paperSlug)} className="ed-btn" data-weight="primary">
-              Take it as a timed mock
-            </Link>
-            <Link href={pyqPaperPrintPath(paperSlug)} className="ed-btn" data-weight="secondary" prefetch={false}>
+            {mock && (
+              <Link href={pyqPaperMockPath(paperSlug)} className="ed-btn" data-weight="primary">
+                Take it as a timed mock
+              </Link>
+            )}
+            <Link
+              href={pyqPaperPrintPath(paperSlug)}
+              className="ed-btn"
+              data-weight={mock ? "secondary" : "primary"}
+              prefetch={false}
+            >
               Download as PDF
             </Link>
           </div>

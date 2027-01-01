@@ -1,16 +1,18 @@
-// pyqTopics — topic catalog for practising past-paper questions by topic, built on cracku's topic tags
-import type { PyqQuestionType, PyqSection } from "@/app/cat-prep/models/pyq";
-import { PYQ_LATEST_YEAR, PYQ_YEARS_COVERED } from "./pyqPapers";
+// pyqTopics — topic catalogs (CAT on cracku's topic tags, XAT on its own) for practising past-paper questions by topic
+import type { CatSection, PyqExam, PyqQuestionType, PyqSection, XatSection } from "@/app/cat-prep/models/pyq";
+import { PYQ_EXAM_PAPERS, withExam, type PyqPaperMeta } from "./pyqPapers";
 import type { PracticeSubject } from "./practiceChapters";
 
 export type PyqTopic = {
-  /** The URL value. */
+  /** The URL value. CAT and XAT topics share one URL space, so XAT's all start "xat-". */
   slug: string;
   name: string;
+  /** The exam whose papers the topic's questions come from; none are counted from the other's. */
+  exam: PyqExam;
   section: PyqSection;
   /** The heading this topic is listed under within its section. */
   group: string;
-  /** Cracku topic slugs. A question carrying any of them belongs to the topic. */
+  /** Topic slugs on the question docs (cracku's for CAT). A question carrying any of them belongs to the topic. */
   tags: string[];
   /** A question carrying any of these does not, whatever else it carries. */
   excludeTags?: string[];
@@ -27,11 +29,25 @@ const ODD_ONE_OUT = "cat-odd-one-out-questions";
 // Not a Cracku tag: CAT 2026 brought fill-in-the-blank passages, tagged by hand alongside Verbal Ability.
 const FILL_IN_THE_BLANKS = "cat-fill-in-the-blanks-questions";
 
-export const PYQ_TOPIC_SECTIONS: { section: PyqSection; label: string }[] = [
+export type PyqTopicSection<S extends PyqSection = PyqSection> = { section: S; label: string };
+
+export const PYQ_TOPIC_SECTIONS: PyqTopicSection<CatSection>[] = [
   { section: "QA", label: "Quant" },
   { section: "DILR", label: "DILR" },
   { section: "VARC", label: "VARC" },
 ];
+
+const XAT_TOPIC_SECTIONS: PyqTopicSection<XatSection>[] = [
+  { section: "VALR", label: "Verbal & Logical" },
+  { section: "DM", label: "Decision Making" },
+  { section: "QADI", label: "Quant & DI" },
+];
+
+/** Each exam's topic sections, in the order its picker tabs and count tables list them. */
+export const PYQ_TOPIC_EXAM_SECTIONS: Record<PyqExam, readonly PyqTopicSection[]> = {
+  CAT: PYQ_TOPIC_SECTIONS,
+  XAT: XAT_TOPIC_SECTIONS,
+};
 
 /*
  * Each "All …" topic is cracku's umbrella tag, which every subtopic question below it also
@@ -39,7 +55,7 @@ export const PYQ_TOPIC_SECTIONS: { section: PyqSection; label: string }[] = [
  * topic takes both. Topics with no question since 2017 are left out rather than shown
  * permanently disabled.
  */
-export const PYQ_TOPICS: PyqTopic[] = [
+export const PYQ_TOPICS: PyqTopic[] = withExam("CAT", [
   { slug: "arithmetic", name: "All Arithmetic", section: "QA", group: "Arithmetic", tags: ["cat-arithmetic-questions"], umbrella: true },
   { slug: "percentages", name: "Percentages", section: "QA", group: "Arithmetic", tags: ["cat-percentages-questions"] },
   { slug: "profit-and-loss", name: "Profit & Loss", section: "QA", group: "Arithmetic", tags: ["cat-profit-and-loss-questions"] },
@@ -91,21 +107,69 @@ export const PYQ_TOPICS: PyqTopic[] = [
   { slug: "odd-one-out", name: "Odd One Out", section: "VARC", group: "Verbal Ability", tags: [ODD_ONE_OUT] },
   { slug: "sentence-placement", name: "Sentence Placement", section: "VARC", group: "Verbal Ability", tags: [VERBAL_ABILITY], excludeTags: [PARA_SUMMARY], type: "mcq" },
   { slug: "fill-in-the-blanks", name: "Fill in the Blanks", section: "VARC", group: "Verbal Ability", tags: [FILL_IN_THE_BLANKS] },
-];
+]);
+
+// Every XAT question doc carries exactly one of these slugs as its topic, so the slug is its own tag.
+function xatTopic(slug: string, name: string, section: XatSection, group: string): Omit<PyqTopic, "exam"> {
+  return { slug, name, section, group, tags: [slug] };
+}
+
+export const XAT_TOPICS: PyqTopic[] = withExam("XAT", [
+  xatTopic("xat-reading-comprehension", "Reading Comprehension", "VALR", "Verbal Ability"),
+  xatTopic("xat-para-jumbles", "Para Jumbles", "VALR", "Verbal Ability"),
+  xatTopic("xat-sentence-completion", "Sentence Completion", "VALR", "Verbal Ability"),
+  xatTopic("xat-vocabulary-grammar", "Vocabulary & Grammar", "VALR", "Verbal Ability"),
+  xatTopic("xat-critical-reasoning", "Critical Reasoning", "VALR", "Logical Reasoning"),
+  xatTopic("xat-analytical-reasoning", "Analytical Reasoning", "VALR", "Logical Reasoning"),
+
+  xatTopic("xat-dm-situational", "Situational Decision Making", "DM", "Decision Making"),
+  xatTopic("xat-dm-analytical", "Analytical Decision Making", "DM", "Decision Making"),
+
+  xatTopic("xat-arithmetic", "Arithmetic", "QADI", "Quantitative Ability"),
+  xatTopic("xat-algebra", "Algebra", "QADI", "Quantitative Ability"),
+  xatTopic("xat-geometry", "Geometry & Mensuration", "QADI", "Quantitative Ability"),
+  xatTopic("xat-number-system", "Number System", "QADI", "Quantitative Ability"),
+  xatTopic("xat-modern-math", "Modern Math", "QADI", "Quantitative Ability"),
+  xatTopic("xat-data-interpretation", "Data Interpretation", "QADI", "Data Interpretation"),
+]);
+
+/** Every topic of both exams: what routes, sitemaps and lookups by slug read. */
+export const ALL_PYQ_TOPICS: PyqTopic[] = [...PYQ_TOPICS, ...XAT_TOPICS];
+
+export const PYQ_EXAM_TOPICS: Record<PyqExam, PyqTopic[]> = { CAT: PYQ_TOPICS, XAT: XAT_TOPICS };
 
 /**
- * The exam years on offer, newest first: the last ten, where a paper exists. There is no
- * 2016 paper, so today (2017–2026) that is ten years.
+ * An exam's years on offer, newest first: the last ten, where a paper exists. CAT has no
+ * 2016 paper, so today (2017–2026) that is ten years for each exam.
  */
-export const PYQ_TOPIC_YEARS: number[] = PYQ_YEARS_COVERED.filter(
-  (y) => y > PYQ_LATEST_YEAR - 10
-).sort((a, b) => b - a);
+function recentTopicYears(papers: PyqPaperMeta[]): number[] {
+  const years = [...new Set(papers.map((p) => p.examYear))];
+  const latest = Math.max(...years);
+  return years.filter((y) => y > latest - 10).sort((a, b) => b - a);
+}
+
+export const PYQ_TOPIC_EXAM_YEARS: Record<PyqExam, number[]> = {
+  CAT: recentTopicYears(PYQ_EXAM_PAPERS.CAT),
+  XAT: recentTopicYears(PYQ_EXAM_PAPERS.XAT),
+};
+
+/** CAT's years on offer, which the CAT-only weightage and copy read. */
+export const PYQ_TOPIC_YEARS: number[] = PYQ_TOPIC_EXAM_YEARS.CAT;
 
 export const PYQ_TOPIC_EARLIEST_YEAR = PYQ_TOPIC_YEARS[PYQ_TOPIC_YEARS.length - 1];
 export const PYQ_TOPIC_LATEST_YEAR = PYQ_TOPIC_YEARS[0];
 
+/** What a topic page promises under each question, CAT's and XAT's alike. */
+export const PYQ_TOPIC_SOLUTION_NOUN = "answer and explanation";
+
+/** "2017–2026": the span of an exam's years on offer. */
+export function pyqTopicYearRange(exam: PyqExam): string {
+  const years = PYQ_TOPIC_EXAM_YEARS[exam];
+  return `${years[years.length - 1]}–${years[0]}`;
+}
+
 export function getPyqTopic(slug: string): PyqTopic | undefined {
-  return PYQ_TOPICS.find((t) => t.slug === slug);
+  return ALL_PYQ_TOPICS.find((t) => t.slug === slug);
 }
 
 /** What a topic's own page and its title call it: an umbrella goes by its group ("Arithmetic", not "All Arithmetic"). */
@@ -113,16 +177,25 @@ export function pyqTopicPageName(topic: PyqTopic): string {
   return topic.pageName ?? (topic.umbrella ? topic.group : topic.name);
 }
 
+/**
+ * The page name with the exam in front for an XAT topic, where a bare "Reading Comprehension"
+ * could be either exam's. CAT's topics had the pages first and keep their bare names.
+ */
+export function pyqTopicLabel(topic: PyqTopic): string {
+  const name = pyqTopicPageName(topic);
+  return topic.exam === "CAT" ? name : `${topic.exam} ${name}`;
+}
+
 /** The topics an umbrella holds, in catalog order; none for any other topic. */
 export function pyqTopicChildren(topic: PyqTopic): PyqTopic[] {
   if (!topic.umbrella) return [];
-  return PYQ_TOPICS.filter((t) => t !== topic && t.section === topic.section && t.group === topic.group);
+  return PYQ_EXAM_TOPICS[topic.exam].filter((t) => t !== topic && t.section === topic.section && t.group === topic.group);
 }
 
 /** The umbrella a topic sits under, if its group has one. */
 export function pyqTopicParent(topic: PyqTopic): PyqTopic | undefined {
   if (topic.umbrella) return undefined;
-  return PYQ_TOPICS.find((t) => t.umbrella && t.section === topic.section && t.group === topic.group);
+  return PYQ_EXAM_TOPICS[topic.exam].find((t) => t.umbrella && t.section === topic.section && t.group === topic.group);
 }
 
 export type PyqTopicPracticeChapter = {

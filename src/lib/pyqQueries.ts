@@ -1,12 +1,13 @@
-// pyqQueries — server-side MongoDB query functions for cracku_pyq_* (PYQ paper) collections
+// pyqQueries — server-side MongoDB query functions for cracku_pyq_* (CAT and XAT paper) collections
 import { ObjectId } from "mongodb";
 import { unstable_cache } from "next/cache";
 import { getDb } from "./mongodb";
-import { PYQ_PAPERS, getPyqPaper } from "@/constants/pyqPapers";
-import { CAT_MARKS } from "@/constants/catFormatHistory";
-import { PYQ_TOPICS, PYQ_TOPIC_YEARS, type PyqTopic } from "@/constants/pyqTopics";
+import { ALL_PYQ_PAPERS, PYQ_EXAM_PAPERS, PYQ_EXAM_SECTIONS, getPyqPaper, hasPyqMock } from "@/constants/pyqPapers";
+import { xatRulesFor } from "@/constants/xatRules";
+import { ALL_PYQ_TOPICS, PYQ_TOPIC_EXAM_YEARS, type PyqTopic } from "@/constants/pyqTopics";
 import { buildPyqTopicFilter } from "./pyqTopicQuery";
 import type {
+  PyqExam,
   PyqSection,
   PyqQuestionType,
   PyqOption,
@@ -32,8 +33,7 @@ import { deriveAttemptAnalysis } from "./analysis";
 import { fetchQuestionStats } from "./questionStats";
 import { deliveryUrls } from "./imageCdn";
 import { ruleLinksForQuestion } from "@/app/cat-prep/lib/revision";
-
-const SECTION_ORDER: PyqSection[] = ["VARC", "DILR", "QA"];
+import { mockSchemeFor, scoreMockAttempt, toHundredths, unansweredPenaltyOf } from "./mockScoring";
 
 const QUESTIONS_COLLECTION = "cracku_pyq_questions";
 const COMPREHENSIONS_COLLECTION = "cracku_pyq_comprehensions";
@@ -47,6 +47,8 @@ const ANSWER_FIELDS = { correctOptionIndex: 0, correctAnswer: 0, explanation: 0 
 type PyqQuestionDoc = {
   _id: ObjectId;
   paperSlug: string;
+  // Written on the XAT imports (PYQ-scraper/import_xat_cl.py); the CAT docs carry none.
+  exam?: PyqExam;
   examYear: number;
   examSlot: number | null;
   section: PyqSection;
@@ -139,8 +141,8 @@ async function fetchComprehensionMap(
 // ---- Public API ----
 
 /**
- * Lists all scraped papers with per-section question counts, ordered by the
- * static PYQ_PAPERS list. Papers with no scraped data yet are omitted.
+ * Lists every scraped paper, CAT then XAT, with per-section question counts, ordered by
+ * the static ALL_PYQ_PAPERS list. Papers with no scraped data yet are omitted.
  */
 export async function fetchPyqPapersIndex(): Promise<PyqPaperSummary[]> {
   const db = await getDb();
@@ -158,8 +160,9 @@ export async function fetchPyqPapersIndex(): Promise<PyqPaperSummary[]> {
     countsByPaper.set(_id.paperSlug, existing);
   }
 
-  return PYQ_PAPERS.filter((p) => countsByPaper.has(p.slug)).map((p) => ({
+  return ALL_PYQ_PAPERS.filter((p) => countsByPaper.has(p.slug)).map((p) => ({
     paperSlug: p.slug,
+    exam: p.exam,
     examYear: p.examYear,
     examSlot: p.examSlot,
     sectionCounts: countsByPaper.get(p.slug) ?? {},
@@ -186,28 +189,31 @@ async function loadPaperDocs(
 
 function groupBySection<T>(
   questionDocs: PyqQuestionDoc[],
+  exam: PyqExam,
   map: (doc: PyqQuestionDoc) => T
 ): { name: PyqSection; questions: T[] }[] {
-  const bySection = new Map<PyqSection, T[]>(SECTION_ORDER.map((name) => [name, []]));
+  const order = PYQ_EXAM_SECTIONS[exam];
+  const bySection = new Map<PyqSection, T[]>(order.map((name) => [name, []]));
   for (const doc of questionDocs) {
     bySection.get(doc.section)?.push(map(doc));
   }
-  return SECTION_ORDER.map((name) => ({ name, questions: bySection.get(name) ?? [] }));
+  return order.map((name) => ({ name, questions: bySection.get(name) ?? [] }));
 }
 
-// The static PYQ_PAPERS entry is authoritative; the scraped doc is the fallback for a
+// The static ALL_PYQ_PAPERS entry is authoritative; the scraped doc is the fallback for a
 // paper that has data but no constants entry yet.
 function resolvePaperMeta(paperSlug: string, first: PyqQuestionDoc) {
   const meta = getPyqPaper(paperSlug);
   return {
     paperSlug,
+    exam: meta?.exam ?? first.exam ?? "CAT",
     examYear: meta?.examYear ?? first.examYear,
     examSlot: meta?.examSlot ?? first.examSlot,
   };
 }
 
 /**
- * Fetches a full paper as flat per-section question lists (VARC -> DILR -> QA),
+ * Fetches a full paper as flat per-section question lists in its exam's order (VARC -> DILR -> QA),
  * each question carrying its shared comprehension inline (if any). Answers and
  * explanations are excluded at the query level, not just omitted when mapping.
  */
@@ -216,10 +222,8 @@ export async function fetchPyqPaper(paperSlug: string): Promise<PyqPaper | null>
   if (!loaded) return null;
   const { questionDocs, compMap } = loaded;
 
-  return {
-    ...resolvePaperMeta(paperSlug, questionDocs[0]),
-    sections: groupBySection(questionDocs, (doc) => toPyqQuestion(doc, compMap)),
-  };
+  const meta = resolvePaperMeta(paperSlug, questionDocs[0]);
+  return { ...meta, sections: groupBySection(questionDocs, meta.exam, (doc) => toPyqQuestion(doc, compMap)) };
 }
 
 /**
@@ -232,10 +236,8 @@ export async function fetchPyqPaperSolutions(paperSlug: string): Promise<PyqSolv
   if (!loaded) return null;
   const { questionDocs, compMap } = loaded;
 
-  return {
-    ...resolvePaperMeta(paperSlug, questionDocs[0]),
-    sections: groupBySection(questionDocs, (doc) => toPyqSolvedQuestion(doc, compMap)),
-  };
+  const meta = resolvePaperMeta(paperSlug, questionDocs[0]);
+  return { ...meta, sections: groupBySection(questionDocs, meta.exam, (doc) => toPyqSolvedQuestion(doc, compMap)) };
 }
 
 // ---- By topic ----
@@ -244,18 +246,19 @@ export async function fetchPyqPaperSolutions(paperSlug: string): Promise<PyqSolv
 const PYQ_TOPIC_COUNTS_REVALIDATE_SECONDS = 3600;
 
 /**
- * How many questions each topic has on each paper in the offered years, in one $facet pass.
- * The picker sums it by year; pagination reads it per paper. Only papers in PYQ_PAPERS are
- * counted — the set leaves out a scraped paper with no entry there, and the two must agree.
+ * How many questions each CAT and XAT topic has on each paper in its exam's offered years, in
+ * one $facet pass. The picker sums it by year; pagination reads it per paper. Only papers in
+ * ALL_PYQ_PAPERS are counted — the set leaves out a scraped paper with no entry there, and the
+ * two must agree — and each topic only on its own exam's papers.
  */
 export const fetchPyqTopicPaperCounts = unstable_cache(
   async (): Promise<PyqTopicPaperCounts> => {
     const db = await getDb();
     const facets = Object.fromEntries(
-      PYQ_TOPICS.map((topic) => [
+      ALL_PYQ_TOPICS.map((topic) => [
         topic.slug,
         [
-          { $match: buildPyqTopicFilter(topic, PYQ_TOPIC_YEARS) },
+          { $match: buildPyqTopicFilter(topic, PYQ_TOPIC_EXAM_YEARS[topic.exam]) },
           { $group: { _id: "$paperSlug", count: { $sum: 1 } } },
         ],
       ])
@@ -263,27 +266,27 @@ export const fetchPyqTopicPaperCounts = unstable_cache(
     const [row] = await db
       .collection<PyqQuestionDoc>(QUESTIONS_COLLECTION)
       .aggregate<Record<string, { _id: string; count: number }[]>>([
-        { $match: { paperSlug: { $in: PYQ_PAPERS.map((p) => p.slug) } } },
+        { $match: { paperSlug: { $in: ALL_PYQ_PAPERS.map((p) => p.slug) } } },
         { $facet: facets },
       ])
       .toArray();
 
     return Object.fromEntries(
-      PYQ_TOPICS.map((topic) => [
+      ALL_PYQ_TOPICS.map((topic) => [
         topic.slug,
         Object.fromEntries((row?.[topic.slug] ?? []).map(({ _id, count }) => [_id, count])),
       ])
     );
   },
-  // v2: CAT 2026 joined the topic years; a carried-over cache would lack it.
-  ["pyq-topic-paper-counts-v2"],
+  // v3: the XAT topics joined; a carried-over cache would lack them.
+  ["pyq-topic-paper-counts-v3"],
   { revalidate: PYQ_TOPIC_COUNTS_REVALIDATE_SECONDS }
 );
 
 /**
  * A topic's questions on the given papers, answers and explanations attached, one entry
- * per paper in PYQ_PAPERS order (newest first) and each paper's questions in order. Takes
- * the papers rather than the whole selection, so a page reads only its own share.
+ * per paper in its exam's paper order (newest first) and each paper's questions in order.
+ * Takes the papers rather than the whole selection, so a page reads only its own share.
  */
 export async function fetchPyqTopicPapers(
   topic: PyqTopic,
@@ -294,7 +297,7 @@ export async function fetchPyqTopicPapers(
   const db = await getDb();
   const questionDocs = await db
     .collection<PyqQuestionDoc>(QUESTIONS_COLLECTION)
-    .find({ ...buildPyqTopicFilter(topic, years), paperSlug: { $in: paperSlugs } })
+    .find(buildPyqTopicFilter(topic, years, paperSlugs))
     .sort({ questionNumber: 1 })
     .toArray();
   const compMap = await fetchComprehensionMap(questionDocs);
@@ -306,10 +309,10 @@ export async function fetchPyqTopicPapers(
     byPaper.set(doc.paperSlug, questions);
   }
 
-  return PYQ_PAPERS.flatMap((p) => {
+  return PYQ_EXAM_PAPERS[topic.exam].flatMap((p) => {
     const questions = byPaper.get(p.slug);
     return questions
-      ? [{ paperSlug: p.slug, examYear: p.examYear, examSlot: p.examSlot, questions }]
+      ? [{ paperSlug: p.slug, exam: p.exam, examYear: p.examYear, examSlot: p.examSlot, questions }]
       : [];
   });
 }
@@ -323,38 +326,56 @@ function getPyqMockSectionTimeLimitSeconds(): number {
 }
 
 /**
+ * The sectioned-test shape of a paper's mock. CAT times each section on its own clock, in order;
+ * XAT times its Part 1 as one block for all three sections (the year's minutes in XAT_RULES), so
+ * its sections carry no clock of their own and can be switched freely.
+ */
+function toMockTest(
+  paperSlug: string,
+  meta: { exam: PyqExam; examYear: number },
+  sections: { name: PyqSection; questions: Question[] }[]
+): DailyTest {
+  const xat = meta.exam === "XAT" ? xatRulesFor(meta.examYear) : undefined;
+  const sectionSeconds = xat ? 0 : getPyqMockSectionTimeLimitSeconds();
+  return {
+    testId: paperSlug,
+    sections: sections.map((s): TestSection => ({ name: s.name, timeLimitSeconds: sectionSeconds, questions: s.questions })),
+    ...(xat && { totalTimeLimitSeconds: xat.part1Minutes * 60 }),
+  };
+}
+
+/**
  * Builds a timed, 3-section mock test from the same flat paper data `fetchPyqPaper`
  * returns, just reshaped into the DailyTest sectioned-test format. Answers are
  * already excluded by `fetchPyqPaper`'s query-level projection.
  */
 export async function fetchPyqMockTest(paperSlug: string): Promise<DailyTest | null> {
   const paper = await fetchPyqPaper(paperSlug);
-  if (!paper) return null;
+  if (!paper || !hasPyqMock(paper)) return null;
 
-  const sectionTimeLimit = getPyqMockSectionTimeLimitSeconds();
-
-  const sections: TestSection[] = paper.sections.map((s) => ({
-    name: s.name,
-    timeLimitSeconds: sectionTimeLimit,
-    questions: s.questions.map((q, i) => ({
-      questionId: q.id,
-      order: i + 1,
-      type: q.type,
-      text: q.text ?? "",
-      imageUrls: q.imageUrls,
-      imagePositions: q.imagePositions,
-      options: q.options
-        ? q.options.map((o) => ({ index: o.index, text: o.text, imageUrls: o.imageUrls }))
-        : null,
-      // CAT has no per-question time limit — only a per-section budget
-      timeLimitSeconds: null,
-      comprehension: q.comprehension
-        ? { text: q.comprehension.text ?? "", imageUrls: q.comprehension.imageUrls, imagePositions: q.comprehension.imagePositions }
-        : null,
-    })),
-  }));
-
-  return { testId: paperSlug, sections };
+  return toMockTest(
+    paperSlug,
+    paper,
+    paper.sections.map((s) => ({
+      name: s.name,
+      questions: s.questions.map((q, i) => ({
+        questionId: q.id,
+        order: i + 1,
+        type: q.type,
+        text: q.text ?? "",
+        imageUrls: q.imageUrls,
+        imagePositions: q.imagePositions,
+        options: q.options
+          ? q.options.map((o) => ({ index: o.index, text: o.text, imageUrls: o.imageUrls }))
+          : null,
+        // Neither exam has a per-question time limit
+        timeLimitSeconds: null,
+        comprehension: q.comprehension
+          ? { text: q.comprehension.text ?? "", imageUrls: q.comprehension.imageUrls, imagePositions: q.comprehension.imagePositions }
+          : null,
+      })),
+    }))
+  );
 }
 
 /**
@@ -363,24 +384,16 @@ export async function fetchPyqMockTest(paperSlug: string): Promise<DailyTest | n
  * attempt is already graded, so there's nothing left to leak.
  */
 export async function fetchPyqMockReviewTest(paperSlug: string): Promise<DailyTest | null> {
-  const db = await getDb();
-  const questionDocs = await db
-    .collection<PyqQuestionDoc>(QUESTIONS_COLLECTION)
-    .find({ paperSlug })
-    .sort({ questionNumber: 1 })
-    .toArray();
-  if (questionDocs.length === 0) return null;
+  const loaded = await loadPaperDocs(paperSlug, true);
+  if (!loaded) return null;
+  const { questionDocs, compMap } = loaded;
+  const meta = resolvePaperMeta(paperSlug, questionDocs[0]);
+  if (!hasPyqMock(meta)) return null;
 
-  const compMap = await fetchComprehensionMap(questionDocs);
-  const sectionTimeLimit = getPyqMockSectionTimeLimitSeconds();
-
-  const questionsBySection = new Map<PyqSection, Question[]>(
-    SECTION_ORDER.map((name) => [name, []])
-  );
-  for (const doc of questionDocs) {
+  const sections = groupBySection(questionDocs, meta.exam, (doc): Question => {
     const compId = doc.comprehensionId?.toString();
     const comp = compId ? compMap.get(compId) : undefined;
-    questionsBySection.get(doc.section)?.push({
+    return {
       questionId: doc._id.toString(),
       order: doc.questionNumber,
       type: doc.type,
@@ -402,16 +415,10 @@ export async function fetchPyqMockReviewTest(paperSlug: string): Promise<DailyTe
             concepts: ruleLinksForQuestion(doc._id.toString()),
           }
         : null,
-    });
-  }
+    };
+  });
 
-  const sections: TestSection[] = SECTION_ORDER.map((name) => ({
-    name,
-    timeLimitSeconds: sectionTimeLimit,
-    questions: questionsBySection.get(name) ?? [],
-  }));
-
-  return { testId: paperSlug, sections };
+  return toMockTest(paperSlug, meta, sections);
 }
 
 // Builds the derived analysis for a graded attempt by joining each question's response with its
@@ -458,10 +465,17 @@ async function computeAttemptAnalysis(
   }
 }
 
+// The key a response is checked against: the option index of an MCQ, the number of a TITA.
+function answerKeyOf(doc: PyqQuestionDoc): number | null {
+  if (doc.type === "mcq") return doc.correctOptionIndex ?? null;
+  return doc.correctAnswer != null ? parseFloat(doc.correctAnswer) : null;
+}
+
 /**
- * Grades the user's mock-test answers (+3/-1 MCQ, +3/0 TITA, matching real CAT
- * marking), saves the attempt, and returns the full result. Throws if an attempt
- * already exists for this (paperSlug, uid) pair.
+ * Grades the user's mock-test answers by the paper's own marking (mockScoring: CAT's +3/-1 MCQ,
+ * +3/0 TITA, or the XAT year's +1/-0.25 with its unanswered penalty across the whole paper),
+ * saves the attempt, and returns the full result. Throws if an attempt already exists for this
+ * (paperSlug, uid) pair.
  */
 export async function gradeAndSavePyqMockAttempt(params: {
   paperSlug: string;
@@ -484,55 +498,45 @@ export async function gradeAndSavePyqMockAttempt(params: {
     .sort({ questionNumber: 1 })
     .toArray();
   if (questionDocs.length === 0) throw new Error(`No questions found for paper: ${paperSlug}`);
+  const meta = resolvePaperMeta(paperSlug, questionDocs[0]);
+  const scheme = mockSchemeFor(meta);
+  if (!scheme) throw new Error(`Paper has no timed mock: ${paperSlug}`);
 
-  let totalScore = 0;
-  let totalMarks = 0;
-  const sections: SectionResult[] = SECTION_ORDER.map((name) => {
-    const sectionQuestions = questionDocs.filter((q) => q.section === name);
-    let sectionScore = 0;
-    const sectionMarks = sectionQuestions.length * CAT_MARKS.correct;
-    const sectionResponses: Record<string, QuestionResponse> = {};
+  const bySection = groupBySection(questionDocs, meta.exam, (doc) => doc);
+  const graded = bySection.flatMap((s) => s.questions);
+  const answers = graded.map((q) => ({
+    type: q.type,
+    given: responses[q._id.toString()] ?? null,
+    correctAnswer: answerKeyOf(q),
+  }));
+  const score = scoreMockAttempt(answers, scheme);
 
-    for (const q of sectionQuestions) {
+  const responseById = new Map<string, QuestionResponse>(
+    graded.map((q, i) => {
       const qid = q._id.toString();
-      const given = responses[qid] ?? null;
-      let correct = false;
-      let marks = 0;
-      let correctAnswer: number | null = null;
-
-      if (q.type === "mcq") {
-        correctAnswer = q.correctOptionIndex ?? null;
-        if (given !== null && correctAnswer !== null) {
-          correct = given === correctAnswer;
-          marks = correct ? CAT_MARKS.correct : CAT_MARKS.wrongMcq;
-        }
-      } else {
-        const expectedNum = q.correctAnswer != null ? parseFloat(q.correctAnswer) : null;
-        correctAnswer = expectedNum;
-        if (given !== null && expectedNum !== null) {
-          const g = Math.round(given * 100) / 100;
-          const e = Math.round(expectedNum * 100) / 100;
-          correct = g === e;
-          marks = correct ? CAT_MARKS.correct : CAT_MARKS.wrongTita;
-        }
-      }
-
-      sectionScore += marks;
-      sectionResponses[qid] = {
-        type: q.type,
-        given,
-        correct,
-        marks,
-        correctAnswer,
-        timeSpentSeconds: timings[qid] ?? 0,
-      };
+      return [qid, { ...answers[i], ...score.marked[i], timeSpentSeconds: timings[qid] ?? 0 }];
+    })
+  );
+  const sections: SectionResult[] = bySection.map(({ name, questions }) => {
+    const sectionResponses: Record<string, QuestionResponse> = {};
+    let sectionScore = 0;
+    for (const q of questions) {
+      const qid = q._id.toString();
+      const response = responseById.get(qid)!;
+      sectionResponses[qid] = response;
+      sectionScore += response.marks;
     }
-
-    totalScore += sectionScore;
-    totalMarks += sectionMarks;
-    return { name, score: sectionScore, totalMarks: sectionMarks, responses: sectionResponses };
+    return {
+      name,
+      score: toHundredths(sectionScore),
+      totalMarks: questions.length * scheme.correct,
+      responses: sectionResponses,
+    };
   });
 
+  const totalScore = score.score;
+  const totalMarks = graded.length * scheme.correct;
+  const unansweredPenalty = unansweredPenaltyOf(score, scheme);
   const completedAt = new Date();
   const result: DailyChallengeResult = {
     testId: paperSlug,
@@ -541,6 +545,7 @@ export async function gradeAndSavePyqMockAttempt(params: {
     totalTimeSeconds,
     completedAt,
     sections,
+    ...(unansweredPenalty && { unansweredPenalty }),
   };
 
   const analysis = await computeAttemptAnalysis(paperSlug, questionDocs, sections, totalTimeSeconds);

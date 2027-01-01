@@ -7,7 +7,7 @@ import { ruleLinksForQuestion } from "@/app/cat-prep/lib/revision";
 import { dayNumber, orderForDay, subjectForDay } from "./dailyPool";
 import { DAILY_CHALLENGE_SECONDS, DAILY_MARKS, DAILY_POOL_COLLECTION, DAILY_QUIZZES_COLLECTION } from "@/constants/dailyChallenge";
 import { PYQ_PAPERS } from "@/constants/pyqPapers";
-import type { PyqSection } from "@/app/cat-prep/models/pyq";
+import type { CatSection } from "@/app/cat-prep/models/pyq";
 import type {
   DailyTest,
   DailyChallengeResult,
@@ -32,7 +32,7 @@ type QuizDoc = {
 // A unit written by scripts/build-daily-pool.mjs.
 type PoolDoc = {
   _id: ObjectId;
-  subject: PyqSection;
+  subject: CatSection;
   kind: string;
   order: number;
   questionIds: ObjectId[];

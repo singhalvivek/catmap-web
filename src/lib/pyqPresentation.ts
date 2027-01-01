@@ -61,6 +61,16 @@ export function pyqAnswerKey(
   return question.correctAnswer;
 }
 
+/** Whether a question has a worked explanation to show, in words or as a figure. */
+export function hasExplanation(question: Pick<PyqSolvedQuestion, "explanation">): boolean {
+  return Boolean(question.explanation.text) || question.explanation.imageUrls.length > 0;
+}
+
+/** Whether a page of questions can promise worked explanations; one without any promises only the key. */
+export function anyExplained(questions: Pick<PyqSolvedQuestion, "explanation">[]): boolean {
+  return questions.some(hasExplanation);
+}
+
 /** How many of the questions are multiple choice and how many type-in-the-answer. */
 export function countQuestionTypes(questions: { type: PyqQuestionType }[]): Record<PyqQuestionType, number> {
   const counts: Record<PyqQuestionType, number> = { mcq: 0, tita: 0 };
