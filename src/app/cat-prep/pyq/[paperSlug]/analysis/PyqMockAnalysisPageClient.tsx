@@ -17,6 +17,7 @@ import MockNoAttempt from "../../MockNoAttempt";
 import { useSignInAction } from "@/app/cat-prep/lib/useSignInAction";
 import PageLoading from "@/app/cat-prep/components/PageLoading";
 import { SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
+import { pyqPaperHubPath } from "@/constants/pyqPapers";
 
 type Props = {
   paperSlug: string;
@@ -77,7 +78,7 @@ export default function PyqMockAnalysisPageClient({ paperSlug, paperLabel, revie
       <AnalysisView
         analysis={analysis}
         paperLabel={paperLabel}
-        backHref="/cat-prep/pyq"
+        backHref={pyqPaperHubPath(paperSlug)}
         reviewHref={`/cat-prep/pyq/${paperSlug}/mock/review`}
         reviewTest={reviewTest}
         result={result}

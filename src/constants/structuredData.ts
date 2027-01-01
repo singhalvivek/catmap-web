@@ -18,6 +18,9 @@ export const CAT_PREP_CRUMB_NAME = "CAT Prep";
 export const PRACTICE_CRUMB_NAME = "Practice";
 export const PYQ_CRUMB_NAME = "Past papers";
 export const PYQ_TOPIC_CRUMB_NAME = "Past-paper questions by topic";
+/** Each exam's past-papers index and topic picker are pages of their own, so each has its own crumb. */
+export const PYQ_HUB_CRUMB_NAME = { CAT: PYQ_CRUMB_NAME, XAT: "XAT papers" } as const;
+export const PYQ_TOPIC_PICKER_CRUMB_NAME = { CAT: PYQ_TOPIC_CRUMB_NAME, XAT: "XAT questions by topic" } as const;
 
 export const EDUCATIONAL_LEVEL = "Postgraduate Entrance Exam";
 

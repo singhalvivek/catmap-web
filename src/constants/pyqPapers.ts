@@ -1,6 +1,6 @@
 // pyqPapers — static lists of the CAT and XAT previous-year papers (mirrors the PYQ-scraper PAPERS lists), each exam's sections, section pages and short-slug redirects
 import type { CatSection, PyqExam, PyqSection } from "@/app/cat-prep/models/pyq";
-import { PYQ_INDEX, pyqPaperPath } from "./routes";
+import { PYQ_HUB_PATH, PYQ_INDEX, pyqPaperPath } from "./routes";
 import { xatRulesFor } from "./xatRules";
 
 export type PyqPaperMeta = {
@@ -154,6 +154,11 @@ export function pyqPaperTitle(paper: PyqPaperRef): string {
 
 export function getPyqPaper(slug: string): PyqPaperMeta | undefined {
   return ALL_PYQ_PAPERS.find((p) => p.slug === slug);
+}
+
+/** The past-papers index a paper belongs on: CAT's or XAT's. */
+export function pyqPaperHubPath(slug: string): string {
+  return PYQ_HUB_PATH[getPyqPaper(slug)?.exam ?? "CAT"];
 }
 
 /**

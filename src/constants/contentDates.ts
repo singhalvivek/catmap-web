@@ -16,8 +16,8 @@ export const CONTENT_DATES = {
   home: { modified: "2026-12-13" },
   /** /cat-prep and its topic and subtopic pages: P019 revision notes (29 Dec), SEO012 headings and descriptions. */
   roadmap: { modified: "2026-12-30" },
-  /** Practice index, chapters, DILR sets and RC passages: SEO011 question lists (29 Dec), SEO012 titles. */
-  practice: { modified: "2026-12-30" },
+  /** Practice index, chapters, DILR sets and RC passages: SEO012 titles (30 Dec), the XAT topic picker (1 Jan). */
+  practice: { modified: "2027-01-01" },
   /** Past-paper index, paper pages and PYQs by topic: SEO012 paper and topic pages (30 Dec), XAT papers, topics and mocks (1 Jan). */
   papers: { modified: "2027-01-01" },
   /** How to prepare: went live 21 Jun; last copy change was the SEO009 weightage link. */

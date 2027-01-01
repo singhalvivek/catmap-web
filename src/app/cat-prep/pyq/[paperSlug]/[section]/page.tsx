@@ -15,11 +15,11 @@ import {
   pyqSectionTitle,
   pyqSectionsOf,
 } from "@/constants/pyqPapers";
-import { LEARN_INDEX, PYQ_INDEX, pyqPaperPath, pyqSectionPath } from "@/constants/routes";
+import { LEARN_INDEX, PYQ_HUB_PATH, pyqPaperPath, pyqSectionPath } from "@/constants/routes";
 import { ENV } from "@/config/env";
 import { PRACTICE_FEATURE } from "@/constants/analyticsEvents";
 import { CONTENT_DATES } from "@/constants/contentDates";
-import { PYQ_EXAM_SCHEMA_NAME } from "@/constants/structuredData";
+import { PYQ_EXAM_SCHEMA_NAME, PYQ_HUB_CRUMB_NAME } from "@/constants/structuredData";
 import type { PyqSection, PyqSolvedPaper } from "@/app/cat-prep/models/pyq";
 import Header from "@/app/cat-prep/components/Header";
 import ContentUpdated from "@/app/components/ContentUpdated";
@@ -100,7 +100,7 @@ export default async function PyqSectionPage({ params }: Props) {
   const sectionName = PYQ_SECTION_PAGES[section].short;
   const jsonLd = [
     buildBreadcrumbSchema(ENV.SITE_URL, [
-      ...pyqCrumbs(ENV.SITE_URL),
+      ...pyqCrumbs(ENV.SITE_URL, paper.exam),
       { name: label, url: paperUrl },
       { name: sectionName, url: pageUrl },
     ]),
@@ -127,7 +127,7 @@ export default async function PyqSectionPage({ params }: Props) {
               <Link href={LEARN_INDEX}>Syllabus</Link>
             </li>
             <li>
-              <Link href={PYQ_INDEX}>Past papers</Link>
+              <Link href={PYQ_HUB_PATH[paper.exam]}>{PYQ_HUB_CRUMB_NAME[paper.exam]}</Link>
             </li>
             <li>
               <Link href={pyqPaperPath(paperSlug)}>{label}</Link>

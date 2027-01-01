@@ -9,8 +9,8 @@ import PyqSectionBullet from "@/app/cat-prep/components/PyqSectionBullet";
 import { ENV } from "@/config/env";
 import { CONTENT_DATES } from "@/constants/contentDates";
 import { PYQ_TOPIC_EXAM_YEARS, PYQ_TOPIC_SOLUTION_NOUN } from "@/constants/pyqTopics";
-import { PYQ_TOPIC_PRACTICE, pyqTopicPagePath } from "@/constants/routes";
-import { PYQ_EXAM_SCHEMA_NAME, PYQ_TOPIC_CRUMB_NAME } from "@/constants/structuredData";
+import { PYQ_TOPIC_PICKER_PATH, pyqTopicPagePath } from "@/constants/routes";
+import { PYQ_EXAM_SCHEMA_NAME, PYQ_TOPIC_PICKER_CRUMB_NAME } from "@/constants/structuredData";
 import { buildPyqTopicAnchor } from "@/lib/citationAnchor";
 import { fetchPyqTopicPapers } from "@/lib/pyqQueries";
 import { formatYearSpan, sumPaperSizes } from "@/lib/pyqTopicQuery";
@@ -51,7 +51,7 @@ export default async function PyqTopicPageView({
   const topicCrumb = { name: label, url: pyqTopicPageUrl(topic.slug, 0) };
   const jsonLd = [
     buildBreadcrumbSchema(ENV.SITE_URL, [
-      ...pyqTopicCrumbs(ENV.SITE_URL),
+      ...pyqTopicCrumbs(ENV.SITE_URL, topic.exam),
       topicCrumb,
       ...(isFirstPage ? [] : [{ name: pageName, url: pageUrl }]),
     ]),
@@ -84,7 +84,7 @@ export default async function PyqTopicPageView({
 
       <PracticeHead
         crumbs={[
-          { label: PYQ_TOPIC_CRUMB_NAME, href: PYQ_TOPIC_PRACTICE },
+          { label: PYQ_TOPIC_PICKER_CRUMB_NAME[topic.exam], href: PYQ_TOPIC_PICKER_PATH[topic.exam] },
           isFirstPage ? { label } : { label, href: pyqTopicPagePath(topic.slug) },
           ...(isFirstPage ? [] : [{ label: pageName }]),
         ]}

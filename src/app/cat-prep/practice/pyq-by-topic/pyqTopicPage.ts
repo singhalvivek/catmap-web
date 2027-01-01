@@ -12,12 +12,11 @@ import {
   type PyqTopic,
 } from "@/constants/pyqTopics";
 import { PYQ_TOPIC_NODE } from "@/constants/topicWeightage";
-import { PYQ_INDEX, PYQ_TOPIC_PRACTICE, pyqTopicPagePath } from "@/constants/routes";
-import { PYQ_TOPIC_CRUMB_NAME } from "@/constants/structuredData";
+import { PYQ_HUB_PATH, PYQ_TOPIC_PICKER_PATH, pyqTopicPagePath } from "@/constants/routes";
+import { PYQ_TOPIC_PICKER_CRUMB_NAME } from "@/constants/structuredData";
 import { fetchPyqTopicPaperCounts } from "@/lib/pyqQueries";
 import {
   formatYearSpan,
-  pyqTopicExamHref,
   pyqTopicPagePapers,
   pyqTopicSpan,
   pyqTopicYearPapers,
@@ -62,8 +61,8 @@ function related(counts: PyqTopicPaperCounts, topic: PyqTopic): RelatedPyqTopic 
 function studyLinks(topic: PyqTopic, parent?: RelatedPyqTopic): AnchorLink[] {
   if (topic.exam !== "CAT") {
     return [
-      { href: pyqTopicExamHref(topic.exam), label: `${topic.exam} ${PYQ_TOPIC_CRUMB_NAME.toLowerCase()}` },
-      { href: PYQ_INDEX, label: "Full past papers" },
+      { href: PYQ_TOPIC_PICKER_PATH[topic.exam], label: PYQ_TOPIC_PICKER_CRUMB_NAME[topic.exam] },
+      { href: PYQ_HUB_PATH[topic.exam], label: "Full past papers" },
     ];
   }
 
@@ -77,8 +76,8 @@ function studyLinks(topic: PyqTopic, parent?: RelatedPyqTopic): AnchorLink[] {
   if (practice) links.push(practice);
 
   if (parent) links.push({ href: pyqTopicPagePath(parent.topic.slug), label: `All ${parent.name} past-paper questions` });
-  links.push({ href: PYQ_TOPIC_PRACTICE, label: PYQ_TOPIC_CRUMB_NAME });
-  links.push({ href: PYQ_INDEX, label: "Full past papers" });
+  links.push({ href: PYQ_TOPIC_PICKER_PATH.CAT, label: PYQ_TOPIC_PICKER_CRUMB_NAME.CAT });
+  links.push({ href: PYQ_HUB_PATH.CAT, label: "Full past papers" });
   return links;
 }
 

@@ -17,7 +17,7 @@ import {
   getPyqTopic,
   type PyqTopic,
 } from "@/constants/pyqTopics";
-import { PYQ_TOPIC_PRACTICE } from "@/constants/routes";
+import { PYQ_TOPIC_PICKER_PATH } from "@/constants/routes";
 import { SECTION_QUESTIONS, WEIGHTAGE_YEARS } from "@/constants/topicWeightage";
 
 type SearchParamValue = string | string[] | undefined;
@@ -35,7 +35,7 @@ export const PYQ_TOPIC_PAGE_SIZE = 80;
 export const PYQ_TOPIC_PAGE_QUESTIONS = 40;
 
 export type PyqTopicSelection = {
-  /** The topic's exam, else the one the URL asks for, else CAT. */
+  /** The picker's exam: CAT and XAT each have their own. */
   exam: PyqExam;
   topic: PyqTopic | null;
   /** Newest first, each one on offer for the exam, none repeated. */
@@ -61,21 +61,16 @@ function asArray(value: SearchParamValue): string[] {
 
 /**
  * The URL is typed by hand as often as it is built by the form, so anything that is not a
- * known topic or an offered year is dropped rather than treated as an error.
+ * known topic of the picker's exam or an offered year is dropped rather than treated as an error.
  */
-export function parsePyqTopicSelection(params: {
-  exam?: SearchParamValue;
-  topic?: SearchParamValue;
-  year?: SearchParamValue;
-}): PyqTopicSelection {
-  const topic = getPyqTopic(asArray(params.topic)[0] ?? "") ?? null;
-  const exam = topic?.exam ?? parseExam(asArray(params.exam)[0]);
+export function parsePyqTopicSelection(
+  params: { topic?: SearchParamValue; year?: SearchParamValue },
+  exam: PyqExam = "CAT"
+): PyqTopicSelection {
+  const found = getPyqTopic(asArray(params.topic)[0] ?? "");
+  const topic = found?.exam === exam ? found : null;
   const requested = new Set(asArray(params.year).map(Number));
   return { exam, topic, years: PYQ_TOPIC_EXAM_YEARS[exam].filter((y) => requested.has(y)) };
-}
-
-function parseExam(value: string | undefined): PyqExam {
-  return value?.toUpperCase() === "XAT" ? "XAT" : "CAT";
 }
 
 /** Whether a topic has any question in the years on offer; a topic with none has no page (it 404s). */
@@ -333,16 +328,11 @@ export function parseTopicPageNumber(value: string, pageCount: number): number |
   return n >= 2 && n <= pageCount ? n - 1 : null;
 }
 
-/** The hub with an exam's tab open and nothing picked; CAT's is the bare hub. */
-export function pyqTopicExamHref(exam: PyqExam): string {
-  return exam === "CAT" ? PYQ_TOPIC_PRACTICE : `${PYQ_TOPIC_PRACTICE}?${new URLSearchParams({ exam: exam.toLowerCase() })}`;
-}
-
 export function pyqTopicHref(topicSlug: string, years: number[], pageIndex = 0): string {
   const params = new URLSearchParams({ topic: topicSlug });
   for (const year of years) params.append("year", String(year));
   if (pageIndex > 0) params.set("page", String(pageIndex + 1));
-  return `${PYQ_TOPIC_PRACTICE}?${params}`;
+  return `${PYQ_TOPIC_PICKER_PATH[getPyqTopic(topicSlug)?.exam ?? "CAT"]}?${params}`;
 }
 
 /** "2023", "2023 and 2020", "2023, 2022 and 2020" */

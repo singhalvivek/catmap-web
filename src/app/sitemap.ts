@@ -15,6 +15,8 @@ import {
   CAT_PERCENTILE_PATH,
   PRIVACY_PATH,
   PYQ_TOPIC_PRACTICE,
+  XAT_PYQ_INDEX,
+  XAT_PYQ_TOPIC_PRACTICE,
   SYLLABUS_WEIGHTAGE_PATH,
   TERMS_PATH,
   pyqPaperPath,
@@ -161,7 +163,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${ENV.SITE_URL}${CAT_PERCENTILE_PATH}`, lastModified: CONTENT_DATES.catPercentile.modified, changeFrequency: "yearly", priority: 0.7 },
     { url: `${ENV.SITE_URL}/cat-prep/practice`, lastModified: PRACTICE_UPDATED, changeFrequency: "weekly", priority: 0.8 },
     { url: `${ENV.SITE_URL}${PYQ_TOPIC_PRACTICE}`, lastModified: PAPERS_UPDATED, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${ENV.SITE_URL}${XAT_PYQ_TOPIC_PRACTICE}`, lastModified: PAPERS_UPDATED, changeFrequency: "monthly", priority: 0.7 },
     { url: `${ENV.SITE_URL}/cat-prep/pyq`, lastModified: PAPERS_UPDATED, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${ENV.SITE_URL}${XAT_PYQ_INDEX}`, lastModified: PAPERS_UPDATED, changeFrequency: "weekly", priority: 0.8 },
     { url: `${ENV.SITE_URL}/cat-prep/daily-dose`, lastModified: CONTENT_DATES.dailyDose.modified, changeFrequency: "daily", priority: 0.8 },
     // The daily challenge is left out: it renders in the browser, so a crawler gets only "Loading…"
     // (SEO011). Daily Dose above links to it.

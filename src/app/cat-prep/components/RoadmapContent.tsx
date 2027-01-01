@@ -37,7 +37,7 @@ import { useTopicExpandState } from "../lib/useTopicExpandState";
 import { usePracticeMasterySummary } from "../lib/usePracticeMasterySummary";
 import { usePyqSolvedSummary } from "../lib/usePyqSolvedSummary";
 import { lineProgress, sortedChildren, topicAnchorId } from "../lib/lineProgress";
-import type { PyqPaperSummary } from "../models/pyq";
+import type { PyqExam, PyqPaperSummary } from "../models/pyq";
 import type { SubtopicRevisionView } from "../models/revision";
 import type { Mode } from "../models/mode";
 import RoadmapHero from "./RoadmapHero";
@@ -61,6 +61,7 @@ export default function RoadmapContent({
   initialPapers = null,
   beforeFooter = null,
   pyqCatAppendix = null,
+  pyqExam = "CAT",
   overview = null,
   initialNotes = null,
   updated = null,
@@ -75,8 +76,10 @@ export default function RoadmapContent({
   initialPapers?: PyqPaperSummary[] | null;
   /** Server-rendered page content placed just above the footer. */
   beforeFooter?: ReactNode;
-  /** Server-rendered content closing the past papers' CAT section, above the XAT papers. */
+  /** Server-rendered content closing the CAT past papers' list. */
   pyqCatAppendix?: ReactNode;
+  /** Which exam's past papers the pyq surface lists: CAT and XAT have a page each. */
+  pyqExam?: PyqExam;
   /** Server-rendered overview and FAQ of the landing page, placed below the roadmap. */
   overview?: ReactNode;
   /** initialNode's revision notes, so the reader server-renders them; other subtopics fetch theirs. */
@@ -379,6 +382,7 @@ export default function RoadmapContent({
         learn={{ done: doneSubs, total: totalSubs }}
         practice={{ done: practiceMastery.done, total: practiceMastery.total }}
         pyq={{ solved: pyqSolved.solved, target: pyqSolved.target }}
+        pyqExam={pyqExam}
         heading={heading}
         // While a node is open its title in the reader is the page's h1, at every width.
         headingAs={reading ? "p" : "h1"}
@@ -436,7 +440,7 @@ export default function RoadmapContent({
           {mode === "daily-dose" ? (
             <DailyDoseSection />
           ) : mode === "pyq" ? (
-            <PyqSurface papers={pyqPapers} solvedByPaper={pyqSolved.byPaper} catAppendix={pyqCatAppendix} />
+            <PyqSurface exam={pyqExam} papers={pyqPapers} solvedByPaper={pyqSolved.byPaper} catAppendix={pyqCatAppendix} />
           ) : mode === "learn" ? (
             activeLine && (
               <div

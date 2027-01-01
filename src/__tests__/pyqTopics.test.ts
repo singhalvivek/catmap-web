@@ -35,7 +35,6 @@ import {
   pyqTopicYearPapers,
   sumPaperSizes,
   pyqTopicGroups,
-  pyqTopicExamHref,
   pyqTopicHref,
   pyqSectionWeightage,
   pyqTopicYearTable,
@@ -166,16 +165,16 @@ describe("parsePyqTopicSelection", () => {
     expect(parsePyqTopicSelection({})).toEqual({ exam: "CAT", topic: null, years: [] });
   });
 
-  it("takes the exam from an XAT topic, whatever the URL says", () => {
-    const { exam, topic: t, years } = parsePyqTopicSelection({ exam: "cat", topic: "xat-algebra", year: ["2019", "2024"] });
+  it("reads an XAT topic and its years on the XAT picker", () => {
+    const { exam, topic: t, years } = parsePyqTopicSelection({ topic: "xat-algebra", year: ["2019", "2024"] }, "XAT");
     expect(exam).toBe("XAT");
     expect(t?.slug).toBe("xat-algebra");
     expect(years).toEqual([2024, 2019]);
   });
 
-  it("opens on the exam the URL asks for when no topic is picked", () => {
-    expect(parsePyqTopicSelection({ exam: "xat" }).exam).toBe("XAT");
-    expect(parsePyqTopicSelection({ exam: "gmat" }).exam).toBe("CAT");
+  it("drops a topic from the other exam's picker", () => {
+    expect(parsePyqTopicSelection({ topic: "xat-algebra" }).topic).toBeNull();
+    expect(parsePyqTopicSelection({ topic: "arithmetic" }, "XAT").topic).toBeNull();
   });
 });
 
@@ -345,10 +344,8 @@ describe("pyqTopicHref", () => {
     );
   });
 
-  it("opens the hub on XAT with an exam param, and on CAT bare", () => {
-    expect(pyqTopicExamHref("XAT")).toBe("/cat-prep/practice/pyq-by-topic?exam=xat");
-    expect(pyqTopicExamHref("CAT")).toBe("/cat-prep/practice/pyq-by-topic");
-    expect(parsePyqTopicSelection({ exam: "xat" }).exam).toBe("XAT");
+  it("builds an XAT topic's URL on the XAT picker", () => {
+    expect(pyqTopicHref("xat-algebra", [2024])).toBe("/cat-prep/practice/xat-pyq-by-topic?topic=xat-algebra&year=2024");
   });
 
   it("adds the page only after the first", () => {

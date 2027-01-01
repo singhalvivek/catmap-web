@@ -22,6 +22,7 @@ import QuestionPalette from "@/app/cat-prep/daily-dose/challenge/components/Ques
 import QuestionRenderer from "@/app/cat-prep/daily-dose/challenge/components/QuestionRenderer";
 import ResultView from "@/app/cat-prep/daily-dose/challenge/components/ResultView";
 import MockSectionTabs, { SECTION_TABS_HEIGHT } from "./MockSectionTabs";
+import { pyqPaperHubPath } from "@/constants/pyqPapers";
 
 type Props = {
   test: DailyTest;
@@ -206,7 +207,7 @@ export default function PyqMockTestView({ test, paperSlug, paperLabel, markingNo
         test={test}
         saveError={saveError}
         title={paperLabel}
-        backHref="/cat-prep/pyq"
+        backHref={pyqPaperHubPath(paperSlug)}
         backLabel="Back to past papers"
         analyticsEvent="pyq_mock_result_viewed"
         analysisHref={`/cat-prep/pyq/${paperSlug}/analysis`}
@@ -263,7 +264,7 @@ export default function PyqMockTestView({ test, paperSlug, paperLabel, markingNo
         sectionTimeLeft={sectionTimeLeft}
         questionTimeLeft={questionTimeLeft}
         onSubmitChallenge={() => setShowConfirmModal(true)}
-        backHref="/cat-prep/pyq"
+        backHref={pyqPaperHubPath(paperSlug)}
       />
 
       {freeNavigation && (

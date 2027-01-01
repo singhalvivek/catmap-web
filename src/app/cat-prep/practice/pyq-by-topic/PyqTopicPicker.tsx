@@ -1,12 +1,11 @@
-// PyqTopicPicker — choose CAT or XAT, one of its topics and any of its offered years; submits as a plain GET form
+// PyqTopicPicker — choose one of an exam's topics and any of its offered years; submits as a plain GET form to that exam's picker page
 "use client";
 
 import { useState } from "react";
 import Form from "next/form";
 import type { PyqExam, PyqSection, PyqTopicCounts } from "@/app/cat-prep/models/pyq";
 import { PYQ_TOPIC_EXAM_SECTIONS, PYQ_TOPIC_EXAM_YEARS, getPyqTopic } from "@/constants/pyqTopics";
-import { PYQ_EXAMS } from "@/constants/pyqPapers";
-import { PYQ_TOPIC_PRACTICE } from "@/constants/routes";
+import { PYQ_TOPIC_PICKER_PATH } from "@/constants/routes";
 import {
   listYears,
   pyqTopicGroups,
@@ -33,25 +32,24 @@ function sectionOf(exam: PyqExam, topicSlug: string | null): PyqSection {
 
 export default function PyqTopicPicker({
   counts,
-  initialExam,
+  exam,
   initialTopic,
   initialYears,
   collapsed,
 }: {
   /** Both exams' counts: their topic slugs never collide. */
   counts: PyqTopicCounts;
-  /** The picked topic's exam, or the exam to open on when none is picked. */
-  initialExam: PyqExam;
+  /** CAT and XAT each have their own picker page. */
+  exam: PyqExam;
   initialTopic: string | null;
   initialYears: number[];
   /** A set is showing below, so the picker starts as a one-line summary of it. */
   collapsed: boolean;
 }) {
   const [isOpen, setIsOpen] = useState(!collapsed);
-  const [exam, setExam] = useState(initialExam);
   const [topicSlug, setTopicSlug] = useState(initialTopic);
   const [years, setYears] = useState(initialYears);
-  const [section, setSection] = useState(sectionOf(initialExam, initialTopic));
+  const [section, setSection] = useState(sectionOf(exam, initialTopic));
   const topic = topicSlug ? getPyqTopic(topicSlug) : undefined;
   const examYears = PYQ_TOPIC_EXAM_YEARS[exam];
 
@@ -81,19 +79,10 @@ export default function PyqTopicPicker({
     );
   }
 
-  // A topic is one exam's, so moving to the other exam lets it go; picked years stay where that exam has them.
-  function switchExam(next: PyqExam) {
-    setExam(next);
-    setSection(sectionOf(next, topicSlug));
-    if (topic?.exam !== next) setTopicSlug(null);
-    setYears((prev) => PYQ_TOPIC_EXAM_YEARS[next].filter((y) => prev.includes(y)));
-  }
-
   function cancel() {
-    setExam(initialExam);
     setTopicSlug(initialTopic);
     setYears(initialYears);
-    setSection(sectionOf(initialExam, initialTopic));
+    setSection(sectionOf(exam, initialTopic));
     setIsOpen(false);
   }
 
@@ -107,7 +96,7 @@ export default function PyqTopicPicker({
 
   return (
     <Form
-      action={PYQ_TOPIC_PRACTICE}
+      action={PYQ_TOPIC_PICKER_PATH[exam]}
       className="pyq-picker"
       onSubmit={() => {
         if (topic) {
@@ -124,20 +113,6 @@ export default function PyqTopicPicker({
           <span className="np-step__num" aria-hidden="true">1</span>
           Choose a topic
         </legend>
-        <div className="pyq-picker__chips pyq-picker__exams" role="group" aria-label="Exam">
-          {PYQ_EXAMS.map((e) => (
-            <button
-              key={e}
-              type="button"
-              className="ed-chip"
-              data-selected={exam === e}
-              aria-pressed={exam === e}
-              onClick={() => switchExam(e)}
-            >
-              {e}
-            </button>
-          ))}
-        </div>
         <div className="pyq-picker__chips" role="group" aria-label={`${exam} section`}>
           {PYQ_TOPIC_EXAM_SECTIONS[exam].map((s) => (
             <button

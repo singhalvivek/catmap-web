@@ -16,6 +16,7 @@ import ExamNotice from "@/app/cat-prep/components/ExamNotice";
 import SignInGate from "@/app/cat-prep/components/SignInGate";
 import PageLoading from "@/app/cat-prep/components/PageLoading";
 import { ANALYTICS_EVENT, SIGN_IN_LOCATION } from "@/constants/analyticsEvents";
+import { pyqPaperHubPath } from "@/constants/pyqPapers";
 
 type Props = {
   test: DailyTest;
@@ -66,7 +67,7 @@ export default function PyqMockPageClient({ test, paperSlug, paperLabel, marking
         error={signIn.error}
         signing={signIn.signing}
         onSignIn={signIn.signIn}
-        backHref="/cat-prep/pyq"
+        backHref={pyqPaperHubPath(paperSlug)}
         backLabel="Back to past papers"
         markingNote={markingNote}
       />
@@ -81,7 +82,7 @@ export default function PyqMockPageClient({ test, paperSlug, paperLabel, marking
         saveError={false}
         is_returning={true}
         title={paperLabel}
-        backHref="/cat-prep/pyq"
+        backHref={pyqPaperHubPath(paperSlug)}
         backLabel="Back to past papers"
         analyticsEvent="pyq_mock_result_viewed"
         analysisHref={`/cat-prep/pyq/${paperSlug}/analysis`}

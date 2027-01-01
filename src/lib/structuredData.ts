@@ -2,7 +2,8 @@
 import { GITHUB_URL } from "@/constants/contact";
 import type { ContentDates } from "@/constants/contentDates";
 import { SOCIAL_PROFILES } from "@/constants/social";
-import { ABOUT_PATH, LEARN_INDEX, PRACTICE_INDEX, PYQ_INDEX, PYQ_TOPIC_PRACTICE } from "@/constants/routes";
+import type { PyqExam } from "@/app/cat-prep/models/pyq";
+import { ABOUT_PATH, LEARN_INDEX, PRACTICE_INDEX, PYQ_HUB_PATH, PYQ_TOPIC_PICKER_PATH } from "@/constants/routes";
 import {
   AUTHOR_ID_FRAGMENT,
   AUTHOR_NAME,
@@ -13,8 +14,8 @@ import {
   ORGANIZATION_ID_FRAGMENT,
   ORGANIZATION_NAME,
   PRACTICE_CRUMB_NAME,
-  PYQ_CRUMB_NAME,
-  PYQ_TOPIC_CRUMB_NAME,
+  PYQ_HUB_CRUMB_NAME,
+  PYQ_TOPIC_PICKER_CRUMB_NAME,
   SCHEMA_CONTEXT,
   SCHEMA_LANGUAGE,
   WEBSITE_ID_FRAGMENT,
@@ -114,13 +115,17 @@ export function practiceCrumbs(siteUrl: string): Crumb[] {
   return [...catPrepCrumbs(siteUrl), { name: PRACTICE_CRUMB_NAME, url: `${siteUrl}${PRACTICE_INDEX}` }];
 }
 
-/** A past-paper topic page sits under the by-topic hub, which sits under practice. */
-export function pyqTopicCrumbs(siteUrl: string): Crumb[] {
-  return [...practiceCrumbs(siteUrl), { name: PYQ_TOPIC_CRUMB_NAME, url: `${siteUrl}${PYQ_TOPIC_PRACTICE}` }];
+/** A past-paper topic page sits under its exam's topic picker, which sits under practice. */
+export function pyqTopicCrumbs(siteUrl: string, exam: PyqExam = "CAT"): Crumb[] {
+  return [
+    ...practiceCrumbs(siteUrl),
+    { name: PYQ_TOPIC_PICKER_CRUMB_NAME[exam], url: `${siteUrl}${PYQ_TOPIC_PICKER_PATH[exam]}` },
+  ];
 }
 
-export function pyqCrumbs(siteUrl: string): Crumb[] {
-  return [...catPrepCrumbs(siteUrl), { name: PYQ_CRUMB_NAME, url: `${siteUrl}${PYQ_INDEX}` }];
+/** A past paper sits under its exam's past-papers index. */
+export function pyqCrumbs(siteUrl: string, exam: PyqExam = "CAT"): Crumb[] {
+  return [...catPrepCrumbs(siteUrl), { name: PYQ_HUB_CRUMB_NAME[exam], url: `${siteUrl}${PYQ_HUB_PATH[exam]}` }];
 }
 
 /** Home is always first, so callers list only the crumbs below it. */

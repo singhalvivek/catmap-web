@@ -12,10 +12,10 @@ import {
   pyqPaperTitle,
 } from "@/constants/pyqPapers";
 import { pyqOfficialFaq } from "@/constants/pyqSource";
-import { LEARN_INDEX, PYQ_INDEX, pyqPaperMockPath, pyqPaperPath, pyqPaperPrintPath } from "@/constants/routes";
+import { LEARN_INDEX, PYQ_HUB_PATH, pyqPaperMockPath, pyqPaperPath, pyqPaperPrintPath } from "@/constants/routes";
 import { ENV } from "@/config/env";
 import { CONTENT_DATES } from "@/constants/contentDates";
-import { PYQ_EXAM_SCHEMA_NAME } from "@/constants/structuredData";
+import { PYQ_EXAM_SCHEMA_NAME, PYQ_HUB_CRUMB_NAME } from "@/constants/structuredData";
 import type { PyqSolvedPaper } from "@/app/cat-prep/models/pyq";
 import Header from "@/app/cat-prep/components/Header";
 import CitationAnchor from "@/app/components/CitationAnchor";
@@ -83,7 +83,7 @@ export default async function PyqPaperPage({ params }: Props) {
       ? buildXatPyqAnchor({ ...anchorInput, examYear: paper.examYear, explained })
       : buildPyqAnchor(anchorInput);
   const jsonLd = [
-    buildBreadcrumbSchema(ENV.SITE_URL, [...pyqCrumbs(ENV.SITE_URL), { name: label, url: pageUrl }]),
+    buildBreadcrumbSchema(ENV.SITE_URL, [...pyqCrumbs(ENV.SITE_URL, paper.exam), { name: label, url: pageUrl }]),
     buildQuizSchema({
       siteUrl: ENV.SITE_URL,
       name: title,
@@ -107,7 +107,7 @@ export default async function PyqPaperPage({ params }: Props) {
               <Link href={LEARN_INDEX}>Syllabus</Link>
             </li>
             <li>
-              <Link href={PYQ_INDEX}>Past papers</Link>
+              <Link href={PYQ_HUB_PATH[paper.exam]}>{PYQ_HUB_CRUMB_NAME[paper.exam]}</Link>
             </li>
             <li aria-current="page">{label}</li>
           </ol>

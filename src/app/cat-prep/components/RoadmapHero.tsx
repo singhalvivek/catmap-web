@@ -5,6 +5,7 @@ import type { ContentDates } from "@/constants/contentDates";
 import ModeProgressBar from "./ModeProgressBar";
 import DailyDoseStreakBanner from "./DailyDoseStreakBanner";
 import type { Mode } from "../models/mode";
+import type { PyqExam } from "../models/pyq";
 import { HOME_COUNTS, PYQ_YEAR_RANGE } from "@/app/lib/homeCounts";
 import { XAT_EARLIEST_YEAR, XAT_LATEST_YEAR, XAT_PAPERS } from "@/constants/pyqPapers";
 
@@ -28,13 +29,21 @@ const MODE_COPY: Record<Mode, { title: string; subtitle: string }> = {
     subtitle: "One short timed set a day, to keep your pacing warm between full mocks",
   },
   pyq: {
-    title: "CAT and XAT Previous Year Question Papers",
+    title: "CAT Previous Year Papers",
     // Was "Every official CAT paper from 1990 to 2025", which is not true: there are 39
     // papers covering 24 years, with 1992-95 and 2009-16 absent. The count is derived so
     // it cannot drift from the data the page lists.
-    subtitle: `${HOME_COUNTS.pyqPapers} official CAT papers, ${PYQ_YEAR_RANGE}, and ${XAT_PAPERS.length} XAT papers, ${XAT_EARLIEST_YEAR} to ${XAT_LATEST_YEAR}. Read one question by question with its answer key, or take a CAT paper as a timed mock.`,
+    subtitle: `${HOME_COUNTS.pyqPapers} official papers, ${PYQ_YEAR_RANGE}. Read one with full solutions, or take it as a timed mock.`,
   },
 };
+
+/** XAT's past papers have a page of their own; the other surfaces are CAT's only. */
+const XAT_PYQ_COPY = {
+  kicker: "XAT preparation",
+  title: "XAT Previous Year Papers",
+  subtitle: `${XAT_PAPERS.length} papers, ${XAT_EARLIEST_YEAR} to ${XAT_LATEST_YEAR}, as XLRI set them. Read one with full solutions, or take it as a timed mock on XAT's own clock and marking.`,
+};
+const CAT_KICKER = "CAT preparation";
 
 export type RoadmapHeroProps = {
   mode: Mode;
@@ -43,6 +52,8 @@ export type RoadmapHeroProps = {
   learn: { done: number; total: number };
   practice: { done: number; total: number };
   pyq: { solved: number; target: number };
+  /** Which exam's past papers the pyq surface lists. */
+  pyqExam?: PyqExam;
   /** Replaces the mode's title: a topic or subtopic page is headed by its own name, not the syllabus's. */
   heading?: string | null;
   /** Shown as the "Updated" line when the page passes its content dates. */
@@ -51,8 +62,9 @@ export type RoadmapHeroProps = {
   headingAs?: "h1" | "p";
 };
 
-export default function RoadmapHero({ mode, showNav, learn, practice, pyq, heading, updated, headingAs = "h1" }: RoadmapHeroProps) {
-  const copy = MODE_COPY[mode];
+export default function RoadmapHero({ mode, showNav, learn, practice, pyq, pyqExam = "CAT", heading, updated, headingAs = "h1" }: RoadmapHeroProps) {
+  const isXat = mode === "pyq" && pyqExam === "XAT";
+  const copy = isXat ? XAT_PYQ_COPY : MODE_COPY[mode];
   const Heading = headingAs;
 
   return (
@@ -60,7 +72,7 @@ export default function RoadmapHero({ mode, showNav, learn, practice, pyq, headi
       <div className="roadmap-hero">
         <div className="roadmap-hero__inner">
           <p className="ed-kicker" style={{ margin: "0 0 12px" }}>
-            CAT preparation
+            {isXat ? XAT_PYQ_COPY.kicker : CAT_KICKER}
           </p>
           <Heading className="display roadmap-hero__title">{heading ?? copy.title}</Heading>
           <p className="roadmap-hero__subtitle">{copy.subtitle}</p>
@@ -96,7 +108,7 @@ export default function RoadmapHero({ mode, showNav, learn, practice, pyq, headi
             current={pyq.solved}
             total={pyq.target}
             label="PYQ solved"
-            infoText="~20 official questions gives solid hands-on exposure to the real CAT format. Both Practice and Mock Test answers count."
+            infoText="~20 official questions gives solid hands-on exposure to the real exam's format. Both Practice and Mock Test answers count."
           />
           )
         )}
