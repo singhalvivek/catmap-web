@@ -34,7 +34,7 @@ Updated: 2027-01-01
 - [Past Exam Papers (PYQs)](https://studynaksha.com/cat-prep/pyq): 42 official CAT papers from 1990 to 2026 (1992-1995 and 2009-2016 not included; all three slots included for recent years) with answer keys, worked solutions, and a timed mock mode.
 - [XAT Past Papers](https://studynaksha.com/cat-prep/pyq#xat-papers): 10 XAT papers from 2017 to 2026, each with answer keys and its own VALR, DM and QADI section pages, for example [XAT 2024](https://studynaksha.com/cat-prep/pyq/xat-2024-question-paper-solved) and [XAT 2024 Decision Making](https://studynaksha.com/cat-prep/pyq/xat-2024-question-paper-solved/dm).
 - [Practice Questions](https://studynaksha.com/cat-prep/practice): 870 chapter-by-chapter practice questions across 28 chapters with worked explanations and local browser progress tracking.
-- [PYQs by Topic](https://studynaksha.com/cat-prep/practice/pyq-by-topic): Every past-paper topic with its question count in each year, linking to one page per topic (listed below).
+- [PYQs by Topic](https://studynaksha.com/cat-prep/practice/pyq-by-topic): Every CAT and XAT past-paper topic with its question count in each year, linking to one page per topic (listed below).
 - [CAT Syllabus 2027 and Topic-wise Weightage](https://studynaksha.com/cat-prep/syllabus-weightage): How many questions each Quant, DILR and VARC topic had in the 2024 to 2026 CAT papers, with a count for every year, counted from the topic tags on past-paper questions.
 - [How CAT Normalisation Works](https://studynaksha.com/cat-prep/cat-normalisation): How the IIMs turn raw marks from different CAT sessions into scaled scores, with the official formula from the CAT 2026 scaled-score note and a worked example.
 - [CAT Percentile Explained](https://studynaksha.com/cat-prep/cat-percentile): How CAT percentile is calculated from the scaled-score rank, what 99 percentile means, overall vs sectional percentile, and why no official marks-to-percentile table exists.
@@ -63,7 +63,7 @@ Updated: 2027-01-01
 
 ## Past-Paper Questions by Topic
 
-Each topic has its own page: every CAT question on it from the recent papers, newest first, labelled with its paper, with a year-by-year count table, answers and explanations.
+Each topic has its own page: every question on it from the recent CAT or XAT papers, newest first, labelled with its paper, with a year-by-year count table and the answer to each (worked explanations on the CAT topics).
 
 ### Quant
 - [Arithmetic](https://studynaksha.com/cat-prep/practice/pyq-by-topic/arithmetic)
@@ -111,6 +111,26 @@ Each topic has its own page: every CAT question on it from the recent papers, ne
 - [Odd One Out](https://studynaksha.com/cat-prep/practice/pyq-by-topic/odd-one-out)
 - [Sentence Placement](https://studynaksha.com/cat-prep/practice/pyq-by-topic/sentence-placement)
 - [Fill in the Blanks](https://studynaksha.com/cat-prep/practice/pyq-by-topic/fill-in-the-blanks)
+
+### XAT Verbal & Logical Ability
+- [XAT Reading Comprehension](https://studynaksha.com/cat-prep/practice/pyq-by-topic/xat-reading-comprehension)
+- [XAT Para Jumbles](https://studynaksha.com/cat-prep/practice/pyq-by-topic/xat-para-jumbles)
+- [XAT Sentence Completion](https://studynaksha.com/cat-prep/practice/pyq-by-topic/xat-sentence-completion)
+- [XAT Vocabulary & Grammar](https://studynaksha.com/cat-prep/practice/pyq-by-topic/xat-vocabulary-grammar)
+- [XAT Critical Reasoning](https://studynaksha.com/cat-prep/practice/pyq-by-topic/xat-critical-reasoning)
+- [XAT Analytical Reasoning](https://studynaksha.com/cat-prep/practice/pyq-by-topic/xat-analytical-reasoning)
+
+### XAT Decision Making
+- [XAT Situational Decision Making](https://studynaksha.com/cat-prep/practice/pyq-by-topic/xat-dm-situational)
+- [XAT Analytical Decision Making](https://studynaksha.com/cat-prep/practice/pyq-by-topic/xat-dm-analytical)
+
+### XAT Quantitative Ability & Data Interpretation
+- [XAT Arithmetic](https://studynaksha.com/cat-prep/practice/pyq-by-topic/xat-arithmetic)
+- [XAT Algebra](https://studynaksha.com/cat-prep/practice/pyq-by-topic/xat-algebra)
+- [XAT Geometry & Mensuration](https://studynaksha.com/cat-prep/practice/pyq-by-topic/xat-geometry)
+- [XAT Number System](https://studynaksha.com/cat-prep/practice/pyq-by-topic/xat-number-system)
+- [XAT Modern Math](https://studynaksha.com/cat-prep/practice/pyq-by-topic/xat-modern-math)
+- [XAT Data Interpretation](https://studynaksha.com/cat-prep/practice/pyq-by-topic/xat-data-interpretation)
 
 ## Project & Policies
 

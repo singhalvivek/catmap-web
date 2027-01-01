@@ -1191,6 +1191,10 @@ textarea.ed-field {
   flex-wrap: wrap;
   gap: 8px;
 }
+/* CAT or XAT, above that exam's section tabs. */
+.pyq-picker__exams {
+  margin-bottom: 12px;
+}
 .pyq-picker__hint {
   margin: 10px 0 0;
   font-size: 13px;

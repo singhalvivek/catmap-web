@@ -1,22 +1,20 @@
-// PyqTopicIndex — every past-paper topic as a table of its question count per exam year, each topic linking to its own page
+// PyqTopicIndex — every one of an exam's past-paper topics as a table of its question count per exam year, each topic linking to its own page
 import Link from "next/link";
-import type { PyqTopicCounts } from "@/app/cat-prep/models/pyq";
+import type { PyqExam, PyqTopicCounts } from "@/app/cat-prep/models/pyq";
 import { pyqTopicYearTable } from "@/lib/pyqTopicQuery";
 import { pyqTopicPagePath } from "@/constants/routes";
-import { subjectIdForSection } from "@/app/cat-prep/lib/sectionSubject";
-import LineBullet from "@/app/components/LineBullet";
+import PyqSectionBullet from "./PyqSectionBullet";
 
-export default function PyqTopicIndex({ counts }: { counts: PyqTopicCounts }) {
-  const { years, sections } = pyqTopicYearTable(counts);
+export default function PyqTopicIndex({ counts, exam }: { counts: PyqTopicCounts; exam: PyqExam }) {
+  const { years, sections } = pyqTopicYearTable(counts, exam);
   return (
     <>
       {sections.map(({ section, label, groups }) => {
-        const subjectId = subjectIdForSection(section);
         const headingId = `pyq-topic-index-${section.toLowerCase()}`;
         return (
           <div key={section} className="np-topic-index__section">
             <h3 id={headingId} className="np-topic-index__title">
-              {subjectId != null && <LineBullet subjectId={subjectId} size="sm" labelled={false} />}
+              <PyqSectionBullet section={section} size="sm" labelled={false} />
               {label}
             </h3>
             {/* Focusable so a keyboard can scroll the table sideways on a phone. */}

@@ -1,16 +1,16 @@
-// PyqTopicPageView — one past-paper topic's own page: answer-first summary, year-by-year counts, FAQ and one page of its questions with solutions, server-rendered
+// PyqTopicPageView — one CAT or XAT past-paper topic's own page: answer-first summary, year-by-year counts, FAQ and one page of its questions with solutions, server-rendered
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Header from "@/app/cat-prep/components/Header";
 import Footer from "@/app/cat-prep/components/Footer";
 import CitationAnchor from "@/app/components/CitationAnchor";
 import { JsonLd } from "@/app/components/JsonLd";
-import { subjectIdForSection } from "@/app/cat-prep/lib/sectionSubject";
+import PyqSectionBullet from "@/app/cat-prep/components/PyqSectionBullet";
 import { ENV } from "@/config/env";
 import { CONTENT_DATES } from "@/constants/contentDates";
-import { PYQ_TOPIC_YEARS } from "@/constants/pyqTopics";
+import { PYQ_TOPIC_EXAM_YEARS, PYQ_TOPIC_SOLUTION_NOUN } from "@/constants/pyqTopics";
 import { PYQ_TOPIC_PRACTICE, pyqTopicPagePath } from "@/constants/routes";
-import { PYQ_TOPIC_CRUMB_NAME } from "@/constants/structuredData";
+import { PYQ_EXAM_SCHEMA_NAME, PYQ_TOPIC_CRUMB_NAME } from "@/constants/structuredData";
 import { buildPyqTopicAnchor } from "@/lib/citationAnchor";
 import { fetchPyqTopicPapers } from "@/lib/pyqQueries";
 import { formatYearSpan, sumPaperSizes } from "@/lib/pyqTopicQuery";
@@ -35,18 +35,20 @@ export default async function PyqTopicPageView({
   summary: PyqTopicSummary;
   pageIndex: number;
 }) {
-  const { topic, name, years, span, pages, parent, children, title, links } = summary;
+  const { topic, name, label, years, span, pages, parent, children, title, links } = summary;
+  const { exam } = topic;
+  const examYears = PYQ_TOPIC_EXAM_YEARS[exam];
   const pageSizes = pages[pageIndex];
   if (!pageSizes) notFound();
 
-  const papers = await fetchPyqTopicPapers(topic, PYQ_TOPIC_YEARS, pageSizes.map((p) => p.paperSlug));
+  const papers = await fetchPyqTopicPapers(topic, examYears, pageSizes.map((p) => p.paperSlug));
   const firstQuestion = sumPaperSizes(pages.slice(0, pageIndex).flat()) + 1;
   const lastQuestion = firstQuestion + sumPaperSizes(pageSizes) - 1;
   const isFirstPage = pageIndex === 0;
   const pageName = `Page ${pageIndex + 1}`;
 
   const pageUrl = pyqTopicPageUrl(topic.slug, pageIndex);
-  const topicCrumb = { name, url: pyqTopicPageUrl(topic.slug, 0) };
+  const topicCrumb = { name: label, url: pyqTopicPageUrl(topic.slug, 0) };
   const jsonLd = [
     buildBreadcrumbSchema(ENV.SITE_URL, [
       ...pyqTopicCrumbs(ENV.SITE_URL),
@@ -60,12 +62,14 @@ export default async function PyqTopicPageView({
       url: pageUrl,
       teaches: name,
       dates: CONTENT_DATES.papers,
+      examName: PYQ_EXAM_SCHEMA_NAME[exam],
     }),
   ];
 
   const anchor = isFirstPage
     ? buildPyqTopicAnchor({
         name,
+        exam,
         years,
         parent: parent && { name: parent.name, total: parent.total },
         children: children.map((c) => ({ name: c.name, total: c.total })),
@@ -81,18 +85,18 @@ export default async function PyqTopicPageView({
       <PracticeHead
         crumbs={[
           { label: PYQ_TOPIC_CRUMB_NAME, href: PYQ_TOPIC_PRACTICE },
-          isFirstPage ? { label: name } : { label: name, href: pyqTopicPagePath(topic.slug) },
+          isFirstPage ? { label } : { label, href: pyqTopicPagePath(topic.slug) },
           ...(isFirstPage ? [] : [{ label: pageName }]),
         ]}
         title={title}
         dates={CONTENT_DATES.papers}
-        subjectId={subjectIdForSection(topic.section) ?? undefined}
+        bullet={<PyqSectionBullet section={topic.section} size="lg" labelled={false} />}
         meta={
           isFirstPage ? (
             <>
-              Every {name} question from the {span.papers} CAT papers of {formatYearSpan(span)}, newest paper first.
-              Answer each one, then open its answer and explanation. Answers you give here also show up in the full
-              paper.
+              Every {name} question from the {span.papers} {exam} papers of {formatYearSpan(span)}, newest paper first.
+              Answer each one, then open its {PYQ_TOPIC_SOLUTION_NOUN[exam]}. Answers you give here also show up in the
+              full paper.
             </>
           ) : (
             <>
@@ -109,13 +113,15 @@ export default async function PyqTopicPageView({
         {isFirstPage && (
           <section className="np-topic-index__wrap" aria-labelledby={YEARS_HEADING_ID}>
             <h2 id={YEARS_HEADING_ID} className="np-topic-index__heading">
-              {name} questions in each CAT paper
+              {name} questions in each {exam} paper
             </h2>
             <p className="np-topic-index__intro">
-              Counted from the topic tags on each paper&rsquo;s questions, every slot on its own. A count links to
-              those questions below or on a later page.
+              Counted from the topic tags on each paper&rsquo;s questions,{" "}
+              {exam === "CAT" ? "every slot on its own" : "one paper a year"}. A count links to those questions below
+              or on a later page.
             </p>
             <PyqTopicYearCounts
+              exam={exam}
               topicSlug={topic.slug}
               name={name}
               headingId={YEARS_HEADING_ID}
@@ -167,7 +173,7 @@ export default async function PyqTopicPageView({
 
         <PyqTopicSet
           topic={topic}
-          years={PYQ_TOPIC_YEARS}
+          years={examYears}
           papers={papers}
           page={{
             index: pageIndex,

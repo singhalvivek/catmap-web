@@ -6,7 +6,9 @@ import type { Description } from "@/app/cat-prep/models/description";
 import { ALL_RESOURCES } from "@/app/cat-prep/lib/allResources";
 import { toSlug } from "@/app/cat-prep/lib/nodeMetadata";
 import { HOME_COUNTS, PYQ_YEAR_RANGE } from "@/app/lib/homeCounts";
+import type { PyqExam } from "@/app/cat-prep/models/pyq";
 import { PYQ_YEARS_COVERED, XAT_EARLIEST_YEAR, XAT_LATEST_YEAR, XAT_PAPERS } from "@/constants/pyqPapers";
+import { PYQ_TOPIC_SOLUTION_NOUN } from "@/constants/pyqTopics";
 import { xatMarkingLine, xatRulesFor } from "@/constants/xatRules";
 import { NODE_WEIGHTAGE, SECTION_QUESTIONS, WEIGHTAGE_PAPERS, WEIGHTAGE_YEARS } from "@/constants/topicWeightage";
 import { LEARN_INDEX, PRACTICE_INDEX, PYQ_INDEX, PYQ_TOPIC_PRACTICE } from "@/constants/routes";
@@ -39,6 +41,8 @@ export type XatPyqAnchorInput = PyqAnchorInput & {
 export type PyqTopicAnchorInput = {
   /** The topic as its page names it. */
   name: string;
+  /** The exam whose papers the topic's questions come from. */
+  exam: PyqExam;
   /** Every offered exam year, newest first, zero years included. */
   years: { year: number; total: number; papers: { examSlot: number | null; count: number }[] }[];
   /** The umbrella this topic sits under, with its questions over the same years. */
@@ -397,34 +401,36 @@ function yearsWith(rows: PyqTopicAnchorInput["years"], total: number, superlativ
   const matching = rows.filter((r) => r.total === total).sort((a, b) => a.year - b.year);
   if (matching.length === 1) {
     const [only] = matching;
-    return `${only.year} had the ${superlative}: ${plural(total, "question")} across its ${plural(only.papers.length, "paper")}.`;
+    const across = only.papers.length > 1 ? ` across its ${plural(only.papers.length, "paper")}` : "";
+    return `${only.year} had the ${superlative}: ${plural(total, "question")}${across}.`;
   }
   return `${joinTitles(matching.map((r) => String(r.year)))} had the ${superlative}, ${total} each.`;
 }
 
-export function buildPyqTopicAnchor({ name, years, parent, children = [], links }: PyqTopicAnchorInput): CitationAnchorContent {
+export function buildPyqTopicAnchor({ name, exam, years, parent, children = [], links }: PyqTopicAnchorInput): CitationAnchorContent {
   const { first, last, total, papers } = pyqTopicSpan(years);
   const span = years.filter((y) => y.year >= first && y.year <= last);
   const range = first === last ? `${first}` : `${first} to ${last}`;
   const latest = years[0];
+  const latestPapers = `The ${latest.year} ${latest.papers.length === 1 ? "paper" : "papers"}`;
   const latestCount = latest.total === 0 ? "none" : yearBreakdown(latest.papers, latest.total);
   const rate = perPaperRate(total, papers);
 
   const overview =
-    `CAT asked ${plural(total, "question")} on ${name} in its ${plural(papers, "paper")} from ${range}, ${rate}. ` +
-    `The ${latest.year} papers had ${latestCount}. ` +
-    "Every one is here, newest paper first, with its answer and explanation folded under it, free to read without an account.";
+    `${exam} asked ${plural(total, "question")} on ${name} in its ${plural(papers, "paper")} from ${range}, ${rate}. ` +
+    `${latestPapers} had ${latestCount}. ` +
+    `Every one is here, newest paper first, with its ${PYQ_TOPIC_SOLUTION_NOUN[exam]} folded under it, free to read without an account.`;
 
   const most = Math.max(...span.map((y) => y.total));
   const fewest = Math.min(...span.map((y) => y.total));
   const slotsVary = new Set(span.map((y) => y.papers.length)).size > 1;
 
   const howMany: AnchorFaq = {
-    question: `How many ${name} questions come in CAT?`,
-    answer: `${plural(total, "question")} across the ${plural(papers, "CAT paper")} from ${range}, ${rate}. The ${latest.year} papers had ${latestCount}. Each paper is a different question set, so the number moves from year to year.`,
+    question: `How many ${name} questions come in ${exam}?`,
+    answer: `${plural(total, "question")} across the ${plural(papers, `${exam} paper`)} from ${range}, ${rate}. ${latestPapers} had ${latestCount}. Each paper is a different question set, so the number moves from year to year.`,
   };
   const whichYear: AnchorFaq = {
-    question: `Which CAT year had the most ${name} questions?`,
+    question: `Which ${exam} year had the most ${name} questions?`,
     answer: [
       yearsWith(span, most, "most"),
       most === fewest ? "" : yearsWith(span, fewest, "fewest"),
@@ -441,18 +447,18 @@ export function buildPyqTopicAnchor({ name, years, parent, children = [], links 
   const ranked = [...children].sort((a, b) => b.total - a.total).slice(0, TOPIC_CHILDREN_LISTED);
   const relation: AnchorFaq | null = ranked.length
     ? {
-        question: `Which ${name} topics come up most in CAT?`,
+        question: `Which ${name} topics come up most in ${exam}?`,
         answer: `From ${range}: ${joinTitles(ranked.map((c) => `${c.name} (${c.total})`))}. A question can carry more than one topic tag, so these counts can overlap.`,
       }
     : parent && parent.total > 0
       ? {
-          question: `How much of CAT ${parent.name} is ${name}?`,
+          question: `How much of ${exam} ${parent.name} is ${name}?`,
           answer: `${total} of the ${parent.total} ${parent.name} questions in the papers from ${years[years.length - 1].year} to ${years[0].year}, about ${Math.round((total / parent.total) * 100)}%. A question can carry more than one topic tag.`,
         }
       : null;
 
   return {
-    heading: `${name} in CAT at a glance`,
+    heading: `${name} in ${exam} at a glance`,
     overview,
     links,
     faqs: [howMany, whichYear, ...(relation ? [relation] : []), solutions],

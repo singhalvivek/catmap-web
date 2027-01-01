@@ -1,4 +1,4 @@
-// PyqTopicSet — a topic's past-paper questions, one block per paper, each answer saved against its paper
+// PyqTopicSet — a CAT or XAT topic's past-paper questions, one block per paper labelled with its exam, each answer saved against its paper
 "use client";
 
 import { useRef } from "react";
@@ -73,7 +73,7 @@ export default function PyqTopicSet({
   if (papers.length === 0) {
     return (
       <p className="ed-empty">
-        No {topic.name} questions in CAT {listYears(years)}. Add another year above.
+        No {topic.name} questions in {topic.exam} {listYears(years)}. Add another year above.
       </p>
     );
   }

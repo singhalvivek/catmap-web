@@ -2,9 +2,9 @@
 import { ObjectId } from "mongodb";
 import { unstable_cache } from "next/cache";
 import { getDb } from "./mongodb";
-import { ALL_PYQ_PAPERS, PYQ_EXAM_SECTIONS, PYQ_PAPERS, getPyqPaper, hasPyqMock } from "@/constants/pyqPapers";
+import { ALL_PYQ_PAPERS, PYQ_EXAM_PAPERS, PYQ_EXAM_SECTIONS, getPyqPaper, hasPyqMock } from "@/constants/pyqPapers";
 import { CAT_MARKS } from "@/constants/catFormatHistory";
-import { PYQ_TOPICS, PYQ_TOPIC_YEARS, type PyqTopic } from "@/constants/pyqTopics";
+import { ALL_PYQ_TOPICS, PYQ_TOPIC_EXAM_YEARS, type PyqTopic } from "@/constants/pyqTopics";
 import { buildPyqTopicFilter } from "./pyqTopicQuery";
 import type {
   PyqExam,
@@ -248,18 +248,19 @@ export async function fetchPyqPaperSolutions(paperSlug: string): Promise<PyqSolv
 const PYQ_TOPIC_COUNTS_REVALIDATE_SECONDS = 3600;
 
 /**
- * How many questions each topic has on each paper in the offered years, in one $facet pass.
- * The picker sums it by year; pagination reads it per paper. Only papers in PYQ_PAPERS are
- * counted — the set leaves out a scraped paper with no entry there, and the two must agree.
+ * How many questions each CAT and XAT topic has on each paper in its exam's offered years, in
+ * one $facet pass. The picker sums it by year; pagination reads it per paper. Only papers in
+ * ALL_PYQ_PAPERS are counted — the set leaves out a scraped paper with no entry there, and the
+ * two must agree — and each topic only on its own exam's papers.
  */
 export const fetchPyqTopicPaperCounts = unstable_cache(
   async (): Promise<PyqTopicPaperCounts> => {
     const db = await getDb();
     const facets = Object.fromEntries(
-      PYQ_TOPICS.map((topic) => [
+      ALL_PYQ_TOPICS.map((topic) => [
         topic.slug,
         [
-          { $match: buildPyqTopicFilter(topic, PYQ_TOPIC_YEARS) },
+          { $match: buildPyqTopicFilter(topic, PYQ_TOPIC_EXAM_YEARS[topic.exam]) },
           { $group: { _id: "$paperSlug", count: { $sum: 1 } } },
         ],
       ])
@@ -267,27 +268,27 @@ export const fetchPyqTopicPaperCounts = unstable_cache(
     const [row] = await db
       .collection<PyqQuestionDoc>(QUESTIONS_COLLECTION)
       .aggregate<Record<string, { _id: string; count: number }[]>>([
-        { $match: { paperSlug: { $in: PYQ_PAPERS.map((p) => p.slug) } } },
+        { $match: { paperSlug: { $in: ALL_PYQ_PAPERS.map((p) => p.slug) } } },
         { $facet: facets },
       ])
       .toArray();
 
     return Object.fromEntries(
-      PYQ_TOPICS.map((topic) => [
+      ALL_PYQ_TOPICS.map((topic) => [
         topic.slug,
         Object.fromEntries((row?.[topic.slug] ?? []).map(({ _id, count }) => [_id, count])),
       ])
     );
   },
-  // v2: CAT 2026 joined the topic years; a carried-over cache would lack it.
-  ["pyq-topic-paper-counts-v2"],
+  // v3: the XAT topics joined; a carried-over cache would lack them.
+  ["pyq-topic-paper-counts-v3"],
   { revalidate: PYQ_TOPIC_COUNTS_REVALIDATE_SECONDS }
 );
 
 /**
  * A topic's questions on the given papers, answers and explanations attached, one entry
- * per paper in PYQ_PAPERS order (newest first) and each paper's questions in order. Takes
- * the papers rather than the whole selection, so a page reads only its own share.
+ * per paper in its exam's paper order (newest first) and each paper's questions in order.
+ * Takes the papers rather than the whole selection, so a page reads only its own share.
  */
 export async function fetchPyqTopicPapers(
   topic: PyqTopic,
@@ -298,7 +299,7 @@ export async function fetchPyqTopicPapers(
   const db = await getDb();
   const questionDocs = await db
     .collection<PyqQuestionDoc>(QUESTIONS_COLLECTION)
-    .find({ ...buildPyqTopicFilter(topic, years), paperSlug: { $in: paperSlugs } })
+    .find(buildPyqTopicFilter(topic, years, paperSlugs))
     .sort({ questionNumber: 1 })
     .toArray();
   const compMap = await fetchComprehensionMap(questionDocs);
@@ -310,10 +311,10 @@ export async function fetchPyqTopicPapers(
     byPaper.set(doc.paperSlug, questions);
   }
 
-  return PYQ_PAPERS.flatMap((p) => {
+  return PYQ_EXAM_PAPERS[topic.exam].flatMap((p) => {
     const questions = byPaper.get(p.slug);
     return questions
-      ? [{ paperSlug: p.slug, examYear: p.examYear, examSlot: p.examSlot, questions }]
+      ? [{ paperSlug: p.slug, exam: p.exam, examYear: p.examYear, examSlot: p.examSlot, questions }]
       : [];
   });
 }
