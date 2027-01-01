@@ -62,6 +62,7 @@ export default function RoadmapContent({
   beforeFooter = null,
   pyqCatAppendix = null,
   pyqExam = "CAT",
+  pyqTopicPicker = null,
   overview = null,
   initialNotes = null,
   updated = null,
@@ -80,6 +81,8 @@ export default function RoadmapContent({
   pyqCatAppendix?: ReactNode;
   /** Which exam's past papers the pyq surface lists: CAT and XAT have a page each. */
   pyqExam?: PyqExam;
+  /** Server-rendered topic picker for the pyq surface, fed with the exam's counts. */
+  pyqTopicPicker?: ReactNode;
   /** Server-rendered overview and FAQ of the landing page, placed below the roadmap. */
   overview?: ReactNode;
   /** initialNode's revision notes, so the reader server-renders them; other subtopics fetch theirs. */
@@ -440,7 +443,13 @@ export default function RoadmapContent({
           {mode === "daily-dose" ? (
             <DailyDoseSection />
           ) : mode === "pyq" ? (
-            <PyqSurface exam={pyqExam} papers={pyqPapers} solvedByPaper={pyqSolved.byPaper} catAppendix={pyqCatAppendix} />
+            <PyqSurface
+              exam={pyqExam}
+              papers={pyqPapers}
+              solvedByPaper={pyqSolved.byPaper}
+              topicPicker={pyqTopicPicker}
+              catAppendix={pyqCatAppendix}
+            />
           ) : mode === "learn" ? (
             activeLine && (
               <div

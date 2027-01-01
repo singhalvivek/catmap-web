@@ -1,14 +1,16 @@
-// PyqSurface — the Past papers tab's body for one exam (CAT on /cat-prep/pyq, XAT on /cat-prep/xat-pyq): how to use a paper, where the papers come from, the list, a link to the other exam's papers, why sit them
+// PyqSurface — the Past papers tab's body for one exam (CAT on /cat-prep/pyq, XAT on /cat-prep/xat-pyq): a CAT/XAT switch, the exam's topic picker, its full papers with their source, why sit them
 import type { ReactNode } from "react";
 import Link from "next/link";
 import PyqPapersList from "./PyqPapersList";
 import type { PyqExam, PyqPaperSummary } from "../models/pyq";
 import { PYQ_HUB_SOURCE_LINE, XAT_HUB_SOURCE_LINE } from "@/constants/pyqSource";
-import { XAT_EARLIEST_YEAR, XAT_LATEST_YEAR } from "@/constants/pyqPapers";
-import { PYQ_HUB_PATH } from "@/constants/routes";
+import { PYQ_EXAMS } from "@/constants/pyqPapers";
+import { PYQ_HUB_PATH, PYQ_TOPIC_PICKER_PATH } from "@/constants/routes";
+
+const PAPERS_HEADING_ID = "pyq-papers";
 
 /** The hero above already gives the count and the years, so the intro says only how a row works. */
-const EXAM_COPY: Record<PyqExam, { intro: ReactNode; source: string; other: ReactNode }> = {
+const EXAM_COPY: Record<PyqExam, { intro: ReactNode; source: string }> = {
   CAT: {
     intro: (
       <>
@@ -17,12 +19,6 @@ const EXAM_COPY: Record<PyqExam, { intro: ReactNode; source: string; other: Reac
       </>
     ),
     source: PYQ_HUB_SOURCE_LINE,
-    other: (
-      <>
-        Preparing for XAT too? The <Link href={PYQ_HUB_PATH.XAT}>XAT papers from {XAT_EARLIEST_YEAR} to {XAT_LATEST_YEAR}</Link>{" "}
-        have a page of their own, with Decision Making, the section CAT does not have.
-      </>
-    ),
   },
   XAT: {
     intro: (
@@ -33,12 +29,6 @@ const EXAM_COPY: Record<PyqExam, { intro: ReactNode; source: string; other: Reac
       </>
     ),
     source: XAT_HUB_SOURCE_LINE,
-    other: (
-      <>
-        Preparing for CAT too? The <Link href={PYQ_HUB_PATH.CAT}>CAT papers</Link> are on their own page, each with
-        solutions and a timed mock.
-      </>
-    ),
   },
 };
 
@@ -46,11 +36,14 @@ export default function PyqSurface({
   exam,
   papers,
   solvedByPaper,
+  topicPicker = null,
   catAppendix = null,
 }: {
   exam: PyqExam;
   papers: PyqPaperSummary[];
   solvedByPaper: Parameters<typeof PyqPapersList>[0]["solvedByPaper"];
+  /** The exam's topic picker, server-fed with its counts; it submits to the exam's picker page. */
+  topicPicker?: ReactNode;
   /** Server-rendered content that closes the CAT list: the format history. */
   catAppendix?: ReactNode;
 }) {
@@ -58,15 +51,53 @@ export default function PyqSurface({
 
   return (
     <div>
-      <p className="nk-pp__intro">{copy.intro}</p>
-      <p className="nk-pp__source">
-        <strong>Source.</strong> {copy.source}
-      </p>
+      {/* Each exam's papers are a page of their own; this is the way across, at the top of both. */}
+      <nav className="nk-pp-exams" aria-label="Exam">
+        {PYQ_EXAMS.map((e) => (
+          <Link
+            key={e}
+            href={PYQ_HUB_PATH[e]}
+            className="ed-chip"
+            data-selected={e === exam}
+            aria-current={e === exam ? "page" : undefined}
+          >
+            {e} papers
+          </Link>
+        ))}
+        {/* On a phone the picker runs two screens deep, so the papers get a way straight down. */}
+        {topicPicker && (
+          <a href={`#${PAPERS_HEADING_ID}`} className="nk-pp-exams__jump">
+            Full papers ↓
+          </a>
+        )}
+      </nav>
 
-      <PyqPapersList papers={papers.filter((p) => p.exam === exam)} solvedByPaper={solvedByPaper} />
-      {exam === "CAT" && catAppendix}
+      {topicPicker && (
+        <section className="nk-pp-block" aria-labelledby="pyq-by-topic">
+          <h2 id="pyq-by-topic" className="display nk-pp__why-title">
+            Practise by topic
+          </h2>
+          <p className="nk-pp__intro">
+            Pick a topic and the years for every {exam} question on it, with the answer and explanation after each one.{" "}
+            <Link href={PYQ_TOPIC_PICKER_PATH[exam]}>Every {exam} topic&apos;s count, year by year</Link> is on its own
+            page.
+          </p>
+          {topicPicker}
+        </section>
+      )}
 
-      <p className="nk-pp__other">{copy.other}</p>
+      <section className="nk-pp-block" aria-labelledby={PAPERS_HEADING_ID}>
+        <h2 id={PAPERS_HEADING_ID} className="display nk-pp__why-title nk-pp-block__title">
+          Full papers
+        </h2>
+        <p className="nk-pp__intro">{copy.intro}</p>
+        <p className="nk-pp__source">
+          <strong>Source.</strong> {copy.source}
+        </p>
+
+        <PyqPapersList papers={papers.filter((p) => p.exam === exam)} solvedByPaper={solvedByPaper} />
+        {exam === "CAT" && catAppendix}
+      </section>
 
       <section className="nk-pp__why" aria-labelledby="pyq-why">
         <h2 id="pyq-why" className="display nk-pp__why-title">

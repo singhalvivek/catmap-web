@@ -195,15 +195,38 @@
   display: inline;
 }
 
-/* The line pointing to the other exam's papers, which have a page of their own. */
-.nk-pp__other {
-  max-width: 66ch;
-  margin: 48px 0 0;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--ink-soft);
+/* CAT papers / XAT papers: each exam's index is its own page, switched from the top of both. */
+.nk-pp-exams {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 40px;
 }
-.nk-pp__other a {
+.nk-pp-exams__jump {
+  margin-left: auto;
+  padding: 9px 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.nk-pp-block__title {
+  scroll-margin-top: calc(var(--chrome-h) + 16px);
+}
+/* Practise by topic, then Full papers: a rule between them, as before "Why sit the real papers". */
+.nk-pp-block + .nk-pp-block {
+  margin-top: 56px;
+  padding-top: 32px;
+  border-top: 1px solid var(--rule);
+}
+/* The block's own rule follows the picker, so it drops the one it has on its own page. */
+.nk .nk-pp-block .pyq-picker {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+.nk-pp-block .nk-pp__intro a {
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 3px;
