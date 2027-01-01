@@ -64,12 +64,6 @@ export default function PyqSurface({
             {e} papers
           </Link>
         ))}
-        {/* On a phone the picker runs two screens deep, so the papers get a way straight down. */}
-        {topicPicker && (
-          <a href={`#${PAPERS_HEADING_ID}`} className="nk-pp-exams__jump">
-            Full papers ↓
-          </a>
-        )}
       </nav>
 
       {topicPicker && (
@@ -82,7 +76,14 @@ export default function PyqSurface({
             <Link href={PYQ_TOPIC_PICKER_PATH[exam]}>Every {exam} topic&apos;s count, year by year</Link> is on its own
             page.
           </p>
-          {topicPicker}
+          {/* Closed until asked for, so the papers stay near the top; a <details> needs no script to open. */}
+          <details className="nk-pp-topics">
+            <summary className="ed-btn nk-pp-old__toggle" data-weight="secondary">
+              <span className="nk-pp-topics__show">Choose a topic and years</span>
+              <span className="nk-pp-topics__hide">Hide the topic picker</span>
+            </summary>
+            <div className="nk-pp-topics__body">{topicPicker}</div>
+          </details>
         </section>
       )}
 
