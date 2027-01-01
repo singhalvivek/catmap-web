@@ -200,17 +200,24 @@
   }
 }
 @media (max-width: 639px) {
+  /* Roundel in its own column, name and count beside it: as a wrapping flex row, a name too
+     long for one line dropped under the roundel and ran over the line's rail. */
   .np-topic__head {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
     gap: 4px 16px;
     padding: 8px 0;
   }
-  /* Indent with padding, not margin: a 100% basis plus a margin ran 40px off the screen. */
+  .np-topic__head > .nk-roundel {
+    grid-row: 1 / span 2;
+  }
+  .np-topic__name,
   .np-topic__meta {
-    flex-basis: 100%;
+    grid-column: 2;
+  }
+  .np-topic__meta {
     margin-left: 0;
-    padding-left: 40px;
-    box-sizing: border-box;
   }
   .np-stop {
     grid-template-columns: minmax(0, 1fr) auto;

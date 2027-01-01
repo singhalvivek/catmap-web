@@ -1,8 +1,9 @@
-// Footer — shared site footer: wordmark, the five surfaces, project and legal links, social accounts
+// Footer — shared site footer: wordmark, the five surfaces, project and legal links, social accounts as an icon row
 "use client";
 
 import Link from "next/link";
 import Wordmark from "@/app/components/Wordmark";
+import SocialIcon from "@/app/components/SocialIcon";
 import { GITHUB_URL } from "@/constants/contact";
 import { ABOUT_PATH, PRIVACY_PATH, TERMS_PATH } from "@/constants/routes";
 import { SOCIAL_PROFILES } from "@/constants/social";
@@ -79,16 +80,19 @@ export default function Footer() {
 
           <nav aria-label="Follow">
             <p className="ed-kicker site-footer__kicker">Follow</p>
-            <ul className="site-footer__list">
+            {/* One row of icons, not five rows of names: each still has its name for screen readers and on hover. */}
+            <ul className="site-footer__social">
               {SOCIAL_PROFILES.map((profile) => (
                 <li key={profile.url}>
                   <a
                     href={profile.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="site-footer__link"
+                    className="site-footer__social-link"
+                    aria-label={`StudyNaksha on ${profile.label}`}
+                    title={profile.label}
                   >
-                    {profile.label}
+                    <SocialIcon network={profile.network} />
                   </a>
                 </li>
               ))}
