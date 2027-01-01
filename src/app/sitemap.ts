@@ -8,7 +8,7 @@ import { toSlug } from "@/app/cat-prep/lib/nodeMetadata";
 import { PRACTICE_SUBJECTS, RC_CHAPTER_SLUG } from "@/constants/practiceChapters";
 import { ALL_PYQ_PAPERS, PYQ_SECTION_PAGES, hasSectionPages, pyqSectionsOf } from "@/constants/pyqPapers";
 import { CONTENT_DATES } from "@/constants/contentDates";
-import { PYQ_TOPICS } from "@/constants/pyqTopics";
+import { ALL_PYQ_TOPICS } from "@/constants/pyqTopics";
 import {
   ABOUT_PATH,
   CAT_NORMALISATION_PATH,
@@ -141,9 +141,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }))
   );
 
-  // First pages only: the numbered pages are linked from them. A topic with no question
-  // has no page (it 404s), so it is left out.
-  const pyqTopicEntries: MetadataRoute.Sitemap = PYQ_TOPICS.filter((t) =>
+  // CAT and XAT topics, first pages only: the numbered pages are linked from them. A topic
+  // with no question has no page (it 404s), so it is left out.
+  const pyqTopicEntries: MetadataRoute.Sitemap = ALL_PYQ_TOPICS.filter((t) =>
     pyqTopicHasQuestions(pyqTopicCounts, t.slug)
   ).map((t) => ({
     url: `${ENV.SITE_URL}${pyqTopicPagePath(t.slug)}`,

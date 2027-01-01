@@ -1,15 +1,22 @@
-// pyqTopics.test — the PYQ topic catalog, its topic pages and the pure helpers that turn a selection into queries and pages
+// pyqTopics.test — the CAT and XAT PYQ topic catalogs, their topic pages and the pure helpers that turn a selection into queries and pages
 import { describe, it, expect } from "vitest";
 import {
+  ALL_PYQ_TOPICS,
   PYQ_TOPICS,
+  PYQ_TOPIC_EXAM_SECTIONS,
+  PYQ_TOPIC_EXAM_YEARS,
   PYQ_TOPIC_PRACTICE_CHAPTER,
   PYQ_TOPIC_SECTIONS,
   PYQ_TOPIC_YEARS,
+  XAT_TOPICS,
+  getPyqTopic,
   pyqTopicChildren,
+  pyqTopicLabel,
   pyqTopicPageName,
   pyqTopicParent,
+  pyqTopicYearRange,
 } from "../constants/pyqTopics";
-import { PYQ_LATEST_YEAR, PYQ_PAPERS, PYQ_YEARS_COVERED } from "../constants/pyqPapers";
+import { PYQ_LATEST_YEAR, PYQ_PAPERS, PYQ_YEARS_COVERED, XAT_PAPERS } from "../constants/pyqPapers";
 import { PRACTICE_SUBJECTS } from "../constants/practiceChapters";
 import { PYQ_TOPIC_PRACTICE, pyqTopicPagePath } from "../constants/routes";
 import { NODE_WEIGHTAGE, PYQ_TOPIC_NODE, SECTION_QUESTIONS, WEIGHTAGE_YEARS } from "../constants/topicWeightage";
@@ -28,6 +35,7 @@ import {
   pyqTopicYearPapers,
   sumPaperSizes,
   pyqTopicGroups,
+  pyqTopicExamHref,
   pyqTopicHref,
   pyqSectionWeightage,
   pyqTopicYearTable,
@@ -42,35 +50,74 @@ import {
 const S1_2024 = "cat-2024-slot-1-question-paper-solved";
 const S2_2024 = "cat-2024-slot-2-question-paper-solved";
 const S1_2023 = "cat-2023-slot-1-question-paper-solved";
+const XAT_2024 = "xat-2024-question-paper-solved";
+const XAT_2023 = "xat-2023-question-paper-solved";
 
 function paper(slug: string, size: number): PyqTopicPaperSize {
   return { paperSlug: slug, size };
 }
 
 function topic(slug: string) {
-  const found = PYQ_TOPICS.find((t) => t.slug === slug);
+  const found = getPyqTopic(slug);
   if (!found) throw new Error(`no topic ${slug}`);
   return found;
 }
 
 describe("PYQ_TOPICS", () => {
-  it("gives every topic a unique slug", () => {
-    const slugs = PYQ_TOPICS.map((t) => t.slug);
+  it("gives every topic of either exam a unique slug", () => {
+    const slugs = ALL_PYQ_TOPICS.map((t) => t.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
   });
 
-  it("gives every topic at least one tag and a listed section", () => {
-    const sections = new Set(PYQ_TOPIC_SECTIONS.map((s) => s.section));
-    for (const t of PYQ_TOPICS) {
+  it("gives every topic at least one tag and a section its own exam lists", () => {
+    for (const t of ALL_PYQ_TOPICS) {
+      const sections = PYQ_TOPIC_EXAM_SECTIONS[t.exam].map((s) => s.section);
       expect(t.tags.length).toBeGreaterThan(0);
-      expect(sections.has(t.section)).toBe(true);
+      expect(sections).toContain(t.section);
     }
   });
 
+  it("keeps CAT's list to CAT topics", () => {
+    expect(PYQ_TOPICS.every((t) => t.exam === "CAT")).toBe(true);
+    expect(PYQ_TOPIC_EXAM_SECTIONS.CAT).toBe(PYQ_TOPIC_SECTIONS);
+  });
+
   it("never excludes a tag it also requires", () => {
-    for (const t of PYQ_TOPICS) {
+    for (const t of ALL_PYQ_TOPICS) {
       for (const excluded of t.excludeTags ?? []) expect(t.tags).not.toContain(excluded);
     }
+  });
+});
+
+describe("XAT_TOPICS", () => {
+  it("has the fourteen XAT topics, each tagged with its own slug", () => {
+    expect(XAT_TOPICS).toHaveLength(14);
+    for (const t of XAT_TOPICS) {
+      expect(t.exam).toBe("XAT");
+      expect(t.slug.startsWith("xat-")).toBe(true);
+      expect(t.tags).toEqual([t.slug]);
+      expect(t.umbrella).toBeUndefined();
+    }
+  });
+
+  it("splits them six, two and six over VALR, DM and QADI", () => {
+    const count = (section: string) => XAT_TOPICS.filter((t) => t.section === section).length;
+    expect([count("VALR"), count("DM"), count("QADI")]).toEqual([6, 2, 6]);
+  });
+
+  it("offers every XAT year, newest first", () => {
+    expect(PYQ_TOPIC_EXAM_YEARS.XAT).toEqual(XAT_PAPERS.map((p) => p.examYear));
+    expect(pyqTopicYearRange("XAT")).toBe("2017–2026");
+  });
+
+  it("puts the exam in front of an XAT topic's label only", () => {
+    expect(pyqTopicLabel(topic("xat-dm-situational"))).toBe("XAT Situational Decision Making");
+    expect(pyqTopicLabel(topic("arithmetic"))).toBe("Arithmetic");
+  });
+
+  it("gives an XAT topic neither parent nor children", () => {
+    expect(pyqTopicChildren(topic("xat-arithmetic"))).toEqual([]);
+    expect(pyqTopicParent(topic("xat-arithmetic"))).toBeUndefined();
   });
 });
 
@@ -115,8 +162,20 @@ describe("parsePyqTopicSelection", () => {
     expect(parsePyqTopicSelection({ topic: ["algebra", "geometry"] }).topic?.slug).toBe("algebra");
   });
 
-  it("returns an empty selection for no params", () => {
-    expect(parsePyqTopicSelection({})).toEqual({ topic: null, years: [] });
+  it("returns an empty CAT selection for no params", () => {
+    expect(parsePyqTopicSelection({})).toEqual({ exam: "CAT", topic: null, years: [] });
+  });
+
+  it("takes the exam from an XAT topic, whatever the URL says", () => {
+    const { exam, topic: t, years } = parsePyqTopicSelection({ exam: "cat", topic: "xat-algebra", year: ["2019", "2024"] });
+    expect(exam).toBe("XAT");
+    expect(t?.slug).toBe("xat-algebra");
+    expect(years).toEqual([2024, 2019]);
+  });
+
+  it("opens on the exam the URL asks for when no topic is picked", () => {
+    expect(parsePyqTopicSelection({ exam: "xat" }).exam).toBe("XAT");
+    expect(parsePyqTopicSelection({ exam: "gmat" }).exam).toBe("CAT");
   });
 });
 
@@ -129,6 +188,12 @@ describe("countsByYear", () => {
 
   it("ignores a paper it has no entry for", () => {
     expect(countsByYear({ arithmetic: { "cat-2030-slot-9": 5 } })).toEqual({ arithmetic: {} });
+  });
+
+  it("sums an XAT topic's papers into their years", () => {
+    expect(countsByYear({ "xat-algebra": { [XAT_2024]: 4, [XAT_2023]: 3 } })).toEqual({
+      "xat-algebra": { 2024: 4, 2023: 3 },
+    });
   });
 });
 
@@ -174,7 +239,7 @@ describe("pyqTopicYearTable", () => {
   });
 
   it("gives one count per year asked for, in that order, and their total", () => {
-    const table = pyqTopicYearTable(counts, [2024, 2023, 2022]);
+    const table = pyqTopicYearTable(counts, "CAT", [2024, 2023, 2022]);
     const row = table.sections[0].groups[0].rows[0];
     expect(table.years).toEqual([2024, 2023, 2022]);
     expect(row.topic.slug).toBe("arithmetic");
@@ -193,19 +258,35 @@ describe("pyqTopicYearTable", () => {
     expect(row.byYear).toEqual(PYQ_TOPIC_YEARS.map((year) => ({ year, count: 0 })));
     expect(row.total).toBe(0);
   });
+
+  it("lists only XAT's sections and topics for XAT", () => {
+    const { sections, years } = pyqTopicYearTable({ "xat-para-jumbles": { 2024: 2 } }, "XAT");
+    expect(years).toEqual(PYQ_TOPIC_EXAM_YEARS.XAT);
+    expect(sections.map((s) => s.section)).toEqual(["VALR", "DM", "QADI"]);
+    const rows = sections.flatMap((s) => s.groups.flatMap((g) => g.rows));
+    expect(rows.map((r) => r.topic.slug)).toEqual(XAT_TOPICS.map((t) => t.slug));
+    expect(rows.find((r) => r.topic.slug === "xat-para-jumbles")?.total).toBe(2);
+  });
 });
 
 describe("topicPaperSizes", () => {
   it("keeps the picked years' papers that have questions, newest first", () => {
-    expect(topicPaperSizes({ [S1_2023]: 7, [S2_2024]: 0, [S1_2024]: 8 }, [2023, 2024])).toEqual([
+    expect(topicPaperSizes({ [S1_2023]: 7, [S2_2024]: 0, [S1_2024]: 8 }, [2023, 2024], "CAT")).toEqual([
       { paperSlug: S1_2024, size: 8 },
       { paperSlug: S1_2023, size: 7 },
     ]);
   });
 
   it("leaves out years that were not picked", () => {
-    expect(topicPaperSizes({ [S1_2024]: 8, [S1_2023]: 7 }, [2023])).toEqual([
+    expect(topicPaperSizes({ [S1_2024]: 8, [S1_2023]: 7 }, [2023], "CAT")).toEqual([
       { paperSlug: S1_2023, size: 7 },
+    ]);
+  });
+
+  it("lays out an XAT topic's papers newest first, and no other exam's", () => {
+    expect(topicPaperSizes({ [XAT_2023]: 3, [S1_2024]: 8, [XAT_2024]: 4 }, [2023, 2024], "XAT")).toEqual([
+      { paperSlug: XAT_2024, size: 4 },
+      { paperSlug: XAT_2023, size: 3 },
     ]);
   });
 });
@@ -264,6 +345,12 @@ describe("pyqTopicHref", () => {
     );
   });
 
+  it("opens the hub on XAT with an exam param, and on CAT bare", () => {
+    expect(pyqTopicExamHref("XAT")).toBe("/cat-prep/practice/pyq-by-topic?exam=xat");
+    expect(pyqTopicExamHref("CAT")).toBe("/cat-prep/practice/pyq-by-topic");
+    expect(parsePyqTopicSelection({ exam: "xat" }).exam).toBe("XAT");
+  });
+
   it("adds the page only after the first", () => {
     expect(pyqTopicHref("arithmetic", [2023], 2)).toBe(
       "/cat-prep/practice/pyq-by-topic?topic=arithmetic&year=2023&page=3"
@@ -285,9 +372,12 @@ describe("wording", () => {
   });
 });
 
+const catSlugsOf = (years: number[]) => PYQ_PAPERS.filter((p) => years.includes(p.examYear)).map((p) => p.slug);
+
 describe("buildPyqTopicFilter", () => {
-  it("matches any of a topic's tags within its section and years", () => {
+  it("matches any of a topic's tags within its section, years and CAT papers", () => {
     expect(buildPyqTopicFilter(topic("logarithms"), [2023, 2022])).toEqual({
+      paperSlug: { $in: catSlugsOf([2023, 2022]) },
       section: "QA",
       examYear: { $in: [2023, 2022] },
       "topics.slug": { $in: ["cat-logarithms-questions", "cat-logarithms-surds-indices-questions"] },
@@ -296,6 +386,7 @@ describe("buildPyqTopicFilter", () => {
 
   it("carves para jumbles out of verbal ability as its TITA questions that are not odd one out or fill in the blanks", () => {
     expect(buildPyqTopicFilter(topic("para-jumbles"), [2025])).toEqual({
+      paperSlug: { $in: catSlugsOf([2025]) },
       section: "VARC",
       examYear: { $in: [2025] },
       "topics.slug": {
@@ -316,6 +407,24 @@ describe("buildPyqTopicFilter", () => {
     const filter = buildPyqTopicFilter(topic("sentence-placement"), [2025]);
     expect(filter["topics.slug"].$nin).toEqual(["cat-para-summary-questions"]);
     expect(filter.type).toBe("mcq");
+  });
+
+  it("reads an XAT topic from the XAT papers only, by its own slug", () => {
+    expect(buildPyqTopicFilter(topic("xat-reading-comprehension"), [2024, 2023])).toEqual({
+      paperSlug: { $in: [XAT_2024, XAT_2023] },
+      section: "VALR",
+      examYear: { $in: [2024, 2023] },
+      "topics.slug": { $in: ["xat-reading-comprehension"] },
+    });
+  });
+
+  it("narrows to the papers named, within the topic's own exam", () => {
+    expect(buildPyqTopicFilter(topic("xat-algebra"), [2024, 2023], [XAT_2023, S1_2023]).paperSlug).toEqual({
+      $in: [XAT_2023],
+    });
+    expect(buildPyqTopicFilter(topic("algebra"), [2024, 2023], [XAT_2023, S1_2023]).paperSlug).toEqual({
+      $in: [S1_2023],
+    });
   });
 });
 
@@ -449,7 +558,7 @@ describe("topic pages", () => {
   });
 
   it("lists every offered year with each of its papers, zeros included", () => {
-    const years = pyqTopicYearPapers({ [S1_2024]: 3, [S2_2024]: 1 });
+    const years = pyqTopicYearPapers({ [S1_2024]: 3, [S2_2024]: 1 }, "CAT");
     expect(years.map((y) => y.year)).toEqual(PYQ_TOPIC_YEARS);
     const y2024 = years.find((y) => y.year === 2024)!;
     expect(y2024.total).toBe(4);
@@ -473,9 +582,27 @@ describe("topic pages", () => {
 
   it("keeps each page within the topic page size and never splits a paper", () => {
     const byPaper = Object.fromEntries(PYQ_PAPERS.filter((p) => PYQ_TOPIC_YEARS.includes(p.examYear)).map((p) => [p.slug, 15]));
-    const pages = pyqTopicPagePapers(byPaper);
+    const pages = pyqTopicPagePapers(byPaper, "CAT");
     expect(pages.length).toBeGreaterThan(1);
     for (const page of pages) expect(sumPaperSizes(page)).toBeLessThanOrEqual(PYQ_TOPIC_PAGE_QUESTIONS);
     expect(pages.flat().map((p) => p.paperSlug)).toEqual(Object.keys(byPaper));
+  });
+
+  it("lists an XAT topic's years with the one paper each", () => {
+    const years = pyqTopicYearPapers({ [XAT_2024]: 5 }, "XAT");
+    expect(years.map((y) => y.year)).toEqual(PYQ_TOPIC_EXAM_YEARS.XAT);
+    expect(years.every((y) => y.papers.length === 1 && y.papers[0].examSlot === null)).toBe(true);
+    expect(years.find((y) => y.year === 2024)).toEqual({
+      year: 2024,
+      total: 5,
+      papers: [{ paperSlug: XAT_2024, examSlot: null, count: 5 }],
+    });
+  });
+
+  it("pages an XAT topic over XAT papers only", () => {
+    const byPaper = Object.fromEntries(XAT_PAPERS.map((p) => [p.slug, 12]));
+    const pages = pyqTopicPagePapers({ ...byPaper, [S1_2024]: 9 }, "XAT");
+    expect(pages.flat().map((p) => p.paperSlug)).toEqual(XAT_PAPERS.map((p) => p.slug));
+    for (const page of pages) expect(sumPaperSizes(page)).toBeLessThanOrEqual(PYQ_TOPIC_PAGE_QUESTIONS);
   });
 });

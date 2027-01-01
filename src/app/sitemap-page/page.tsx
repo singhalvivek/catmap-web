@@ -1,9 +1,10 @@
-// page — /sitemap-page: every public page (each CAT and XAT past paper and its section pages too) as a station index, under the site masthead
+// page — /sitemap-page: every public page (each CAT and XAT past paper, its section pages and each exam's topic pages too) as a station index, under the site masthead
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ALL_PYQ_PAPERS,
   PYQ_EARLIEST_YEAR,
+  PYQ_EXAMS,
   PYQ_LATEST_YEAR,
   PYQ_PAPERS,
   PYQ_SECTION_PAGES,
@@ -16,7 +17,7 @@ import {
   type PyqPaperMeta,
 } from "@/constants/pyqPapers";
 import { PRACTICE_SUBJECTS, practiceTopicLabel } from "@/constants/practiceChapters";
-import { PYQ_TOPIC_SECTIONS, pyqTopicPageName } from "@/constants/pyqTopics";
+import { PYQ_TOPIC_EXAM_SECTIONS, pyqTopicPageName } from "@/constants/pyqTopics";
 import { pyqTopicGroups, pyqTopicHasQuestions } from "@/lib/pyqTopicQuery";
 import { fetchPyqTopicPaperCounts } from "@/lib/pyqQueries";
 import { practiceChapterHref } from "@/app/cat-prep/components/practice/practiceHref";
@@ -35,6 +36,7 @@ import Header from "@/app/cat-prep/components/Header";
 import Footer from "@/app/cat-prep/components/Footer";
 import LineBullet from "@/app/components/LineBullet";
 import { subjectIdForSection } from "@/app/cat-prep/lib/sectionSubject";
+import PyqSectionBullet from "@/app/cat-prep/components/PyqSectionBullet";
 
 export const metadata: Metadata = {
   title: "All Pages",
@@ -134,13 +136,13 @@ export default async function SitemapPage() {
 
         <Section title="Past-paper questions, by topic">
           <div className="smap-lines">
-            {PYQ_TOPIC_SECTIONS.map(({ section, label }) => {
-              const subjectId = subjectIdForSection(section);
-              return (
+            {PYQ_EXAMS.flatMap((exam) =>
+              PYQ_TOPIC_EXAM_SECTIONS[exam].map(({ section, label }) => (
                 <div key={section}>
                   <h3 className="smap-line__head">
-                    {subjectId && <LineBullet subjectId={subjectId} labelled={false} />}
-                    <span>{label}</span>
+                    <PyqSectionBullet section={section} labelled={false} />
+                    {/* CAT's headings stay bare, as they were before XAT's joined them. */}
+                    <span>{exam === "CAT" ? label : `${exam} ${label}`}</span>
                   </h3>
                   {pyqTopicGroups(section).map(({ group, topics }) => (
                     <div key={group} className="smap-topic">
@@ -160,8 +162,8 @@ export default async function SitemapPage() {
                     </div>
                   ))}
                 </div>
-              );
-            })}
+              ))
+            )}
           </div>
         </Section>
 

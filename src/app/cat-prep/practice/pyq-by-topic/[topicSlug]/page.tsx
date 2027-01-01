@@ -1,14 +1,14 @@
-// page — /cat-prep/practice/pyq-by-topic/[topicSlug]: one topic's past-paper questions with solutions, its counts and FAQ; the first of its pages
+// page — /cat-prep/practice/pyq-by-topic/[topicSlug]: one CAT or XAT topic's past-paper questions with solutions, its counts and FAQ; the first of its pages
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { PYQ_TOPICS } from "@/constants/pyqTopics";
+import { ALL_PYQ_TOPICS } from "@/constants/pyqTopics";
 import PyqTopicPageView from "../PyqTopicPageView";
 import { loadPyqTopicSummary, pyqTopicMetadata } from "../pyqTopicPage";
 
 type Props = { params: Promise<{ topicSlug: string }> };
 
 export function generateStaticParams() {
-  return PYQ_TOPICS.map((t) => ({ topicSlug: t.slug }));
+  return ALL_PYQ_TOPICS.map((t) => ({ topicSlug: t.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

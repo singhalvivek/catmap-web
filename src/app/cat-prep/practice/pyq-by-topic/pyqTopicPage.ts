@@ -1,10 +1,12 @@
-// pyqTopicPage — counts, copy, links and metadata for one past-paper topic's own pages, shared by its first and numbered pages
+// pyqTopicPage — counts, copy, links and metadata for one CAT or XAT past-paper topic's own pages, shared by its first and numbered pages
 import type { Metadata } from "next";
 import { ENV } from "@/config/env";
 import type { PyqTopicPaperCounts } from "@/app/cat-prep/models/pyq";
 import {
+  PYQ_TOPIC_SOLUTION_NOUN,
   getPyqTopic,
   pyqTopicChildren,
+  pyqTopicLabel,
   pyqTopicPageName,
   pyqTopicParent,
   type PyqTopic,
@@ -15,6 +17,7 @@ import { PYQ_TOPIC_CRUMB_NAME } from "@/constants/structuredData";
 import { fetchPyqTopicPaperCounts } from "@/lib/pyqQueries";
 import {
   formatYearSpan,
+  pyqTopicExamHref,
   pyqTopicPagePapers,
   pyqTopicSpan,
   pyqTopicYearPapers,
@@ -32,6 +35,8 @@ export type RelatedPyqTopic = { topic: PyqTopic; name: string; total: number };
 export type PyqTopicSummary = {
   topic: PyqTopic;
   name: string;
+  /** What the crumbs call it: the name, with "XAT" in front for an XAT topic. */
+  label: string;
   /** Every offered year, newest first. */
   years: PyqTopicYearPapers[];
   span: PyqTopicSpan;
@@ -52,8 +57,16 @@ function related(counts: PyqTopicPaperCounts, topic: PyqTopic): RelatedPyqTopic 
   return { topic, name: pyqTopicPageName(topic), total: topicTotal(counts, topic) };
 }
 
-// The lesson and the practice chapter for the same skill, where constants map one.
+// The lesson and the practice chapter for the same skill, where constants map one. The
+// syllabus and practice chapters are CAT's, so an XAT topic links only to XAT pages.
 function studyLinks(topic: PyqTopic, parent?: RelatedPyqTopic): AnchorLink[] {
+  if (topic.exam !== "CAT") {
+    return [
+      { href: pyqTopicExamHref(topic.exam), label: `${topic.exam} ${PYQ_TOPIC_CRUMB_NAME.toLowerCase()}` },
+      { href: PYQ_INDEX, label: "Full past papers" },
+    ];
+  }
+
   const links: AnchorLink[] = [];
   const nodeId = PYQ_TOPIC_NODE[topic.slug];
   const nodeHref = nodeId === undefined ? undefined : syllabusNodeHref(nodeId);
@@ -71,7 +84,7 @@ function studyLinks(topic: PyqTopic, parent?: RelatedPyqTopic): AnchorLink[] {
 
 export function summarisePyqTopic(topic: PyqTopic, counts: PyqTopicPaperCounts): PyqTopicSummary {
   const byPaper = counts[topic.slug] ?? {};
-  const years = pyqTopicYearPapers(byPaper);
+  const years = pyqTopicYearPapers(byPaper, topic.exam);
   const span = pyqTopicSpan(years);
   const name = pyqTopicPageName(topic);
   const parentTopic = pyqTopicParent(topic);
@@ -79,12 +92,13 @@ export function summarisePyqTopic(topic: PyqTopic, counts: PyqTopicPaperCounts):
   return {
     topic,
     name,
+    label: pyqTopicLabel(topic),
     years,
     span,
-    pages: pyqTopicPagePapers(byPaper),
+    pages: pyqTopicPagePapers(byPaper, topic.exam),
     parent,
     children: pyqTopicChildren(topic).map((t) => related(counts, t)),
-    title: `CAT ${name} Previous Year Questions (${formatYearSpan(span)}) with Solutions`,
+    title: `${topic.exam} ${name} Previous Year Questions (${formatYearSpan(span)}) with Solutions`,
     links: studyLinks(topic, parent),
   };
 }
@@ -105,10 +119,11 @@ export function pyqTopicPageUrl(topicSlug: string, pageIndex: number): string {
   return `${ENV.SITE_URL}${pyqTopicPagePath(topicSlug, pageIndex)}`;
 }
 
-export function pyqTopicPageDescription({ name, span, years, pages }: PyqTopicSummary, pageIndex: number): string {
+export function pyqTopicPageDescription({ topic, name, span, years, pages }: PyqTopicSummary, pageIndex: number): string {
   const [latest] = years;
+  const { exam } = topic;
   const lead = pageIndex > 0 ? `Page ${pageIndex + 1} of ${pages.length}. ` : "";
-  return `${lead}All ${span.total} CAT ${name} questions from the ${span.papers} papers of ${formatYearSpan(span)}, newest first, each with its answer and explanation. CAT ${latest.year} had ${latest.total}.`;
+  return `${lead}All ${span.total} ${exam} ${name} questions from the ${span.papers} papers of ${formatYearSpan(span)}, newest first, each with its ${PYQ_TOPIC_SOLUTION_NOUN[exam]}. ${exam} ${latest.year} had ${latest.total}.`;
 }
 
 // Each page is its own canonical: they hold different questions, so none duplicates another.

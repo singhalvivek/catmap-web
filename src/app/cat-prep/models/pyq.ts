@@ -78,6 +78,7 @@ export type PyqSolvedPaper = {
 // One paper's share of a topic set: only its questions on that topic, in paper order.
 export type PyqTopicPaper = {
   paperSlug: string;
+  exam: PyqExam;
   examYear: number;
   examSlot: number | null;
   questions: PyqSolvedQuestion[];

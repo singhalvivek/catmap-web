@@ -21,8 +21,9 @@ export function pyqExamOf(paper: { exam?: PyqExam }): PyqExam {
   return paper.exam ?? "CAT";
 }
 
-const withExam = (exam: PyqExam, papers: Omit<PyqPaperMeta, "exam">[]): PyqPaperMeta[] =>
-  papers.map((p) => ({ ...p, exam }));
+/** Stamps one exam on every entry of a list written without it (papers, topics). */
+export const withExam = <T extends object>(exam: PyqExam, items: T[]): (T & { exam: PyqExam })[] =>
+  items.map((item) => ({ ...item, exam }));
 
 /**
  * The CAT papers. Every count, year range and weightage that describes "CAT papers" reads
@@ -94,6 +95,12 @@ export const XAT_PAPERS: PyqPaperMeta[] = withExam("XAT", [
 ]);
 
 export const ALL_PYQ_PAPERS: PyqPaperMeta[] = [...PYQ_PAPERS, ...XAT_PAPERS];
+
+/** The exams with past papers, in the order every surface lists them. */
+export const PYQ_EXAMS: readonly PyqExam[] = ["CAT", "XAT"];
+
+/** Each exam's own papers, newest first: what a count or list restricted to one exam reads. */
+export const PYQ_EXAM_PAPERS: Record<PyqExam, PyqPaperMeta[]> = { CAT: PYQ_PAPERS, XAT: XAT_PAPERS };
 
 export const XAT_EARLIEST_YEAR = Math.min(...XAT_PAPERS.map((p) => p.examYear));
 export const XAT_LATEST_YEAR = Math.max(...XAT_PAPERS.map((p) => p.examYear));
