@@ -6,6 +6,7 @@ import ModeProgressBar from "./ModeProgressBar";
 import DailyDoseStreakBanner from "./DailyDoseStreakBanner";
 import type { Mode } from "../models/mode";
 import { HOME_COUNTS, PYQ_YEAR_RANGE } from "@/app/lib/homeCounts";
+import { XAT_EARLIEST_YEAR, XAT_LATEST_YEAR, XAT_PAPERS } from "@/constants/pyqPapers";
 
 /**
  * Copy per mode, as data. This replaced two parallel four-branch ternaries inline in the
@@ -27,11 +28,11 @@ const MODE_COPY: Record<Mode, { title: string; subtitle: string }> = {
     subtitle: "One short timed set a day, to keep your pacing warm between full mocks",
   },
   pyq: {
-    title: "CAT Previous Year Papers",
+    title: "CAT and XAT Previous Year Question Papers",
     // Was "Every official CAT paper from 1990 to 2025", which is not true: there are 39
     // papers covering 24 years, with 1992-95 and 2009-16 absent. The count is derived so
     // it cannot drift from the data the page lists.
-    subtitle: `${HOME_COUNTS.pyqPapers} official papers, ${PYQ_YEAR_RANGE}. Read one with full solutions, or take it as a timed mock.`,
+    subtitle: `${HOME_COUNTS.pyqPapers} official CAT papers, ${PYQ_YEAR_RANGE}, and ${XAT_PAPERS.length} XAT papers, ${XAT_EARLIEST_YEAR} to ${XAT_LATEST_YEAR}. Read one question by question with its answer key, or take a CAT paper as a timed mock.`,
   },
 };
 

@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import Form from "next/form";
-import type { PyqSection, PyqTopicCounts } from "@/app/cat-prep/models/pyq";
+import type { CatSection, PyqTopicCounts } from "@/app/cat-prep/models/pyq";
 import { PYQ_TOPIC_SECTIONS, PYQ_TOPIC_YEARS, getPyqTopic } from "@/constants/pyqTopics";
 import { PYQ_TOPIC_PRACTICE } from "@/constants/routes";
 import {
@@ -24,7 +24,7 @@ const QUICK_PICKS = [
 ];
 
 // The tab a topic lives under, or the first tab when nothing is picked yet.
-function sectionOf(topicSlug: string | null): PyqSection {
+function sectionOf(topicSlug: string | null): CatSection {
   return getPyqTopic(topicSlug ?? "")?.section ?? PYQ_TOPIC_SECTIONS[0].section;
 }
 

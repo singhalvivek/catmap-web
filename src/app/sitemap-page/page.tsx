@@ -1,15 +1,20 @@
-// page — /sitemap-page: every public page (each past paper and its section pages too) as a station index, under the site masthead
+// page — /sitemap-page: every public page (each CAT and XAT past paper and its section pages too) as a station index, under the site masthead
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  ALL_PYQ_PAPERS,
   PYQ_EARLIEST_YEAR,
   PYQ_LATEST_YEAR,
   PYQ_PAPERS,
   PYQ_SECTION_PAGES,
+  XAT_EARLIEST_YEAR,
+  XAT_LATEST_YEAR,
+  XAT_PAPERS,
   hasSectionPages,
   pyqSectionSearchName,
+  pyqSectionsOf,
+  type PyqPaperMeta,
 } from "@/constants/pyqPapers";
-import { PYQ_SECTION_ORDER } from "@/app/cat-prep/pyq/pyqSections";
 import { PRACTICE_SUBJECTS, practiceTopicLabel } from "@/constants/practiceChapters";
 import { PYQ_TOPIC_SECTIONS, pyqTopicPageName } from "@/constants/pyqTopics";
 import { pyqTopicGroups, pyqTopicHasQuestions } from "@/lib/pyqTopicQuery";
@@ -34,21 +39,20 @@ import { subjectIdForSection } from "@/app/cat-prep/lib/sectionSubject";
 export const metadata: Metadata = {
   title: "All Pages",
   description:
-    `Complete index of all pages on StudyNaksha — CAT prep resources, PYQ papers from ${PYQ_EARLIEST_YEAR} to ${PYQ_LATEST_YEAR}, and chapter-level practice.`,
+    `Complete index of all pages on StudyNaksha — CAT prep resources, CAT papers from ${PYQ_EARLIEST_YEAR} to ${PYQ_LATEST_YEAR}, XAT papers from ${XAT_EARLIEST_YEAR} to ${XAT_LATEST_YEAR}, and chapter-level practice.`,
   alternates: { canonical: `${ENV.SITE_URL}/sitemap-page` },
 };
 
-type PyqGroup = (typeof PYQ_PAPERS)[number][];
+/** One exam's papers by year, newest first. */
+function papersByYear(papers: PyqPaperMeta[]): { year: number; papers: PyqPaperMeta[] }[] {
+  const years = [...new Set(papers.map((p) => p.examYear))].sort((a, b) => b - a);
+  return years.map((year) => ({ year, papers: papers.filter((p) => p.examYear === year) }));
+}
 
-const pyqByYear = PYQ_PAPERS.reduce<Record<number, PyqGroup>>((acc, p) => {
-  if (!acc[p.examYear]) acc[p.examYear] = [];
-  acc[p.examYear].push(p);
-  return acc;
-}, {});
-
-const years = Object.keys(pyqByYear)
-  .map(Number)
-  .sort((a, b) => b - a);
+const PYQ_GROUPS = [
+  { title: `CAT past papers, ${PYQ_PAPERS.length} in all`, papers: PYQ_PAPERS },
+  { title: `XAT past papers, ${XAT_PAPERS.length} in all`, papers: XAT_PAPERS },
+];
 
 const HUB_PAGES = [
   { href: "/cat-prep", label: "The CAT syllabus" },
@@ -80,7 +84,7 @@ export default async function SitemapPage() {
           <h1 className="display nk-head__title">All pages</h1>
           <p className="nk-head__meta">
             Every page on StudyNaksha: the study surfaces, every practice chapter on each line,
-            and all {PYQ_PAPERS.length} past papers with their section pages.
+            and all {ALL_PYQ_PAPERS.length} CAT and XAT past papers with their section pages.
           </p>
         </div>
       </header>
@@ -161,35 +165,39 @@ export default async function SitemapPage() {
           </div>
         </Section>
 
-        <Section title={`Past papers, ${PYQ_PAPERS.length} in all`}>
-          <div className="smap-years">
-            {years.map((year) => (
-              <div key={year} >
-                <p className="smap-year__name">CAT {year}</p>
-                <ul className="smap-list">
-                  {pyqByYear[year].map((p) => (
-                    <li key={p.slug}>
-                      <Link href={pyqPaperPath(p.slug)}>
-                        {p.examSlot ? `Slot ${p.examSlot}` : `${p.examYear} paper`}
-                      </Link>
-                      {hasSectionPages(p) &&
-                        PYQ_SECTION_ORDER.map((s) => (
-                          <Link
-                            key={s}
-                            href={pyqSectionPath(p.slug, PYQ_SECTION_PAGES[s].slug)}
-                            className="smap-sub"
-                            aria-label={pyqSectionSearchName(p, s)}
-                          >
-                            {PYQ_SECTION_PAGES[s].short}
-                          </Link>
-                        ))}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </Section>
+        {PYQ_GROUPS.map((group) => (
+          <Section key={group.title} title={group.title}>
+            <div className="smap-years">
+              {papersByYear(group.papers).map(({ year, papers }) => (
+                <div key={year}>
+                  <p className="smap-year__name">
+                    {papers[0].exam} {year}
+                  </p>
+                  <ul className="smap-list">
+                    {papers.map((p) => (
+                      <li key={p.slug}>
+                        <Link href={pyqPaperPath(p.slug)}>
+                          {p.examSlot ? `Slot ${p.examSlot}` : `${p.examYear} paper`}
+                        </Link>
+                        {hasSectionPages(p) &&
+                          pyqSectionsOf(p).map((s) => (
+                            <Link
+                              key={s}
+                              href={pyqSectionPath(p.slug, PYQ_SECTION_PAGES[s].slug)}
+                              className="smap-sub"
+                              aria-label={pyqSectionSearchName(p, s)}
+                            >
+                              {PYQ_SECTION_PAGES[s].short}
+                            </Link>
+                          ))}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </Section>
+        ))}
       </div>
 
       <Footer />

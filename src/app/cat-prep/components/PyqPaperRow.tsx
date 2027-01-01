@@ -1,10 +1,16 @@
-// PyqPaperRow — one past paper on the timetable: its sections (each a link to its own page on a slot paper), size, progress, read it or take it as a timed mock
+// PyqPaperRow — one past paper on the timetable: its sections (each a link to its own page where the paper has them), size, progress, read it or take it as a timed mock (CAT)
 import Link from "next/link";
 import type { PyqPaperSummary } from "@/app/cat-prep/models/pyq";
-import { PYQ_SECTION_PAGES, hasSectionPages, pyqPaperLabel, pyqSectionSearchName } from "@/constants/pyqPapers";
+import {
+  PYQ_SECTION_PAGES,
+  hasPyqMock,
+  hasSectionPages,
+  pyqPaperLabel,
+  pyqSectionSearchName,
+  pyqSectionsOf,
+} from "@/constants/pyqPapers";
 import { pyqPaperMockPath, pyqPaperPath, pyqSectionPath } from "@/constants/routes";
-import LineBullet from "@/app/components/LineBullet";
-import { PYQ_SECTION_ORDER, PYQ_SECTION_SUBJECT_ID } from "../pyq/pyqSections";
+import PyqSectionBullet from "./PyqSectionBullet";
 
 export default function PyqPaperRow({
   paper,
@@ -19,7 +25,7 @@ export default function PyqPaperRow({
   const label = pyqPaperLabel(paper);
   const sectionLinks = hasSectionPages(paper);
 
-  const sections = PYQ_SECTION_ORDER.map((name) => ({
+  const sections = pyqSectionsOf(paper).map((name) => ({
     name,
     count: paper.sectionCounts[name] ?? 0,
   })).filter((s) => s.count > 0);
@@ -45,7 +51,7 @@ export default function PyqPaperRow({
         {sections.map((s) => {
           const content = (
             <>
-              <LineBullet subjectId={PYQ_SECTION_SUBJECT_ID[s.name]} size="sm" />
+              <PyqSectionBullet section={s.name} size="sm" />
               <span className="nk-board__num">{s.count}</span>
             </>
           );
@@ -90,14 +96,16 @@ export default function PyqPaperRow({
         )}
       </p>
 
-      <Link
-        href={mockHref}
-        className="ed-btn nk-pp-row__mock"
-        data-weight="secondary"
-        aria-label={`Sit ${label} as a timed mock test`}
-      >
-        Timed mock
-      </Link>
+      {hasPyqMock(paper) && (
+        <Link
+          href={mockHref}
+          className="ed-btn nk-pp-row__mock"
+          data-weight="secondary"
+          aria-label={`Sit ${label} as a timed mock test`}
+        >
+          Timed mock
+        </Link>
+      )}
     </li>
   );
 }

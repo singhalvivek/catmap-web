@@ -6,7 +6,7 @@ import data from "@/app/cat-prep/data.json";
 import type { Node } from "@/app/cat-prep/models/node";
 import { toSlug } from "@/app/cat-prep/lib/nodeMetadata";
 import { PRACTICE_SUBJECTS, RC_CHAPTER_SLUG } from "@/constants/practiceChapters";
-import { PYQ_PAPERS, PYQ_SECTION_PAGES, hasSectionPages } from "@/constants/pyqPapers";
+import { ALL_PYQ_PAPERS, PYQ_SECTION_PAGES, hasSectionPages, pyqSectionsOf } from "@/constants/pyqPapers";
 import { CONTENT_DATES } from "@/constants/contentDates";
 import { PYQ_TOPICS } from "@/constants/pyqTopics";
 import {
@@ -124,7 +124,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  const pyqEntries: MetadataRoute.Sitemap = PYQ_PAPERS.map((p) => ({
+  const pyqEntries: MetadataRoute.Sitemap = ALL_PYQ_PAPERS.map((p) => ({
     url: `${ENV.SITE_URL}${pyqPaperPath(p.slug)}`,
     lastModified: PAPERS_UPDATED,
     changeFrequency: "yearly" as const,
@@ -132,9 +132,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   // The print view is left out: it is noindex, a copy of the paper page laid out for paper.
-  const pyqSectionEntries: MetadataRoute.Sitemap = PYQ_PAPERS.filter(hasSectionPages).flatMap((p) =>
-    Object.values(PYQ_SECTION_PAGES).map(({ slug }) => ({
-      url: `${ENV.SITE_URL}${pyqSectionPath(p.slug, slug)}`,
+  const pyqSectionEntries: MetadataRoute.Sitemap = ALL_PYQ_PAPERS.filter(hasSectionPages).flatMap((p) =>
+    pyqSectionsOf(p).map((section) => ({
+      url: `${ENV.SITE_URL}${pyqSectionPath(p.slug, PYQ_SECTION_PAGES[section].slug)}`,
       lastModified: PAPERS_UPDATED,
       changeFrequency: "yearly" as const,
       priority: 0.7,

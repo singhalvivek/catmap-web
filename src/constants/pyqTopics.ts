@@ -1,5 +1,5 @@
 // pyqTopics — topic catalog for practising past-paper questions by topic, built on cracku's topic tags
-import type { PyqQuestionType, PyqSection } from "@/app/cat-prep/models/pyq";
+import type { PyqQuestionType, CatSection } from "@/app/cat-prep/models/pyq";
 import { PYQ_LATEST_YEAR, PYQ_YEARS_COVERED } from "./pyqPapers";
 import type { PracticeSubject } from "./practiceChapters";
 
@@ -7,7 +7,7 @@ export type PyqTopic = {
   /** The URL value. */
   slug: string;
   name: string;
-  section: PyqSection;
+  section: CatSection;
   /** The heading this topic is listed under within its section. */
   group: string;
   /** Cracku topic slugs. A question carrying any of them belongs to the topic. */
@@ -27,7 +27,7 @@ const ODD_ONE_OUT = "cat-odd-one-out-questions";
 // Not a Cracku tag: CAT 2026 brought fill-in-the-blank passages, tagged by hand alongside Verbal Ability.
 const FILL_IN_THE_BLANKS = "cat-fill-in-the-blanks-questions";
 
-export const PYQ_TOPIC_SECTIONS: { section: PyqSection; label: string }[] = [
+export const PYQ_TOPIC_SECTIONS: { section: CatSection; label: string }[] = [
   { section: "QA", label: "Quant" },
   { section: "DILR", label: "DILR" },
   { section: "VARC", label: "VARC" },

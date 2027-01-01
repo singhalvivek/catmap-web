@@ -1,4 +1,4 @@
-// citationAnchor — answer-first overview and FAQ copy for topic, subtopic, past-paper, past-paper-topic and weightage pages, built only from repo data
+// citationAnchor — answer-first overview and FAQ copy for topic, subtopic, past-paper (CAT and XAT), past-paper-topic and weightage pages, built only from repo data
 import data from "@/app/cat-prep/data.json";
 import descriptions from "@/app/cat-prep/description.json";
 import type { Node } from "@/app/cat-prep/models/node";
@@ -6,7 +6,8 @@ import type { Description } from "@/app/cat-prep/models/description";
 import { ALL_RESOURCES } from "@/app/cat-prep/lib/allResources";
 import { toSlug } from "@/app/cat-prep/lib/nodeMetadata";
 import { HOME_COUNTS, PYQ_YEAR_RANGE } from "@/app/lib/homeCounts";
-import { PYQ_YEARS_COVERED } from "@/constants/pyqPapers";
+import { PYQ_YEARS_COVERED, XAT_EARLIEST_YEAR, XAT_LATEST_YEAR, XAT_PAPERS } from "@/constants/pyqPapers";
+import { xatMarkingLine, xatRulesFor } from "@/constants/xatRules";
 import { NODE_WEIGHTAGE, SECTION_QUESTIONS, WEIGHTAGE_PAPERS, WEIGHTAGE_YEARS } from "@/constants/topicWeightage";
 import { LEARN_INDEX, PRACTICE_INDEX, PYQ_INDEX, PYQ_TOPIC_PRACTICE } from "@/constants/routes";
 import { pyqTopicSpan } from "./pyqTopicQuery";
@@ -27,6 +28,12 @@ export type CitationAnchorContent = {
 export type PyqAnchorInput = {
   searchName: string;
   sections: { name: string; questionCount: number }[];
+};
+
+export type XatPyqAnchorInput = PyqAnchorInput & {
+  examYear: number;
+  /** Whether the paper's worked explanations have landed yet; until then it promises only the key. */
+  explained: boolean;
 };
 
 export type PyqTopicAnchorInput = {
@@ -249,9 +256,15 @@ export function buildSubtopicAnchor(subtopic: Node, topic: Node): CitationAnchor
   };
 }
 
+function questionSplit(sections: PyqAnchorInput["sections"]): { total: number; split: string } {
+  return {
+    total: sections.reduce((sum, s) => sum + s.questionCount, 0),
+    split: sections.map((s) => `${s.name} ${s.questionCount}`).join(", "),
+  };
+}
+
 export function buildPyqAnchor({ searchName, sections }: PyqAnchorInput): CitationAnchorContent {
-  const total = sections.reduce((sum, s) => sum + s.questionCount, 0);
-  const split = sections.map((s) => `${s.name} ${s.questionCount}`).join(", ");
+  const { total, split } = questionSplit(sections);
 
   const overview =
     `This is the solved ${searchName} paper on StudyNaksha: ${plural(total, "question")} (${split}), each with its answer key and a worked explanation. ` +
@@ -277,6 +290,47 @@ export function buildPyqAnchor({ searchName, sections }: PyqAnchorInput): Citati
       {
         question: `How do I use the ${searchName} paper alongside the syllabus?`,
         answer: `Mark the questions you missed, then open the matching topic in the syllabus and video lessons and drill it on the chapter practice questions (${PRACTICE_TOTALS}).`,
+      },
+    ],
+  };
+}
+
+const XAT_TOTALS = `${plural(XAT_PAPERS.length, "XAT paper")} (${XAT_EARLIEST_YEAR} to ${XAT_LATEST_YEAR})`;
+
+// XAT's own copy: CAT's speaks of slots, the CAT archive and a timed mock XAT does not have yet.
+export function buildXatPyqAnchor({ searchName, sections, examYear, explained }: XatPyqAnchorInput): CitationAnchorContent {
+  const { total, split } = questionSplit(sections);
+  const solution = explained ? "its answer key and a worked explanation" : "its answer key";
+  const rules = xatRulesFor(examYear);
+
+  const overview =
+    `This is the ${searchName} paper on StudyNaksha: ${plural(total, "question")} (${split}), each with ${solution}. ` +
+    `It is Part 1 of the paper XLRI set; the General Knowledge part is not included. Read it free without an account. It is one of ${XAT_TOTALS}.`;
+
+  return {
+    heading: `About the ${searchName} paper`,
+    overview,
+    links: [PYQ_LINK, PRACTICE_LINK],
+    faqs: [
+      {
+        question: `What is included in the ${searchName} paper on this page?`,
+        answer: `All ${plural(total, "question")} of Part 1 (${split}), each with ${solution}, so you can answer and check as you read. General Knowledge is not included.`,
+      },
+      ...(rules
+        ? [
+            {
+              question: `How was the ${searchName} paper marked?`,
+              answer: `Part 1 ran for ${rules.part1Minutes} minutes across the three sections, with ${xatMarkingLine(rules.marking)}. General Knowledge carried no negative marks.`,
+            },
+          ]
+        : []),
+      {
+        question: `Can I read the ${searchName} paper without signing in?`,
+        answer: "Yes. Reading the paper, answering and checking the answers needs no account.",
+      },
+      {
+        question: "Which XAT years does StudyNaksha have?",
+        answer: `StudyNaksha has ${XAT_TOTALS}, one a year, each with its Verbal & Logical Ability, Decision Making, and Quantitative Ability & Data Interpretation sections.`,
       },
     ],
   };

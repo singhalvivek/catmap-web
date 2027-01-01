@@ -1,16 +1,34 @@
-// pyqPapers — static list of scraped CAT previous-year papers (mirrors the PYQ-scraper PAPERS lists), their section pages and short-slug redirects
-import type { PyqSection } from "@/app/cat-prep/models/pyq";
+// pyqPapers — static lists of the CAT and XAT previous-year papers (mirrors the PYQ-scraper PAPERS lists), each exam's sections, section pages and short-slug redirects
+import type { CatSection, PyqExam, PyqSection } from "@/app/cat-prep/models/pyq";
 import { PYQ_INDEX, pyqPaperPath } from "./routes";
 
 export type PyqPaperMeta = {
   slug: string;
+  exam: PyqExam;
   examYear: number;
   examSlot: number | null;
   /** CAT 2003's paper leaked and the test was held again; this is the leaked one, not the re-test's. */
   leaked?: true;
 };
 
-export const PYQ_PAPERS: PyqPaperMeta[] = [
+/**
+ * What the naming helpers read. `exam` may be left out for CAT: the topic pages and the
+ * revision notes only ever hold CAT questions and carry no exam of their own.
+ */
+export type PyqPaperRef = { exam?: PyqExam; examYear: number; examSlot: number | null };
+
+export function pyqExamOf(paper: { exam?: PyqExam }): PyqExam {
+  return paper.exam ?? "CAT";
+}
+
+const withExam = (exam: PyqExam, papers: Omit<PyqPaperMeta, "exam">[]): PyqPaperMeta[] =>
+  papers.map((p) => ({ ...p, exam }));
+
+/**
+ * The CAT papers. Every count, year range and weightage that describes "CAT papers" reads
+ * this list; ALL_PYQ_PAPERS adds XAT for what serves every paper (routes, sitemaps, the hub).
+ */
+export const PYQ_PAPERS: PyqPaperMeta[] = withExam("CAT", [
   // CAT 2026 was collected from Apti4All (PYQ-scraper/scrape_apti4all.py), the rest from Cracku.
   { slug: "cat-2026-slot-1-question-paper-solved", examYear: 2026, examSlot: 1 },
   { slug: "cat-2026-slot-2-question-paper-solved", examYear: 2026, examSlot: 2 },
@@ -55,10 +73,57 @@ export const PYQ_PAPERS: PyqPaperMeta[] = [
   { slug: "cat-1996-question-paper-solved", examYear: 1996, examSlot: null },
   { slug: "cat-1991-question-paper-solved", examYear: 1991, examSlot: null },
   { slug: "cat-1990-question-paper-solved", examYear: 1990, examSlot: null },
-];
+]);
 
-export function pyqPaperLabel(paper: { examYear: number; examSlot: number | null }): string {
-  return paper.examSlot ? `CAT ${paper.examYear} — Slot ${paper.examSlot}` : `CAT ${paper.examYear}`;
+/**
+ * XAT's Part 1 (VALR, DM, QADI) for each year, from Career Launcher's copies of the papers
+ * (PYQ-scraper/import_xat_cl.py). One paper a year, so no slot. The slugs are written out:
+ * scripts/check-content-links.mjs reads them from this file to match them against Mongo.
+ */
+export const XAT_PAPERS: PyqPaperMeta[] = withExam("XAT", [
+  { slug: "xat-2026-question-paper-solved", examYear: 2026, examSlot: null },
+  { slug: "xat-2025-question-paper-solved", examYear: 2025, examSlot: null },
+  { slug: "xat-2024-question-paper-solved", examYear: 2024, examSlot: null },
+  { slug: "xat-2023-question-paper-solved", examYear: 2023, examSlot: null },
+  { slug: "xat-2022-question-paper-solved", examYear: 2022, examSlot: null },
+  { slug: "xat-2021-question-paper-solved", examYear: 2021, examSlot: null },
+  { slug: "xat-2020-question-paper-solved", examYear: 2020, examSlot: null },
+  { slug: "xat-2019-question-paper-solved", examYear: 2019, examSlot: null },
+  { slug: "xat-2018-question-paper-solved", examYear: 2018, examSlot: null },
+  { slug: "xat-2017-question-paper-solved", examYear: 2017, examSlot: null },
+]);
+
+export const ALL_PYQ_PAPERS: PyqPaperMeta[] = [...PYQ_PAPERS, ...XAT_PAPERS];
+
+export const XAT_EARLIEST_YEAR = Math.min(...XAT_PAPERS.map((p) => p.examYear));
+export const XAT_LATEST_YEAR = Math.max(...XAT_PAPERS.map((p) => p.examYear));
+
+/** Each exam's sections in the order it sits them, which every paper view follows. */
+export const PYQ_EXAM_SECTIONS: Record<PyqExam, readonly PyqSection[]> = {
+  CAT: ["VARC", "DILR", "QA"],
+  XAT: ["VALR", "DM", "QADI"],
+};
+
+export function pyqSectionsOf(paper: { exam?: PyqExam }): readonly PyqSection[] {
+  return PYQ_EXAM_SECTIONS[pyqExamOf(paper)];
+}
+
+/**
+ * The CAT section whose syllabus line (colour and bullet) a section rides: XAT's verbal
+ * section is drawn on the VARC line, Decision Making on DILR's and QADI on Quant's.
+ */
+export const PYQ_SECTION_LINE: Record<PyqSection, CatSection> = {
+  VARC: "VARC",
+  DILR: "DILR",
+  QA: "QA",
+  VALR: "VARC",
+  DM: "DILR",
+  QADI: "QA",
+};
+
+export function pyqPaperLabel(paper: PyqPaperRef): string {
+  const exam = pyqExamOf(paper);
+  return paper.examSlot ? `${exam} ${paper.examYear} — Slot ${paper.examSlot}` : `${exam} ${paper.examYear}`;
 }
 
 /**
@@ -66,20 +131,26 @@ export function pyqPaperLabel(paper: { examYear: number; examSlot: number | null
  * em dash. Kept separate from `pyqPaperLabel` because that one is an on-screen heading,
  * where the dash reads better, and this one goes in the title tag.
  */
-export function pyqPaperSearchName(paper: { examYear: number; examSlot: number | null }): string {
-  return paper.examSlot ? `CAT ${paper.examYear} Slot ${paper.examSlot}` : `CAT ${paper.examYear}`;
+export function pyqPaperSearchName(paper: PyqPaperRef): string {
+  const exam = pyqExamOf(paper);
+  return paper.examSlot ? `${exam} ${paper.examYear} Slot ${paper.examSlot}` : `${exam} ${paper.examYear}`;
 }
 
 /**
  * The title tag and h1 of a paper page: "<year> <slot> question paper with solutions" is the
  * phrase people search, and "answer key" is on most of those searches too.
  */
-export function pyqPaperTitle(paper: { examYear: number; examSlot: number | null }): string {
+export function pyqPaperTitle(paper: PyqPaperRef): string {
   return `${pyqPaperSearchName(paper)} Question Paper with Solutions & Answer Key`;
 }
 
 export function getPyqPaper(slug: string): PyqPaperMeta | undefined {
-  return PYQ_PAPERS.find((p) => p.slug === slug);
+  return ALL_PYQ_PAPERS.find((p) => p.slug === slug);
+}
+
+/** Only CAT papers can be sat as a timed mock for now: the mock's timing and marking are CAT's. */
+export function hasPyqMock(paper: { exam?: PyqExam }): boolean {
+  return pyqExamOf(paper) === "CAT";
 }
 
 /**
@@ -102,35 +173,40 @@ export const PYQ_EARLIEST_YEAR = PYQ_YEARS_COVERED[0];
 export const PYQ_LATEST_YEAR = PYQ_YEARS_COVERED[PYQ_YEARS_COVERED.length - 1];
 
 /**
- * Each section's page under a slot paper: the URL segment and the name in its title. Students
- * search "slot 1 quant" and "lrdi", so the slug and title use those words rather than "QA".
+ * Each section's page under a paper: the URL segment, the name in its title, and the section's
+ * full name (the Quiz schema's `teaches`). Students search "slot 1 quant" and "lrdi", so the
+ * CAT slugs and titles use those words rather than "QA".
  */
-export const PYQ_SECTION_PAGES: Record<PyqSection, { slug: string; name: string; short: string }> = {
-  VARC: { slug: "varc", name: "VARC", short: "VARC" },
-  DILR: { slug: "dilr", name: "DILR (LRDI)", short: "DILR" },
-  QA: { slug: "quant", name: "Quant (QA)", short: "Quant" },
+export const PYQ_SECTION_PAGES: Record<PyqSection, { slug: string; name: string; short: string; full: string }> = {
+  VARC: { slug: "varc", name: "VARC", short: "VARC", full: "Verbal Ability & Reading Comprehension" },
+  DILR: { slug: "dilr", name: "DILR (LRDI)", short: "DILR", full: "Data Interpretation & Logical Reasoning" },
+  QA: { slug: "quant", name: "Quant (QA)", short: "Quant", full: "Quantitative Ability" },
+  VALR: { slug: "valr", name: "Verbal & Logical Ability (VALR)", short: "VALR", full: "Verbal & Logical Ability" },
+  DM: { slug: "dm", name: "Decision Making", short: "DM", full: "Decision Making" },
+  QADI: { slug: "qadi", name: "Quant & DI (QADI)", short: "QADI", full: "Quantitative Ability & Data Interpretation" },
 };
 
 /**
- * Only slot papers (2017 on) get a page per section: they sit today's three timed sections.
- * The single archive papers predate that split, so a "VARC" page for 1998 would describe a
- * section the paper never had.
+ * CAT slot papers (2017 on) and every XAT paper get a page per section: they sit today's
+ * three sections. The single CAT archive papers predate that split, so a "VARC" page for
+ * 1998 would describe a section the paper never had.
  */
-export function hasSectionPages(paper: { examSlot: number | null }): boolean {
-  return paper.examSlot !== null;
+export function hasSectionPages(paper: { exam?: PyqExam; examSlot: number | null }): boolean {
+  return pyqExamOf(paper) === "XAT" || paper.examSlot !== null;
 }
 
 /** "CAT 2025 Slot 1 Quant (QA)": a section page's name as it is searched. */
-export function pyqSectionSearchName(paper: { examYear: number; examSlot: number | null }, section: PyqSection): string {
+export function pyqSectionSearchName(paper: PyqPaperRef, section: PyqSection): string {
   return `${pyqPaperSearchName(paper)} ${PYQ_SECTION_PAGES[section].name}`;
 }
 
-export function pyqSectionTitle(paper: { examYear: number; examSlot: number | null }, section: PyqSection): string {
+export function pyqSectionTitle(paper: PyqPaperRef, section: PyqSection): string {
   return `${pyqSectionSearchName(paper, section)} Questions with Solutions & Answer Key`;
 }
 
-export function pyqSectionBySlug(slug: string): PyqSection | undefined {
-  return (Object.keys(PYQ_SECTION_PAGES) as PyqSection[]).find((s) => PYQ_SECTION_PAGES[s].slug === slug);
+/** Within the paper's exam only, so "dm" is no section of a CAT paper and "varc" none of an XAT one. */
+export function pyqSectionBySlug(exam: PyqExam, slug: string): PyqSection | undefined {
+  return PYQ_EXAM_SECTIONS[exam].find((s) => PYQ_SECTION_PAGES[s].slug === slug);
 }
 
 const PAPER_SLUG_SUFFIX = "-question-paper-solved";
@@ -138,13 +214,15 @@ const PAPER_SLUG_SUFFIX = "-question-paper-solved";
 export type PyqShortSlugRedirect = { source: string; destination: string; statusCode: 301 };
 
 /**
- * People and answer engines guess a paper's URL without the suffix ("cat-2024-slot-1"), and
- * 2017's real slugs say "shift" where every other year says "slot". Each paper answers to its
- * slug without the suffix and to the plain "cat-<year>[-slot-<n>]" form, as a permanent redirect.
+ * People and answer engines guess a paper's URL without the suffix ("cat-2024-slot-1",
+ * "xat-2024"), and 2017's real CAT slugs say "shift" where every other year says "slot". Each
+ * paper answers to its slug without the suffix and to the plain "<exam>-<year>[-slot-<n>]"
+ * form, as a permanent redirect.
  */
 export function pyqShortSlugRedirects(): PyqShortSlugRedirect[] {
-  return PYQ_PAPERS.flatMap((p) => {
-    const plain = p.examSlot ? `cat-${p.examYear}-slot-${p.examSlot}` : `cat-${p.examYear}`;
+  return ALL_PYQ_PAPERS.flatMap((p) => {
+    const exam = p.exam.toLowerCase();
+    const plain = p.examSlot ? `${exam}-${p.examYear}-slot-${p.examSlot}` : `${exam}-${p.examYear}`;
     const shorts = new Set([p.slug.replace(PAPER_SLUG_SUFFIX, ""), plain]);
     shorts.delete(p.slug);
     return [...shorts].map((short) => ({

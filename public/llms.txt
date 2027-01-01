@@ -4,11 +4,12 @@
 
 StudyNaksha organizes publicly available free lessons against the CAT syllabus and pairs them with solved past papers and chapter-wise practice sets. There are no paid tiers or advertisements. Google sign-in is only required for saving syllabus completion status, recording timed mock scores, and submitting Daily Dose answers. Built and checked by Vivek Agarwal ([About](https://studynaksha.com/about)).
 
-Updated: 2026-12-30
+Updated: 2027-01-01
 
 ## Key Facts
 
 - Past papers: 42 official CAT papers from 1990 to 2026, every slot from 2017 to 2026, each question with its answer key and a worked explanation.
+- XAT papers: 10 XAT papers from 2017 to 2026, one a year, each split into its Verbal & Logical Ability (VALR), Decision Making (DM) and Quantitative Ability & Data Interpretation (QADI) sections with the answer key for every question. They are Part 1 of the paper XLRI set; General Knowledge is not included.
 - Missing years: 1992-1995 and 2009-2016 are not included. The IIMs did not release the 2009-2016 papers, so only memory-based versions exist; the reason is explained on the [past papers page](https://studynaksha.com/cat-prep/pyq).
 - Practice: 870 practice questions across 28 chapters. These are CAT-level practice questions, not past-paper questions.
 - Syllabus: 3 sections (QA, DILR, VARC), 11 topics and 61 subtopics, with revision notes for every subtopic.
@@ -31,6 +32,7 @@ Updated: 2026-12-30
 - [Home](https://studynaksha.com): Overview of the three-section syllabus roadmap (QA, DILR, VARC), past papers, and FAQs.
 - [Syllabus & Video Lessons](https://studynaksha.com/cat-prep): Ordered syllabus tree covering 61 subtopics and 320 free video and article links across QA, DILR, and VARC, with printable revision notes for every subtopic built from CAT 2019 to 2025 questions.
 - [Past Exam Papers (PYQs)](https://studynaksha.com/cat-prep/pyq): 42 official CAT papers from 1990 to 2026 (1992-1995 and 2009-2016 not included; all three slots included for recent years) with answer keys, worked solutions, and a timed mock mode.
+- [XAT Past Papers](https://studynaksha.com/cat-prep/pyq#xat-papers): 10 XAT papers from 2017 to 2026, each with answer keys and its own VALR, DM and QADI section pages, for example [XAT 2024](https://studynaksha.com/cat-prep/pyq/xat-2024-question-paper-solved) and [XAT 2024 Decision Making](https://studynaksha.com/cat-prep/pyq/xat-2024-question-paper-solved/dm).
 - [Practice Questions](https://studynaksha.com/cat-prep/practice): 870 chapter-by-chapter practice questions across 28 chapters with worked explanations and local browser progress tracking.
 - [PYQs by Topic](https://studynaksha.com/cat-prep/practice/pyq-by-topic): Every past-paper topic with its question count in each year, linking to one page per topic (listed below).
 - [CAT Syllabus 2027 and Topic-wise Weightage](https://studynaksha.com/cat-prep/syllabus-weightage): How many questions each Quant, DILR and VARC topic had in the 2024 to 2026 CAT papers, with a count for every year, counted from the topic tags on past-paper questions.

@@ -24,9 +24,9 @@ import {
   ruleAnchorId,
   splitVisible,
 } from "../app/cat-prep/lib/revisionPresentation";
-import { PYQ_SECTION_ORDER, PYQ_SECTION_SUBJECT_ID } from "../app/cat-prep/pyq/pyqSections";
+import { PYQ_SECTION_SUBJECT_ID } from "../app/cat-prep/pyq/pyqSections";
 import { GET as getRevisionNotes, generateStaticParams as revisionNoteParams } from "../app/api/revision/[subtopicId]/route";
-import { PYQ_PAPERS } from "../constants/pyqPapers";
+import { PYQ_EXAM_SECTIONS, PYQ_PAPERS } from "../constants/pyqPapers";
 import {
   REVISION_CONCEPTS_FOLDER,
   REVISION_DIR,
@@ -113,7 +113,7 @@ function integrityProblems({ notes, concepts }: RevisionData): string[] {
     else if (paper.examYear < REVISION_FIRST_YEAR || paper.examYear > REVISION_LAST_YEAR) {
       problems.push(`question ${concept.q} is from ${paper.examYear}, outside the notes' years`);
     }
-    if (!PYQ_SECTION_ORDER.includes(concept.section)) problems.push(`question ${concept.q} has section ${concept.section}`);
+    if (!PYQ_EXAM_SECTIONS.CAT.includes(concept.section)) problems.push(`question ${concept.q} has section ${concept.section}`);
     if (!Number.isInteger(concept.n) || concept.n < 1) problems.push(`question ${concept.q} has number ${concept.n}`);
     if (concept.rules.length < 1 || concept.rules.length > 3) problems.push(`question ${concept.q} has ${concept.rules.length} rules`);
     for (const id of duplicates(concept.rules)) problems.push(`question ${concept.q} links rule ${id} twice`);
@@ -123,7 +123,7 @@ function integrityProblems({ notes, concepts }: RevisionData): string[] {
         problems.push(`question ${concept.q} links missing rule ${id}`);
         continue;
       }
-      const ruleSection = PYQ_SECTION_ORDER.find((section) => PYQ_SECTION_SUBJECT_ID[section] === subjectOf(subtopicId));
+      const ruleSection = PYQ_EXAM_SECTIONS.CAT.find((section) => PYQ_SECTION_SUBJECT_ID[section] === subjectOf(subtopicId));
       const sameSection = ruleSection === concept.section;
       const shared = SHARED_SECTIONS.some((group) => group.includes(concept.section) && ruleSection !== undefined && group.includes(ruleSection));
       if (!sameSection && !shared) {

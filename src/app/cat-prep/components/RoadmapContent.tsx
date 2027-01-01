@@ -60,6 +60,7 @@ export default function RoadmapContent({
   initialMode = "learn",
   initialPapers = null,
   beforeFooter = null,
+  pyqCatAppendix = null,
   overview = null,
   initialNotes = null,
   updated = null,
@@ -74,6 +75,8 @@ export default function RoadmapContent({
   initialPapers?: PyqPaperSummary[] | null;
   /** Server-rendered page content placed just above the footer. */
   beforeFooter?: ReactNode;
+  /** Server-rendered content closing the past papers' CAT section, above the XAT papers. */
+  pyqCatAppendix?: ReactNode;
   /** Server-rendered overview and FAQ of the landing page, placed below the roadmap. */
   overview?: ReactNode;
   /** initialNode's revision notes, so the reader server-renders them; other subtopics fetch theirs. */
@@ -433,7 +436,7 @@ export default function RoadmapContent({
           {mode === "daily-dose" ? (
             <DailyDoseSection />
           ) : mode === "pyq" ? (
-            <PyqSurface papers={pyqPapers} solvedByPaper={pyqSolved.byPaper} />
+            <PyqSurface papers={pyqPapers} solvedByPaper={pyqSolved.byPaper} catAppendix={pyqCatAppendix} />
           ) : mode === "learn" ? (
             activeLine && (
               <div

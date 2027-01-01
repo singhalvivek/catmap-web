@@ -1,10 +1,10 @@
-// page — one section of a slot paper (/cat-prep/pyq/<paper>/varc, /dilr, /quant), server-rendered with its questions and solutions
+// page — one section of a paper (CAT slot papers: /varc, /dilr, /quant; XAT: /valr, /dm, /qadi), server-rendered with its questions and solutions
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { fetchPyqPaperSolutions } from "@/lib/pyqQueries";
 import {
-  PYQ_PAPERS,
+  ALL_PYQ_PAPERS,
   PYQ_SECTION_PAGES,
   getPyqPaper,
   hasSectionPages,
@@ -13,30 +13,31 @@ import {
   pyqSectionBySlug,
   pyqSectionSearchName,
   pyqSectionTitle,
+  pyqSectionsOf,
 } from "@/constants/pyqPapers";
 import { LEARN_INDEX, PYQ_INDEX, pyqPaperPath, pyqSectionPath } from "@/constants/routes";
-import { SECTION_TIPS } from "@/constants/catPrepGuide";
 import { ENV } from "@/config/env";
 import { PRACTICE_FEATURE } from "@/constants/analyticsEvents";
 import { CONTENT_DATES } from "@/constants/contentDates";
+import { PYQ_EXAM_SCHEMA_NAME } from "@/constants/structuredData";
 import type { PyqSection, PyqSolvedPaper } from "@/app/cat-prep/models/pyq";
 import Header from "@/app/cat-prep/components/Header";
 import ContentUpdated from "@/app/components/ContentUpdated";
 import { JsonLd } from "@/app/components/JsonLd";
-import { countQuestionTypes } from "@/lib/pyqPresentation";
+import { anyExplained, countQuestionTypes } from "@/lib/pyqPresentation";
 import { buildBreadcrumbSchema, buildQuizSchema, pyqCrumbs } from "@/lib/structuredData";
 import PyqPaperReader from "../PyqPaperReader";
 import PyqSectionLinks from "../PyqSectionLinks";
 
 type Props = { params: Promise<{ paperSlug: string; section: string }> };
 
-// Only the three section slugs exist here. Anything else 404s rather than rendering, and the
+// Only the paper's own three section slugs exist here. Anything else 404s rather than rendering, and the
 // static siblings (mock, analysis, print) still win their own segment names.
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return PYQ_PAPERS.filter(hasSectionPages).flatMap((p) =>
-    Object.values(PYQ_SECTION_PAGES).map(({ slug }) => ({ paperSlug: p.slug, section: slug }))
+  return ALL_PYQ_PAPERS.filter(hasSectionPages).flatMap((p) =>
+    pyqSectionsOf(p).map((section) => ({ paperSlug: p.slug, section: PYQ_SECTION_PAGES[section].slug }))
   );
 }
 
@@ -44,9 +45,9 @@ async function loadSection(
   paperSlug: string,
   sectionSlug: string
 ): Promise<{ paper: PyqSolvedPaper; section: PyqSection } | null> {
-  const section = pyqSectionBySlug(sectionSlug);
   const meta = getPyqPaper(paperSlug);
-  if (!section || !meta || !hasSectionPages(meta)) return null;
+  const section = meta && pyqSectionBySlug(meta.exam, sectionSlug);
+  if (!meta || !section || !hasSectionPages(meta)) return null;
   const full = await fetchPyqPaperSolutions(paperSlug);
   const questions = full?.sections.find((s) => s.name === section)?.questions ?? [];
   if (!full || questions.length === 0) return null;
@@ -58,12 +59,16 @@ async function loadSection(
 function sectionCopy(paper: PyqSolvedPaper, section: PyqSection) {
   const questions = paper.sections[0].questions;
   const types = countQuestionTypes(questions);
+  const explained = anyExplained(questions);
+  // XAT asks only multiple-choice questions, so a type split would read "(21 MCQ, 0 TITA)".
+  const typeSplit = paper.exam === "XAT" ? "all multiple choice" : `${types.mcq} MCQ, ${types.tita} TITA`;
   return {
     title: pyqSectionTitle(paper, section),
-    description: `All ${questions.length} ${PYQ_SECTION_PAGES[section].name} questions from the ${pyqPaperSearchName(paper)} paper (${types.mcq} MCQ, ${types.tita} TITA), each with its answer key and a worked explanation. Free to read, no sign-up.`,
-    teaches: SECTION_TIPS.filter((tip) => tip.section === section).map((tip) => tip.full),
+    description: `All ${questions.length} ${PYQ_SECTION_PAGES[section].name} questions from the ${pyqPaperSearchName(paper)} paper (${typeSplit}), each with its answer key${explained ? " and a worked explanation" : ""}. Free to read, no sign-up.`,
+    teaches: [PYQ_SECTION_PAGES[section].full],
     questionCount: questions.length,
-    types,
+    typeSplit,
+    explained,
   };
 }
 
@@ -89,7 +94,7 @@ export default async function PyqSectionPage({ params }: Props) {
   const { paper, section } = loaded;
 
   const label = pyqPaperLabel(paper);
-  const { title, description, teaches, questionCount, types } = sectionCopy(paper, section);
+  const { title, description, teaches, questionCount, typeSplit, explained } = sectionCopy(paper, section);
   const paperUrl = `${ENV.SITE_URL}${pyqPaperPath(paperSlug)}`;
   const pageUrl = `${ENV.SITE_URL}${pyqSectionPath(paperSlug, sectionSlug)}`;
   const sectionName = PYQ_SECTION_PAGES[section].short;
@@ -106,6 +111,7 @@ export default async function PyqSectionPage({ params }: Props) {
       url: pageUrl,
       teaches,
       dates: CONTENT_DATES.papers,
+      examName: PYQ_EXAM_SCHEMA_NAME[paper.exam],
     }),
   ];
 
@@ -130,8 +136,8 @@ export default async function PyqSectionPage({ params }: Props) {
           </ol>
           <h1 className="display nk-head__title">{title}</h1>
           <p className="nk-head__meta">
-            The {questionCount} {pyqSectionSearchName(paper, section)} questions ({types.mcq} MCQ, {types.tita}{" "}
-            TITA), each with its answer and a worked explanation. Answer as you go; nothing here needs an account.
+            The {questionCount} {pyqSectionSearchName(paper, section)} questions ({typeSplit}), each with its answer
+            {explained ? " and a worked explanation" : " key"}. Answer as you go; nothing here needs an account.
           </p>
           <ContentUpdated dates={CONTENT_DATES.papers} />
           <PyqSectionLinks paper={paper} current={section} />

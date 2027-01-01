@@ -3,10 +3,10 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { fetchPyqPaperSolutions } from "@/lib/pyqQueries";
-import { PYQ_PAPERS, PYQ_SECTION_PAGES, pyqPaperTitle } from "@/constants/pyqPapers";
+import { ALL_PYQ_PAPERS, PYQ_SECTION_PAGES, pyqPaperTitle } from "@/constants/pyqPapers";
 import { pyqPaperPath } from "@/constants/routes";
 import type { PyqSolvedQuestion } from "@/app/cat-prep/models/pyq";
-import { buildComprehensionGroups, letterFromIndex, pyqAnswerKey } from "@/lib/pyqPresentation";
+import { buildComprehensionGroups, hasExplanation, letterFromIndex, pyqAnswerKey } from "@/lib/pyqPresentation";
 import PyqInlineContent, { PyqPassage } from "@/app/cat-prep/components/PyqInlineContent";
 import PyqPaperFacts from "../PyqPaperFacts";
 import PyqPrintButton from "./PyqPrintButton";
@@ -16,7 +16,7 @@ type Props = { params: Promise<{ paperSlug: string }> };
 const NO_KEY = "not in the source";
 
 export function generateStaticParams() {
-  return PYQ_PAPERS.map((p) => ({ paperSlug: p.slug }));
+  return ALL_PYQ_PAPERS.map((p) => ({ paperSlug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -56,7 +56,7 @@ function PrintQuestion({ question }: { question: PyqSolvedQuestion }) {
         <p className="nk-pq__answer">
           Answer: <span className="nk-pq__key">{pyqAnswerKey(question) ?? NO_KEY}</span>
         </p>
-        {question.explanation.text || question.explanation.imageUrls.length > 0 ? (
+        {hasExplanation(question) && (
           <PyqInlineContent
             text={question.explanation.text}
             imageUrls={question.explanation.imageUrls}
@@ -64,8 +64,6 @@ function PrintQuestion({ question }: { question: PyqSolvedQuestion }) {
             textClass="nk-pq__para"
             eager
           />
-        ) : (
-          <p className="nk-pq__para">No explanation is available for this question.</p>
         )}
       </div>
     </article>

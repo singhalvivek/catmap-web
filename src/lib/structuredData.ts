@@ -159,14 +159,14 @@ export function buildLearningResourceSchema(input: PageSchemaInput): JsonLdNode 
  * in the page (past papers) or behind the solution API (practice). It carries no question
  * count either: schema.org has no such property on Quiz, and the validator rejects one.
  */
-export function buildQuizSchema(input: PageSchemaInput): JsonLdNode {
+export function buildQuizSchema(input: PageSchemaInput & { examName?: string }): JsonLdNode {
   return {
     "@context": SCHEMA_CONTEXT,
     "@type": "Quiz",
     name: input.name,
     description: input.description,
     url: input.url,
-    about: { "@type": "Thing", name: EXAM_NAME },
+    about: { "@type": "Thing", name: input.examName ?? EXAM_NAME },
     educationalLevel: EDUCATIONAL_LEVEL,
     teaches: input.teaches,
     inLanguage: SCHEMA_LANGUAGE,

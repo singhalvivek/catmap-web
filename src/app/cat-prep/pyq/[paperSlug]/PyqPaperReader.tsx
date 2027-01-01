@@ -8,10 +8,9 @@ import { usePracticeProgress } from "@/app/cat-prep/lib/usePracticeProgress";
 import { useMathJax } from "@/app/cat-prep/lib/useMathJax";
 import PyqQuestionList from "@/app/cat-prep/components/PyqQuestionList";
 import { PRACTICE_FEATURE, type PracticeFeature } from "@/constants/analyticsEvents";
-import LineBullet from "@/app/components/LineBullet";
+import PyqSectionBullet from "@/app/cat-prep/components/PyqSectionBullet";
 import Scroller from "@/app/components/Scroller";
 import { PYQ_INDEX } from "@/constants/routes";
-import { PYQ_SECTION_SUBJECT_ID } from "../pyqSections";
 
 function sectionAnchor(name: string): string {
   return `section-${name.toLowerCase()}`;
@@ -44,7 +43,7 @@ export default function PyqPaperReader({
           </Link>
           {sections.map((section) => (
             <a key={section.name} href={`#${sectionAnchor(section.name)}`} className="nk-pp-switch__link">
-              <LineBullet subjectId={PYQ_SECTION_SUBJECT_ID[section.name]} size="sm" />
+              <PyqSectionBullet section={section.name} size="sm" />
               <span className="nk-board__num">{section.questions.length}</span>
             </a>
           ))}
@@ -58,7 +57,7 @@ export default function PyqPaperReader({
           className="nk-pp-section"
         >
           <h2 className="nk-pp-section__title">
-            <LineBullet subjectId={PYQ_SECTION_SUBJECT_ID[section.name]} />
+            <PyqSectionBullet section={section.name} />
             <span>{section.questions.length} questions</span>
           </h2>
 

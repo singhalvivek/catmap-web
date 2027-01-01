@@ -1,4 +1,4 @@
-// PyqPapersList — past papers as a timetable by exam year, newest first, a year jump and the old-pattern years folded
+// PyqPapersList — one exam's past papers as a timetable by exam year, newest first, a year jump and the old-pattern years folded
 import Link from "next/link";
 import type { PyqPaperSummary } from "@/app/cat-prep/models/pyq";
 import { OLD_PATTERN_LAST_YEAR } from "@/constants/pyqPapers";
@@ -37,15 +37,18 @@ function OldPapersNote({ papers }: { papers: PyqPaperSummary[] }) {
   );
 }
 
-function YearGroup({ year, papers, solvedByPaper, heading: Heading }: {
+const yearId = (idPrefix: string, year: number) => `${idPrefix}year-${year}`;
+
+function YearGroup({ year, papers, solvedByPaper, heading: Heading, idPrefix }: {
   year: number;
   papers: PyqPaperSummary[];
   solvedByPaper: Record<string, number>;
   heading: "h3" | "h4";
+  idPrefix: string;
 }) {
   return (
     <section className="nk-pp-year">
-      <Heading id={`year-${year}`} className="nk-pp-year__title">
+      <Heading id={yearId(idPrefix, year)} className="nk-pp-year__title">
         {year}
       </Heading>
       <div className="nk-board nk-pp-board">
@@ -62,10 +65,13 @@ function YearGroup({ year, papers, solvedByPaper, heading: Heading }: {
 export default function PyqPapersList({
   papers,
   solvedByPaper = {},
+  idPrefix = "",
 }: {
   papers: PyqPaperSummary[];
   /** Questions answered per paper slug. */
   solvedByPaper?: Record<string, number>;
+  /** Keeps the year anchors unique when a second exam's list shares the page: CAT keeps the bare `#year-2024`. */
+  idPrefix?: string;
 }) {
   const byYear = new Map<number, PyqPaperSummary[]>();
   for (const p of papers) {
@@ -101,7 +107,7 @@ export default function PyqPapersList({
         <span className="nk-pp-jump__label">Jump to</span>
         <Scroller className="nk-pp-jump__list">
           {currentYears.map((year) => (
-            <a key={year} href={`#year-${year}`} className="nk-pp-jump__link">
+            <a key={year} href={`#${yearId(idPrefix, year)}`} className="nk-pp-jump__link">
               {year}
             </a>
           ))}
@@ -114,7 +120,7 @@ export default function PyqPapersList({
       </nav>
 
       {currentYears.map((year) => (
-        <YearGroup key={year} year={year} papers={byYear.get(year)!} solvedByPaper={solvedByPaper} heading="h3" />
+        <YearGroup key={year} year={year} papers={byYear.get(year)!} solvedByPaper={solvedByPaper} heading="h3" idPrefix={idPrefix} />
       ))}
 
       {oldYears.length > 0 && (
@@ -131,7 +137,7 @@ export default function PyqPapersList({
               <span className="nk-pp-old__hide">Hide the older papers</span>
             </summary>
             {oldYears.map((year) => (
-              <YearGroup key={year} year={year} papers={byYear.get(year)!} solvedByPaper={solvedByPaper} heading="h4" />
+              <YearGroup key={year} year={year} papers={byYear.get(year)!} solvedByPaper={solvedByPaper} heading="h4" idPrefix={idPrefix} />
             ))}
           </details>
           <OpenDetailsForHash detailsId={OLD_LIST_ID} />

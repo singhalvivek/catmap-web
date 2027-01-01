@@ -1,7 +1,7 @@
 // pyqTopicQuery — pure helpers for PYQs by topic: the URL selection, its Mongo filter, its pages, its wording and the topic-by-year counts
 import type {
   PyqQuestionType,
-  PyqSection,
+  CatSection,
   PyqTopicCounts,
   PyqTopicPaperCounts,
 } from "@/app/cat-prep/models/pyq";
@@ -37,7 +37,7 @@ export type PyqTopicSelection = {
 };
 
 export type PyqTopicFilter = {
-  section: PyqSection;
+  section: CatSection;
   examYear: { $in: number[] };
   "topics.slug": { $in: string[]; $nin?: string[] };
   type?: PyqQuestionType;
@@ -93,7 +93,7 @@ export function topicCountForYears(counts: PyqTopicCounts, topicSlug: string, ye
 export type PyqTopicGroup = { group: string; topics: PyqTopic[] };
 
 /** A section's topics under their group headings, keeping catalog order for both. */
-export function pyqTopicGroups(section: PyqSection): PyqTopicGroup[] {
+export function pyqTopicGroups(section: CatSection): PyqTopicGroup[] {
   const groups = new Map<string, PyqTopic[]>();
   for (const topic of PYQ_TOPICS) {
     if (topic.section !== section) continue;
@@ -110,7 +110,7 @@ export type PyqTopicYearRow = {
 };
 
 export type PyqTopicYearSection = {
-  section: PyqSection;
+  section: CatSection;
   label: string;
   groups: { group: string; rows: PyqTopicYearRow[] }[];
 };
@@ -165,7 +165,7 @@ export type PyqTopicWeight = {
  */
 export function pyqSectionWeightage(
   counts: PyqTopicCounts,
-  section: PyqSection,
+  section: CatSection,
   recentYears: readonly number[],
   sectionQuestions: number,
   years: number[] = PYQ_TOPIC_YEARS
@@ -182,7 +182,7 @@ export function pyqSectionWeightage(
 }
 
 export type PyqSectionWeightage = {
-  section: PyqSection;
+  section: CatSection;
   label: string;
   /** The section's questions in the WEIGHTAGE_YEARS papers, as counted for the SEO003 FAQs. */
   questions: number;

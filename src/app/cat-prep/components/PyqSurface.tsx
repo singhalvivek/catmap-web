@@ -1,27 +1,71 @@
-// PyqSurface — the Past papers tab's body on /cat-prep/pyq: how to use a paper, where the papers come from, the timetable, why sit them
+// PyqSurface — the Past papers tab's body on /cat-prep/pyq: the CAT papers and then the XAT papers, each with how to use them and where they come from, then why sit them
+import type { ReactNode } from "react";
 import PyqPapersList from "./PyqPapersList";
-import type { PyqPaperSummary } from "../models/pyq";
-import { PYQ_HUB_SOURCE_LINE } from "@/constants/pyqSource";
+import type { PyqExam, PyqPaperSummary } from "../models/pyq";
+import { PYQ_HUB_SOURCE_LINE, XAT_HUB_SOURCE_LINE } from "@/constants/pyqSource";
+import { XAT_EARLIEST_YEAR, XAT_LATEST_YEAR } from "@/constants/pyqPapers";
+
+const EXAM_SECTION_ID: Record<PyqExam, string> = { CAT: "cat-papers", XAT: "xat-papers" };
 
 export default function PyqSurface({
   papers,
   solvedByPaper,
+  catAppendix = null,
 }: {
   papers: PyqPaperSummary[];
   solvedByPaper: Parameters<typeof PyqPapersList>[0]["solvedByPaper"];
+  /** Server-rendered content that closes the CAT section: the format history. */
+  catAppendix?: ReactNode;
 }) {
+  const catPapers = papers.filter((p) => p.exam === "CAT");
+  const xatPapers = papers.filter((p) => p.exam === "XAT");
+
   return (
     <div>
-      {/* The hero above already gives the count and the years, so this says only how a row works. */}
-      <p className="nk-pp__intro">
-        Read a paper at your own pace, with the answer and a worked explanation under every
-        question, or take it as a timed mock, section by section, the way the exam runs.
-      </p>
-      <p className="nk-pp__source">
-        <strong>Source.</strong> {PYQ_HUB_SOURCE_LINE}
-      </p>
+      {/* The CAT list runs to dozens of rows, so the XAT papers below it get a way in from the top. */}
+      <nav className="nk-pp-jump" aria-label="Jump to an exam">
+        <span className="nk-pp-jump__label">Exams</span>
+        <div className="nk-pp-jump__list">
+          <a href={`#${EXAM_SECTION_ID.CAT}`} className="nk-pp-jump__link">
+            CAT, {catPapers.length} papers
+          </a>
+          <a href={`#${EXAM_SECTION_ID.XAT}`} className="nk-pp-jump__link">
+            XAT, {xatPapers.length} papers
+          </a>
+        </div>
+      </nav>
 
-      <PyqPapersList papers={papers} solvedByPaper={solvedByPaper} />
+      <section className="nk-pp-exam" aria-labelledby={EXAM_SECTION_ID.CAT}>
+        <h2 id={EXAM_SECTION_ID.CAT} className="display nk-pp-exam__title">
+          CAT papers
+        </h2>
+        <p className="nk-pp__intro">
+          Read a paper at your own pace, with the answer and a worked explanation under every
+          question, or take it as a timed mock, section by section, the way the exam runs.
+        </p>
+        <p className="nk-pp__source">
+          <strong>Source.</strong> {PYQ_HUB_SOURCE_LINE}
+        </p>
+
+        <PyqPapersList papers={catPapers} solvedByPaper={solvedByPaper} />
+        {catAppendix}
+      </section>
+
+      <section className="nk-pp-exam" aria-labelledby={EXAM_SECTION_ID.XAT}>
+        <h2 id={EXAM_SECTION_ID.XAT} className="display nk-pp-exam__title">
+          XAT papers
+        </h2>
+        <p className="nk-pp__intro">
+          XLRI&apos;s XAT from {XAT_EARLIEST_YEAR} to {XAT_LATEST_YEAR}: each paper&apos;s Verbal &amp; Logical
+          Ability, Decision Making, and Quantitative Ability &amp; Data Interpretation sections, with the
+          answer key under every question. Decision Making is the section CAT does not have.
+        </p>
+        <p className="nk-pp__source">
+          <strong>Source.</strong> {XAT_HUB_SOURCE_LINE}
+        </p>
+
+        <PyqPapersList papers={xatPapers} solvedByPaper={solvedByPaper} idPrefix="xat-" />
+      </section>
 
       <section className="nk-pp__why" aria-labelledby="pyq-why">
         <h2 id="pyq-why" className="display nk-pp__why-title">

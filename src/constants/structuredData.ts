@@ -1,4 +1,4 @@
-// structuredData — constants shared by every JSON-LD builder: the organization's and author's identity, audience level and language
+// structuredData — constants shared by every JSON-LD builder: the organization's and author's identity, audience level, language and the exam a page is about
 
 export const SCHEMA_CONTEXT = "https://schema.org";
 
@@ -24,3 +24,6 @@ export const EDUCATIONAL_LEVEL = "Postgraduate Entrance Exam";
 export const SCHEMA_LANGUAGE = "en-IN";
 
 export const EXAM_NAME = "CAT Exam";
+
+/** What a past paper's Quiz node is `about`, by the exam it was set for. */
+export const PYQ_EXAM_SCHEMA_NAME = { CAT: EXAM_NAME, XAT: "XAT Exam" } as const;

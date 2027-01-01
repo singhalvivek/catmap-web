@@ -1,12 +1,13 @@
-// pyqQueries — server-side MongoDB query functions for cracku_pyq_* (PYQ paper) collections
+// pyqQueries — server-side MongoDB query functions for cracku_pyq_* (CAT and XAT paper) collections
 import { ObjectId } from "mongodb";
 import { unstable_cache } from "next/cache";
 import { getDb } from "./mongodb";
-import { PYQ_PAPERS, getPyqPaper } from "@/constants/pyqPapers";
+import { ALL_PYQ_PAPERS, PYQ_EXAM_SECTIONS, PYQ_PAPERS, getPyqPaper, hasPyqMock } from "@/constants/pyqPapers";
 import { CAT_MARKS } from "@/constants/catFormatHistory";
 import { PYQ_TOPICS, PYQ_TOPIC_YEARS, type PyqTopic } from "@/constants/pyqTopics";
 import { buildPyqTopicFilter } from "./pyqTopicQuery";
 import type {
+  PyqExam,
   PyqSection,
   PyqQuestionType,
   PyqOption,
@@ -33,7 +34,8 @@ import { fetchQuestionStats } from "./questionStats";
 import { deliveryUrls } from "./imageCdn";
 import { ruleLinksForQuestion } from "@/app/cat-prep/lib/revision";
 
-const SECTION_ORDER: PyqSection[] = ["VARC", "DILR", "QA"];
+// The timed mock, its review and its grading are CAT's for now (hasPyqMock).
+const MOCK_SECTION_ORDER = PYQ_EXAM_SECTIONS.CAT;
 
 const QUESTIONS_COLLECTION = "cracku_pyq_questions";
 const COMPREHENSIONS_COLLECTION = "cracku_pyq_comprehensions";
@@ -47,6 +49,8 @@ const ANSWER_FIELDS = { correctOptionIndex: 0, correctAnswer: 0, explanation: 0 
 type PyqQuestionDoc = {
   _id: ObjectId;
   paperSlug: string;
+  // Written on the XAT imports (PYQ-scraper/import_xat_cl.py); the CAT docs carry none.
+  exam?: PyqExam;
   examYear: number;
   examSlot: number | null;
   section: PyqSection;
@@ -139,8 +143,8 @@ async function fetchComprehensionMap(
 // ---- Public API ----
 
 /**
- * Lists all scraped papers with per-section question counts, ordered by the
- * static PYQ_PAPERS list. Papers with no scraped data yet are omitted.
+ * Lists every scraped paper, CAT then XAT, with per-section question counts, ordered by
+ * the static ALL_PYQ_PAPERS list. Papers with no scraped data yet are omitted.
  */
 export async function fetchPyqPapersIndex(): Promise<PyqPaperSummary[]> {
   const db = await getDb();
@@ -158,8 +162,9 @@ export async function fetchPyqPapersIndex(): Promise<PyqPaperSummary[]> {
     countsByPaper.set(_id.paperSlug, existing);
   }
 
-  return PYQ_PAPERS.filter((p) => countsByPaper.has(p.slug)).map((p) => ({
+  return ALL_PYQ_PAPERS.filter((p) => countsByPaper.has(p.slug)).map((p) => ({
     paperSlug: p.slug,
+    exam: p.exam,
     examYear: p.examYear,
     examSlot: p.examSlot,
     sectionCounts: countsByPaper.get(p.slug) ?? {},
@@ -186,28 +191,31 @@ async function loadPaperDocs(
 
 function groupBySection<T>(
   questionDocs: PyqQuestionDoc[],
+  exam: PyqExam,
   map: (doc: PyqQuestionDoc) => T
 ): { name: PyqSection; questions: T[] }[] {
-  const bySection = new Map<PyqSection, T[]>(SECTION_ORDER.map((name) => [name, []]));
+  const order = PYQ_EXAM_SECTIONS[exam];
+  const bySection = new Map<PyqSection, T[]>(order.map((name) => [name, []]));
   for (const doc of questionDocs) {
     bySection.get(doc.section)?.push(map(doc));
   }
-  return SECTION_ORDER.map((name) => ({ name, questions: bySection.get(name) ?? [] }));
+  return order.map((name) => ({ name, questions: bySection.get(name) ?? [] }));
 }
 
-// The static PYQ_PAPERS entry is authoritative; the scraped doc is the fallback for a
+// The static ALL_PYQ_PAPERS entry is authoritative; the scraped doc is the fallback for a
 // paper that has data but no constants entry yet.
 function resolvePaperMeta(paperSlug: string, first: PyqQuestionDoc) {
   const meta = getPyqPaper(paperSlug);
   return {
     paperSlug,
+    exam: meta?.exam ?? first.exam ?? "CAT",
     examYear: meta?.examYear ?? first.examYear,
     examSlot: meta?.examSlot ?? first.examSlot,
   };
 }
 
 /**
- * Fetches a full paper as flat per-section question lists (VARC -> DILR -> QA),
+ * Fetches a full paper as flat per-section question lists in its exam's order (VARC -> DILR -> QA),
  * each question carrying its shared comprehension inline (if any). Answers and
  * explanations are excluded at the query level, not just omitted when mapping.
  */
@@ -216,10 +224,8 @@ export async function fetchPyqPaper(paperSlug: string): Promise<PyqPaper | null>
   if (!loaded) return null;
   const { questionDocs, compMap } = loaded;
 
-  return {
-    ...resolvePaperMeta(paperSlug, questionDocs[0]),
-    sections: groupBySection(questionDocs, (doc) => toPyqQuestion(doc, compMap)),
-  };
+  const meta = resolvePaperMeta(paperSlug, questionDocs[0]);
+  return { ...meta, sections: groupBySection(questionDocs, meta.exam, (doc) => toPyqQuestion(doc, compMap)) };
 }
 
 /**
@@ -232,10 +238,8 @@ export async function fetchPyqPaperSolutions(paperSlug: string): Promise<PyqSolv
   if (!loaded) return null;
   const { questionDocs, compMap } = loaded;
 
-  return {
-    ...resolvePaperMeta(paperSlug, questionDocs[0]),
-    sections: groupBySection(questionDocs, (doc) => toPyqSolvedQuestion(doc, compMap)),
-  };
+  const meta = resolvePaperMeta(paperSlug, questionDocs[0]);
+  return { ...meta, sections: groupBySection(questionDocs, meta.exam, (doc) => toPyqSolvedQuestion(doc, compMap)) };
 }
 
 // ---- By topic ----
@@ -329,7 +333,7 @@ function getPyqMockSectionTimeLimitSeconds(): number {
  */
 export async function fetchPyqMockTest(paperSlug: string): Promise<DailyTest | null> {
   const paper = await fetchPyqPaper(paperSlug);
-  if (!paper) return null;
+  if (!paper || !hasPyqMock(paper)) return null;
 
   const sectionTimeLimit = getPyqMockSectionTimeLimitSeconds();
 
@@ -369,13 +373,13 @@ export async function fetchPyqMockReviewTest(paperSlug: string): Promise<DailyTe
     .find({ paperSlug })
     .sort({ questionNumber: 1 })
     .toArray();
-  if (questionDocs.length === 0) return null;
+  if (questionDocs.length === 0 || !hasPyqMock(questionDocs[0])) return null;
 
   const compMap = await fetchComprehensionMap(questionDocs);
   const sectionTimeLimit = getPyqMockSectionTimeLimitSeconds();
 
   const questionsBySection = new Map<PyqSection, Question[]>(
-    SECTION_ORDER.map((name) => [name, []])
+    MOCK_SECTION_ORDER.map((name) => [name, []])
   );
   for (const doc of questionDocs) {
     const compId = doc.comprehensionId?.toString();
@@ -405,7 +409,7 @@ export async function fetchPyqMockReviewTest(paperSlug: string): Promise<DailyTe
     });
   }
 
-  const sections: TestSection[] = SECTION_ORDER.map((name) => ({
+  const sections: TestSection[] = MOCK_SECTION_ORDER.map((name) => ({
     name,
     timeLimitSeconds: sectionTimeLimit,
     questions: questionsBySection.get(name) ?? [],
@@ -484,10 +488,11 @@ export async function gradeAndSavePyqMockAttempt(params: {
     .sort({ questionNumber: 1 })
     .toArray();
   if (questionDocs.length === 0) throw new Error(`No questions found for paper: ${paperSlug}`);
+  if (!hasPyqMock(questionDocs[0])) throw new Error(`Paper has no timed mock: ${paperSlug}`);
 
   let totalScore = 0;
   let totalMarks = 0;
-  const sections: SectionResult[] = SECTION_ORDER.map((name) => {
+  const sections: SectionResult[] = MOCK_SECTION_ORDER.map((name) => {
     const sectionQuestions = questionDocs.filter((q) => q.section === name);
     let sectionScore = 0;
     const sectionMarks = sectionQuestions.length * CAT_MARKS.correct;

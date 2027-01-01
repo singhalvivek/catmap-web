@@ -195,6 +195,18 @@
   display: inline;
 }
 
+/* One exam's papers: CAT first, then XAT, each under its own heading. */
+.nk-pp-exam + .nk-pp-exam {
+  margin-top: 80px;
+  padding-top: 32px;
+  border-top: 1px solid var(--rule);
+}
+.nk-pp-exam__title {
+  margin: 0 0 16px;
+  font-size: clamp(26px, 3.4vw, 34px);
+  scroll-margin-top: calc(var(--chrome-h) + 16px);
+}
+
 .nk-pp__why {
   margin-top: 80px;
   padding-top: 32px;
