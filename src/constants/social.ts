@@ -2,12 +2,14 @@
 
 export const TELEGRAM_URL = "https://t.me/studynaksha";
 
-type SocialProfile = { label: string; url: string };
+export type SocialNetwork = "instagram" | "youtube" | "x" | "facebook" | "telegram";
+
+type SocialProfile = { network: SocialNetwork; label: string; url: string };
 
 export const SOCIAL_PROFILES: readonly SocialProfile[] = [
-  { label: "Instagram", url: "https://www.instagram.com/studynaksha_/" },
-  { label: "YouTube", url: "https://www.youtube.com/@studynaksha_in" },
-  { label: "X", url: "https://x.com/studynaksha" },
-  { label: "Facebook", url: "https://www.facebook.com/profile.php?id=61598270185542" },
-  { label: "Telegram", url: TELEGRAM_URL },
+  { network: "instagram", label: "Instagram", url: "https://www.instagram.com/studynaksha_/" },
+  { network: "youtube", label: "YouTube", url: "https://www.youtube.com/@studynaksha_in" },
+  { network: "x", label: "X", url: "https://x.com/studynaksha" },
+  { network: "facebook", label: "Facebook", url: "https://www.facebook.com/profile.php?id=61598270185542" },
+  { network: "telegram", label: "Telegram", url: TELEGRAM_URL },
 ];

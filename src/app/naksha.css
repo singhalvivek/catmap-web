@@ -285,10 +285,18 @@
 .nk .site-footer__list li:last-child {
   border-color: var(--rule);
 }
+.nk .site-footer__social-link {
+  color: var(--ink-soft);
+  border-color: var(--rule-firm);
+}
 @media (hover: hover) {
   .nk .site-footer__link:hover {
     color: var(--ink);
     padding-left: 0;
+  }
+  .nk .site-footer__social-link:hover {
+    color: var(--ink);
+    border-color: var(--ink);
   }
   .nk .site-footer__cta:hover {
     border-bottom-color: currentColor;
