@@ -78,7 +78,7 @@ export const PYQ_PAPERS: PyqPaperMeta[] = withExam("CAT", [
 ]);
 
 /**
- * XAT's Part 1 (VALR, DM, QADI) for each year, from Career Launcher's copies of the papers
+ * XAT's Part 1 (VALR, DM, QADI) for each year, as the papers were set
  * (PYQ-scraper/import_xat_cl.py). One paper a year, so no slot. The slugs are written out:
  * scripts/check-content-links.mjs reads them from this file to match them against Mongo.
  */

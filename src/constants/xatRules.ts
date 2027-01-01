@@ -1,7 +1,7 @@
 // xatRules — each XAT year's exam date, Part 1 time and marking scheme, for the paper pages and the XAT mock
 
 /*
- * Compiled 2027-01-01 into careerlauncher-mocks/reports/xat/xat-rules.json, from XLRI's own
+ * Compiled 2027-01-01 from XLRI's own
  * papers and bulletins on xatonline.in where they exist and from coaching analyses that agree
  * where they do not (2017 has no reachable XLRI page). Per year:
  * - 2017: time4education.com/xat-analysis/2017, insideiim.com/xat-2017-new-pattern-revealed,

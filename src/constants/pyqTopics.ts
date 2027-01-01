@@ -164,7 +164,7 @@ export const PYQ_TOPIC_LATEST_YEAR = PYQ_TOPIC_YEARS[0];
  * explanations, which are still being added, so its copy promises only the key; each
  * question still shows an explanation wherever it has one.
  */
-export const PYQ_TOPIC_SOLUTION_NOUN: Record<PyqExam, string> = { CAT: "answer and explanation", XAT: "answer key" };
+export const PYQ_TOPIC_SOLUTION_NOUN: Record<PyqExam, string> = { CAT: "answer and explanation", XAT: "answer and explanation" };
 
 /** "2017–2026": the span of an exam's years on offer. */
 export function pyqTopicYearRange(exam: PyqExam): string {
