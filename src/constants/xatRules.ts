@@ -61,14 +61,14 @@ export function xatRulesFor(year: number): XatYearRules | undefined {
   return XAT_RULES[year];
 }
 
-// A real minus sign and two decimals, as the marks are printed in XLRI's own instructions.
-function marks(n: number): string {
+/** "+1", "−0.25": a real minus sign and two decimals, as the marks are printed in XLRI's own instructions. */
+export function signedMarks(n: number): string {
   return `${n < 0 ? "−" : "+"}${Number.isInteger(n) ? Math.abs(n) : Math.abs(n).toFixed(2)}`;
 }
 
 /** "+1 for a right answer, −0.25 for a wrong one, −0.10 for each question left unanswered beyond 8". */
 export function xatMarkingLine(m: XatMarking): string {
-  return `${marks(m.correct)} for a right answer, ${marks(m.wrong)} for a wrong one, ${marks(m.unansweredPenalty)} for each question left unanswered beyond ${m.freeUnanswered} (counted across the three sections)`;
+  return `${signedMarks(m.correct)} for a right answer, ${signedMarks(m.wrong)} for a wrong one, ${signedMarks(m.unansweredPenalty)} for each question left unanswered beyond ${m.freeUnanswered} (counted across the three sections)`;
 }
 
 /** "7 January 2024": the exam date as the facts block shows it. */

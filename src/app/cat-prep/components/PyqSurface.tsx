@@ -58,7 +58,8 @@ export default function PyqSurface({
         <p className="nk-pp__intro">
           XLRI&apos;s XAT from {XAT_EARLIEST_YEAR} to {XAT_LATEST_YEAR}: each paper&apos;s Verbal &amp; Logical
           Ability, Decision Making, and Quantitative Ability &amp; Data Interpretation sections, with the
-          answer key under every question. Decision Making is the section CAT does not have.
+          answer key under every question, or as a timed mock on XAT&apos;s own clock and marking.
+          Decision Making is the section CAT does not have.
         </p>
         <p className="nk-pp__source">
           <strong>Source.</strong> {XAT_HUB_SOURCE_LINE}

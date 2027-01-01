@@ -297,7 +297,7 @@ export function buildPyqAnchor({ searchName, sections }: PyqAnchorInput): Citati
 
 const XAT_TOTALS = `${plural(XAT_PAPERS.length, "XAT paper")} (${XAT_EARLIEST_YEAR} to ${XAT_LATEST_YEAR})`;
 
-// XAT's own copy: CAT's speaks of slots, the CAT archive and a timed mock XAT does not have yet.
+// XAT's own copy: CAT's speaks of slots and the CAT archive, and XAT's mock runs on XAT's clock and marking.
 export function buildXatPyqAnchor({ searchName, sections, examYear, explained }: XatPyqAnchorInput): CitationAnchorContent {
   const { total, split } = questionSplit(sections);
   const solution = explained ? "its answer key and a worked explanation" : "its answer key";
@@ -305,7 +305,7 @@ export function buildXatPyqAnchor({ searchName, sections, examYear, explained }:
 
   const overview =
     `This is the ${searchName} paper on StudyNaksha: ${plural(total, "question")} (${split}), each with ${solution}. ` +
-    `It is Part 1 of the paper XLRI set; the General Knowledge part is not included. Read it free without an account. It is one of ${XAT_TOTALS}.`;
+    `It is Part 1 of the paper XLRI set; General Knowledge is not included. Read it free, or sign in for a timed mock. It is one of ${XAT_TOTALS}.`;
 
   return {
     heading: `About the ${searchName} paper`,
@@ -326,7 +326,8 @@ export function buildXatPyqAnchor({ searchName, sections, examYear, explained }:
         : []),
       {
         question: `Can I read the ${searchName} paper without signing in?`,
-        answer: "Yes. Reading the paper, answering and checking the answers needs no account.",
+        answer:
+          "Yes. Reading the paper, answering and checking the answers needs no account. Google sign-in is needed only to take the paper as a timed mock, on one clock for the three sections and marked the XAT way, which saves your result to your profile.",
       },
       {
         question: "Which XAT years does StudyNaksha have?",

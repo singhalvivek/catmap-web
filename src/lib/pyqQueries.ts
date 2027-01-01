@@ -3,7 +3,7 @@ import { ObjectId } from "mongodb";
 import { unstable_cache } from "next/cache";
 import { getDb } from "./mongodb";
 import { ALL_PYQ_PAPERS, PYQ_EXAM_SECTIONS, PYQ_PAPERS, getPyqPaper, hasPyqMock } from "@/constants/pyqPapers";
-import { CAT_MARKS } from "@/constants/catFormatHistory";
+import { xatRulesFor } from "@/constants/xatRules";
 import { PYQ_TOPICS, PYQ_TOPIC_YEARS, type PyqTopic } from "@/constants/pyqTopics";
 import { buildPyqTopicFilter } from "./pyqTopicQuery";
 import type {
@@ -33,9 +33,7 @@ import { deriveAttemptAnalysis } from "./analysis";
 import { fetchQuestionStats } from "./questionStats";
 import { deliveryUrls } from "./imageCdn";
 import { ruleLinksForQuestion } from "@/app/cat-prep/lib/revision";
-
-// The timed mock, its review and its grading are CAT's for now (hasPyqMock).
-const MOCK_SECTION_ORDER = PYQ_EXAM_SECTIONS.CAT;
+import { mockSchemeFor, scoreMockAttempt, toHundredths, unansweredPenaltyOf } from "./mockScoring";
 
 const QUESTIONS_COLLECTION = "cracku_pyq_questions";
 const COMPREHENSIONS_COLLECTION = "cracku_pyq_comprehensions";
@@ -327,6 +325,25 @@ function getPyqMockSectionTimeLimitSeconds(): number {
 }
 
 /**
+ * The sectioned-test shape of a paper's mock. CAT times each section on its own clock, in order;
+ * XAT times its Part 1 as one block for all three sections (the year's minutes in XAT_RULES), so
+ * its sections carry no clock of their own and can be switched freely.
+ */
+function toMockTest(
+  paperSlug: string,
+  meta: { exam: PyqExam; examYear: number },
+  sections: { name: PyqSection; questions: Question[] }[]
+): DailyTest {
+  const xat = meta.exam === "XAT" ? xatRulesFor(meta.examYear) : undefined;
+  const sectionSeconds = xat ? 0 : getPyqMockSectionTimeLimitSeconds();
+  return {
+    testId: paperSlug,
+    sections: sections.map((s): TestSection => ({ name: s.name, timeLimitSeconds: sectionSeconds, questions: s.questions })),
+    ...(xat && { totalTimeLimitSeconds: xat.part1Minutes * 60 }),
+  };
+}
+
+/**
  * Builds a timed, 3-section mock test from the same flat paper data `fetchPyqPaper`
  * returns, just reshaped into the DailyTest sectioned-test format. Answers are
  * already excluded by `fetchPyqPaper`'s query-level projection.
@@ -335,30 +352,29 @@ export async function fetchPyqMockTest(paperSlug: string): Promise<DailyTest | n
   const paper = await fetchPyqPaper(paperSlug);
   if (!paper || !hasPyqMock(paper)) return null;
 
-  const sectionTimeLimit = getPyqMockSectionTimeLimitSeconds();
-
-  const sections: TestSection[] = paper.sections.map((s) => ({
-    name: s.name,
-    timeLimitSeconds: sectionTimeLimit,
-    questions: s.questions.map((q, i) => ({
-      questionId: q.id,
-      order: i + 1,
-      type: q.type,
-      text: q.text ?? "",
-      imageUrls: q.imageUrls,
-      imagePositions: q.imagePositions,
-      options: q.options
-        ? q.options.map((o) => ({ index: o.index, text: o.text, imageUrls: o.imageUrls }))
-        : null,
-      // CAT has no per-question time limit — only a per-section budget
-      timeLimitSeconds: null,
-      comprehension: q.comprehension
-        ? { text: q.comprehension.text ?? "", imageUrls: q.comprehension.imageUrls, imagePositions: q.comprehension.imagePositions }
-        : null,
-    })),
-  }));
-
-  return { testId: paperSlug, sections };
+  return toMockTest(
+    paperSlug,
+    paper,
+    paper.sections.map((s) => ({
+      name: s.name,
+      questions: s.questions.map((q, i) => ({
+        questionId: q.id,
+        order: i + 1,
+        type: q.type,
+        text: q.text ?? "",
+        imageUrls: q.imageUrls,
+        imagePositions: q.imagePositions,
+        options: q.options
+          ? q.options.map((o) => ({ index: o.index, text: o.text, imageUrls: o.imageUrls }))
+          : null,
+        // Neither exam has a per-question time limit
+        timeLimitSeconds: null,
+        comprehension: q.comprehension
+          ? { text: q.comprehension.text ?? "", imageUrls: q.comprehension.imageUrls, imagePositions: q.comprehension.imagePositions }
+          : null,
+      })),
+    }))
+  );
 }
 
 /**
@@ -367,24 +383,16 @@ export async function fetchPyqMockTest(paperSlug: string): Promise<DailyTest | n
  * attempt is already graded, so there's nothing left to leak.
  */
 export async function fetchPyqMockReviewTest(paperSlug: string): Promise<DailyTest | null> {
-  const db = await getDb();
-  const questionDocs = await db
-    .collection<PyqQuestionDoc>(QUESTIONS_COLLECTION)
-    .find({ paperSlug })
-    .sort({ questionNumber: 1 })
-    .toArray();
-  if (questionDocs.length === 0 || !hasPyqMock(questionDocs[0])) return null;
+  const loaded = await loadPaperDocs(paperSlug, true);
+  if (!loaded) return null;
+  const { questionDocs, compMap } = loaded;
+  const meta = resolvePaperMeta(paperSlug, questionDocs[0]);
+  if (!hasPyqMock(meta)) return null;
 
-  const compMap = await fetchComprehensionMap(questionDocs);
-  const sectionTimeLimit = getPyqMockSectionTimeLimitSeconds();
-
-  const questionsBySection = new Map<PyqSection, Question[]>(
-    MOCK_SECTION_ORDER.map((name) => [name, []])
-  );
-  for (const doc of questionDocs) {
+  const sections = groupBySection(questionDocs, meta.exam, (doc): Question => {
     const compId = doc.comprehensionId?.toString();
     const comp = compId ? compMap.get(compId) : undefined;
-    questionsBySection.get(doc.section)?.push({
+    return {
       questionId: doc._id.toString(),
       order: doc.questionNumber,
       type: doc.type,
@@ -406,16 +414,10 @@ export async function fetchPyqMockReviewTest(paperSlug: string): Promise<DailyTe
             concepts: ruleLinksForQuestion(doc._id.toString()),
           }
         : null,
-    });
-  }
+    };
+  });
 
-  const sections: TestSection[] = MOCK_SECTION_ORDER.map((name) => ({
-    name,
-    timeLimitSeconds: sectionTimeLimit,
-    questions: questionsBySection.get(name) ?? [],
-  }));
-
-  return { testId: paperSlug, sections };
+  return toMockTest(paperSlug, meta, sections);
 }
 
 // Builds the derived analysis for a graded attempt by joining each question's response with its
@@ -462,10 +464,17 @@ async function computeAttemptAnalysis(
   }
 }
 
+// The key a response is checked against: the option index of an MCQ, the number of a TITA.
+function answerKeyOf(doc: PyqQuestionDoc): number | null {
+  if (doc.type === "mcq") return doc.correctOptionIndex ?? null;
+  return doc.correctAnswer != null ? parseFloat(doc.correctAnswer) : null;
+}
+
 /**
- * Grades the user's mock-test answers (+3/-1 MCQ, +3/0 TITA, matching real CAT
- * marking), saves the attempt, and returns the full result. Throws if an attempt
- * already exists for this (paperSlug, uid) pair.
+ * Grades the user's mock-test answers by the paper's own marking (mockScoring: CAT's +3/-1 MCQ,
+ * +3/0 TITA, or the XAT year's +1/-0.25 with its unanswered penalty across the whole paper),
+ * saves the attempt, and returns the full result. Throws if an attempt already exists for this
+ * (paperSlug, uid) pair.
  */
 export async function gradeAndSavePyqMockAttempt(params: {
   paperSlug: string;
@@ -488,56 +497,45 @@ export async function gradeAndSavePyqMockAttempt(params: {
     .sort({ questionNumber: 1 })
     .toArray();
   if (questionDocs.length === 0) throw new Error(`No questions found for paper: ${paperSlug}`);
-  if (!hasPyqMock(questionDocs[0])) throw new Error(`Paper has no timed mock: ${paperSlug}`);
+  const meta = resolvePaperMeta(paperSlug, questionDocs[0]);
+  const scheme = mockSchemeFor(meta);
+  if (!scheme) throw new Error(`Paper has no timed mock: ${paperSlug}`);
 
-  let totalScore = 0;
-  let totalMarks = 0;
-  const sections: SectionResult[] = MOCK_SECTION_ORDER.map((name) => {
-    const sectionQuestions = questionDocs.filter((q) => q.section === name);
-    let sectionScore = 0;
-    const sectionMarks = sectionQuestions.length * CAT_MARKS.correct;
-    const sectionResponses: Record<string, QuestionResponse> = {};
+  const bySection = groupBySection(questionDocs, meta.exam, (doc) => doc);
+  const graded = bySection.flatMap((s) => s.questions);
+  const answers = graded.map((q) => ({
+    type: q.type,
+    given: responses[q._id.toString()] ?? null,
+    correctAnswer: answerKeyOf(q),
+  }));
+  const score = scoreMockAttempt(answers, scheme);
 
-    for (const q of sectionQuestions) {
+  const responseById = new Map<string, QuestionResponse>(
+    graded.map((q, i) => {
       const qid = q._id.toString();
-      const given = responses[qid] ?? null;
-      let correct = false;
-      let marks = 0;
-      let correctAnswer: number | null = null;
-
-      if (q.type === "mcq") {
-        correctAnswer = q.correctOptionIndex ?? null;
-        if (given !== null && correctAnswer !== null) {
-          correct = given === correctAnswer;
-          marks = correct ? CAT_MARKS.correct : CAT_MARKS.wrongMcq;
-        }
-      } else {
-        const expectedNum = q.correctAnswer != null ? parseFloat(q.correctAnswer) : null;
-        correctAnswer = expectedNum;
-        if (given !== null && expectedNum !== null) {
-          const g = Math.round(given * 100) / 100;
-          const e = Math.round(expectedNum * 100) / 100;
-          correct = g === e;
-          marks = correct ? CAT_MARKS.correct : CAT_MARKS.wrongTita;
-        }
-      }
-
-      sectionScore += marks;
-      sectionResponses[qid] = {
-        type: q.type,
-        given,
-        correct,
-        marks,
-        correctAnswer,
-        timeSpentSeconds: timings[qid] ?? 0,
-      };
+      return [qid, { ...answers[i], ...score.marked[i], timeSpentSeconds: timings[qid] ?? 0 }];
+    })
+  );
+  const sections: SectionResult[] = bySection.map(({ name, questions }) => {
+    const sectionResponses: Record<string, QuestionResponse> = {};
+    let sectionScore = 0;
+    for (const q of questions) {
+      const qid = q._id.toString();
+      const response = responseById.get(qid)!;
+      sectionResponses[qid] = response;
+      sectionScore += response.marks;
     }
-
-    totalScore += sectionScore;
-    totalMarks += sectionMarks;
-    return { name, score: sectionScore, totalMarks: sectionMarks, responses: sectionResponses };
+    return {
+      name,
+      score: toHundredths(sectionScore),
+      totalMarks: questions.length * scheme.correct,
+      responses: sectionResponses,
+    };
   });
 
+  const totalScore = score.score;
+  const totalMarks = graded.length * scheme.correct;
+  const unansweredPenalty = unansweredPenaltyOf(score, scheme);
   const completedAt = new Date();
   const result: DailyChallengeResult = {
     testId: paperSlug,
@@ -546,6 +544,7 @@ export async function gradeAndSavePyqMockAttempt(params: {
     totalTimeSeconds,
     completedAt,
     sections,
+    ...(unansweredPenalty && { unansweredPenalty }),
   };
 
   const analysis = await computeAttemptAnalysis(paperSlug, questionDocs, sections, totalTimeSeconds);

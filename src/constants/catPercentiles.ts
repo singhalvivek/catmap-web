@@ -1,11 +1,13 @@
-// catPercentiles — score→percentile estimation for mock attempts
+// catPercentiles — score→percentile estimation for CAT mock attempts (none for an XAT paper)
 //
 // Real CAT papers have published official score→percentile tables per year/slot; when we hold
 // one for a paper it is used directly ("published"). Until those tables are filled in, every
 // paper falls back to a shared modelled curve shown as a band labelled "estimated". No model
-// call — a static monotonic curve with linear interpolation.
+// call — a static monotonic curve with linear interpolation. The curve is CAT's: an XAT paper gets
+// no percentile rather than a CAT-shaped guess.
 
 import type { PercentileSource } from "@/app/cat-prep/models/analysis";
+import { getPyqPaper, pyqExamOf } from "./pyqPapers";
 
 type Anchor = [fraction: number, percentile: number];
 
@@ -52,7 +54,9 @@ export type PercentileEstimate = {
   source: PercentileSource;
 };
 
-// Estimates the percentile for a (net) score out of a maximum, for a paper. Published when a
+const NO_PERCENTILE: PercentileEstimate = { value: null, band: null, source: "none" };
+
+// Estimates the percentile for a (net) score out of a maximum, for a CAT paper. Published when a
 // table exists for the paper, modelled otherwise. The band widens the uncertainty for the
 // modelled case; published is reported tight.
 export function estimatePercentile(
@@ -60,7 +64,9 @@ export function estimatePercentile(
   score: number,
   maxScore: number
 ): PercentileEstimate {
-  if (maxScore <= 0) return { value: null, band: null, source: "none" };
+  if (maxScore <= 0) return NO_PERCENTILE;
+  const paper = getPyqPaper(paperSlug);
+  if (paper && pyqExamOf(paper) !== "CAT") return NO_PERCENTILE;
   const fraction = score / maxScore;
 
   const published = PUBLISHED[paperSlug];

@@ -96,9 +96,10 @@ describe("sections", () => {
     expect(PYQ_SECTION_SUBJECT_ID.QADI).toBe(PYQ_SECTION_SUBJECT_ID.QA);
   });
 
-  it("offers the timed mock on CAT papers only", () => {
+  it("offers the timed mock on every CAT paper and every XAT paper with its year's rules", () => {
     expect(hasPyqMock(CAT_2024_S1)).toBe(true);
-    expect(hasPyqMock(XAT_2024)).toBe(false);
+    expect(XAT_PAPERS.every(hasPyqMock)).toBe(true);
+    expect(hasPyqMock({ exam: "XAT", examYear: 2016 })).toBe(false);
   });
 });
 

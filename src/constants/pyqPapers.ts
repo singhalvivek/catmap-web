@@ -1,6 +1,7 @@
 // pyqPapers — static lists of the CAT and XAT previous-year papers (mirrors the PYQ-scraper PAPERS lists), each exam's sections, section pages and short-slug redirects
 import type { CatSection, PyqExam, PyqSection } from "@/app/cat-prep/models/pyq";
 import { PYQ_INDEX, pyqPaperPath } from "./routes";
+import { xatRulesFor } from "./xatRules";
 
 export type PyqPaperMeta = {
   slug: string;
@@ -148,9 +149,12 @@ export function getPyqPaper(slug: string): PyqPaperMeta | undefined {
   return ALL_PYQ_PAPERS.find((p) => p.slug === slug);
 }
 
-/** Only CAT papers can be sat as a timed mock for now: the mock's timing and marking are CAT's. */
-export function hasPyqMock(paper: { exam?: PyqExam }): boolean {
-  return pyqExamOf(paper) === "CAT";
+/**
+ * Every CAT paper can be sat as a timed mock, and an XAT paper whose year's time and marking are
+ * in XAT_RULES: its mock is timed and marked by them (src/lib/mockScoring.ts).
+ */
+export function hasPyqMock(paper: { exam?: PyqExam; examYear: number }): boolean {
+  return pyqExamOf(paper) === "CAT" || xatRulesFor(paper.examYear) !== undefined;
 }
 
 /**
