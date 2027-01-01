@@ -35,7 +35,8 @@ export default function PracticeTopicRow({
         <span className="np-topic__meta">
           {topic.chapters.length} {topic.chapters.length === 1 ? "chapter" : "chapters"},{" "}
           {totalQuestions} questions
-          {pct > 0 && `, ${pct}% practised`}
+          {/* Kept whole, so a narrow phone never leaves "practised" alone on a line. */}
+          {pct > 0 && <span className="np-topic__progress">, {pct}% practised</span>}
         </span>
       </h3>
       <ol className="np-topic__stops">

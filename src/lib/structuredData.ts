@@ -2,7 +2,8 @@
 import { GITHUB_URL } from "@/constants/contact";
 import type { ContentDates } from "@/constants/contentDates";
 import { SOCIAL_PROFILES } from "@/constants/social";
-import { ABOUT_PATH, LEARN_INDEX, PRACTICE_INDEX, PYQ_INDEX, PYQ_TOPIC_PRACTICE } from "@/constants/routes";
+import type { PyqExam } from "@/app/cat-prep/models/pyq";
+import { ABOUT_PATH, LEARN_INDEX, PRACTICE_INDEX, PYQ_HUB_PATH, PYQ_TOPIC_PICKER_PATH } from "@/constants/routes";
 import {
   AUTHOR_ID_FRAGMENT,
   AUTHOR_NAME,
@@ -13,8 +14,8 @@ import {
   ORGANIZATION_ID_FRAGMENT,
   ORGANIZATION_NAME,
   PRACTICE_CRUMB_NAME,
-  PYQ_CRUMB_NAME,
-  PYQ_TOPIC_CRUMB_NAME,
+  PYQ_HUB_CRUMB_NAME,
+  PYQ_TOPIC_PICKER_CRUMB_NAME,
   SCHEMA_CONTEXT,
   SCHEMA_LANGUAGE,
   WEBSITE_ID_FRAGMENT,
@@ -114,13 +115,17 @@ export function practiceCrumbs(siteUrl: string): Crumb[] {
   return [...catPrepCrumbs(siteUrl), { name: PRACTICE_CRUMB_NAME, url: `${siteUrl}${PRACTICE_INDEX}` }];
 }
 
-/** A past-paper topic page sits under the by-topic hub, which sits under practice. */
-export function pyqTopicCrumbs(siteUrl: string): Crumb[] {
-  return [...practiceCrumbs(siteUrl), { name: PYQ_TOPIC_CRUMB_NAME, url: `${siteUrl}${PYQ_TOPIC_PRACTICE}` }];
+/** A past paper sits under its exam's past-papers index. */
+export function pyqCrumbs(siteUrl: string, exam: PyqExam): Crumb[] {
+  return [...catPrepCrumbs(siteUrl), { name: PYQ_HUB_CRUMB_NAME[exam], url: `${siteUrl}${PYQ_HUB_PATH[exam]}` }];
 }
 
-export function pyqCrumbs(siteUrl: string): Crumb[] {
-  return [...catPrepCrumbs(siteUrl), { name: PYQ_CRUMB_NAME, url: `${siteUrl}${PYQ_INDEX}` }];
+/** A past-paper topic page sits under its exam's topic picker: CAT's under practice, XAT's under the XAT papers. */
+export function pyqTopicCrumbs(siteUrl: string, exam: PyqExam): Crumb[] {
+  return [
+    ...(exam === "CAT" ? practiceCrumbs(siteUrl) : pyqCrumbs(siteUrl, exam)),
+    { name: PYQ_TOPIC_PICKER_CRUMB_NAME[exam], url: `${siteUrl}${PYQ_TOPIC_PICKER_PATH[exam]}` },
+  ];
 }
 
 /** Home is always first, so callers list only the crumbs below it. */
@@ -159,14 +164,14 @@ export function buildLearningResourceSchema(input: PageSchemaInput): JsonLdNode 
  * in the page (past papers) or behind the solution API (practice). It carries no question
  * count either: schema.org has no such property on Quiz, and the validator rejects one.
  */
-export function buildQuizSchema(input: PageSchemaInput): JsonLdNode {
+export function buildQuizSchema(input: PageSchemaInput & { examName?: string }): JsonLdNode {
   return {
     "@context": SCHEMA_CONTEXT,
     "@type": "Quiz",
     name: input.name,
     description: input.description,
     url: input.url,
-    about: { "@type": "Thing", name: EXAM_NAME },
+    about: { "@type": "Thing", name: input.examName ?? EXAM_NAME },
     educationalLevel: EDUCATIONAL_LEVEL,
     teaches: input.teaches,
     inLanguage: SCHEMA_LANGUAGE,

@@ -48,6 +48,7 @@ export type Question = {
 
 export type TestSection = {
   name: string;
+  /** This section's own clock; unused when the test sets `totalTimeLimitSeconds`. */
   timeLimitSeconds: number;
   questions: Question[];
 };
@@ -57,6 +58,11 @@ export type DailyTest = {
   // The past papers a picked day came from, e.g. "CAT 2004"; null for a hand-set quiz.
   source?: string | null;
   sections: TestSection[];
+  /**
+   * One clock for the whole test in place of a clock per section, and any section can be opened
+   * while it runs (XAT's Part 1). Absent for a test timed section by section, in order (CAT).
+   */
+  totalTimeLimitSeconds?: number;
 };
 
 export type QuestionResponse = {
@@ -79,9 +85,18 @@ export type DailyChallengeDraft = {
   testId: string;
   sectionIndex: number;
   questionIndex: number;
+  /** The running clock: the section's, or the whole test's under `totalTimeLimitSeconds`. */
   sectionTimeLeft: number;
   responses: Record<string, number | null>;
   visitStatus: Record<string, VisitStatus>;
+};
+
+/** XAT's deduction for unanswered questions beyond a free allowance, counted across the whole paper. */
+export type UnansweredPenalty = {
+  unanswered: number;
+  free: number;
+  /** Zero or negative; already included in the result's `score`, not in any section's. */
+  marks: number;
 };
 
 export type DailyChallengeResult = {
@@ -91,6 +106,8 @@ export type DailyChallengeResult = {
   totalTimeSeconds: number;
   completedAt: Date;
   sections: SectionResult[];
+  /** Only on a paper whose marking charges for unanswered questions (XAT). */
+  unansweredPenalty?: UnansweredPenalty;
 };
 
 // Wire-format version used in API responses and localStorage; completedAt is an ISO string

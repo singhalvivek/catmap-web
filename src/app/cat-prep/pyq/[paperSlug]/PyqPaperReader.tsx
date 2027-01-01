@@ -8,21 +8,18 @@ import { usePracticeProgress } from "@/app/cat-prep/lib/usePracticeProgress";
 import { useMathJax } from "@/app/cat-prep/lib/useMathJax";
 import PyqQuestionList from "@/app/cat-prep/components/PyqQuestionList";
 import { PRACTICE_FEATURE, type PracticeFeature } from "@/constants/analyticsEvents";
-import LineBullet from "@/app/components/LineBullet";
+import PyqSectionBullet from "@/app/cat-prep/components/PyqSectionBullet";
 import Scroller from "@/app/components/Scroller";
-import { PYQ_INDEX } from "@/constants/routes";
-import { PYQ_SECTION_SUBJECT_ID } from "../pyqSections";
+import { PYQ_HUB_PATH } from "@/constants/routes";
 
 function sectionAnchor(name: string): string {
   return `section-${name.toLowerCase()}`;
 }
 
-const ALL_PAPERS = { href: PYQ_INDEX, label: "All papers" };
-
 /** A section page passes the paper with that one section, `back` to the full paper, and its own `feature` for analytics. */
 export default function PyqPaperReader({
   paper,
-  back = ALL_PAPERS,
+  back,
   feature = PRACTICE_FEATURE.pyqPaper,
 }: {
   paper: PyqSolvedPaper;
@@ -33,18 +30,19 @@ export default function PyqPaperReader({
   const progress = usePracticeProgress(paper.paperSlug, feature);
   useMathJax(containerRef, progress.answers);
 
+  const backLink = back ?? { href: PYQ_HUB_PATH[paper.exam], label: "All papers" };
   const sections = paper.sections.filter((s) => s.questions.length > 0);
 
   return (
     <div ref={containerRef}>
       <nav className="sticky-under-header nk-pp-switch" aria-label="Paper sections">
         <Scroller className="nk-pp-switch__inner">
-          <Link href={back.href} className="nk-pp-switch__back">
-            ← {back.label}
+          <Link href={backLink.href} className="nk-pp-switch__back">
+            ← {backLink.label}
           </Link>
           {sections.map((section) => (
             <a key={section.name} href={`#${sectionAnchor(section.name)}`} className="nk-pp-switch__link">
-              <LineBullet subjectId={PYQ_SECTION_SUBJECT_ID[section.name]} size="sm" />
+              <PyqSectionBullet section={section.name} size="sm" />
               <span className="nk-board__num">{section.questions.length}</span>
             </a>
           ))}
@@ -58,7 +56,7 @@ export default function PyqPaperReader({
           className="nk-pp-section"
         >
           <h2 className="nk-pp-section__title">
-            <LineBullet subjectId={PYQ_SECTION_SUBJECT_ID[section.name]} />
+            <PyqSectionBullet section={section.name} />
             <span>{section.questions.length} questions</span>
           </h2>
 

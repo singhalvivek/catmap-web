@@ -1,5 +1,5 @@
 // siteNav — the five study surfaces: the mode nav, the mobile menu and the masthead links
-import { PROFILE_PATH } from "./routes";
+import { PROFILE_PATH, XAT_PYQ_INDEX } from "./routes";
 
 export const SITE_SURFACES = [
   { key: "learn", label: "Learn", href: "/cat-prep" },
@@ -17,6 +17,8 @@ const NO_SURFACE_PATHS = [PROFILE_PATH, "/cat-prep/analysis-preview"];
 export function activeSurface(pathname: string): SiteSurfaceKey | null {
   if (pathname !== "/cat-prep" && !pathname.startsWith("/cat-prep/")) return null;
   if (pathname === "/cat-prep/pyq" || pathname.startsWith("/cat-prep/pyq/")) return "pyq";
+  // XAT's papers index is a page of its own, still under Past papers.
+  if (pathname === XAT_PYQ_INDEX) return "pyq";
   if (pathname === "/cat-prep/practice" || pathname.startsWith("/cat-prep/practice/")) return "practice";
   if (pathname === "/cat-prep/daily-dose" || pathname.startsWith("/cat-prep/daily-dose/")) return "daily-dose";
   if (pathname === "/cat-prep/how-to-prepare") return "how-to-prepare";

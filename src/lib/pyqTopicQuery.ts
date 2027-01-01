@@ -1,19 +1,23 @@
-// pyqTopicQuery — pure helpers for PYQs by topic: the URL selection, its Mongo filter, its pages, its wording and the topic-by-year counts
+// pyqTopicQuery — pure helpers for CAT and XAT PYQs by topic: the URL selection, its Mongo filter, its pages, its wording and the topic-by-year counts
 import type {
+  CatSection,
+  PyqExam,
   PyqQuestionType,
   PyqSection,
   PyqTopicCounts,
   PyqTopicPaperCounts,
 } from "@/app/cat-prep/models/pyq";
-import { PYQ_PAPERS } from "@/constants/pyqPapers";
+import { ALL_PYQ_PAPERS, PYQ_EXAM_PAPERS } from "@/constants/pyqPapers";
 import {
-  PYQ_TOPICS,
+  ALL_PYQ_TOPICS,
+  PYQ_TOPIC_EXAM_SECTIONS,
+  PYQ_TOPIC_EXAM_YEARS,
   PYQ_TOPIC_SECTIONS,
   PYQ_TOPIC_YEARS,
   getPyqTopic,
   type PyqTopic,
 } from "@/constants/pyqTopics";
-import { PYQ_TOPIC_PRACTICE } from "@/constants/routes";
+import { PYQ_TOPIC_PICKER_PATH } from "@/constants/routes";
 import { SECTION_QUESTIONS, WEIGHTAGE_YEARS } from "@/constants/topicWeightage";
 
 type SearchParamValue = string | string[] | undefined;
@@ -31,12 +35,16 @@ export const PYQ_TOPIC_PAGE_SIZE = 80;
 export const PYQ_TOPIC_PAGE_QUESTIONS = 40;
 
 export type PyqTopicSelection = {
+  /** The picker's exam: CAT and XAT each have their own. */
+  exam: PyqExam;
   topic: PyqTopic | null;
-  /** Newest first, each one on offer, none repeated. */
+  /** Newest first, each one on offer for the exam, none repeated. */
   years: number[];
 };
 
 export type PyqTopicFilter = {
+  /** Only the topic's own exam's papers, so CAT and XAT counts never mix. */
+  paperSlug: { $in: string[] };
   section: PyqSection;
   examYear: { $in: number[] };
   "topics.slug": { $in: string[]; $nin?: string[] };
@@ -53,25 +61,26 @@ function asArray(value: SearchParamValue): string[] {
 
 /**
  * The URL is typed by hand as often as it is built by the form, so anything that is not a
- * known topic or an offered year is dropped rather than treated as an error.
+ * known topic of the picker's exam or an offered year is dropped rather than treated as an error.
  */
-export function parsePyqTopicSelection(params: {
-  topic?: SearchParamValue;
-  year?: SearchParamValue;
-}): PyqTopicSelection {
-  const topic = getPyqTopic(asArray(params.topic)[0] ?? "") ?? null;
+export function parsePyqTopicSelection(
+  params: { topic?: SearchParamValue; year?: SearchParamValue },
+  exam: PyqExam = "CAT"
+): PyqTopicSelection {
+  const found = getPyqTopic(asArray(params.topic)[0] ?? "");
+  const topic = found?.exam === exam ? found : null;
   const requested = new Set(asArray(params.year).map(Number));
-  return { topic, years: PYQ_TOPIC_YEARS.filter((y) => requested.has(y)) };
+  return { exam, topic, years: PYQ_TOPIC_EXAM_YEARS[exam].filter((y) => requested.has(y)) };
 }
 
-/** Per-paper counts summed into per-year counts, the shape the picker shows. */
 /** Whether a topic has any question in the years on offer; a topic with none has no page (it 404s). */
 export function pyqTopicHasQuestions(paperCounts: PyqTopicPaperCounts, topicSlug: string): boolean {
   return Object.values(paperCounts[topicSlug] ?? {}).some((n) => n > 0);
 }
 
+/** Per-paper counts summed into per-year counts, the shape the picker shows. */
 export function countsByYear(paperCounts: PyqTopicPaperCounts): PyqTopicCounts {
-  const yearOf = new Map(PYQ_PAPERS.map((p) => [p.slug, p.examYear]));
+  const yearOf = new Map(ALL_PYQ_PAPERS.map((p) => [p.slug, p.examYear]));
   return Object.fromEntries(
     Object.entries(paperCounts).map(([topicSlug, byPaper]) => {
       const byYear: Record<number, number> = {};
@@ -92,11 +101,15 @@ export function topicCountForYears(counts: PyqTopicCounts, topicSlug: string, ye
 
 export type PyqTopicGroup = { group: string; topics: PyqTopic[] };
 
-/** A section's topics under their group headings, keeping catalog order for both. */
-export function pyqTopicGroups(section: PyqSection): PyqTopicGroup[] {
+/**
+ * A section's topics under their group headings, keeping catalog order for both. Given the
+ * counts, a topic no paper has a question on is left out: no choice of years would help it.
+ */
+export function pyqTopicGroups(section: PyqSection, counts?: PyqTopicCounts): PyqTopicGroup[] {
   const groups = new Map<string, PyqTopic[]>();
-  for (const topic of PYQ_TOPICS) {
+  for (const topic of ALL_PYQ_TOPICS) {
     if (topic.section !== section) continue;
+    if (counts && !Object.values(counts[topic.slug] ?? {}).some((n) => n > 0)) continue;
     groups.set(topic.group, [...(groups.get(topic.group) ?? []), topic]);
   }
   return [...groups].map(([group, topics]) => ({ group, topics }));
@@ -122,17 +135,18 @@ export type PyqTopicYearTable = {
 };
 
 /**
- * Every catalog topic's question count in each of the given years, by section and group.
- * An "All …" topic counts the same questions as the subtopics under it, so rows must not be
- * added up into a section or group total.
+ * Every one of an exam's catalog topics with its question count in each of the given years,
+ * by section and group. An "All …" topic counts the same questions as the subtopics under
+ * it, so rows must not be added up into a section or group total.
  */
 export function pyqTopicYearTable(
   counts: PyqTopicCounts,
-  years: number[] = PYQ_TOPIC_YEARS
+  exam: PyqExam = "CAT",
+  years: number[] = PYQ_TOPIC_EXAM_YEARS[exam]
 ): PyqTopicYearTable {
   return {
     years,
-    sections: PYQ_TOPIC_SECTIONS.map(({ section, label }) => ({
+    sections: PYQ_TOPIC_EXAM_SECTIONS[exam].map(({ section, label }) => ({
       section,
       label,
       groups: pyqTopicGroups(section).map(({ group, topics }) => ({
@@ -165,12 +179,12 @@ export type PyqTopicWeight = {
  */
 export function pyqSectionWeightage(
   counts: PyqTopicCounts,
-  section: PyqSection,
+  section: CatSection,
   recentYears: readonly number[],
   sectionQuestions: number,
   years: number[] = PYQ_TOPIC_YEARS
 ): PyqTopicWeight[] {
-  const rows = pyqTopicYearTable(counts, years)
+  const rows = pyqTopicYearTable(counts, "CAT", years)
     .sections.filter((s) => s.section === section)
     .flatMap((s) => s.groups.flatMap((g) => g.rows));
   return rows
@@ -182,7 +196,7 @@ export function pyqSectionWeightage(
 }
 
 export type PyqSectionWeightage = {
-  section: PyqSection;
+  section: CatSection;
   label: string;
   /** The section's questions in the WEIGHTAGE_YEARS papers, as counted for the SEO003 FAQs. */
   questions: number;
@@ -204,12 +218,13 @@ export function formatShare(share: number): string {
   return `${(share * 100).toFixed(1)}%`;
 }
 
-/** The papers a topic's selection draws on, in PYQ_PAPERS order (newest first). */
+/** The papers a topic's selection draws on, its own exam's only, newest first. */
 export function topicPaperSizes(
   byPaper: Record<string, number>,
-  years: number[]
+  years: number[],
+  exam: PyqExam
 ): PyqTopicPaperSize[] {
-  return PYQ_PAPERS.filter((p) => years.includes(p.examYear) && (byPaper[p.slug] ?? 0) > 0).map(
+  return PYQ_EXAM_PAPERS[exam].filter((p) => years.includes(p.examYear) && (byPaper[p.slug] ?? 0) > 0).map(
     (p) => ({ paperSlug: p.slug, size: byPaper[p.slug] })
   );
 }
@@ -235,9 +250,9 @@ export function paginatePyqTopicPapers(
   return pages;
 }
 
-/** A topic page's papers: every offered year, newest first, in pages of whole papers. */
-export function pyqTopicPagePapers(byPaper: Record<string, number>): PyqTopicPaperSize[][] {
-  return paginatePyqTopicPapers(topicPaperSizes(byPaper, PYQ_TOPIC_YEARS), PYQ_TOPIC_PAGE_QUESTIONS);
+/** A topic page's papers: every year its exam offers, newest first, in pages of whole papers. */
+export function pyqTopicPagePapers(byPaper: Record<string, number>, exam: PyqExam): PyqTopicPaperSize[][] {
+  return paginatePyqTopicPapers(topicPaperSizes(byPaper, PYQ_TOPIC_EXAM_YEARS[exam], exam), PYQ_TOPIC_PAGE_QUESTIONS);
 }
 
 export function sumPaperSizes(papers: PyqTopicPaperSize[]): number {
@@ -251,10 +266,10 @@ export type PyqTopicYearPapers = {
   papers: { paperSlug: string; examSlot: number | null; count: number }[];
 };
 
-/** A topic's questions in each offered year, newest first, and on each of that year's papers. */
-export function pyqTopicYearPapers(byPaper: Record<string, number>): PyqTopicYearPapers[] {
-  return PYQ_TOPIC_YEARS.map((year) => {
-    const papers = PYQ_PAPERS.filter((p) => p.examYear === year).map((p) => ({
+/** A topic's questions in each year its exam offers, newest first, and on each of that year's papers. */
+export function pyqTopicYearPapers(byPaper: Record<string, number>, exam: PyqExam): PyqTopicYearPapers[] {
+  return PYQ_TOPIC_EXAM_YEARS[exam].map((year) => {
+    const papers = PYQ_EXAM_PAPERS[exam].filter((p) => p.examYear === year).map((p) => ({
       paperSlug: p.slug,
       examSlot: p.examSlot,
       count: byPaper[p.slug] ?? 0,
@@ -321,7 +336,7 @@ export function pyqTopicHref(topicSlug: string, years: number[], pageIndex = 0):
   const params = new URLSearchParams({ topic: topicSlug });
   for (const year of years) params.append("year", String(year));
   if (pageIndex > 0) params.set("page", String(pageIndex + 1));
-  return `${PYQ_TOPIC_PRACTICE}?${params}`;
+  return `${PYQ_TOPIC_PICKER_PATH[getPyqTopic(topicSlug)?.exam ?? "CAT"]}?${params}`;
 }
 
 /** "2023", "2023 and 2020", "2023, 2022 and 2020" */
@@ -334,8 +349,13 @@ export function questionCountLabel(n: number): string {
   return `${n} question${n === 1 ? "" : "s"}`;
 }
 
-export function buildPyqTopicFilter(topic: PyqTopic, years: number[]): PyqTopicFilter {
+/** The topic's questions in the given years, on the given papers if any are named. */
+export function buildPyqTopicFilter(topic: PyqTopic, years: number[], paperSlugs?: string[]): PyqTopicFilter {
+  const papers = PYQ_EXAM_PAPERS[topic.exam].filter(
+    (p) => years.includes(p.examYear) && (paperSlugs?.includes(p.slug) ?? true)
+  );
   return {
+    paperSlug: { $in: papers.map((p) => p.slug) },
     section: topic.section,
     examYear: { $in: years },
     "topics.slug": topic.excludeTags

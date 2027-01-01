@@ -1,4 +1,4 @@
-// PyqMockTestView — mock-test-taking shell; drives section/question/timer state via the shared sectioned-test hook
+// PyqMockTestView — mock-test-taking shell; drives section/question/timer state via the shared sectioned-test hook, with section tabs when the paper runs on one clock (XAT)
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -10,6 +10,9 @@ import type {
   VisitStatus,
 } from "@/app/cat-prep/models/dailyChallenge";
 import { useSectionedTest, type TestHook } from "@/app/cat-prep/lib/useSectionedTest";
+import { nextPosition, type TestPosition } from "@/app/cat-prep/lib/sectionedTestTiming";
+import { mockSchemeForSlug, unansweredPenaltyMarks } from "@/lib/mockScoring";
+import { signedMarks } from "@/constants/xatRules";
 import { savePyqMockDraft, clearPyqMockDraft, saveResultLocally } from "@/app/cat-prep/lib/pyqMockStore";
 import { authedFetch } from "@/app/cat-prep/lib/authedFetch";
 import { pyqPaperApiPath } from "@/constants/routes";
@@ -18,11 +21,15 @@ import SectionHeader from "@/app/cat-prep/daily-dose/challenge/components/Sectio
 import QuestionPalette from "@/app/cat-prep/daily-dose/challenge/components/QuestionPalette";
 import QuestionRenderer from "@/app/cat-prep/daily-dose/challenge/components/QuestionRenderer";
 import ResultView from "@/app/cat-prep/daily-dose/challenge/components/ResultView";
+import MockSectionTabs, { SECTION_TABS_HEIGHT } from "./MockSectionTabs";
+import { pyqPaperHubPath } from "@/constants/pyqPapers";
 
 type Props = {
   test: DailyTest;
   paperSlug: string;
   paperLabel: string;
+  /** An XAT paper's marking, for its result screen. */
+  markingNote?: string;
   uid: string;
   initialState?: DailyChallengeDraft;
   /**
@@ -48,7 +55,7 @@ const PALETTE_STYLES: Record<VisitStatus | "current", { bg: string; color: strin
   current:           { bg: "var(--ink)", color: "var(--paper)", border: "var(--ink)" },
 };
 
-export default function PyqMockTestView({ test, paperSlug, paperLabel, uid, initialState, trackStart, canSave }: Props) {
+export default function PyqMockTestView({ test, paperSlug, paperLabel, markingNote, uid, initialState, trackStart, canSave }: Props) {
   const [result, setResult] = useState<DailyChallengeResult | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
@@ -67,8 +74,10 @@ export default function PyqMockTestView({ test, paperSlug, paperLabel, uid, init
     visitStatus,
     responses,
     isComplete,
+    freeNavigation,
     goToQuestion,
     goToNextSection,
+    openSection,
     setMCQAnswer,
     setTITAAnswer,
     toggleMarkForReview,
@@ -198,11 +207,12 @@ export default function PyqMockTestView({ test, paperSlug, paperLabel, uid, init
         test={test}
         saveError={saveError}
         title={paperLabel}
-        backHref="/cat-prep/pyq"
+        backHref={pyqPaperHubPath(paperSlug)}
         backLabel="Back to past papers"
         analyticsEvent="pyq_mock_result_viewed"
         analysisHref={`/cat-prep/pyq/${paperSlug}/analysis`}
         reviewHref={`/cat-prep/pyq/${paperSlug}/mock/review`}
+        markingNote={markingNote}
       />
     );
   }
@@ -210,14 +220,20 @@ export default function PyqMockTestView({ test, paperSlug, paperLabel, uid, init
   if (!section || !question) return null;
 
   const hasPrev = questionIndex > 0;
-  const hasNext = questionIndex < section.questions.length - 1;
   const isLastSection = sectionIndex === test.sections.length - 1;
+
+  // Within the section, or on to the next section's first question under one clock
+  const next = nextPosition(test, { sectionIndex, questionIndex });
+  const moveTo = (pos: TestPosition) =>
+    pos.sectionIndex === sectionIndex ? goToQuestion(pos.questionIndex) : openSection(pos.sectionIndex, pos.questionIndex);
 
   // Right nav button state
   let rightBtnLabel = "Save & Next →";
-  let rightBtnAction = () => goToQuestion(questionIndex + 1);
+  let rightBtnAction = () => {
+    if (next) moveTo(next);
+  };
   let rightBtnDisabled = false;
-  if (!hasNext) {
+  if (!next) {
     if (isLastSection) {
       rightBtnLabel = "Save & Submit";
       rightBtnAction = () => setShowConfirmModal(true);
@@ -226,14 +242,20 @@ export default function PyqMockTestView({ test, paperSlug, paperLabel, uid, init
     }
   }
 
-  // Stats for submit confirm modal
-  const answeredCount = section.questions.filter(
+  // Stats for submit confirm modal: the whole paper under one clock, else the section being submitted
+  const allQuestions = test.sections.flatMap((s) => s.questions);
+  const countedQuestions = freeNavigation ? allQuestions : section.questions;
+  const answeredCount = countedQuestions.filter(
     (q) => responses[q.questionId] != null
   ).length;
-  const markedCount = section.questions.filter(
+  const markedCount = countedQuestions.filter(
     (q) => visitStatus[q.questionId] === "marked_for_review"
   ).length;
-  const unansweredCount = section.questions.length - answeredCount;
+  const unansweredCount = countedQuestions.length - answeredCount;
+  // XAT charges for unanswered questions across the whole paper, beyond a free allowance.
+  const scheme = mockSchemeForSlug(paperSlug);
+  const paperUnanswered = allQuestions.filter((q) => responses[q.questionId] == null).length;
+  const skipPenalty = unansweredPenaltyMarks(paperUnanswered, scheme);
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: "var(--paper)" }}>
@@ -242,8 +264,17 @@ export default function PyqMockTestView({ test, paperSlug, paperLabel, uid, init
         sectionTimeLeft={sectionTimeLeft}
         questionTimeLeft={questionTimeLeft}
         onSubmitChallenge={() => setShowConfirmModal(true)}
-        backHref="/cat-prep/pyq"
+        backHref={pyqPaperHubPath(paperSlug)}
       />
+
+      {freeNavigation && (
+        <MockSectionTabs
+          sections={test.sections}
+          currentIndex={sectionIndex}
+          responses={responses}
+          onSelect={(idx) => openSection(idx)}
+        />
+      )}
 
       {/*
         On mobile the fixed palette bar is ~60px tall. Add matching bottom padding
@@ -343,8 +374,8 @@ export default function PyqMockTestView({ test, paperSlug, paperLabel, uid, init
               </button>
             </div>
 
-            {/* Next Section button — shown when a next section exists */}
-            {sectionIndex < test.sections.length - 1 && (
+            {/* Next Section button — shown when a next section exists; one clock has the tabs instead */}
+            {!freeNavigation && sectionIndex < test.sections.length - 1 && (
               <div
                 style={{
                   marginTop: 18,
@@ -391,7 +422,7 @@ export default function PyqMockTestView({ test, paperSlug, paperLabel, uid, init
               border: "1.5px solid var(--rule-firm)",
               padding: "16px 14px",
               position: "sticky",
-              top: 72,
+              top: freeNavigation ? 72 + SECTION_TABS_HEIGHT : 72,
             }}
           >
             <QuestionPalette
@@ -519,6 +550,14 @@ export default function PyqMockTestView({ test, paperSlug, paperLabel, uid, init
                 </div>
               ))}
             </div>
+
+            {scheme.unansweredPenalty !== 0 && (
+              <p style={{ fontSize: 12, color: "var(--caution-text)", marginBottom: 12, lineHeight: 1.5 }}>
+                Each unanswered question beyond the first {scheme.freeUnanswered} costs{" "}
+                {signedMarks(scheme.unansweredPenalty)}
+                {skipPenalty < 0 ? `: ${signedMarks(skipPenalty)} as it stands.` : "."}
+              </p>
+            )}
 
             <p style={{ fontSize: 12, color: "var(--ink-faint)", marginBottom: 20, lineHeight: 1.5 }}>
               Once submitted, you cannot change your answers. This is a one-time attempt.

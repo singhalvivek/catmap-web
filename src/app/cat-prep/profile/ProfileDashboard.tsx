@@ -136,6 +136,10 @@ export default function ProfileDashboard({ sections }: { sections: Node[] }) {
   const cxAt = (i: number, n: number) => (n <= 1 ? cW / 2 : cpad + (i / (n - 1)) * (cW - 2 * cpad));
   const cyAt = (v: number, max: number) => cH - cpad - (Math.min(v, max) / Math.max(1, max)) * (cH - 2 * cpad);
   const lineStr = (vals: number[], max: number) => vals.map((v, i) => `${cxAt(i, vals.length).toFixed(1)},${cyAt(v, max).toFixed(1)}`).join(" ");
+  // An XAT mock has no percentile (the curve is CAT's): the line skips it rather than dropping to 0.
+  const percentilePoints = trend
+    .flatMap((m, i) => (m.percentile === null ? [] : [`${cxAt(i, trend.length).toFixed(1)},${cyAt(m.percentile, 100).toFixed(1)}`]))
+    .join(" ");
   const sectionNames = [...new Set(trend.flatMap((m) => m.sections.map((s) => s.name)))];
   // A section draws in its own line colour; any name that is not a CAT section stays ink.
   const sectionLine = (name: string) => {
@@ -263,7 +267,7 @@ export default function ProfileDashboard({ sections }: { sections: Node[] }) {
               <svg viewBox={`0 0 ${cW} ${cH}`} className="pf-chart" role="img" aria-label="Accuracy and percentile over time">
                 {[25, 50, 75].map((g) => (<line key={g} x1="0" y1={cyAt(g, 100)} x2={cW} y2={cyAt(g, 100)} className="pf-grid" />))}
                 <polyline points={lineStr(trend.map((m) => m.accuracy), 100)} className="pf-pl" />
-                <polyline points={lineStr(trend.map((m) => m.percentile ?? 0), 100)} className="pf-pl" data-series="secondary" />
+                <polyline points={percentilePoints} className="pf-pl" data-series="secondary" />
                 {trend.map((m, i) => (<circle key={`a${i}`} cx={cxAt(i, trend.length)} cy={cyAt(m.accuracy, 100)} r="3.5" className="pf-dot" />))}
               </svg>
               <div className="pf-leg"><span><i />Accuracy</span><span><i data-series="secondary" />Percentile</span></div>
