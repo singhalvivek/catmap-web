@@ -169,7 +169,7 @@ describe("past-paper topic anchor", () => {
     expect(a.faqs[2].answer).toContain("Time & Work (9), Interest (7) and Percentages (4)");
   });
 
-  it("speaks of XAT's one paper a year and promises only its answer key", () => {
+  it("speaks of XAT's one paper a year and promises its answer and explanation", () => {
     const one = (count: number) => [{ examSlot: null, count }];
     const a = buildPyqTopicAnchor({
       name: "Critical Reasoning",
@@ -187,7 +187,7 @@ describe("past-paper topic anchor", () => {
     expect(a.heading).toBe("Critical Reasoning in XAT at a glance");
     expect(a.overview).toContain("XAT asked 13 questions on Critical Reasoning in its 3 papers from 2024 to 2026");
     expect(a.overview).toContain("The 2026 paper had 4.");
-    expect(a.overview).toContain("with its answer key folded under it");
+    expect(a.overview).toContain("with its answer and explanation folded under it");
     expect(a.faqs[0].question).toBe("How many Critical Reasoning questions come in XAT?");
     expect(a.faqs[1].answer).toContain("2025 had the most: 6 questions.");
     expect(a.faqs[1].answer).toContain("2024 had the fewest: 3 questions.");

@@ -27,8 +27,8 @@ export const SLIDE_COPY: Record<FeatureSlideId, SlideCopy> = {
   [FEATURE_SLIDE.mock]: {
     name: "mock score",
     card: "PYQ mock",
-    title: "Real CAT mocks",
-    text: "Sit real CAT papers as timed mocks, then see where the marks went.",
+    title: "Real past-paper mocks",
+    text: "Sit real CAT and XAT papers as timed mocks, then see where the marks went.",
   },
   [FEATURE_SLIDE.syllabus]: {
     name: "syllabus progress",
