@@ -1,4 +1,4 @@
-// page — one CAT or XAT paper, server-rendered with its facts, source, every question and solution, and links to its sections, print view and (CAT) timed mock
+// page — one CAT or XAT paper, server-rendered with its facts, source, every question and solution, and links to its sections, print view and timed mock
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";

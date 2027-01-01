@@ -101,6 +101,11 @@ export type AttemptAnalysis = {
   paperSlug: string;
   net: number;
   totalMarks: number;
+  /**
+   * Zero or negative, already in `net`: XAT's deduction for unanswered questions beyond its free
+   * allowance. Absent for CAT, whose skips are free.
+   */
+  unansweredPenalty?: number;
   total: number;
   attempted: number;
   correct: number;

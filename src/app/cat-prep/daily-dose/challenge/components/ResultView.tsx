@@ -1,4 +1,4 @@
-// ResultView — post-test result screen: overall score, time, the source papers, and a row per section
+// ResultView — post-test result screen: overall score, time, the source papers or marking, and a row per section
 "use client";
 
 import { useEffect, useRef } from "react";
@@ -11,6 +11,7 @@ import { trackEvent } from "@/app/components/analytics";
 import { formatDuration } from "@/lib/dateIST";
 import { DAILY_MARKS } from "@/constants/dailyChallenge";
 import { PROFILE_PATH } from "@/constants/routes";
+import { unansweredPenaltyNote } from "@/lib/mockScoring";
 
 type Props = {
   result: DailyChallengeResult;
@@ -23,6 +24,8 @@ type Props = {
   analyticsEvent?: string;
   reviewHref?: string;
   analysisHref?: string;
+  /** How the paper was marked, when it is not the current CAT's (an XAT mock). */
+  markingNote?: string;
 };
 
 export default function ResultView({
@@ -36,6 +39,7 @@ export default function ResultView({
   analyticsEvent = "daily_challenge_result_viewed",
   reviewHref,
   analysisHref,
+  markingNote,
 }: Props) {
   const pct = result.totalMarks > 0
     ? Math.round((result.score / result.totalMarks) * 100)
@@ -73,6 +77,10 @@ export default function ResultView({
           <p className="nk-result__note">
             From {test.source}, scored the current CAT way: +{DAILY_MARKS.correct} / {DAILY_MARKS.wrongMcq}, TITA +{DAILY_MARKS.correct} / {DAILY_MARKS.wrongTita}
           </p>
+        )}
+        {markingNote && <p className="nk-result__note">{markingNote}</p>}
+        {result.unansweredPenalty && (
+          <p className="nk-result__note">{unansweredPenaltyNote(result.unansweredPenalty)}</p>
         )}
 
         {saveError && (

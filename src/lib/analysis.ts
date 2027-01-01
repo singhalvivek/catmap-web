@@ -2,7 +2,8 @@
 //
 // Deterministic: arithmetic, thresholds and a static percentile curve, no model call. The same
 // function runs server-side (to store attempt.analysis on submit) and client-side (the Ideal-Net
-// what-if), so both agree by construction. Decoupled from Mongo via AnalysisInput.
+// what-if), so both agree by construction. Decoupled from Mongo via AnalysisInput. Marks follow the
+// paper's own scheme (mockScoring): CAT's per question, XAT's with its paper-wide unanswered penalty.
 
 import type {
   AnalysisInput,
@@ -28,6 +29,7 @@ import {
   bandFromAccuracy,
 } from "@/constants/analysis";
 import { estimatePercentile } from "@/constants/catPercentiles";
+import { mockSchemeForSlug, toHundredths, unansweredPenaltyMarks, type MockScheme } from "./mockScoring";
 
 const QUADRANTS: Quadrant[] = ["quick_correct", "slow_correct", "quick_wrong", "slow_wrong"];
 const BAND_ORDER: DifficultyBand[] = ["Easy", "Medium", "Hard", "Unknown"];
@@ -84,7 +86,7 @@ function analyseQuestion(q: AnalysisQuestionInput): QuestionAnalysis {
   };
 }
 
-function sectionRows(paperSlug: string, qs: QuestionAnalysis[]): SectionAnalysis[] {
+function sectionRows(paperSlug: string, scheme: MockScheme, qs: QuestionAnalysis[]): SectionAnalysis[] {
   const order: string[] = [];
   const by = new Map<string, QuestionAnalysis[]>();
   for (const q of qs) {
@@ -96,8 +98,8 @@ function sectionRows(paperSlug: string, qs: QuestionAnalysis[]): SectionAnalysis
   }
   return order.map((name) => {
     const list = by.get(name)!;
-    const score = list.reduce((s, q) => s + q.marks, 0);
-    const totalMarks = list.length * 3;
+    const score = toHundredths(list.reduce((s, q) => s + q.marks, 0));
+    const totalMarks = list.length * scheme.correct;
     return {
       name,
       score,
@@ -183,12 +185,25 @@ function topicRows(qs: QuestionAnalysis[]): TopicRow[] {
     .sort((a, b) => b.total - a.total || a.accuracy - b.accuracy);
 }
 
-function idealNet(paperSlug: string, qs: QuestionAnalysis[], net: number, totalMarks: number): IdealNet {
+// Each gain is reckoned on its own, as the what-if toggles them one at a time: a skipped question
+// can move the unanswered penalty (XAT), so skipping adds blanks and attempting removes them.
+function idealNet(
+  paperSlug: string,
+  scheme: MockScheme,
+  qs: QuestionAnalysis[],
+  net: number,
+  totalMarks: number
+): IdealNet {
   const dfList = qs.filter((q) => q.selection === "double_fault" && q.marks < 0);
   const meList = qs.filter((q) => q.selection === "missed_easy");
-  const dfGain = dfList.reduce((s, q) => s + -q.marks, 0); // skipping removes the negative
-  const meGain = meList.length * 3; // attempting each would-be-correct easy question
-  const ideal = net + dfGain + meGain;
+  const blank = qs.filter((q) => q.outcome === "skipped").length;
+  const penalty = unansweredPenaltyMarks(blank, scheme);
+  const penaltyChange = (blanks: number) => unansweredPenaltyMarks(blanks, scheme) - penalty;
+  // Skipping removes the negative, at the cost of any penalty for the extra blanks.
+  const dfGain = toHundredths(dfList.reduce((s, q) => s - q.marks, 0) + penaltyChange(blank + dfList.length));
+  // Attempting each would-be-correct easy question, and no longer paying for it as a blank.
+  const meGain = toHundredths(meList.length * scheme.correct + penaltyChange(blank - meList.length));
+  const ideal = toHundredths(net + dfGain + meGain);
   return {
     base: net,
     ideal,
@@ -200,14 +215,16 @@ function idealNet(paperSlug: string, qs: QuestionAnalysis[], net: number, totalM
 }
 
 export function deriveAttemptAnalysis(input: AnalysisInput): AttemptAnalysis {
+  const scheme = mockSchemeForSlug(input.paperSlug);
   const qs = input.questions.map(analyseQuestion);
   const total = qs.length;
-  const totalMarks = total * 3;
-  const net = qs.reduce((s, q) => s + q.marks, 0);
+  const totalMarks = total * scheme.correct;
   const correct = qs.filter((q) => q.outcome === "correct").length;
   const wrong = qs.filter((q) => q.outcome === "wrong").length;
   const blank = qs.filter((q) => q.outcome === "skipped").length;
   const attempted = correct + wrong;
+  const unansweredPenalty = unansweredPenaltyMarks(blank, scheme);
+  const net = toHundredths(qs.reduce((s, q) => s + q.marks, 0) + unansweredPenalty);
 
   const pct = estimatePercentile(input.paperSlug, net, totalMarks);
   const withStats = input.questions.filter((q) => q.stats).length;
@@ -218,6 +235,7 @@ export function deriveAttemptAnalysis(input: AnalysisInput): AttemptAnalysis {
     paperSlug: input.paperSlug,
     net,
     totalMarks,
+    ...(scheme.unansweredPenalty !== 0 && { unansweredPenalty }),
     total,
     attempted,
     correct,
@@ -228,12 +246,12 @@ export function deriveAttemptAnalysis(input: AnalysisInput): AttemptAnalysis {
     percentile: pct.value,
     percentileBand: pct.band,
     percentileSource: pct.source,
-    sections: sectionRows(input.paperSlug, qs),
+    sections: sectionRows(input.paperSlug, scheme, qs),
     quadrants: quadrantSummaries(qs),
     timeLeak: timeLeak(qs, input.totalTimeSeconds),
     difficulty: difficultyRows(qs),
     topics: topicRows(qs),
-    idealNet: idealNet(input.paperSlug, qs, net, totalMarks),
+    idealNet: idealNet(input.paperSlug, scheme, qs, net, totalMarks),
     questions: qs,
     statsCoverage: {
       withStats,

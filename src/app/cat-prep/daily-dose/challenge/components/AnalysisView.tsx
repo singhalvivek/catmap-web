@@ -1,6 +1,7 @@
 // AnalysisView — post-attempt mock analysis: score, strategy, topics and per-question comparison.
 // Renders a derived AttemptAnalysis; the Ideal-Net what-if recomputes marks and percentile live
 // with the same pure functions used server-side. Responsive (phone card-stack, desktop tables).
+// Marks follow the paper's scheme (CAT or the XAT year's); an XAT paper shows no percentile.
 "use client";
 
 import { Fragment, useMemo, useState } from "react";
@@ -8,7 +9,9 @@ import Link from "next/link";
 import type { AttemptAnalysis, Quadrant, SelectionLabel, MistakeClass, MockTrendPoint } from "../../../models/analysis";
 import type { DailyTest, DailyChallengeResult, Question, QuestionResponse } from "../../../models/dailyChallenge";
 import { estimatePercentile } from "@/constants/catPercentiles";
-import { getPyqPaper, pyqPaperLabel } from "@/constants/pyqPapers";
+import { getPyqPaper, pyqExamOf, pyqPaperLabel } from "@/constants/pyqPapers";
+import { signedMarks } from "@/constants/xatRules";
+import { mockSchemeForSlug, toHundredths } from "@/lib/mockScoring";
 import QuestionReviewCard from "./QuestionReviewCard";
 import LineBullet from "@/app/components/LineBullet";
 import Scroller from "@/app/components/Scroller";
@@ -61,6 +64,7 @@ const MISTAKE_ORDER: MistakeClass[] = ["silly", "conceptual", "time", "selection
 const fmtMin = (sec: number) => `${Math.round(sec / 60)} min`;
 const fmtClock = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, "0")}`;
 const pctStr = (p: number | null) => (p === null ? "—" : `${p}`);
+const examOfSlug = (slug: string) => pyqExamOf(getPyqPaper(slug) ?? {});
 
 export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-prep", reviewHref, isSample = false, reviewTest = null, result = null, trend = [] }: Props) {
   const [tab, setTab] = useState<Tab>("overview");
@@ -125,9 +129,11 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
   const shownQuestions = analysis.questions.filter(
     (q) => (!topicFilter || q.topic === topicFilter) && (!mistakeFilter || q.mistake === mistakeFilter)
   );
+  const perQuestion = mockSchemeForSlug(analysis.paperSlug).correct;
+  const hasPercentile = analysis.percentileSource !== "none";
   const mistakeRows = MISTAKE_ORDER.map((cls) => {
     const list = analysis.questions.filter((q) => q.mistake === cls);
-    const recoverable = list.reduce((s, q) => s + (q.outcome === "wrong" ? 3 - q.marks : 3), 0);
+    const recoverable = list.reduce((s, q) => s + (q.outcome === "wrong" ? perQuestion - q.marks : perQuestion), 0);
     return { cls, count: list.length, recoverable };
   }).filter((r) => r.count > 0);
   const dominantMistake = [...mistakeRows].sort((a, b) => b.recoverable - a.recoverable)[0];
@@ -136,9 +142,9 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
   const wasteSec = timeLeak.wrongSec + timeLeak.blankSec + timeLeak.overtimeSec;
   const wastePct = timeLeak.totalSec > 0 ? Math.round((wasteSec / timeLeak.totalSec) * 100) : 0;
 
-  const wiNet = idealNet.base + (skipDF ? idealNet.doubleFaults.marksGain : 0) + (addME ? idealNet.missedEasy.marksGain : 0);
+  const wiNet = toHundredths(idealNet.base + (skipDF ? idealNet.doubleFaults.marksGain : 0) + (addME ? idealNet.missedEasy.marksGain : 0));
   const wiPct = estimatePercentile(analysis.paperSlug, wiNet, analysis.totalMarks).value;
-  const wiDelta = wiNet - idealNet.base;
+  const wiDelta = toHundredths(wiNet - idealNet.base);
 
   const quad = (q: Quadrant) => quadrants.find((x) => x.quadrant === q)!;
   const sample = analysis.statsCoverage.sampleSize;
@@ -191,10 +197,12 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
                 <small> / {analysis.totalMarks} net</small>
               </p>
               <p className="an-score-line">
-                <span>
-                  <b>≈ {pctStr(analysis.percentile)}</b> percentile
-                  {analysis.percentileBand ? ` (${analysis.percentileBand[0]}–${analysis.percentileBand[1]} band)` : ""}
-                </span>
+                {hasPercentile && (
+                  <span>
+                    <b>≈ {pctStr(analysis.percentile)}</b> percentile
+                    {analysis.percentileBand ? ` (${analysis.percentileBand[0]}–${analysis.percentileBand[1]} band)` : ""}
+                  </span>
+                )}
                 <span>
                   <b>{analysis.accuracy}%</b> accuracy on {analysis.attempted} attempted
                 </span>
@@ -204,6 +212,7 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
               </p>
               <p className="an-score-count">
                 {analysis.correct} correct · {analysis.wrong} wrong · {analysis.blank} left
+                {analysis.unansweredPenalty ? ` · ${signedMarks(analysis.unansweredPenalty)} for unanswered questions beyond the free ones` : ""}
               </p>
             </div>
 
@@ -237,14 +246,18 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
                     </tr>
                   </tbody>
                 </table>
-                <p className="an-foot">Percentile is {analysis.percentileSource === "published" ? "the official published curve for this paper" : "a modelled estimate shown as a band"}.</p>
+                <p className="an-foot">
+                  {hasPercentile
+                    ? `Percentile is ${analysis.percentileSource === "published" ? "the official published curve for this paper" : "a modelled estimate shown as a band"}.`
+                    : "No percentile: the estimate follows CAT's score curve, and XAT's is not modelled here."}
+                </p>
               </div>
 
               <div className="an-card an-opp">
                 <h3>Biggest opportunity</h3>
                 {hasOpportunity ? (
                   <p className="an-sentence">
-                    Fix selection on <b>{idealNet.doubleFaults.count + idealNet.missedEasy.count} questions</b> — skip your {idealNet.doubleFaults.count} double-faults, attempt your {idealNet.missedEasy.count} missed-easy ones — and your net goes <b>{idealNet.base} → {idealNet.ideal}</b> (<b>+{idealNet.ideal - idealNet.base}</b>){idealNet.idealPercentile !== null && idealNet.basePercentile !== null ? `, about +${Math.round((idealNet.idealPercentile - idealNet.basePercentile) * 10) / 10} percentile` : ""}, with no new studying.
+                    Fix selection on <b>{idealNet.doubleFaults.count + idealNet.missedEasy.count} questions</b> — skip your {idealNet.doubleFaults.count} double-faults, attempt your {idealNet.missedEasy.count} missed-easy ones — and your net goes <b>{idealNet.base} → {idealNet.ideal}</b> (<b>+{toHundredths(idealNet.ideal - idealNet.base)}</b>){idealNet.idealPercentile !== null && idealNet.basePercentile !== null ? `, about +${Math.round((idealNet.idealPercentile - idealNet.basePercentile) * 10) / 10} percentile` : ""}, with no new studying.
                   </p>
                 ) : (
                   <p className="an-sentence">
@@ -302,7 +315,7 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
                 <div className="an-wi">
                   <div className="an-wi-net">{wiNet}<small>/{analysis.totalMarks}</small></div>
                   <div className={`an-wi-delta${wiDelta === 0 ? " zero" : ""}`}>{wiDelta > 0 ? "+" : ""}{wiDelta}</div>
-                  <div className="an-wi-pct"><div className="v">≈ {pctStr(wiPct)}</div><div className="l">est. percentile</div></div>
+                  {hasPercentile && <div className="an-wi-pct"><div className="v">≈ {pctStr(wiPct)}</div><div className="l">est. percentile</div></div>}
                 </div>
                 {hasOpportunity ? (
                   <>
@@ -515,14 +528,16 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
         )}
 
         {tab === "progress" && (() => {
-          const points = trend;
+          // Only this paper's exam: CAT and XAT nets are out of different totals and marking.
+          const exam = examOfSlug(analysis.paperSlug);
+          const points = trend.filter((p) => examOfSlug(p.paperSlug) === exam);
           const paperName = (slug: string) => { const m = getPyqPaper(slug); return m ? pyqPaperLabel(m) : slug; };
           const recent = [...points].reverse();
           const first = points[0];
           const last = points[points.length - 1];
           return (
             <div className="an-card">
-              <h3>Your mocks over time <span className="an-hint">{points.length} with analysis</span></h3>
+              <h3>Your {exam} mocks over time <span className="an-hint">{points.length} with analysis</span></h3>
               {points.length === 0 && <p className="an-foot">Take a few mocks and your score, accuracy and time-waste will trend here.</p>}
               {points.length >= 2 && first && last && (
                 <p className="an-sentence" style={{ marginTop: 0 }}>
