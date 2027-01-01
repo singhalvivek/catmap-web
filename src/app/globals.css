@@ -474,7 +474,8 @@ body {
   }
 }
 
-/* Social accounts as one row of round icon buttons, each a 44px target. */
+/* Social accounts as round icon buttons, each a 44px target: one row on a phone, and a set
+   3 + 2 block in the footer's narrow desktop column, where five in a row broke unevenly. */
 .site-footer__social {
   display: flex;
   flex-wrap: wrap;
@@ -482,6 +483,12 @@ body {
   list-style: none;
   margin: 0;
   padding: 0;
+}
+@media (min-width: 760px) {
+  .site-footer__social {
+    display: grid;
+    grid-template-columns: repeat(3, 44px);
+  }
 }
 .site-footer__social-link {
   display: inline-flex;
@@ -501,10 +508,6 @@ body {
     color: var(--accent-bright);
     border-color: currentColor;
   }
-}
-.site-footer__social-link:focus-visible {
-  outline: 2px solid var(--accent-bright);
-  outline-offset: 2px;
 }
 
 .site-footer__bottom {

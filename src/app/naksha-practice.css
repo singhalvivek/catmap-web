@@ -119,6 +119,9 @@
 .np-topic__name {
   min-width: 0;
 }
+.np-topic__progress {
+  white-space: nowrap;
+}
 .np-topic__meta {
   margin-left: auto;
   flex-shrink: 0;
@@ -199,9 +202,10 @@
     text-underline-offset: 4px;
   }
 }
-@media (max-width: 639px) {
-  /* Roundel in its own column, name and count beside it: as a wrapping flex row, a name too
-     long for one line dropped under the roundel and ran over the line's rail. */
+/* Roundel in its own column, name and count beside it: as a wrapping flex row, a name too
+   long for one line dropped under the roundel and ran over the line's rail. Up to 767px,
+   as a long name still wraps, and so sat off its roundel, just above 640px. */
+@media (max-width: 767px) {
   .np-topic__head {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -219,6 +223,8 @@
   .np-topic__meta {
     margin-left: 0;
   }
+}
+@media (max-width: 639px) {
   .np-stop {
     grid-template-columns: minmax(0, 1fr) auto;
   }
