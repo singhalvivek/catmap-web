@@ -142,7 +142,11 @@ export default function AnalysisView({ analysis, paperLabel, backHref = "/cat-pr
   const wasteSec = timeLeak.wrongSec + timeLeak.blankSec + timeLeak.overtimeSec;
   const wastePct = timeLeak.totalSec > 0 ? Math.round((wasteSec / timeLeak.totalSec) * 100) : 0;
 
-  const wiNet = toHundredths(idealNet.base + (skipDF ? idealNet.doubleFaults.marksGain : 0) + (addME ? idealNet.missedEasy.marksGain : 0));
+  // Both on is the ideal itself: with an unanswered penalty (XAT) the two gains do not simply add.
+  const wiNet =
+    skipDF && addME
+      ? idealNet.ideal
+      : toHundredths(idealNet.base + (skipDF ? idealNet.doubleFaults.marksGain : 0) + (addME ? idealNet.missedEasy.marksGain : 0));
   const wiPct = estimatePercentile(analysis.paperSlug, wiNet, analysis.totalMarks).value;
   const wiDelta = toHundredths(wiNet - idealNet.base);
 

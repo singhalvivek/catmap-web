@@ -60,7 +60,7 @@ export default function RoadmapContent({
   initialMode = "learn",
   initialPapers = null,
   beforeFooter = null,
-  pyqCatAppendix = null,
+  pyqAppendix = null,
   pyqExam = "CAT",
   pyqTopicPicker = null,
   overview = null,
@@ -77,8 +77,8 @@ export default function RoadmapContent({
   initialPapers?: PyqPaperSummary[] | null;
   /** Server-rendered page content placed just above the footer. */
   beforeFooter?: ReactNode;
-  /** Server-rendered content closing the CAT past papers' list. */
-  pyqCatAppendix?: ReactNode;
+  /** Server-rendered content after the past papers' list: CAT's format history. */
+  pyqAppendix?: ReactNode;
   /** Which exam's past papers the pyq surface lists: CAT and XAT have a page each. */
   pyqExam?: PyqExam;
   /** Server-rendered topic picker for the pyq surface, fed with the exam's counts. */
@@ -448,7 +448,7 @@ export default function RoadmapContent({
               papers={pyqPapers}
               solvedByPaper={pyqSolved.byPaper}
               topicPicker={pyqTopicPicker}
-              catAppendix={pyqCatAppendix}
+              appendix={pyqAppendix}
             />
           ) : mode === "learn" ? (
             activeLine && (
@@ -514,7 +514,9 @@ export default function RoadmapContent({
           </a>
         </div>
 
-        {/* FAQ: native <details> so the answers are in the HTML and no glyph sits in the heading text. */}
+        {/* FAQ: native <details> so the answers are in the HTML and no glyph sits in the heading text.
+            The FAQs are CAT's, so a page that passes none (XAT's papers) has no block. */}
+        {faqSlice.length > 0 && (
         <section className="roadmap-faq" aria-labelledby="roadmap-faq-title">
           <h2 id="roadmap-faq-title" className="display" style={{ fontSize: 24, color: "var(--ink)", margin: "0 0 20px" }}>
             Questions about CAT preparation
@@ -531,6 +533,7 @@ export default function RoadmapContent({
             ))}
           </div>
         </section>
+        )}
       </div>
 
         {/* The page column on desktop while reading: the reader, then the route's overview and links.

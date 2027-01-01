@@ -8,16 +8,21 @@ import { LEARN_INDEX, PRACTICE_INDEX } from "@/constants/routes";
 
 type Crumb = { label: string; href?: string };
 
+const PRACTICE_CRUMB: Crumb = { label: "Practice", href: PRACTICE_INDEX };
+
 export default function PracticeHead({
   crumbs,
+  parent = PRACTICE_CRUMB,
   title,
   meta,
   subjectId,
   bullet,
   dates = CONTENT_DATES.practice,
 }: {
-  /** Crumbs after "CAT Prep / Practice", which every practice page starts with. */
+  /** Crumbs after "CAT Prep / <parent>". */
   crumbs: Crumb[];
+  /** The crumb after "CAT Prep": Practice, or XAT papers for XAT's topic pages, which practice does not hold. */
+  parent?: Crumb;
   title: string;
   meta: ReactNode;
   /** The section's data.json node id, for its line bullet; omitted on cross-section pages. */
@@ -29,7 +34,7 @@ export default function PracticeHead({
 }) {
   const trail: Crumb[] = [
     { label: "CAT Prep", href: LEARN_INDEX },
-    { label: "Practice", href: PRACTICE_INDEX },
+    parent,
     ...crumbs,
   ];
 

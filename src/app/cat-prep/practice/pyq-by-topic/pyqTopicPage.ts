@@ -1,7 +1,7 @@
 // pyqTopicPage — counts, copy, links and metadata for one CAT or XAT past-paper topic's own pages, shared by its first and numbered pages
 import type { Metadata } from "next";
 import { ENV } from "@/config/env";
-import type { PyqTopicPaperCounts } from "@/app/cat-prep/models/pyq";
+import type { PyqExam, PyqTopicPaperCounts } from "@/app/cat-prep/models/pyq";
 import {
   PYQ_TOPIC_SOLUTION_NOUN,
   getPyqTopic,
@@ -13,7 +13,7 @@ import {
 } from "@/constants/pyqTopics";
 import { PYQ_TOPIC_NODE } from "@/constants/topicWeightage";
 import { PYQ_HUB_PATH, PYQ_TOPIC_PICKER_PATH, pyqTopicPagePath } from "@/constants/routes";
-import { PYQ_TOPIC_PICKER_CRUMB_NAME } from "@/constants/structuredData";
+import { PYQ_HUB_CRUMB_NAME, PYQ_TOPIC_PICKER_CRUMB_NAME } from "@/constants/structuredData";
 import { fetchPyqTopicPaperCounts } from "@/lib/pyqQueries";
 import {
   formatYearSpan,
@@ -122,7 +122,7 @@ export function pyqTopicPageDescription({ topic, name, span, years, pages }: Pyq
   const [latest] = years;
   const { exam } = topic;
   const lead = pageIndex > 0 ? `Page ${pageIndex + 1} of ${pages.length}. ` : "";
-  return `${lead}All ${span.total} ${exam} ${name} questions from the ${span.papers} papers of ${formatYearSpan(span)}, newest first, each with its ${PYQ_TOPIC_SOLUTION_NOUN[exam]}. ${exam} ${latest.year} had ${latest.total}.`;
+  return `${lead}All ${span.total} ${exam} ${name} questions from the ${span.papers} papers of ${formatYearSpan(span)}, newest first, each with its ${PYQ_TOPIC_SOLUTION_NOUN}. ${exam} ${latest.year} had ${latest.total}.`;
 }
 
 // Each page is its own canonical: they hold different questions, so none duplicates another.
@@ -136,4 +136,9 @@ export function pyqTopicMetadata(summary: PyqTopicSummary, pageIndex: number): M
     openGraph: { title, description },
     twitter: { title, description },
   };
+}
+
+/** The crumb after "CAT Prep" on an exam's topic pages: Practice holds CAT's, the XAT papers hold XAT's. */
+export function pyqTopicHeadParent(exam: PyqExam): { label: string; href: string } | undefined {
+  return exam === "CAT" ? undefined : { label: PYQ_HUB_CRUMB_NAME[exam], href: PYQ_HUB_PATH[exam] };
 }

@@ -101,11 +101,15 @@ export function topicCountForYears(counts: PyqTopicCounts, topicSlug: string, ye
 
 export type PyqTopicGroup = { group: string; topics: PyqTopic[] };
 
-/** A section's topics under their group headings, keeping catalog order for both. */
-export function pyqTopicGroups(section: PyqSection): PyqTopicGroup[] {
+/**
+ * A section's topics under their group headings, keeping catalog order for both. Given the
+ * counts, a topic no paper has a question on is left out: no choice of years would help it.
+ */
+export function pyqTopicGroups(section: PyqSection, counts?: PyqTopicCounts): PyqTopicGroup[] {
   const groups = new Map<string, PyqTopic[]>();
   for (const topic of ALL_PYQ_TOPICS) {
     if (topic.section !== section) continue;
+    if (counts && !Object.values(counts[topic.slug] ?? {}).some((n) => n > 0)) continue;
     groups.set(topic.group, [...(groups.get(topic.group) ?? []), topic]);
   }
   return [...groups].map(([group, topics]) => ({ group, topics }));

@@ -128,6 +128,25 @@ describe("deriveAttemptAnalysis on an XAT paper", () => {
     expect(a.idealNet.ideal).toBe(1.8);
   });
 
+  it("reckons the ideal on both fixes at once, where the penalty stops at the free allowance", () => {
+    // 9 blanks (3 of them missed-easy) and 2 double-faults: fixing both leaves 8 blanks, so no penalty.
+    const hardWrong = (id: string) => ({
+      questionId: id, section: "DM", type: "mcq" as const, topic: null, given: 0, correct: false, marks: -0.25, timeSpentSeconds: 120, stats: stats("Hard", 0.2, 90),
+    });
+    const easyBlank = (id: string) => ({
+      questionId: id, section: "QADI", type: "mcq" as const, topic: null, given: null, correct: false, marks: 0, timeSpentSeconds: 0, stats: stats("Easy", 0.8, 90),
+    });
+    const b = deriveAttemptAnalysis({
+      paperSlug: "xat-2024-question-paper-solved",
+      totalTimeSeconds: 600,
+      questions: [hardWrong("d1"), hardWrong("d2"), easyBlank("e1"), easyBlank("e2"), easyBlank("e3"), ...blanks.slice(0, 6)],
+    });
+    expect(b.net).toBe(-0.6); // −0.5, and −0.10 for the 9th blank
+    expect(b.idealNet.doubleFaults.marksGain).toBe(0.3); // +0.5, then 11 blanks at −0.30
+    expect(b.idealNet.missedEasy.marksGain).toBe(3.1); // +3, and 6 blanks cost nothing
+    expect(b.idealNet.ideal).toBe(3); // −0.6 + 0.5 + 3 + 0.1: not −0.6 + 0.3 + 3.1
+  });
+
   it("leaves the penalty off a CAT analysis", () => {
     expect(deriveAttemptAnalysis(SAMPLE).unansweredPenalty).toBeUndefined();
   });

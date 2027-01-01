@@ -37,15 +37,16 @@ export default function PyqSurface({
   papers,
   solvedByPaper,
   topicPicker = null,
-  catAppendix = null,
+  appendix = null,
 }: {
   exam: PyqExam;
+  /** This exam's papers only: the page filters them. */
   papers: PyqPaperSummary[];
   solvedByPaper: Parameters<typeof PyqPapersList>[0]["solvedByPaper"];
   /** The exam's topic picker, server-fed with its counts; it submits to the exam's picker page. */
   topicPicker?: ReactNode;
-  /** Server-rendered content that closes the CAT list: the format history. */
-  catAppendix?: ReactNode;
+  /** Server-rendered content after the papers: CAT's format history. */
+  appendix?: ReactNode;
 }) {
   const copy = EXAM_COPY[exam];
 
@@ -96,9 +97,10 @@ export default function PyqSurface({
           <strong>Source.</strong> {copy.source}
         </p>
 
-        <PyqPapersList papers={papers.filter((p) => p.exam === exam)} solvedByPaper={solvedByPaper} />
-        {exam === "CAT" && catAppendix}
+        <PyqPapersList papers={papers} solvedByPaper={solvedByPaper} />
       </section>
+
+      {appendix}
 
       <section className="nk-pp__why" aria-labelledby="pyq-why">
         <h2 id="pyq-why" className="display nk-pp__why-title">

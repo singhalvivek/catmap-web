@@ -21,6 +21,7 @@ import PyqTopicYearCounts from "./PyqTopicYearCounts";
 import {
   pyqTopicPageDescription,
   pyqTopicPageTitle,
+  pyqTopicHeadParent,
   pyqTopicPageUrl,
   type PyqTopicSummary,
 } from "./pyqTopicPage";
@@ -83,6 +84,7 @@ export default async function PyqTopicPageView({
       <Header />
 
       <PracticeHead
+        parent={pyqTopicHeadParent(topic.exam)}
         crumbs={[
           { label: PYQ_TOPIC_PICKER_CRUMB_NAME[topic.exam], href: PYQ_TOPIC_PICKER_PATH[topic.exam] },
           isFirstPage ? { label } : { label, href: pyqTopicPagePath(topic.slug) },
@@ -95,7 +97,7 @@ export default async function PyqTopicPageView({
           isFirstPage ? (
             <>
               Every {name} question from the {span.papers} {exam} papers of {formatYearSpan(span)}, newest paper first.
-              Answer each one, then open its {PYQ_TOPIC_SOLUTION_NOUN[exam]}. Answers you give here also show up in the
+              Answer each one, then open its {PYQ_TOPIC_SOLUTION_NOUN}. Answers you give here also show up in the
               full paper.
             </>
           ) : (

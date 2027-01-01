@@ -143,7 +143,7 @@ function QuestionBlock({
           <p className="nk-pq__answer">
             Answer: <span className="nk-pq__key">{resolveCorrectKey(question)}</span>
           </p>
-          {/* Without one (XAT's explanations arrive after its keys) the key stands alone. */}
+          {/* A question without an explanation shows the key alone. */}
           {explained && (
             <PyqInlineContent
               text={question.explanation.text}

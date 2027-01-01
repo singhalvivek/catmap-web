@@ -67,7 +67,7 @@ describe("crumb trails", () => {
   });
 
   it("runs past papers through the past-papers index", () => {
-    expect(pyqCrumbs(SITE).map((c) => c.url)).toEqual([`${SITE}/cat-prep`, `${SITE}/cat-prep/pyq`]);
+    expect(pyqCrumbs(SITE, "CAT").map((c) => c.url)).toEqual([`${SITE}/cat-prep`, `${SITE}/cat-prep/pyq`]);
   });
 });
 

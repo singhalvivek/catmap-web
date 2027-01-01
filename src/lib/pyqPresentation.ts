@@ -66,10 +66,7 @@ export function hasExplanation(question: Pick<PyqSolvedQuestion, "explanation">)
   return Boolean(question.explanation.text) || question.explanation.imageUrls.length > 0;
 }
 
-/**
- * Whether a page of questions can promise worked explanations. XAT's answer keys arrived
- * before its explanations, so until they land its pages promise only the key.
- */
+/** Whether a page of questions can promise worked explanations; one without any promises only the key. */
 export function anyExplained(questions: Pick<PyqSolvedQuestion, "explanation">[]): boolean {
   return questions.some(hasExplanation);
 }

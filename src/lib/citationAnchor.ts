@@ -11,7 +11,8 @@ import { PYQ_YEARS_COVERED, XAT_EARLIEST_YEAR, XAT_LATEST_YEAR, XAT_PAPERS } fro
 import { PYQ_TOPIC_SOLUTION_NOUN } from "@/constants/pyqTopics";
 import { xatMarkingLine, xatRulesFor } from "@/constants/xatRules";
 import { NODE_WEIGHTAGE, SECTION_QUESTIONS, WEIGHTAGE_PAPERS, WEIGHTAGE_YEARS } from "@/constants/topicWeightage";
-import { LEARN_INDEX, PRACTICE_INDEX, PYQ_INDEX, PYQ_TOPIC_PRACTICE } from "@/constants/routes";
+import { LEARN_INDEX, PRACTICE_INDEX, PYQ_INDEX, PYQ_TOPIC_PICKER_PATH, PYQ_TOPIC_PRACTICE, XAT_PYQ_INDEX } from "@/constants/routes";
+import { PYQ_HUB_CRUMB_NAME, PYQ_TOPIC_PICKER_CRUMB_NAME } from "@/constants/structuredData";
 import { pyqTopicSpan } from "./pyqTopicQuery";
 
 export const OVERVIEW_MIN_WORDS = 40;
@@ -34,7 +35,7 @@ export type PyqAnchorInput = {
 
 export type XatPyqAnchorInput = PyqAnchorInput & {
   examYear: number;
-  /** Whether the paper's worked explanations have landed yet; until then it promises only the key. */
+  /** Whether the paper has worked explanations; one without them promises only the key. */
   explained: boolean;
 };
 
@@ -70,6 +71,11 @@ const SIGN_IN_NOTE =
 
 const PRACTICE_LINK: AnchorLink = { href: PRACTICE_INDEX, label: "Practice questions" };
 const PYQ_LINK: AnchorLink = { href: PYQ_INDEX, label: "Past papers" };
+// XAT's pages link within XAT: the papers index and topic picker are its own.
+const XAT_LINKS: AnchorLink[] = [
+  { href: XAT_PYQ_INDEX, label: PYQ_HUB_CRUMB_NAME.XAT },
+  { href: PYQ_TOPIC_PICKER_PATH.XAT, label: PYQ_TOPIC_PICKER_CRUMB_NAME.XAT },
+];
 const SYLLABUS_LINK: AnchorLink = { href: LEARN_INDEX, label: "Syllabus and video lessons" };
 
 export function wordCount(text: string): number {
@@ -314,7 +320,7 @@ export function buildXatPyqAnchor({ searchName, sections, examYear, explained }:
   return {
     heading: `About the ${searchName} paper`,
     overview,
-    links: [PYQ_LINK, PRACTICE_LINK],
+    links: XAT_LINKS,
     faqs: [
       {
         question: `What is included in the ${searchName} paper on this page?`,
@@ -420,7 +426,7 @@ export function buildPyqTopicAnchor({ name, exam, years, parent, children = [], 
   const overview =
     `${exam} asked ${plural(total, "question")} on ${name} in its ${plural(papers, "paper")} from ${range}, ${rate}. ` +
     `${latestPapers} had ${latestCount}. ` +
-    `Every one is here, newest paper first, with its ${PYQ_TOPIC_SOLUTION_NOUN[exam]} folded under it, free to read without an account.`;
+    `Every one is here, newest paper first, with its ${PYQ_TOPIC_SOLUTION_NOUN} folded under it, free to read without an account.`;
 
   const most = Math.max(...span.map((y) => y.total));
   const fewest = Math.min(...span.map((y) => y.total));

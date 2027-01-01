@@ -2,6 +2,7 @@
 "use client";
 
 import type { TestSection } from "@/app/cat-prep/models/dailyChallenge";
+import { SECTION_HEADER_HEIGHT } from "@/app/cat-prep/daily-dose/challenge/components/SectionHeader";
 
 /** Fixed, so the sticky palette beside the question can sit below the header and these tabs. */
 export const SECTION_TABS_HEIGHT = 48;
@@ -22,7 +23,7 @@ export default function MockSectionTabs({ sections, currentIndex, responses, onS
         background: "var(--paper-sunk)",
         borderBottom: "1.5px solid var(--rule-firm)",
         position: "sticky",
-        top: 56,
+        top: SECTION_HEADER_HEIGHT,
         zIndex: 30,
       }}
     >

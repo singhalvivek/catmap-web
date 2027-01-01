@@ -4,12 +4,12 @@
 import Link from "next/link";
 import Wordmark from "@/app/components/Wordmark";
 import { GITHUB_URL } from "@/constants/contact";
-import { ABOUT_PATH, PRIVACY_PATH, TERMS_PATH, XAT_PYQ_INDEX } from "@/constants/routes";
+import { ABOUT_PATH, PRIVACY_PATH, PYQ_INDEX, TERMS_PATH, XAT_PYQ_INDEX } from "@/constants/routes";
 import { SOCIAL_PROFILES } from "@/constants/social";
 
 const SURFACE_LINKS = [
   { label: "Syllabus & lessons", href: "/cat-prep" },
-  { label: "Past exam papers", href: "/cat-prep/pyq" },
+  { label: "CAT past papers", href: PYQ_INDEX },
   { label: "XAT past papers", href: XAT_PYQ_INDEX },
   { label: "Practice questions", href: "/cat-prep/practice" },
   { label: "Daily Dose", href: "/cat-prep/daily-dose" },

@@ -115,17 +115,17 @@ export function practiceCrumbs(siteUrl: string): Crumb[] {
   return [...catPrepCrumbs(siteUrl), { name: PRACTICE_CRUMB_NAME, url: `${siteUrl}${PRACTICE_INDEX}` }];
 }
 
-/** A past-paper topic page sits under its exam's topic picker, which sits under practice. */
-export function pyqTopicCrumbs(siteUrl: string, exam: PyqExam = "CAT"): Crumb[] {
-  return [
-    ...practiceCrumbs(siteUrl),
-    { name: PYQ_TOPIC_PICKER_CRUMB_NAME[exam], url: `${siteUrl}${PYQ_TOPIC_PICKER_PATH[exam]}` },
-  ];
+/** A past paper sits under its exam's past-papers index. */
+export function pyqCrumbs(siteUrl: string, exam: PyqExam): Crumb[] {
+  return [...catPrepCrumbs(siteUrl), { name: PYQ_HUB_CRUMB_NAME[exam], url: `${siteUrl}${PYQ_HUB_PATH[exam]}` }];
 }
 
-/** A past paper sits under its exam's past-papers index. */
-export function pyqCrumbs(siteUrl: string, exam: PyqExam = "CAT"): Crumb[] {
-  return [...catPrepCrumbs(siteUrl), { name: PYQ_HUB_CRUMB_NAME[exam], url: `${siteUrl}${PYQ_HUB_PATH[exam]}` }];
+/** A past-paper topic page sits under its exam's topic picker: CAT's under practice, XAT's under the XAT papers. */
+export function pyqTopicCrumbs(siteUrl: string, exam: PyqExam): Crumb[] {
+  return [
+    ...(exam === "CAT" ? practiceCrumbs(siteUrl) : pyqCrumbs(siteUrl, exam)),
+    { name: PYQ_TOPIC_PICKER_CRUMB_NAME[exam], url: `${siteUrl}${PYQ_TOPIC_PICKER_PATH[exam]}` },
+  ];
 }
 
 /** Home is always first, so callers list only the crumbs below it. */

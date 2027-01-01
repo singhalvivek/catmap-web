@@ -159,12 +159,8 @@ export const PYQ_TOPIC_YEARS: number[] = PYQ_TOPIC_EXAM_YEARS.CAT;
 export const PYQ_TOPIC_EARLIEST_YEAR = PYQ_TOPIC_YEARS[PYQ_TOPIC_YEARS.length - 1];
 export const PYQ_TOPIC_LATEST_YEAR = PYQ_TOPIC_YEARS[0];
 
-/*
- * What a topic page promises under each question. XAT's answer keys came before its
- * explanations, which are still being added, so its copy promises only the key; each
- * question still shows an explanation wherever it has one.
- */
-export const PYQ_TOPIC_SOLUTION_NOUN: Record<PyqExam, string> = { CAT: "answer and explanation", XAT: "answer and explanation" };
+/** What a topic page promises under each question, CAT's and XAT's alike. */
+export const PYQ_TOPIC_SOLUTION_NOUN = "answer and explanation";
 
 /** "2017–2026": the span of an exam's years on offer. */
 export function pyqTopicYearRange(exam: PyqExam): string {

@@ -186,7 +186,9 @@ function topicRows(qs: QuestionAnalysis[]): TopicRow[] {
 }
 
 // Each gain is reckoned on its own, as the what-if toggles them one at a time: a skipped question
-// can move the unanswered penalty (XAT), so skipping adds blanks and attempting removes them.
+// can move the unanswered penalty (XAT), so skipping adds blanks and attempting removes them. The
+// ideal is reckoned on both at once: the penalty only starts past a free allowance, so the two
+// penalty changes do not add up to the change for the final blank count.
 function idealNet(
   paperSlug: string,
   scheme: MockScheme,
@@ -200,10 +202,12 @@ function idealNet(
   const penalty = unansweredPenaltyMarks(blank, scheme);
   const penaltyChange = (blanks: number) => unansweredPenaltyMarks(blanks, scheme) - penalty;
   // Skipping removes the negative, at the cost of any penalty for the extra blanks.
-  const dfGain = toHundredths(dfList.reduce((s, q) => s - q.marks, 0) + penaltyChange(blank + dfList.length));
+  const dfMarks = dfList.reduce((s, q) => s - q.marks, 0);
+  const dfGain = toHundredths(dfMarks + penaltyChange(blank + dfList.length));
   // Attempting each would-be-correct easy question, and no longer paying for it as a blank.
-  const meGain = toHundredths(meList.length * scheme.correct + penaltyChange(blank - meList.length));
-  const ideal = toHundredths(net + dfGain + meGain);
+  const meMarks = meList.length * scheme.correct;
+  const meGain = toHundredths(meMarks + penaltyChange(blank - meList.length));
+  const ideal = toHundredths(net + dfMarks + meMarks + penaltyChange(blank + dfList.length - meList.length));
   return {
     base: net,
     ideal,

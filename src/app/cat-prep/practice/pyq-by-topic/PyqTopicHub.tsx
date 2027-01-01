@@ -23,6 +23,7 @@ import {
 import PyqTopicIndex from "@/app/cat-prep/components/PyqTopicIndex";
 import PyqTopicPicker from "./PyqTopicPicker";
 import PyqTopicSet from "./PyqTopicSet";
+import { pyqTopicHeadParent } from "./pyqTopicPage";
 
 export type PyqTopicSearchParams = Promise<{
   topic?: string | string[];
@@ -111,7 +112,12 @@ export default async function PyqTopicHub({ exam, searchParams }: { exam: PyqExa
     <div style={{ minHeight: "100vh", background: "var(--paper)", display: "flex", flexDirection: "column" }}>
       <Header />
 
-      <PracticeHead crumbs={[{ label: PYQ_TOPIC_PICKER_CRUMB_NAME[exam] }]} title={copy.heading} meta={copy.meta} />
+      <PracticeHead
+        parent={pyqTopicHeadParent(exam)}
+        crumbs={[{ label: PYQ_TOPIC_PICKER_CRUMB_NAME[exam] }]}
+        title={copy.heading}
+        meta={copy.meta}
+      />
 
       <main className="np-shell">
         <PyqTopicPicker
@@ -145,7 +151,7 @@ export default async function PyqTopicHub({ exam, searchParams }: { exam: PyqExa
             </h2>
             <p className="np-topic-index__intro">{copy.intro}</p>
             <PyqTopicIndex counts={counts} exam={exam} />
-            <p className="np-topic-index__intro">{copy.other}</p>
+            <p className="np-topic-index__intro np-topic-index__other">{copy.other}</p>
           </section>
         )}
       </main>

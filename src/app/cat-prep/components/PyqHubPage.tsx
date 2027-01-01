@@ -27,7 +27,7 @@ export default async function PyqHubPage({ exam }: { exam: PyqExam }) {
         subjects={subjects}
         allDescriptions={descriptions as Description[]}
         allResources={ALL_RESOURCES}
-        allFaqs={faqs as FaqType[]}
+        allFaqs={exam === "CAT" ? (faqs as FaqType[]) : []}
         initialMode="pyq"
         initialPapers={papers}
         pyqExam={exam}
@@ -41,7 +41,7 @@ export default async function PyqHubPage({ exam }: { exam: PyqExam }) {
             collapsed={false}
           />
         }
-        pyqCatAppendix={exam === "CAT" ? <PyqFormatHistory /> : null}
+        pyqAppendix={exam === "CAT" ? <PyqFormatHistory /> : null}
       />
     </ProgressProvider>
   );

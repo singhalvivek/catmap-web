@@ -1,4 +1,4 @@
-// PyqPaperRow — one past paper on the timetable: its sections (each a link to its own page where the paper has them), size, progress, read it or take it as a timed mock (CAT)
+// PyqPaperRow — one past paper on the timetable: its sections (each a link to its own page where the paper has them), size, progress, read it or take it as a timed mock
 import Link from "next/link";
 import type { PyqPaperSummary } from "@/app/cat-prep/models/pyq";
 import {
@@ -15,10 +15,13 @@ import PyqSectionBullet from "./PyqSectionBullet";
 export default function PyqPaperRow({
   paper,
   solved = 0,
+  id,
 }: {
   paper: PyqPaperSummary;
   /** Questions already answered in this paper, from either mode. */
   solved?: number;
+  /** The year jump's anchor, where the row stands for its year on its own (one paper a year). */
+  id?: string;
 }) {
   const browseHref = pyqPaperPath(paper.paperSlug);
   const mockHref = pyqPaperMockPath(paper.paperSlug);
@@ -40,7 +43,7 @@ export default function PyqPaperRow({
      * ::after. The timed mock sits above that overlay, which is why it cannot be nested:
      * an anchor inside an anchor is invalid.
      */
-    <li className="nk-board__row nk-pp-row" data-state={isDone ? "correct" : undefined}>
+    <li id={id} className="nk-board__row nk-pp-row" data-state={isDone ? "correct" : undefined}>
       <h3 className="nk-pp-row__title">
         <Link href={browseHref} className="nk-pp-row__link">
           {label}

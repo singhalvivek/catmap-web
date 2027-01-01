@@ -71,6 +71,13 @@
 .nk-pp-board {
   --board-cols: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 4fr) auto;
 }
+/* One paper a year: the rows sit straight under the year jump, each its own year's anchor. */
+.nk-pp-board--years {
+  margin-top: 32px;
+}
+.nk-pp-board--years .nk-pp-row {
+  scroll-margin-top: calc(var(--chrome-h) + 16px);
+}
 .nk-pp-row {
   position: relative;
   align-items: center;

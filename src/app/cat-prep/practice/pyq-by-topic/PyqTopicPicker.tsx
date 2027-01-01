@@ -136,7 +136,7 @@ export default function PyqTopicPicker({
             Quant is still submitted after a look at VARC. */}
         {PYQ_TOPIC_EXAM_SECTIONS[exam].map((s) => (
           <div key={s.section} hidden={s.section !== section}>
-            {pyqTopicGroups(s.section).map(({ group, topics }) => (
+            {pyqTopicGroups(s.section, counts).map(({ group, topics }) => (
               <div key={group} className="pyq-picker__group">
                 <p className="pyq-picker__group-name">{group}</p>
                 <div className="pyq-picker__chips">
